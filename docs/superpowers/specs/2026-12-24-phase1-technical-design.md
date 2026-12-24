@@ -201,3 +201,9 @@ Nothing here blocks stage 0.
 ## 15. Left to the builder
 
 Table and column details, module names within the layout, mock scripts, test organization and prototype values, provided each invented value is in the prototype configuration and labelled.
+
+## 16. Stage 0 results
+
+Stage 0 is built and measured: [benchmark report](../../benchmarks/stage0-report.md). It recommends keeping Python and SQLite for Phase 1. Routine simulation speed crossed its review trigger, and century skips over large populations will need lazier processing than monthly review. The expected-pressure estimate in section 12 was optimistic: about 39 minutes per year was extrapolated at 1,000,000 with the default database cache.
+
+**Gate B decision: pending the owner.**
