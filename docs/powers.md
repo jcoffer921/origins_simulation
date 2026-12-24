@@ -205,3 +205,18 @@ A sealed ability is inaccessible to its wielder and to any external extraction, 
 | Temporarily sealed | No |
 | Restricted under Tier 3 | Only if that specific ability is accessible |
 | Any ability of Origin or a Singularity | No |
+
+## P-019 — Slots under suppression, sealing and removal (CONFIRMED)
+Sealing and suppression limit access; they do not remove an ability from the soul or from mimicry storage.
+
+| Ability condition | Occupies applicable slots | Usable |
+|---|---|---|
+| Active | Yes | Yes |
+| Suppressed | Yes | No, or limited |
+| Sealed | Yes | No |
+| Permanently removed | No | No |
+
+- A sealed ability keeps every slot it held before, in soul capacity and mimicry storage. Sealing creates no capacity, so unsealing never causes a conflict.
+- Illicit grants (eligibility.md, E-012) need genuinely free capacity. A capacity-one person with sealed fire cannot receive new fire until the old ability is permanently removed by an authorized mechanism.
+- Permanent removal frees capacity, subject to the applicable removal rules.
+- Restoring a removed ability (guardian.md, M-011) needs enough free capacity at that time and never exceeds the soul's limit.

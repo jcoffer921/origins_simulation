@@ -16,6 +16,8 @@ Eight archetypes exist. At most one **living** individual of each archetype at a
 
 A Terminator may seek a peaceful independent humanity, become an ally or never act; labels do not determine morality. A Successor need not have Origin, a former or current Origin may meet none or all, and a Singularity can die anonymously.
 
+Origin's wrongful killings can raise emergence, strength and cooperation (binding-pact.md, BP-01). This answers conduct, not player strength, and never breaks uniqueness or forces hostility.
+
 ## S-002 — Universal emergence (CONFIRMED)
 Naturally emerging Singularities do not depend on race, ethnicity, sex, gender, class, nationality, powered lineage, social identity, Guardian's grant, or ordinary phase outreach. They can emerge in a completely non-powered/non-carrier household. Two Singularities can have a child who becomes a different available archetype, but not by guaranteed inheritance. The early game starts with a select powered population, so overall emergence is rarer at the beginning, not demographically excluded. A one-time initial emergence chance is possible before the story unfolds. Exact birth/awakening mechanics and newborn vs adult differentiation OPEN.
 

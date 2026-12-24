@@ -1,11 +1,16 @@
 {
-  "documentVersion": "0.5",
+  "documentVersion": "0.5.2",
   "status": "DESIGN_ONLY_NO_RUNTIME_AUTHORIZATION",
   "confirmed": {
     "startYear": 2026,
     "endYear": 3026,
     "maxNonOriginAbilities": 5,
     "maxTimeReversalHours": 24,
+    "sealedAbilitiesRetainSlots": true,
+    "illicitOriginGrantsUsableByTier1And2": true,
+    "pactWarningsBeforeDeath": 3,
+    "maxWarningsPerIncident": 1,
+    "newOriginStartingWarnings": 0,
     "mentalAttributeBaselineRange": [0, 20],
     "mentalAttributes": ["offense", "defense", "concealment", "perception"],
     "originAndSingularityMentalImmunity": false,
@@ -107,13 +112,17 @@
     "counterfeit E-class floor and ranged tool details",
     "source link after extraction or restoration",
     "extraction tool consent, storage, loss and ownership",
-    "slot use by sealed abilities",
     "tool energy, cost, proficiency, durability and counterfeit detection",
     "underlying ownership of recovered extracted abilities",
     "mental attribute derivation, contests, costs and durations",
     "psychic network limits and diminishing returns",
     "consent uncertainty and evidence",
     "rehabilitation evidence and weight of victim restoration",
-    "Origin ability restoration cost and workflow"
+    "Origin ability restoration cost and workflow",
+    "council membership, procedures and termination thresholds",
+    "incident grouping and deliberate-attempt threshold",
+    "Singularity escalation and legacy restriction tuning",
+    "pillar thresholds and measures",
+    "later sealing of illicit grants"
   ]
 }

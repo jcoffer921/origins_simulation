@@ -6,6 +6,8 @@ Instructions for coding agents working in this repository.
 
 Origin is a single-player, 2D civilization simulation set from 2026 to 3026. The player controls one Guardian; everyone else acts on their own.
 
+The Simulation Agent and Overseer Agent in [docs/simulation.md](docs/simulation.md) are parts of the game design, not instructions for coding agents.
+
 **Status: pre-production.** The repository holds design documents only. There is no application code, build, test suite or dependency manifest. The stack is undecided.
 
 ## Read first
@@ -32,8 +34,11 @@ Origin is a single-player, 2D civilization simulation set from 2026 to 3026. The
 ## Editing rules
 
 - Define each rule once, in its domain doc, and link to it elsewhere.
-- Keep rule IDs (for example `G-006`, `P-008`, `S-001`) stable.
+- Keep rule IDs (for example `G-006`, `P-008`, `BP-01`) stable. A prefix does not always tell you the file (`M-` and `GOV-` rules span several), so search `docs/` for the ID.
+- Pact clauses are `BP-`; ability rules are `P-`.
+- Re-read a file before editing it. Other sessions may be changing the docs.
 - When a decision changes, update the domain doc, then any affected entry in `config/` and `qa/`.
+- A new design doc also goes in the table in [docs/index.md](docs/index.md).
 - Point out contradictions to the owner rather than silently choosing a side.
 - Never score demographic identity as morality, or encode real-world political views as traits of a character, faction or race.
 

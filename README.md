@@ -15,6 +15,12 @@ Guide humanity toward liberation, peace,
 equality, scientific advancement, environmental
 restoration, and interplanetary civilization.
 
+The founding mission is equality and equity
+across every inhabited world, supported by
+[ten foundational pillars](docs/pillars.md).
+It is a measure of progress, not a compulsory
+win condition.
+
 The player influences civilization but does
 not directly control its inhabitants.
 
@@ -23,7 +29,11 @@ not directly control its inhabitants.
 - Autonomous NPCs and governments
 - Generational population simulation
 - Supernatural ability creation and distribution
+- Ability classes, training and mastery
+- Mimicry, ability extraction and supernatural tools
+- Mental powers, consent and psychic conflict
 - Soul examinations and eligibility assessments
+- Criminal rehabilitation and reclassification
 - Dynamic political and economic systems
 - Global events and humanitarian intervention
 - Scientific and technological advancement
@@ -31,14 +41,15 @@ not directly control its inhabitants.
 - Temporal abilities, sacrifice and Origin rebirth
 - Rare, independently emerging Singularities
 - Constitutional safeguards and binding pacts
-- Guardian succession
+- Pact warnings and independent council oversight
+- Guardian succession and inherited consequences
 - Interplanetary exploration and settlement
 - A persistent 1,000-year simulation
 
 ## Development Status
 
 Pre-production and game design. The design
-baseline is at v0.5. There is no playable
+baseline is at v0.5.2. There is no playable
 build or application code yet.
 
 ## Design Documentation

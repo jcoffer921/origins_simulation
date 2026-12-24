@@ -101,3 +101,34 @@ Resolve routine supported interactions through deterministic or reproducibly see
 
 Maintain privacy between NPC knowledge and authoritative world state. Neither detection nor an institution's investigative interest automatically provides access to the engine's records.
 
+
+## Pact, legacy and warning state
+### Proposed persistent state
+
+Maintain distinct records for:
+
+- Current Origin holder, legitimate succession history and personal warnings.
+- Pact version, qualifying incident identity, linked clauses, adjudication type, warning transition and final finding.
+- Council proceedings and institutional accountability events, with findings and the separate accumulation state.
+- Legacy restriction state attached to Origin Class, independent of a holder's personal warning count.
+- Validated recovery events and personal mastery state.
+- Global Singularity escalation data and per-archetype occupancy, birth conditions, individual capabilities and independent relationships.
+- Restorative and political world history, crisis notifications, and pillar-related findings.
+- Hidden NPC attributes, partial information and observer-specific discovery history.
+- Eligibility and illegitimate grant records separate from actual power possession.
+
+Use event-driven and deterministic or reproducibly seeded validation where possible. Escalate novel or ambiguous cases to the appropriate review process without inventing automatic exemptions. Avoid mandatory live AI inference for every NPC or simulation tick.
+
+### Atomic transitions and exploit considerations
+
+- Third-warning death, warning recording and relevant successor-state scheduling should be consistent even if time is paused, accelerated, saved/loaded or multiple events are processed together.
+- Prevent multiple warnings for one incident, while retaining separate valid incidents.
+- Preserve warning/legacy records across normal transfers, identity alterations, temporary time manipulation and successor changes.
+- Reject hard-prohibited grants and actions even if initiated indirectly.
+- Distinguish explicit automatic-rule violations from hidden council-dependent conduct. Do not grant NPCs engine-level knowledge to expose a successful covert action.
+- Preserve one-living-per-archetype restrictions even when Singularity emergence modifiers are high.
+- Do not increase the class or mastery of an individual merely by editing narrative text.
+- Do not force players to act against their will, force a sacrifice, or introduce a guaranteed antagonist to "punish" darker decisions.
+
+These are proposed engineering safeguards, not authorization to implement now.
+

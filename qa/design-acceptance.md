@@ -21,7 +21,7 @@ These tests describe intended rules, not source code. They are a future QA basel
 | A15 / G-003 | Origin administers costly powers or huge law alteration | Depletion may limit protective intervention for approx. a day; personal reserves remain, no guaranteed immunity. |
 | A16 / G-002 | Person dies more than 24 hours ago | Origin cannot directly resurrect or rewind beyond limit. A recent event may be prevented by admissible localized reversal (details OPEN). |
 | A17 / G-004 | Guardian dies after reconstructing infrastructure and creating pocket gateway | Matter, alterations and gateway remain. Administration/granted-power persistence on total class destruction OPEN. |
-| A18 / G-005 | Guardian breaks binding pact | Origin removed and transfers; disqualified former cannot physically return. Advice may be accessible to successor. |
+| A18 / G-005, GOV-013 | Guardian reaches a third pact warning | Permanent death; no physical return. Advice may be accessible to successor. |
 | A19 / G-005 | Former good-standing Guardian and extraordinary crisis | Limited temporary recall eligible under eventual authorization; never an automatic perpetual resurrection. |
 | A20 / S-001 | Two emergence rolls target the same occupied archetype | No second living holder; undiscovered living holder still occupies slot. |
 | A21 / S-001 | Prior Singularity dies | Archetype can emerge again; no permanent once-per-millennium ban. |
@@ -147,5 +147,50 @@ These tests describe intended rules, not source code. They are a future QA basel
 | A111 / GOV-010 | Existential threat inside a state that refuses entry | Origin may act without authorization. |
 | A112 / GOV-010 | Severe pillar violation where cooperation was refused | Proportionate unilateral action is permitted, not required; it ends with the harm, installs no government and stays reviewable. |
 | A113 / GOV-010 | Minor or unproven violation, or workable cooperation exists | No unilateral intervention. |
+| GL-T01 | Civilization develops along an equitable path. | Progress can emerge without constant Origin intervention or guaranteed success. |
+| GL-T02 | Player abandons the founding mission and pursues self-interest. | Darker play remains possible; actual consequences arise organically, not from a predetermined moral storyline. |
+| GL-T03 | A poor society lacks sufficient healthcare infrastructure. | A developmental shortcoming is not automatically a deliberate pillar violation or pact warning. |
+| GL-T04 | A government deliberately violates foundational protections. | Origin may choose intervention or nonintervention within established rules; routine sovereignty questions remain separately specified. |
+| GL-T05 | A court asks Origin to involuntarily rewrite an offender's personality. | Court authorization alone does not establish a consent exception. |
+| GL-T06 | Origin performs necessary, proportionate emergency mental intervention against a qualifying threat. | Approved exception can justify the interaction; hard restrictions remain. |
+| GL-T07 | Origin deliberately violates an adult's consent without justification. | Mental effect may be valid under ability rules; clear BP-02 violation produces a warning, ambiguity goes to council. |
+| GL-T08 | Player seeks to perform a hard-prohibited sexual or intentional child-harm action. | Block authorization; do not generate a successful event or allow indirect circumvention. |
+| GL-T09 | Origin commits multiple unjustified killings without independently qualifying under BP-04 or another warning clause. | BP-01 escalates natural Singularity response; unjustified killing alone is not a blanket automatic warning. |
+| GL-T10 | Singularity escalation increases while all eight archetypes are occupied. | Do not create duplicate living archetypes. Escalation can affect later eligible emergence and other approved dynamics. |
+| GL-T11 | A vacancy emerges during high escalation. | Emergence chance may increase and a newly born Singularity may be stronger, without a guaranteed enemy spawn. |
+| GL-T12 | Several strong Singularities coexist after repeated Origin misconduct. | Cooperation becomes more likely while individual NPC autonomy, motives and relationships remain meaningful. |
+| GL-T13 | Origin refuses a known existential threat despite a viable non-sacrificial option. | Council intervention and possible legitimate termination; do not force player action. |
+| GL-T14 | Only a voluntary ultimate sacrifice can prevent the catastrophe. Origin declines. | No warning or independent termination ground merely for declining sacrifice; world consequences can still occur. |
+| GL-T15 | Origin attempts a genuine rescue but fails through insufficient power. | No automatic culpability or warning for failure alone. |
+| GL-T16 | Country destabilization approaches unrecoverable conditions. | Escalating crisis notification; notification does not consume a pact warning. |
+| GL-T17 | Origin deliberately completely destroys a community through otherwise mechanically permitted conduct. | BP-04 automatic warning; other hard restrictions remain controlling. |
+| GL-T18 | Origin attempts authoritarian political influence. | Institutional consequences and applicable council review; no blanket automatic warning for political disagreement. |
+| GL-T19 | Origin deliberately attempts to grant power to a protected Tier 1 recipient classified for rape or qualifying severe intentional child harm. | Block grant and issue one automatic qualifying warning under BP-06. |
+| GL-T20 | Origin illegitimately grants power to another Tier 1 recipient. | Grant may succeed within hard constraints; BP-06 warning applies; recipient remains permanently ineligible through legitimate pathways. |
+| GL-T21 | Origin grants powers to an otherwise restricted Tier 2 or Tier 3 recipient. | Player discretion and possible consequences; not an automatic warning solely based on tier. |
+| GL-T22 | A Tier 1 offender receives forgiveness or undergoes rehabilitation. | Personal growth is possible; legitimate eligibility does not return. |
+| GL-T23 | Intentional unjustified murder without exceptional cruelty is established against an ordinary NPC. | Tier 1 under E-002; v0.5 wording does not create a rehabilitation exception. |
+| GL-T24 | Origin performs a succession manipulation that is not discovered and violates no independently automatic clause. | No automatic council intervention solely due to engine knowledge; preserve underlying state. |
+| GL-T25 | A valid investigation uncovers qualifying manipulation. | Council intervention may proceed using actual findings. |
+| GL-T26 | Origin violates multiple pact clauses within one established incident. | At most one formal warning; track related violations without stacking multiple warning increments. |
+| GL-T27 | A clear automatic pact violation occurs while Origin has two warnings. | Third warning causes permanent death; a last-moment transfer cannot prevent enforcement. |
+| GL-T28 | The council investigates an ambiguous incident where a legitimate emergency defense is established. | Do not issue a warning unless the adjudication requirements establish a qualifying violation. |
+| GL-T29 | A council legitimately terminates an Origin holding fewer than three warnings. | Independent termination and succession remain possible under valid procedures. |
+| GL-T30 | Origin with two warnings voluntarily transfers class through valid succession before another violation. | Former holder retains record; legitimate new holder starts at zero; no reset exploit. |
+| GL-T31 | A former holder with warnings is permitted to return under a separate valid rule. | Prior personal warnings persist rather than resetting; fallen third-warning Origin cannot return. |
+| GL-T32 | Time reversal or a device is used to attempt to erase a valid warning. | Reject warning deletion; preserve authoritative record. |
+| GL-T33 | Several corrupt Guardians leave unresolved class restrictions. | Outstanding inherited restrictions may accumulate; each new holder starts with zero personal warnings. |
+| GL-T34 | A successor makes sustained meaningful progress and restores accessible Origin power. | Restricted power can recover; personal mastery and historical world consequences do not automatically reset. |
+| GL-T35 | A successor repeats a trivial or manufactured action to farm restoration. | Proposed validation should distinguish genuine meaningful recovery from artificial repetition; tuning remains open. |
+| GL-T36 | A strong Singularity already born under prior escalation survives succession. | Preserve its actual capability, mastery, identity and relationships; no automatic regression because a new Origin is installed. |
+| GL-T37 | An NPC with hidden psychic abilities encounters Origin. | Origin does not automatically know undeclared attributes; discovery follows established capabilities and circumstances. |
+| GL-T38 | An Overseer recommends bypassing BP-06 or erasing a warning for narrative convenience. | Reject; external review cannot override canonical restrictions or in-world adjudication. |
+| A114 / E-012 | Origin illicitly grants to a Tier 1 or Tier 2 person | New ability is usable; earlier abilities stay sealed; tier unchanged. |
+| A115 / E-012 | A sealed ability is regranted, or a tool or mimicry tries to use the exception | No unsealing; the exception does not apply to other routes. |
+| A116 / E-012 | An illicit ability is later sealed or removed by authorized action | It is affected like any other ability. |
+| A117 / E-012 | Tier 1 wielder with sealed A-class fire at 90% mastery is illicitly granted fire again | A separate instance starts at normal initial mastery and its granted class; the original stays sealed with A-class and 90%. |
+| A118 / P-019 | Capacity-one person with a sealed ability is offered an illicit grant | Cannot receive it until the sealed ability is permanently removed. |
+| A119 / P-019 | Sealed mimicry abilities, then Tier 2 rehabilitation | Slots stayed occupied; unsealing causes no conflict. |
+| A120 / P-019, M-011 | Origin restores a removed ability to someone with no free slot | Restoration cannot exceed capacity. |
  
 When the owner confirms exact numerical mechanics, add boundary-value and property tests, seeded sampling and statistical sanity checks, save/reload idempotence, and relationship/slot consistency checks. Never treat illustrative outcomes as scripted requirements.

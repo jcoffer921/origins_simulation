@@ -5,7 +5,7 @@ Initial soul examination directly reveals genuine conduct, motives and context; 
 
 | Tier | Rule |
 |---|---|
-| 1 | Permanent disqualification; never granted powers, no rehabilitation appeal. Internal Upper/Middle/Lower severity labels have the same outcome. Correct factual/classification errors if needed. |
+| 1 | Permanent disqualification; never legitimately granted powers (illicit Origin grants: binding-pact.md, BP-06), no rehabilitation appeal. Internal Upper/Middle/Lower severity labels have the same outcome. Correct factual/classification errors if needed. |
 | 2 | No initial powers; genuine change may qualify through voluntary soul examinations every 30 days. |
 | 3 | Restricted lower-risk abilities may be granted according to individual intent and safety; reassess as character develops. |
 | 4 | Fully eligible, subject to capacity, compatibility, training, individual ability restrictions and consent. |
@@ -91,7 +91,7 @@ OPEN: address identity/internalized prejudice with educational dialogue and actu
 - Tier 3: may acquire and wield within restrictions.
 - Tier 4: fully eligible, subject to natural class, soul capacity and ability restrictions.
 
-Eligibility covers natural activation, Origin grants, ordinary mimicry, receiving extracted abilities and any other permanent soul-bound acquisition. Natural Singularity emergence keeps its own rules. External equipment is not an ability (tools.md, T-006). No mimicry, extraction, tool, hereditary potential or AI agent bypasses this. An ineligible person cannot activate hereditary mimicry, and an extracted ability cannot be transferred to them. The engine checks eligibility, soul capacity, mimicry storage and ability restrictions before any acquisition, transfer or activation. Origin's and Singularities' extraordinary rules remain unchanged.
+Eligibility covers natural activation, Origin grants, ordinary mimicry, receiving extracted abilities and any other permanent soul-bound acquisition. Natural Singularity emergence keeps its own rules. External equipment is not an ability (tools.md, T-006). No mimicry, extraction, tool, hereditary potential or AI agent bypasses this. The one route outside legitimate eligibility is an Origin override (binding-pact.md, BP-06), which never changes the recipient's tier. An ineligible person cannot activate hereditary mimicry, and an extracted ability cannot be transferred to them. The engine checks eligibility, soul capacity, mimicry storage and ability restrictions before any acquisition, transfer or activation. Origin's and Singularities' extraordinary rules remain unchanged.
 
 Ineligible people may operate extraction equipment, within limits (tools.md, T-006).
 
@@ -107,7 +107,7 @@ Ineligible people may operate extraction equipment, within limits (tools.md, T-0
 | 3 | Subject to appropriate restrictions |
 | 4 | Accessible abilities usable normally |
 
-Sealing does not necessarily destroy potential. For Tier 2, mastery and development stay recorded, sealed abilities cannot be activated, and successful reevaluation may restore access without relearning. Reclassification follows the eligibility rules; no AI agent may impose it arbitrarily. Sealing does not prevent source death, expiry or other loss. Sealed abilities cannot be extracted (powers.md, P-018). OPEN: whether they still occupy soul and storage slots, and how sealing applies to Singularities.
+Sealing does not necessarily destroy potential. For Tier 2, mastery and development stay recorded, sealed abilities cannot be activated, and successful reevaluation may restore access without relearning. Reclassification follows the eligibility rules; no AI agent may impose it arbitrarily. Sealing does not prevent source death, expiry or other loss. Exception: illicit Origin grants (E-012). Sealed abilities cannot be extracted (powers.md, P-018). Slots: powers.md, P-019. OPEN: how sealing applies to Singularities.
 
 ## M-009 — Soul examinations, harm and culpability
 
@@ -172,3 +172,23 @@ An erased memory, manipulated emotion, forced apology, induced confession, or co
 
 **Proposed interpretation for victim restoration:** Healing physical or psychological injury or reversing a qualifying death does not automatically erase the offender's culpability. Voluntary, meaningful efforts by a Tier 2 offender to repair harm may count as rehabilitation evidence, but they cannot override Tier 1 permanence. Track restoration and original conduct separately. Exact mitigating weight is open; do not equate restoration with an automatic downgrade.
 
+
+## E-012 — Illicit Origin grants (CONFIRMED, exception to E-011)
+Eligibility and possession are separate: a person can hold usable powers while remaining permanently ineligible for legitimate distribution.
+
+| Ability status | Tier 1 | Tier 2 |
+|---|---|---|
+| Held before classification | Permanently sealed | Sealed pending rehabilitation |
+| New legitimate abilities | Prohibited | Subject to eligibility restrictions |
+| Granted illicitly and directly by Origin | Usable, subject to hard restrictions | Usable |
+| Previously removed by Origin | Needs authorized restoration | Needs authorized restoration |
+
+- The exception covers only Origin's deliberate illicit grants, not mimicry, extraction tools or other acquisition.
+- A grant never changes the recipient's classification, and regranting cannot unseal a sealed ability.
+- Class, mastery, energy and capacity limits still apply. The ability can later be sealed, suppressed or removed by an authorized action.
+- Granting to a Tier 1 person classified for rape or qualifying intentional harm to children stays prohibited.
+- A successful illicit Tier 1 grant still produces a pact warning (binding-pact.md, BP-06).
+
+**Sealing applies to an ability instance, not a category.** Origin may illicitly grant a new ability of the same type as a sealed one. The sealed original keeps its class and mastery and cannot be reactivated through the new grant. The new ability is an independent instance: its class comes from the grant and its mastery starts at the normal initial level. Mastery does not transfer, though knowledge and experience may remain. It must fit soul capacity, each qualifying Tier 1 grant is subject to the pact, and the protected Tier 1 prohibition still applies.
+
+OPEN: whether a later reclassification seals an illicit ability automatically.
