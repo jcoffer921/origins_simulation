@@ -38,3 +38,46 @@ A restrained 2D management interface with date, phase, Guardian state and contro
 - Crisis, discovery, election, institutional reform, resource/environment impact, phase advancement.
  
 Detailed data contracts, transactional logic, save model, UI flows, content and era-specific rules remain open. Keep this file architectural guidance only until owner authorizes implementation.
+
+## Originless Era
+PROPOSED Observer Mode: the player inspects statistics, history, relationships and events but cannot intervene. Control resumes when a new Origin emerges (guardian.md, G-008). Exact player-control and endgame rules OPEN.
+
+## SIM-001 — Simulation Agent (CONFIRMED)
+Generates significant NPC decisions (SIM-005) that fit their personality, knowledge, goals and relationships; interprets abilities within their limits; proposes creative uses, training, discovery, mastery changes and political, social and economic developments. It submits structured proposals. It cannot change canon, raise a natural class, bypass a cooldown, rewrite an ability or write invalid state.
+
+## SIM-002 — Overseer Agent (CONFIRMED)
+Sits outside the simulated world; no inhabitant, including Origin and Singularities, can know of or affect it. Reviews complex, new, ambiguous, contradictory or world-altering proposals; detects exploits and inconsistencies; records validated interactions; and proposes improvements. It does not review routine actions, steer outcomes, rescue the world, retcon, change probabilities or bypass hard rules. Material rule changes need creator approval.
+
+## SIM-003 — Engine authority (CONFIRMED)
+Agents propose and interpret; the engine validates and commits. It is the authority on class ceilings, energy, cooldowns, mastery, awakening, exceptions and world state. No agent approval overrides a hard rule. Valid autonomous outcomes stand even if unwelcome.
+
+PROPOSED flow:
+1. The Simulation Agent submits a structured proposal.
+2. The engine pre-validates and routes it. Clear rule violations are rejected, not escalated.
+3. Routine actions are validated directly. Complex or new ones go to the Overseer, then back to the engine.
+4. Valid: atomic state update and event record. Invalid: reject or request a compliant alternative.
+
+State stays unchanged while an under-specified interaction is reviewed, and resolution is bounded and auditable. OPEN: queue, escalation thresholds, fallback and interfaces.
+
+## SIM-004 — Two kinds of learning (CONFIRMED)
+NPC mastery is in-world and individual. AI improvement is out-of-world: validated knowledge, testing, consistency checks, developer feedback and controlled updates, with no assumption that model weights retrain during play. A one-off or erroneous event never becomes a rule.
+
+PROPOSED: a versioned canonical rule store separate from world history and NPC memory; reviewed interaction knowledge with conditions and rule versions; failed examples kept as regression cases; isolated evaluation before live use; audit of why actions were accepted, rejected or escalated, without private AI reasoning; typed, schema-versioned ability profiles with provenance.
+
+
+## SIM-005 — Hybrid NPC decision-making (CONFIRMED)
+The Simulation Agent handles high-level reasoning, not every action.
+
+| Level | Mechanism | Examples |
+|---|---|---|
+| Routine | Local rules | Eating, sleeping, commuting, attending work |
+| Behavioral | Personality-driven algorithms, no AI call needed | Choosing friends, spending money, hobbies, training abilities |
+| Significant | Simulation Agent | Major life decisions, moral dilemmas, political ambitions, betrayals, unprecedented events |
+
+The behavioral level reflects personality, motivations, experiences and circumstances.
+
+Significance depends on context. Going to work is routine, but an NPC who recently awakened an ability and faces an employer who discriminates against supernatural people may be escalated.
+
+Detail rises with involvement in significant events, influence over people or institutions, relationships and ongoing conflicts, closeness to active events, and unusual circumstances. Any NPC, including an E-class one, gets deeper reasoning for a life-changing decision.
+
+OPEN, for technical design: escalation thresholds, simulation frequencies and AI budgets.

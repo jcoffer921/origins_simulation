@@ -28,6 +28,8 @@ not directly control its inhabitants.
 - Global events and humanitarian intervention
 - Scientific and technological advancement
 - Guardian energy and limitations
+- Temporal abilities, sacrifice and Origin rebirth
+- Rare, independently emerging Singularities
 - Constitutional safeguards and binding pacts
 - Guardian succession
 - Interplanetary exploration and settlement
@@ -35,13 +37,33 @@ not directly control its inhabitants.
 
 ## Development Status
 
-Pre-production and game design.
+Pre-production and game design. The design
+baseline is at v0.3. There is no playable
+build or application code yet.
 
 ## Design Documentation
 
 Detailed game mechanics and worldbuilding
 are maintained in the docs directory.
 Start with the [design index](docs/index.md).
+
+Rules are marked CONFIRMED, PROPOSED or OPEN.
+Numbers in
+[design-defaults.json](config/design-defaults.json)
+are proposals, and expected behavior is listed in
+the [acceptance criteria](qa/design-acceptance.md).
+
+## Repository Layout
+
+- `docs/` - design documents
+- `docs/superpowers/specs/` - drafts awaiting approval
+- `config/` - proposed tuning values
+- `qa/` - design acceptance criteria
+
+## Working With Coding Agents
+
+Agent instructions are in [AGENTS.md](AGENTS.md);
+[CLAUDE.md](CLAUDE.md) imports it.
 
 ## Creator
 

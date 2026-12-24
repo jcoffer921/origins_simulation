@@ -52,3 +52,8 @@ Examples (illustrative, never scripted):
 - A Terminator ends Origin Class after choosing a world without a Guardian; subsequent simulation continues.
  
 OPEN: can the Guardian revoke intrinsic non-Origin natural powers? Previous discussion proposed no (only directly granted abilities are revocable), but owner has not explicitly ratified this. Do not implement a universal kill switch that would eliminate stakes. Soul examinations, intrinsic Singularity eligibility, hidden destiny discovery, aging, timing, interaction with Equilibrium, counterplay and end-of-Origin continuity need design. Origin can still grant separate abilities within recipient limits, and revocation of those direct grants is established.
+
+## S-005 — The Originless Era (CONFIRMED)
+After Origin's Sacrifice (guardian.md, G-007) civilization continues on its own. Singularities stay independent and may protect or threaten the world. S-001 uniqueness still applies.
+
+Possible, never scripted: Singularities protect civilization or cooperate; rivals deepen a crisis; institutions left by former Origins hold; civilization advances without supernatural leadership; the world collapses or goes extinct before a new Origin emerges. No friendly Singularity or new Origin is spawned to save the player.

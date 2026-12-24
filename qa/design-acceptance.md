@@ -40,5 +40,35 @@ These tests describe intended rules, not source code. They are a future QA basel
 | A34 / GOV-001 | Peaceful NPC votes or disagrees with Guardian | No arbitrary state changes or forced loyalty; proposed councils may challenge decisions. |
 | A35 / E-002, E-003 | One NPC commits severe violent or predatory stalking; another stalks persistently without reaching that severity | First is Tier 1 (Middle), no appeal; second has no initial grant and may be reviewed every 30 days under Tier 2. |
 | A36 / E-003, E-005 | One NPC holds a religious or political doctrine without wishing anyone harm; another genuinely wants a group subordinated, without acting on it | First is not placed in Tier 2 for the belief; second may be Tier 2, never Tier 1 on belief alone. |
+| A37 / P-008 | S-class temporal healer reverses one patient by 60 minutes, then tries 61 | 60 allowed; 61 exceeds the class limit. |
+| A38 / P-008 | A-class and B-class temporal users | Maximums are 30 and 15 minutes; E–C values remain configurable. |
+| A39 / G-006 | Death is older than 24 hours | Ordinary Origin restoration cannot reverse it. |
+| A40 / G-006 | Origin restores 60 people at one scene and 40 at another, then tries one more | The 101st is unavailable until capacity recovers. |
+| A41 / G-006 | After maximum use, days 25, 99 and 100 | General energy full at day 25; no death reversal at day 99; full capacity at day 100. |
+| A42 / G-007 | Existential catastrophe with mass deaths | Voluntary sacrifice can use the seven-day window; standard reversal cannot. |
+| A43 / G-007 | Planetary, stellar or cosmic crisis before anyone has died | Sacrifice may be used. |
+| A44 / G-007 | Successful sacrifice | No active Origin; granted powers and permanent creations remain. |
+| A45 / G-008 | Council tries to appoint a new Origin after sacrifice | Impossible; natural reemergence required. |
+| A46 / S-005, G-008 | Existential threat in the Originless Era | Singularities act autonomously; no new Origin is guaranteed. |
+| A47 / S-005 | World is destroyed before a new Origin returns | Extinction is a valid outcome. |
+| A48 / G-005 | Retirement, ordinary death or pact violation | Existing succession rules apply, not sacrifice rules. |
+| A49 / P-009 | Two B-class fire wielders with different mastery | Range, control, efficiency and precision differ; neither changes class or exceeds the ceiling. |
+| A50 / P-009 | Experienced B-class faces inexperienced A-class | B can win in a suitable scenario without promotion or exceeding B limits. |
+| A51 / P-010 | NPC has 85% fire mastery and also teleports | Teleportation mastery is tracked separately. |
+| A52 / P-010 | Long training with no awakening or evolution | Mastery may rise; natural class does not. |
+| A53 / P-010 | Mastery approaches 100% | Progress slows; reaching 100% is not guaranteed. |
+| A54 / P-009 | Exhausted A-class; then an authorized amplifier | Output drops, then temporarily changes; natural class stays. |
+| A55 / P-009 | Extraordinary healer with no combat use | Can be S-class. |
+| A56 / P-007 | New AI-generated ability is later reinterpreted | Persistent validated profile; limits change only by authorized update. |
+| A57 / SIM-002 | Routine supported action | Engine validates it without the Overseer. |
+| A58 / SIM-003 | Novel interaction reviewed by the Overseer | Engine still rejects any forbidden state change. |
+| A59 / SIM-003, G-006 | Overseer recommends waiving restoration limits | Rejected; capacity and recovery stand. |
+| A60 / SIM-004 | Successful and invalid test outcomes are stored | Only validated knowledge informs later use; regression checks apply. |
+| A61 / N-006 | External AI learns something new | No NPC knowledge or mastery changes. |
+| A62 / SIM-002 | Origin or a Singularity tries to perceive or influence the Overseer | Impossible. |
+| A63 / SIM-002, SIM-003 | World is heading for a bad but valid outcome | Neither agent rescues it. |
+| A64 / SIM-005 | NPC eats, commutes or picks a hobby | Handled by local rules or personality algorithms, with no AI call required. |
+| A65 / SIM-005 | Newly awakened NPC meets workplace discrimination | The routine context can escalate to the Simulation Agent. |
+| A66 / SIM-005 | E-class NPC faces a life-changing decision | Receives deeper reasoning regardless of class. |
  
 When the owner confirms exact numerical mechanics, add boundary-value and property tests, seeded sampling and statistical sanity checks, save/reload idempotence, and relationship/slot consistency checks. Never treat illustrative outcomes as scripted requirements.

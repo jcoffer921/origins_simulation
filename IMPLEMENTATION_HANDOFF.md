@@ -21,6 +21,8 @@ Founding goals: Black-centered restorative empowerment as the opening narrative,
 
 ## High-priority non-negotiable rules (confirmed)
 
+> Superseded in part by v0.2 and v0.3: see G-006 to G-008, P-002 and P-008 to P-010. Current domain docs win over this list.
+
 - G-001: one player-controlled Guardian; NPCs act independently, with meaningful relationships and autonomous government and social decisions.
 - G-003 / P-005: Origin has effectively unlimited normal energy, with finite reserves during costly administration and unusually large alterations; others have finite energy unless a temporary Singularity state is achieved.
 - G-002: no direct resurrection of ordinary dead people; localized time reversal at most 24 hours may prevent the death. Special Guardian crisis recall is distinct.

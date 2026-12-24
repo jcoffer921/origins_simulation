@@ -1,11 +1,19 @@
 {
-  "documentVersion": "0.1",
+  "documentVersion": "0.3",
   "status": "DESIGN_ONLY_NO_RUNTIME_AUTHORIZATION",
   "confirmed": {
     "startYear": 2026,
     "endYear": 3026,
     "maxNonOriginAbilities": 5,
     "maxTimeReversalHours": 24,
+    "masteryPercentRange": [0, 100],
+    "masteryTrackedPerAbility": true,
+    "trainingCanRaiseNaturalClass": false,
+    "originMaxDeathRestorations": 100,
+    "originGeneralRecoveryDaysAfterMaxUse": 25,
+    "originDeathRestorationRecoveryDaysAfterMaxUse": 100,
+    "sacrificeDeathReversalWindowDays": 7,
+    "npcTemporalMaxMinutes": { "B": 15, "A": 30, "S": 60 },
     "tier2AppealIntervalDays": 30,
     "maxLivingPerSingularityArchetype": 1,
     "maxLivingSingularities": 8,
@@ -18,6 +26,9 @@
   },
   "proposedTunables": {
     "guardianApproxRecoveryHours": 24,
+    "npcTemporalMaxMinutes": { "E": 1, "D": 3, "C": 5 },
+    "npcDeathReversalMaxTargetsPerIntervention": 1,
+    "originRebirthAnnualProbabilityByYearsSinceSacrifice": { "1-10": 0, "11-25": 0.005, "26-50": 0.01, "51-100": 0.02, "101-250": 0.03, "251+": 0.05 },
     "abilityClassLabels": ["E", "D", "C", "B", "A", "S", "Origin"],
     "singularityAnnualProbabilityPerVacantSlot": {
       "innovator": 0.0100,
@@ -61,6 +72,15 @@
     "NPC decision rules, geography, representation scale, tech stack",
     "phase transition criteria and exact power rollout",
     "spatial, cloning, energy and reality alteration costs",
-    "post-Origin player mode and persistence"
+    "post-Origin player mode and persistence",
+    "Origin recovery after partial death-restoration use",
+    "NPC death reversal causes, costs, targets and anti-stacking",
+    "Origin sacrifice prerequisites and success rules",
+    "new Origin qualification and selection",
+    "mastery curves, initial mastery and transfer",
+    "class awakening and evolution mechanism",
+    "effective output modifiers and stacking",
+    "NPC escalation thresholds, simulation frequencies and AI budgets",
+    "review routing and storage schemas"
   ]
 }

@@ -1,6 +1,6 @@
 # Origin design index — v0.1 (2026-12-24)
 
-This is a living design baseline. Read [the handoff](../IMPLEMENTATION_HANDOFF.md) first. Confirmed rules outrank proposed defaults; open issues must not be silently resolved. When the owner changes a decision, update the canonical file and any affected QA cases/config.
+Updated to v0.3 (adds temporal powers, sacrifice, ability scaling, mastery and the two AI agents). This is a living design baseline. Read [the handoff](../IMPLEMENTATION_HANDOFF.md) first. Confirmed rules outrank proposed defaults; open issues must not be silently resolved. When the owner changes a decision, update the canonical file and any affected QA cases/config.
 
 ## Documents
 

@@ -16,3 +16,8 @@ NPCs are born, grow, age, may pursue relationships and careers, migrate, practic
  
 ## N-005 — Generational architecture (PROPOSED)
 Model the masses with realistic simulated cohorts and allocate detailed individual state to the Guardian, Singularities, relationships, leaders, and selected citizens (exact scale OPEN). Promote emergent notable actors to detailed simulation without rewriting their history; persist genealogy for relevant families. Births, migration, aging, deaths, skill accumulation and significant decisions should update world state. AI may propose character stories and dialogue constrained by actual recorded state; not direct outcome control. Economy, policing, health system and NPC decision model details are OPEN.
+
+## N-006 — Skill and knowledge (CONFIRMED)
+NPCs hold separate mastery for each ability (powers.md, P-010) and act only on knowledge they have in-world. What the external AI learns never changes an NPC's knowledge or mastery (simulation.md, SIM-004).
+
+How NPC decisions are made and when detail increases: simulation.md, SIM-005.
