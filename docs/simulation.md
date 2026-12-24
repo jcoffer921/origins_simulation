@@ -81,3 +81,6 @@ Significance depends on context. Going to work is routine, but an NPC who recent
 Detail rises with involvement in significant events, influence over people or institutions, relationships and ongoing conflicts, closeness to active events, and unusual circumstances. Any NPC, including an E-class one, gets deeper reasoning for a life-changing decision.
 
 OPEN, for technical design: escalation thresholds, simulation frequencies and AI budgets.
+
+## Mimicry and extraction state
+The engine validates slots, class ceilings, source condition and death, recovery expiry, device charges, ownership, immunity and progression (powers.md, P-011 to P-016). Neither agent may alter these to rescue an NPC or guarantee an outcome.

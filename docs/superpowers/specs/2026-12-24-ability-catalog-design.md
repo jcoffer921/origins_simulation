@@ -54,7 +54,7 @@ No resurrection and no reversal of aging at any class.
 | Cosmic | Tolerates thin air (self) | Resists radiation (self) | Survives vacuum briefly (self) | Shields a crew (a ship) | Moves small asteroids (near orbit) | Influences moon-sized bodies (a planetary system) |
 | Defensive | Toughened skin (self) | Small barrier (one person) | Shields a group (a room) | Shields a building (a building) | Shields against disasters (a district) | Holds a city-wide barrier (a city) |
 | Technological | Senses faults (one device) | Repairs by touch (one device) | Commands machines (a room) | Designs advanced devices (a workshop) | Runs complex networks (a district) | Invents era-changing technology (a city) |
-| Mimicry | Copies voices (self) | Copies appearance (self) | Copies a learned skill (self) | Copies an E or D ability briefly (self) | Copies up to B briefly (self) | Copies up to A briefly (self) |
+| Mimicry | Copies up to E | Copies up to D | Copies up to C | Copies up to B | Copies up to A | Copies up to S |
 | Spiritual | Senses sincerity (one person) | Calms grief (one person) | Senses strong intent (a room) | Glimpses a willing person's memories (one person) | Wards against mental harm (a building) | Restores a fractured sense of self with consent (one person) |
 | Reality | Nudges a tiny property (hand) | Changes one object briefly (arm's reach) | Changes objects lastingly (a room) | Bends one physical rule (a building) | Bends several rules (a block) | Reshapes local physics (a district) |
 
@@ -65,6 +65,8 @@ Temporal durations come from [P-008](../../powers.md): B, A and S are confirmed,
 - Anything done to another person's mind or memories needs consent.
 - Higher class does not mean more energy. Reserves stay finite.
 - Singularities can exceed these ladders under their own rules.
+
+Mimicry follows [P-011 to P-016](../../powers.md). Whether copying voices or appearance is a separate ability is open.
 
 ## Higher-risk domains
 Psychic, spiritual, temporal, mimicry, sensory and reality abilities can invade privacy or override choice. Proposal: Tier 3 NPCs are assessed case by case before receiving them.

@@ -1,11 +1,27 @@
 {
-  "documentVersion": "0.3",
+  "documentVersion": "0.4",
   "status": "DESIGN_ONLY_NO_RUNTIME_AUTHORIZATION",
   "confirmed": {
     "startYear": 2026,
     "endYear": 3026,
     "maxNonOriginAbilities": 5,
     "maxTimeReversalHours": 24,
+    "sealedAbilitiesExtractable": false,
+    "originAndSingularityDirectTechSuppressionImmunity": true,
+    "toolClassLabels": ["E", "D", "C", "B", "A", "S"],
+    "tier1ExistingAbilitiesPermanentlySealed": true,
+    "tier2ExistingAbilitiesTemporarilySealed": true,
+    "recoveredAbilityUsesSoulCapacity": false,
+    "mimicMaxAcquiredAbilities": 4,
+    "mimicActiveAcquiredAbilities": 1,
+    "counterfeitRangedToolTierPenalty": 1,
+    "deceasedMimicRecoveryMaxMinutes": 10,
+    "extractionToolIntroductionPhase": 3,
+    "extractionToolInitialCount": 5,
+    "extractionToolAdditionIntervalYears": [50, 100],
+    "extractionToolMaxCharges": 4,
+    "extractionToolDaysPerCharge": 30,
+    "extractedAbilityProgressionRateMultiplier": 0.5,
     "masteryPercentRange": [0, 100],
     "masteryTrackedPerAbility": true,
     "trainingCanRaiseNaturalClass": false,
@@ -81,6 +97,13 @@
     "class awakening and evolution mechanism",
     "effective output modifiers and stacking",
     "NPC escalation thresholds, simulation frequencies and AI budgets",
-    "review routing and storage schemas"
+    "review routing and storage schemas",
+    "mimic control, familiarity and switching curves",
+    "counterfeit E-class floor and ranged tool details",
+    "source link after extraction or restoration",
+    "extraction tool consent, storage, loss and ownership",
+    "slot use by sealed abilities",
+    "tool energy, cost, proficiency, durability and counterfeit detection",
+    "underlying ownership of recovered extracted abilities"
   ]
 }

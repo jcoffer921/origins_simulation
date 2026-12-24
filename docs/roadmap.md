@@ -40,6 +40,9 @@ This is a design planning order, not authorization to write the game. Complete e
 - v0.2: the 24-hour limit has one exception, the seven-day window of Origin's Sacrifice.
 - v0.2: succession does not apply after a sacrifice; a new Origin reemerges naturally.
 - v0.3: training raises mastery, not class; surpassing a class needs awakening or evolution (changes P-002).
+- v0.4: an S mimic copies S abilities at S; ordinary copies last while the source lives.
+- v0.4: extracted abilities are the one case where training can raise class (P-016).
+- v0.4 supplements: Tier 1 and 2 cannot gain or use soul-bound abilities, but may use external equipment; eligibility is never inherited; existing abilities are sealed on reclassification.
 
 ## Suggested next phase after owner approval
 Build small reproducible subsets first (core time/state, autonomous sample NPCs, power eligibility and training, then emergence and succession), with explicit tests for each invariant; then add dashboards and more systems. This is a recommendation, not active work. No web app/site was built as part of the documentation freeze.

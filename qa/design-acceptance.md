@@ -70,5 +70,40 @@ These tests describe intended rules, not source code. They are a future QA basel
 | A64 / SIM-005 | NPC eats, commutes or picks a hobby | Handled by local rules or personality algorithms, with no AI call required. |
 | A65 / SIM-005 | Newly awakened NPC meets workplace discrimination | The routine context can escalate to the Simulation Agent. |
 | A66 / SIM-005 | E-class NPC faces a life-changing decision | Receives deeper reasoning regardless of class. |
+| A67 / P-011 | S and A mimics copy an S source | S copy and A copy. |
+| A68 / P-011 | S mimic copies a B ability | Copy is B. |
+| A69 / P-011 | Novice A mimic with an A copy; mastered C mimic with a C copy | Source mastery does not transfer; the C mimic controls their copy well. |
+| A70 / P-012 | Touch versus a successful ranged activation | Both copy; touch costs less energy. |
+| A71 / P-012 | S mimic, S source; C mimic, A source | Genuine tool gives S; counterfeit gives A. C mimic with counterfeit gets D. |
+| A72 / P-012 | Non-mimic uses a ranged copy tool | No copy. |
+| A73 / P-013 | Source is injured, recovers, then dies | Copy weakens, returns, then disappears. No fixed timer while the source lives. |
+| A74 / P-013 | Mimic with four abilities adds a fifth | A slot must be freed first. |
+| A75 / P-013 | Switching in routine use and in battle | Low or no recovery, then moderate to high; one acquired ability active. |
+| A76 / P-011 | Target is Origin, a Singularity or a mimic | Ordinary copying fails with any tool. |
+| A77 / P-014 | Ability recovered from a dead mimic | Uses a slot and ends within 10 minutes. |
+| A78 / P-015 | Phase 3 begins and later years pass | Five devices, then one more every 50 to 100 years. |
+| A79 / P-015 | Device is emptied, or changes owner | One charge per 30 days up to four; ownership does not refill it. |
+| A80 / P-015 | Non-mimic operates the extraction tool | Works at higher energy cost; they cannot wield the ability. |
+| A81 / P-015 | Ability is extracted, stored and transferred | Source loses it; no duplicate exists. |
+| A82 / P-016 | S mimic acquires a C ability and trains it | Starts at C, can develop toward S at half the normal rate. |
+| A83 / P-016 | Former owner is injured or dies | Extracted ability is unaffected, uses a slot and never exceeds the recipient class. |
+| A84 / P-015 | Extraction attempted on Origin or a Singularity | Nothing is removed. |
+| A85 / P-013 | Mix of copied, extracted and recovered abilities | Never more than four; one active. |
+| A86 / E-009 | Tier 1 or 2 person with mimicry potential, or offered an extracted ability | Cannot activate, acquire or wield. |
+| A87 / E-010 | Two Tier 1 parents have a child; two Tier 4 parents have a child who later does serious harm | First child is not restricted by the parents; second is classified on their own conduct. |
+| A88 / P-017 | Capacity 1 and capacity 3 mimics with no other innate ability | Capacity 1: four copies, no extracted. Capacity 3: at most two extracted, four acquired in total. |
+| A89 / P-017 | Mimic also has another innate ability | It uses a soul slot, leaving one fewer for extracted abilities. |
+| A90 / E-011 | Wielder with developed mastery drops to Tier 2, then is successfully reevaluated | Abilities are sealed and mastery kept; access may return without relearning. |
+| A91 / E-011 | Wielder is reclassified to Tier 1 | Existing abilities are permanently sealed. |
+| A92 / T-001, T-006 | Tier 1 person operates an A-class tool | Tool works; no innate ability, soul capacity or eligibility is gained. |
+| A93 / T-006 | Tier 2 operator extracts and tries to give the ability to a Tier 1 person or themselves | Operation is allowed; neither can receive it. |
+| A94 / P-017 | Mimic recovers an ability from a dead mimic | Uses storage, not soul capacity; gone within 10 minutes even if it had been extracted. |
+| A95 / T-003 | NPC with high ability mastery uses an unfamiliar tool | Tool proficiency starts and grows separately. |
+| A96 / T-004 | Civilization mass-produces ordinary equipment | Exceptional artifacts are not duplicated; extractor limits stay. |
+| A97 / T-005 | Counterfeit non-mimicry tool | No automatic one-tier penalty. |
+| A98 / P-018 | Extraction attempted on a sealed ability, permanent or temporary | Nothing is removed. |
+| A99 / P-018 | Tier 3 wielder with one restricted, inaccessible ability and one accessible | Only the accessible one can be extracted. |
+| A100 / T-008 | Suppression devices, including several stacked, target Origin or a Singularity | Their abilities are not suppressed. |
+| A101 / T-008 | Origin or a Singularity meets an anchor or barrier | Resisted within the device capacity, overcome beyond it. |
  
 When the owner confirms exact numerical mechanics, add boundary-value and property tests, seeded sampling and statistical sanity checks, save/reload idempotence, and relationship/slot consistency checks. Never treat illustrative outcomes as scripted requirements.
