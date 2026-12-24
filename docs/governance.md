@@ -76,7 +76,7 @@ Selfishness, luxury, ordinary accumulation of wealth, favoritism, controversial 
 
 High-level, non-graphic hostage situations involving children can exist as narrative scenarios; hostage involvement is not permission for direct harm or prohibited sexual content. Deliberate coercion or psychological harm is serious misconduct and must be independently assessed under applicable rules. A hostage situation cannot be used as a workaround to authorize prohibited harm. The exact scope of an Origin's playable involvement in such situations remains a boundary-design detail; do not invent interactive mechanics for prohibited conduct.
 
-Origin cannot grant powers to a Tier 1 recipient whose classification results from protected hard-prohibited conduct, including rape and qualifying intentional abuse or severe harm to children (see BP-06).
+Origin cannot grant powers to a Tier 1 recipient whose classification includes a protected offense (binding-pact.md, BP-06).
 
 **Proposed safeguard:** Classify a deliberate, validly established attempt to violate a pact rule separately from a blocked hard-prohibited action. A blocked action must never be executed or simulated as successful. Do not generate warnings merely from inspecting a UI, considering a hypothetical, or asking about a rule.
 

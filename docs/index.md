@@ -1,6 +1,6 @@
 # Origin design index — v0.1 (2026-12-24)
 
-Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, the two AI agents, mimicry, extraction, tools, mental powers, rehabilitation, governance, pillars, the binding pact and legacy). Also includes the NPC and lineage specification v1.0 and its v1.1 addendum (lifespan, per-ability potential, inheritance, Singularity discovery). This is a living design baseline. Read [the handoff](../IMPLEMENTATION_HANDOFF.md) first. Confirmed rules outrank proposed defaults; open issues must not be silently resolved. When the owner changes a decision, update the canonical file and any affected QA cases/config.
+Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, the two AI agents, mimicry, extraction, tools, mental powers, rehabilitation, governance, pillars, the binding pact and legacy). Also includes the NPC and lineage specification v1.0 and its v1.1 addendum (lifespan, per-ability potential, inheritance, Singularity discovery), and addendum v1.2 (accountability, successor and grant gates, ability classification, population, time and first-playable scope). This is a living design baseline. Read [the handoff](../IMPLEMENTATION_HANDOFF.md) first. Confirmed rules outrank proposed defaults; open issues must not be silently resolved. When the owner changes a decision, update the canonical file and any affected QA cases/config.
 
 ## Documents
 
@@ -22,6 +22,7 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [Legacy](legacy.md) | consequences inherited across Guardians |
 | [Simulation](simulation.md) | engine boundaries, time, state, UI and persistence proposal |
 | [Roadmap](roadmap.md) | work sequencing, decisions still unresolved |
+| [First-playable proposal](superpowers/specs/2026-12-24-first-playable-technical-proposal.md) | draft technical plan, not approved |
 | [Draft settings](../config/design-defaults.json) | configurable numerical proposals only |
 | [Acceptance criteria](../qa/design-acceptance.md) | expected behavior and edge cases |
 

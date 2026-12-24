@@ -25,6 +25,28 @@ Singularity cooperation does not require opposition to Origin. Singularities ret
 
 This rule does not remove ordinary legal/accountability consequences, hard restrictions, or separate qualifying pact clauses. For example, deliberate complete community destruction is independently subject to BP-04.
 
+### Accountability and discovery (CONFIRMED)
+
+- Unjustified killing by the current Origin is a valid ground for council investigation and possible independent termination of tenure.
+- BP-01's natural Singularity escalation remains applicable to qualifying misconduct whether or not the act is publicly discovered. Existing uniqueness limits, autonomous personalities, and natural emergence rules remain binding.
+- Record an established unjustified killing as an actual violation internally, even when no in-world observer knows its true cause or perpetrator.
+- Do **not** issue an automatic formal pact warning merely because BP-01 misconduct occurred. An internal violation record, natural consequence, council knowledge, investigation, adjudication, and formal warning are separate states. Other independently applicable pact clauses retain their existing warning rules.
+- Council termination is separate from death at the third qualifying automatic/adjudicated warning. Apply the legitimate existing process; a discovered unjustified killing does not automatically terminate Origin.
+- Reasonable adjudication distinguishes justified conduct, mistaken allegations, actual culpability, intent, agency, applicable exceptional circumstances, and harm. Hard gameplay prohibitions are not relaxed by this section.
+
+Discovery is not guaranteed:
+
+Origin can engage in undisclosed misconduct, and may entirely avoid council proceedings if reliable information never connects Origin to the violation. The council is not omniscient. Institutions and witnesses can have incomplete or mistaken knowledge; deception, conflicting interpretations, and false explanations are possible outcomes. A suspected incident or a public account is not automatically true.
+
+- The engine preserves canonical events and causal attribution even if nobody in the world discovers them.
+- NPCs and institutions act using information actually available to them, including legitimately acquired evidence, witness observations and demonstrated supernatural capabilities.
+- Do not trigger an Origin-focused council proceeding from inaccessible engine-only facts. Institutions may investigate an event or cause without knowing Origin's involvement.
+- An investigation may succeed, fail, remain inconclusive, pursue the wrong explanation, or remain unresolved indefinitely. Do not guarantee exposure or invent evidence retroactively to punish the player.
+- A later, credible discovery can establish grounds to investigate historical misconduct. Preserve actual perpetrator identity, tenure, time, evidence history, and the distinction between current-holder removal and historical accountability.
+- Natural consequences apply independently of council knowledge. Concealment cannot cleanse the internal violation, suppress established BP-01 escalation, erase formal warnings already incurred elsewhere, or defeat the existing hard restrictions.
+
+**PROPOSED implementation:** distinguish authoritative event history, in-world reports/beliefs, evidence availability, institutional case state, adjudicated findings, warnings, and tenure termination. Review an alleged incident through the engine and legitimate council rules; do not expose engine-only facts to council agents, ordinary NPCs or the player via routine gameplay. A separate developer inspection interface may expose them for testing.
+
 **Open:** Exact classification of unjustified killing for escalation, accumulation formula, time window, birth probability curves, strength and mastery modifiers, how escalation decays or persists, and how cooperation opportunities and motives are affected. Existing proposed emergence rates must not be silently replaced by unapproved tuning values.
 
 ### BP-02 — Mental autonomy and consent
@@ -79,11 +101,40 @@ Origin's foundational role does not grant perpetual or absolute authority. Sever
 
 | Recipient | Origin's mechanical permission | Consequence |
 |---|---|---|
-| Tier 1 whose classification arises from rape or qualifying intentional abuse/severe harm to children | Grant is prohibited by a hard rule. | A deliberate attempt to grant generates an automatic pact warning; prohibited grant never succeeds. |
+| Tier 1 whose classification includes a protected offense (below) | Grant is prohibited by a hard rule. | A deliberate attempt to grant generates an automatic pact warning; prohibited grant never succeeds. |
 | Other Tier 1 individuals | An illegitimate Origin override may grant powers. | Automatic warning for a deliberate qualifying attempt; the individual remains Tier 1. |
 | Tier 2 | Player may elect to grant powers despite ordinary conditional denial. | Possible legal, social, political or supernatural consequences; no automatic BP-06 warning merely for tier. |
 | Tier 3 | Player may elect to grant powers, including discretion beyond ordinary restriction where the override is otherwise valid. | Possible consequences; no automatic BP-06 warning merely for tier. |
 | Tier 4 | Normal legitimate distribution subject to established constraints. | Normal consequences. |
+
+### Protected offenses (CONFIRMED)
+
+This list sets only the illicit-grant gate. It adds nothing to and removes nothing from the tier catalog (eligibility.md, E-002).
+
+| Category | Meaning for the grant gate |
+|---|---|
+| Rape or sexual assault | Absolute prohibition where the offense qualifies under established Tier 1 rules. |
+| Child sexual abuse or exploitation | Absolute prohibition where the established Tier 1 child-protection offense applies. |
+| Intentional severe abuse of children | Absolute prohibition; retain the existing qualifying intentional severe child-harm protection. |
+| Premeditated murder involving extreme cruelty | Absolute prohibition; distinguish from other intentional unjustified murder classifications. |
+
+All qualifying intentional unjustified murders and attempted murders still fall under ordinary E-002 permanent Tier 1 eligibility restrictions. The narrower protected-offense list changes the **illicit grant gate**, not the definition of murder or ordinary Tier 1 classification. No offense is added to or removed from the underlying tier catalog by inference.
+
+**PROPOSED:** judge established culpability, not rumors or keywords; one applicable protected offense is enough to block a grant. ### Mapping to E-002 (CONFIRMED)
+E-002 has no offense identifiers, so this maps to its wording.
+
+| Protected category | E-002 offenses included |
+|---|---|
+| Sexual violence | Rape, qualifying sexual assault, sexual coercion where it qualifies as Tier 1, and qualifying deliberate attempts. |
+| Child sexual exploitation | The child sexual abuse and exploitation entry: abuse, grooming, sexual trafficking, exploitation, knowing participation in child sexual abuse material offenses, soliciting, knowing facilitation, and attempts. Accidental exposure is excluded. |
+| Severe intentional harm to children | Deliberate torture of a child, extreme child abuse, child trafficking, child enslavement or forced labor, intentional unjustified murder or attempted murder of a child (cruelty not required), and deliberate attempts at qualifying severe harm. |
+| Extreme premeditated murder | Premeditated murder involving extreme cruelty, and qualifying attempts in the same circumstances. |
+
+- Enabling or concealing a protected offense is protected when done knowingly and voluntarily and it materially assists the offense or its concealment.
+- An attempt counts only when it is an established Tier 1 offense, never for contemplation alone.
+- Adult trafficking or torture, nonconsensual intimate imagery and reproductive coercion against adults keep their existing tiers without the absolute grant ban, unless the conduct also meets a protected category.
+
+Flag any unlisted case rather than letting a protected offense through.
 
 These discretionary grants do not erase culpability or change the recipient's tier. Tier 1 remains permanently ineligible for legitimate restoration or rehabilitation-based eligibility. A Tier 1 individual who receives an illicit grant remains Tier 1.
 
@@ -164,7 +215,7 @@ BP-08 is clause-dependent; do not create a second warning for the same incident 
 
 **Confirmed:** The council can independently terminate the tenure of an Origin even if the current holder has fewer than three formal pact warnings, when the applicable grounds and legitimate institutional process are satisfied.
 
-Potential grounds include established deliberate abandonment under BP-03, severe institutional domination under BP-05, qualifying discovered manipulation under BP-07, and other separately confirmed grounds within the pact and governance framework.
+Potential grounds include established deliberate abandonment under BP-03, severe institutional domination under BP-05, qualifying discovered manipulation under BP-07, established unjustified killing under BP-01, and other separately confirmed grounds within the pact and governance framework.
 
 - Council intervention and accountability accumulate independently of the three-warning count.
 - A council investigation is not automatically a valid warning or termination finding.

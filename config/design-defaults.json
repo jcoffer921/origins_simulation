@@ -4,6 +4,10 @@
   "confirmed": {
     "definingTraitsPerNpc": 3,
     "immortalityPossible": false,
+    "oneNpcIsOneLivingPerson": true,
+    "fixedLivingPopulationCap": true,
+    "deceasedSlotsReservedDuringRestorationWindow": true,
+    "originTemporaryClonesCountTowardCap": false,
     "maxVoluntaryLifeExtensionsPerIndividual": 1,
     "voluntaryLifeExtensionYearsRange": [25, 50],
     "potentialClassTrackedPerAbility": true,
@@ -131,6 +135,10 @@
     "later sealing of illicit grants",
     "trait weights, inheritance coefficients and replacement thresholds",
     "potential growth, advancement criteria and inherited dominance weights",
-    "lineage state windows"
+    "lineage state windows",
+    "starting population, living cap value and near-cap regulation",
+    "multiple-birth margin size (set before initialization), deferred emergence accumulation, pending clones on Origin death and other worlds",
+    "ability category rubrics, rating units and synergy mastery scale",
+    "time-skip ticks, interruptions and control transfer"
   ]
 }

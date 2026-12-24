@@ -9,9 +9,9 @@ The player controls only the current holder of Origin Class; NPCs remain indepen
 |---|---|
 | Physical | Superman-scale strength, speed, durability, flight and enhanced senses. Exact sub-abilities and numerical strengths OPEN. |
 | Mind | Genius-level intelligence, extraordinary reasoning and scientific problem solving. |
-| Soul perception | Directly perceive individual history, actions, intentions, character, genuine remorse and circumstances. Not general omniscience or guaranteed awareness of all events. Scope/privacy rules require agreement. |
+| Soul perception | Directly perceive individual history, actions, intentions, character, genuine remorse and circumstances. Not general omniscience or guaranteed awareness of all events. Limits on what it shows about powers: G-012. Scope/privacy rules require agreement. |
 | Collective communication | Communicate with designated populations simultaneously; originally the global Black diaspora. |
-| Power creation | Create many kinds of supernatural abilities, grant them subject to eligibility and capacity, and administer remotely. | Departures from eligibility: binding-pact.md, BP-06.
+| Power creation | Create many kinds of supernatural abilities, grant them subject to eligibility and capacity, and administer remotely. Departures from eligibility: binding-pact.md, BP-06. |
 | Power administration | Strengthen, weaken, suppress, revoke abilities created/granted by Origin; prefer non-use unless necessary. Intrinsic natural Singularity powers are not confirmed to be administrable; see singularities. |
 | Life | Heal living injured individuals, restore damaged organs, cure any known disease; research unknown diseases first. No direct ordinary resurrection, reversal of natural aging or blanket immortality. |
 | Time | Ordinary use reverses at most 24 hours (see G-006; sole exception: G-007), can isolate a person or a location. Can prevent a death by reversing events before it, not resurrect someone directly; cannot save everyone. |
@@ -21,7 +21,7 @@ The player controls only the current holder of Origin Class; NPCs remain indepen
 | Causality | When present, change consequences of events, within limits; cannot directly restore someone already dead. Probability control beyond correctly interpreting visions and acting on known information was NOT established. |
 | Pocket dimensions | Permanent gateway-based dimensions for storage, research, medical/chemical containment and advancement; potential humane custodial use only subject to later review. |
 | Cosmic | Celestial and planet-related manipulation, space travel and exploration; no colonizing inhabited worlds. |
-| Mental & emotional | Consensual manipulation of memories, emotions, consciousness; no court order overrides consent; the only exception is G-009. Preserve emotional experience and autonomy. | NPC mental powers and consent: see mental-powers.md.
+| Mental & emotional | Consensual manipulation of memories, emotions, consciousness; no court order overrides consent; the only exception is G-009. Preserve emotional experience and autonomy. NPC mental powers and consent: see mental-powers.md. |
 | Precognition | Random visions, may concern anything; unpredictable frequency, months without a vision, no reliable threat detection. Correct interpretation and arrival can change circumstances; not omniscience. |
 | Cloning | Situational clones are extensions of Origin's consciousness but do not have full power. Limits/counts/duration OPEN. |
 | Binding pacts | Create enforceable conditions on self and granted supernatural abilities; precise clauses and per-tier limitations OPEN. |
@@ -118,3 +118,34 @@ It gives no permanent control or unrestricted access, and Origin is accountable 
 
 ## G-010 — Sacrifice is never owed (CONFIRMED)
 Origin has a duty to protect civilization, not an obligation to die for it. Sacrifice (G-007) is always a conscious, voluntary decision, and declining it never breaches the binding pact, even if it is the only remaining way to prevent an existential catastrophe. Origin must still make reasonable efforts with other capabilities where viable; deliberately refusing reasonable non-sacrificial intervention may still breach the duty (governance.md, GOV-009). No government, pact participant, supernatural entity or psychic manipulation can compel a valid sacrifice. Refusing may still bring criticism, damaged relationships, political consequences or catastrophe.
+
+## G-011 — Successor eligibility (CONFIRMED)
+**CONFIRMED:** The successor eligibility gate applies to all means of becoming Origin, including legitimate succession/transfer, natural emergence and rebirth.
+
+| Conduct eligibility | Successor qualification |
+|---|---|
+| Tier 1 | Completely and permanently ineligible. |
+| Tier 2, rehabilitation not completed | Ineligible. |
+| Former/rehabilitated Tier 2 | Eligible for consideration only after successful completion and validated reevaluation under existing rehabilitation mechanics. |
+| Tier 3 | Not excluded merely by tier; eligible for consideration subject to all applicable restrictions. |
+| Tier 4 | Not excluded merely by tier; eligible for consideration subject to all applicable restrictions. |
+
+The gate concerns **qualification**, not guaranteed selection or guaranteed timing. Evaluate qualification when succession occurs; an eligible candidate does not automatically become Origin. No abundance of abilities, S-class potential, soul capacity, illicit grant, family relationship, political pressure, or exceptional mastery may override a Tier 1 exclusion or incomplete Tier 2 rehabilitation.
+
+Preserve Tier 1 permanent supernatural ineligibility even if genuine remorse or personal growth occurs. Children of Tier 1/2 individuals remain innocent, and their parentage is not a disqualification. The current Origin can become corrupt after legitimate succession: apply the established Origin-specific pact, council and legacy framework, not an unapproved automatic removal based solely on a retrospective classification. Do not permit an ineligible former holder to bypass the gate by transfer, rebirth or other succession mechanics.
+
+**PROPOSED implementation:** use a shared engine-side eligibility predicate called by every successor activation path, with explicit reasons for rejection. Keep eligibility separate from candidate ranking, selection and hidden potential.
+
+**OPEN:** candidate-selection mechanics, remaining non-tier qualifications, the form/timing of rebirth, and successor activation procedures. Do not silently alter the v0.2 Originless Era or the permanent death restriction after a third warning.
+
+## G-012 — Soul examination is not a power scan (CONFIRMED)
+**CONFIRMED:** Soul examination primarily concerns an individual's inner nature, intentions, desires, motivations and relevant eligibility information. It is not an exhaustive supernatural capability scanner. Origin can acquire a general impression of an NPC's or Singularity's power through examination, but not automatically their exact attributes, class, mastery, applications, synergies, peak or potential.
+
+- Origin must investigate through valid observation, testing, research, interaction and actually available information to gain greater understanding.
+- Even substantial investigation can remain inconclusive. Origin is powerful but not omniscient; hidden capabilities can genuinely surprise them.
+- Preserve v1.1's hidden individualized awakening/evolution criteria and hidden potential.
+- NPCs and institutions maintain their own estimated, possibly mistaken or outdated classifications. Official registration is not authoritative natural class.
+- A Singularity's identity, lineage and full capabilities do not become automatically available through soul examination, a roster, a death notification or an archived profile. Preserve the previously confirmed discovery-dependent investigation rules.
+- No council, Origin, ordinary NPC, player-facing API, sort order, alert, tooltip, lineage statistic or profile should leak engine-only class or evidence data. Legitimate evidence may justify changing what is known. Origin's supernatural access remains limited by established consent and examination rules.
+
+**PROPOSED:** separate canonical ability state from each observer's knowledge/assessment, with source, uncertainty, observation time, and permitted visibility. A developer inspection mode is external to the universe and must not feed its information to Origin or NPC decisions.

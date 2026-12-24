@@ -31,7 +31,7 @@ Thresholds depend on deliberate conduct, consequences, intent, context and mitig
 - Extreme reproductive coercion, forced marriage involving violence/enslavement/confinement, severe sexual exploitation/nonconsensual intimate imagery, extreme psychological abuse, severe financial abuse, malicious disclosure endangering life, grave retaliation or witness intimidation, knowingly endangering communities environmentally for profit.
  
 ### Killing and eligibility (CONFIRMED)
-Cruelty or severity may affect criminal sentencing, never whether a murderer is Tier 1.
+Cruelty or severity may affect criminal sentencing, never whether a murderer is Tier 1. Extreme cruelty with premeditation also matters to the illicit-grant gate (binding-pact.md, BP-06).
 
 | Circumstance | Eligibility outcome |
 |---|---|
@@ -186,7 +186,7 @@ Eligibility and possession are separate: a person can hold usable powers while r
 - The exception covers only Origin's deliberate illicit grants, not mimicry, extraction tools or other acquisition.
 - A grant never changes the recipient's classification, and regranting cannot unseal a sealed ability.
 - Class, mastery, energy and capacity limits still apply. The ability can later be sealed, suppressed or removed by an authorized action.
-- Granting to a Tier 1 person classified for rape or qualifying intentional harm to children stays prohibited.
+- Granting to a Tier 1 person with a protected offense stays prohibited (binding-pact.md, BP-06).
 - A successful illicit Tier 1 grant still produces a pact warning (binding-pact.md, BP-06).
 
 **Sealing applies to an ability instance, not a category.** Origin may illicitly grant a new ability of the same type as a sealed one. The sealed original keeps its class and mastery and cannot be reactivated through the new grant. The new ability is an independent instance: its class comes from the grant and its mastery starts at the normal initial level. Mastery does not transfer, though knowledge and experience may remain. It must fit soul capacity, each qualifying Tier 1 grant is subject to the pact, and the protected Tier 1 prohibition still applies.

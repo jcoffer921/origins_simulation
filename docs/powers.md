@@ -4,6 +4,7 @@
 Eligibility determines whether one can receive/use a power; ability class describes its potential scope; mastery measures actual proficiency; soul capacity determines number of abilities; compatibility measures fit. Up to five abilities per ordinary individual (Origin exempt); a soul may accommodate only one, two, three or four. A single highly mastered ability can exceed several weaker powers. Strength is not tied to the number of powers.
 
 ### Class taxonomy (PROPOSED labels)
+The scope descriptions are illustrations. Overall class is set by the ability's dimensions (P-023), never by scope or area alone.
 E personal enhancement, D local/street scale, C advanced/building scale, B large/city scale, A regional, S planetary/cosmic, Origin exceptional administrative class. Scope refers to the maximum capability including utility, not destructive output. A great healer can outclass a combat ability without combat applications. Singularity is a rare individual classification, not a standard ability class.
 
 ### Ability domains (PROPOSED taxonomy; owner agreed to define types before numerical enhancements)
@@ -26,7 +27,7 @@ Soul determines maximum individual potential and ability count. Character improv
 - No-power/no-power couples exist; carriers of a supernatural gene may have no expressed ability. Carrier combinations may produce a power or more carriers.
 - Spontaneous new abilities and mutations can emerge. Exact probabilities are OPEN, apart from the stated certainty for two powered parents.
 - Occupation-specific grants possible even without inherited powers; anyone may be content without powers. All people have the choice to decline grants/participation. Ordinary access to careers and dignity should remain available; clearly distinguish genuinely ability-dependent specialized tasks from general employment.
-- Awakening age, whether powers are expressed from birth or mature later, consent for children, handling of heredity and tier restrictions, and relinquishing naturally inherited powers are OPEN. Record inherited potential separately from expressed active abilities (PROPOSED data treatment).
+- Awakening age, whether powers are expressed from birth or mature later, consent for children, and relinquishing naturally inherited powers are OPEN. Tier restrictions on inherited abilities are settled (eligibility.md, E-009 to E-011). Record inherited potential separately from expressed active abilities (PROPOSED data treatment).
 
 ## P-005 — Finite energy (CONFIRMED)
 Only Origin has naturally unlimited normal energy (with previously stated costly-operation depletion). Others have finite reserves. Individual capacity, regeneration/recovery rate, efficiency, maximum output, endurance and training improve performance (PROPOSED tracked attributes). Unlimited reserves would not imply unlimited output. Singularities may achieve temporary unlimited energy or create enhancements; see singularities. Passive, active, rest and recovery formulas OPEN; no ordinary NPC attains indefinite unbounded energy via training.
@@ -282,3 +283,122 @@ A child's eventual potential is not permanently capped at the relevant parent's 
 Combined applications and genuine hybrid evolution are distinct possibilities: an NPC may creatively use compatible existing abilities together without automatically gaining a new ability. If a combination constitutes a new/evolved ability, validate it using existing ability, compatibility, evolution, capacity and slot rules. This addendum does not define whether a given fusion combines, consumes, replaces or occupies slots or permits incompatible abilities; flag a previously undefined case for canon review rather than granting extra capacity or bypassing restrictions.
 
 **PROPOSED implementation:** derive a configurable development predisposition from the inherited ability and the relevant parent's manifested class, together with genetics, distinct soul/ability characteristics, and individual variation. Store the tendency per inherited ability and allow actual history to produce different development. Do not set a deterministic ceiling equal to parental class, copy parental mastery, or choose the dominant ability once as an irreversible future trajectory. Keep dominance weights, distributions and edge-case handling configurable pending testing; use no fixed percentages in this version.
+
+## P-023 — Multidimensional classification (CONFIRMED)
+### Framework
+
+Retain E, D, C, B, A and S overall ordinary ability classes. Class is a meaningful measure of inherent capability, not a measure of ethics, social value, mastery, political status or guaranteed combat outcome.
+
+Every ability has its own profile across distinct dimensions:
+
+| Attribute | Purpose |
+|---|---|
+| Depth | Complexity and kinds of effects the ability can accomplish. |
+| Intensity | Magnitude or strength of its effects. |
+| Range | Distance from the user or relevant point within which the ability can operate. |
+| Coverage | Area, volume or number of targets affected concurrently. |
+| Endurance | Sustainable duration and capacity before exhaustion under defined conditions. |
+| Versatility | Breadth of valid applications supported by the ability. |
+
+The dimensions can receive independent E–S ratings as part of their ability-specific profiles. A rating alone is not permission to exceed the underlying dimensional limits or any specialized rule. Use physically or mechanically meaningful units where appropriate.
+
+- Each ability category identifies its defining/primary attributes. These determine a maximum permissible overall class (classification ceiling).
+- Other/supporting attributes influence where within that ceiling the ability qualifies. An extraordinary secondary attribute cannot automatically bypass its ceiling.
+- Requirements differ across categories; an inherently narrow ability may need a different rubric from a complex one. No universal requirement for a fixed number of S-rated attributes.
+- Do not use a single maximum of depth and area/range, a flat arithmetic average, a count of high ratings, or a generic combat damage score as the universal classifier.
+- One exceptionally high attribute does not automatically establish overall S-class. Multiple profiles can validly qualify at the same overall class through different supported combinations.
+- Preserve independence of natural class, per-ability potential, mastery, temporary conditions, and effective output.
+
+**Superseded:** any draft catalog rule that automatically assigns overall class from the higher of depth or area/coverage, or otherwise ignores the defining-attribute ceiling.
+
+### Calibration examples
+
+These creator-approved qualitative anchors are not exhaustive quantitative thresholds:
+
+| Ability | Qualitative class anchor / expected reasoning |
+|---|---|
+| Healing minor cuts on one person | Low-class ordinary healing (E is illustrative). |
+| Healing only minor cuts but with citywide coverage | C–B overall, not S merely due to reach; exceptional coverage is still recorded. |
+| Regenerating organs on one nearby patient at a time | A-class regenerative specialist, not automatic S. |
+| Exceptional regeneration with extraordinary simultaneous treatment capacity/reach | S-class candidate only if category qualification and canonical limits are satisfied. |
+| Wind affecting a city but only with harmless breeze effects | Vast coverage alone must not establish S-class. |
+
+A narrow specialist may still be exceptionally valuable and outperform a higher overall-class individual at a specific task given mastery, context or specialty. The citywide and regeneration cases are conceptual comparison anchors, not changes to confirmed class-specific healer area, energy or temporal limits. Existing time-reversal windows and constraints must still be enforced.
+
+**Proposed category rubric examples:** healing emphasizes depth/intensity; elemental manipulation emphasizes intensity and coverage; teleportation emphasizes range and supported transfers; mind abilities emphasize type/depth and relevant reach; super strength emphasizes intensity and endurance. Determine the actual rubric with tests and creator review. Do not establish arbitrary numerical cutoffs or rewrite the catalog automatically.
+
+### Progression compatibility
+
+Preserve P-010 and v1.1's distinction between ability-specific current class, hidden potential, mastery, and individualized awakening/evolution.
+
+- Ordinary training improves mastery and practical application **within** an ability's natural attribute ceilings. It does not directly increase natural class or silently upgrade inherent attribute ratings.
+- Independent attributes and actual proficiency can develop differently over a lifetime. An increase in inherent class/ceiling must be a validated awakening/evolution or other expressly authorized progression mechanism; preserve the specifically approved extracted-ability exception without generalizing it.
+- An individual can improve endurance efficiency, precision, effective reach, or new applications without a natural class increase.
+- An attribute, overall class or potential cannot increase merely because the AI narrates a dramatic event. Hidden criteria and valid state changes govern advancement.
+- Ability-specific potentials remain independent even within one NPC. Inherited dominance remains probabilistic. No class or mastery inheritance guarantees, no new free ability slots, no guaranteed attainment.
+- Existing Origin and Singularity exceptional ceilings, uniqueness, power restrictions, copying/extraction rules and energy/cooldowns remain separate. Ordinary E–S scoring cannot erase them.
+
+**OPEN:** rating-to-unit mappings, category rubrics, bounds and weights, advancement curves, and handling mastery upon evolution. The ability catalog is **not approved** as a whole; revise it, validate it, and return for creator review.
+
+### Healing coverage (CONFIRMED)
+Largest coverage shrinks as the healing gets more complex. No single area limit applies to all healing; 1,000 sq ft is a calibration point for advanced healing.
+
+| Healing application | Coverage potential |
+|---|---|
+| Minor cuts and superficial injuries | Potentially citywide |
+| Moderate injuries | More restricted |
+| Severe trauma | Substantially restricted |
+| Organ regeneration (A-class anchor) | Highly localized |
+| Temporal death reversal | Existing temporal limits (P-008) |
+
+An S-class healer needs exceptional capability beyond localized organ regeneration.
+
+## P-024 — Synergy and combined mastery (CONFIRMED)
+**CONFIRMED:** An NPC's combined capability depends on what their abilities can actually do together, not how many they possess.
+
+| Interaction type | Example interpretation (not a universal lookup table) |
+|---|---|
+| Amplifying | One ability strengthens or supports another within valid limits. |
+| Complementary | Abilities compensate for each other's weaknesses, enabling a meaningful joint application. |
+| Neutral | Abilities operate separately and do not provide significant combined capability in context. |
+| Conflicting | Concurrent use interferes, competes for resources or reduces effective performance in context. |
+
+Compatibility is contextual. The same pair can be beneficial in one application and interfering in another. Multiple B-class abilities may produce an A-class **individual** through extraordinary, validated synergy, even while each natural ability remains B-class. Multiple individually useful but mutually incompatible powers do not automatically elevate overall individual class.
+
+Track combined/synergy mastery separately from per-ability mastery:
+
+- Mastering two abilities independently does not grant proficiency in their joint use.
+- NPCs may discover, practice, refine or fail to use combinations through experimentation, education, mentorship, environmental challenges and experience. NPCs do not receive an exhaustive recipe book by default.
+- Record transferable lessons only where actual observed experience supports them; not every combination needs a permanent synthetic new ability.
+- A legal combined application can have greater *joint* effect than its component outputs considered separately; it cannot independently exceed each component's applicable limits, bypass soul capacity, cooldowns, copying restrictions, hard rules, eligibility or other established supernatural laws.
+- Distinguish combined application from actual hybrid evolution/new ability creation; apply existing rules if an evolution is proposed.
+- Account for separate energy costs, duration, synchronization, condition and conflicting effects. No effortless infinite amplification, circular resource gain, or automatic permanent promotion.
+
+**PROPOSED implementation:** store sparse discovered combination records linked to participant ability instances, application context, independently tracked proficiency, validated effect envelope, discovery/progression evidence and resource interactions. Avoid precomputing every possible combination for every NPC. Simulation Agent proposes effects; engine checks profiles, limits, conditions and progression; Overseer reviews complex edge cases and exploits. An individual-level classification can be re-evaluated after sustained, demonstrated combined capability without promoting any natural ability class.
+
+**OPEN:** synergy mastery numerical scale, thresholds, forgetting/transfer, simultaneous-use limits, classification criteria for combined applications and balancing of shared resources. No fixed coefficients or additive class arithmetic are approved.
+
+## P-025 — Individual base, peak and potential class (CONFIRMED)
+These describe the person. P-020 potential describes one ability.
+
+**CONFIRMED:** Distinguish ability-specific natural class and capability from the overall individual's three class measurements.
+
+| Individual measurement | Meaning |
+|---|---|
+| Base class | Reliable, sustainable overall capability under normal conditions, including actually established sustainable synergy. |
+| Peak class | Maximum currently achievable overall capability under exceptional but mechanically valid conditions; may be temporary. |
+| Potential class | Future attainable overall capability, subject to development and limits; dynamic and not guaranteed. |
+
+Illustration: an NPC may be B base, A peak and S potential. Another may have several B-class abilities and achieve sustainable A base through exceptional synergy. One momentary, exhausting S-class combined effect does not promote underlying B-class abilities or automatically establish S base.
+
+Do not confuse:
+
+- Individual base/peak/potential with each ability's current natural class and hidden potential.
+- Current available output after exhaustion or injury with permanent loss of class.
+- Temporarily supported output with mastery or permanent evolution.
+- Classification estimates with authoritative classifications.
+- Potential with certainty of attainment.
+
+An accessible temporary peak is not an entitlement to every effect normally available to a higher-class ability; check the particular action's scope and constraints. Origin legacy restrictions and Singularity exceptions remain governed by their own rules.
+
+**PROPOSED implementation:** use distinct fields for individual-level classification and ability-instance profile; keep derived assessment provenance and timestamps. Reassess when relevant validated state changes occur rather than every tick. Maintain auditability of why a synergistic base/peak assessment changed.

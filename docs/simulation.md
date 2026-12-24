@@ -189,3 +189,22 @@ A possible model:
 The Simulation Agent can propose NPC actions, investigations, testimony, interpretations, concealment, research and other evidence-related developments. The Engine validates world events, maintains evidence and truth, and evaluates verified discoveries. The Overseer may review consistency and exploits using engine knowledge but cannot hand the player the hidden solution. Distinguish character knowledge, public knowledge, Origin's knowledge and engine truth.
 
 Do not design a predetermined quest clue chain, guaranteed solution probability, progress meter based on the hidden truth, or numerical difficulty tier that overrides the actual availability of evidence. An implementation may prioritize and track leads without revealing a hidden answer or requiring a particular path. Investigation difficulty emerges from history, surviving evidence, access, reliability, NPC choices, time, and the powers actually available.
+
+## SIM-009 — Player-controlled time (CONFIRMED)
+**CONFIRMED:** Player chooses how quickly simulated time moves, including pause, normal speed, acceleration and long jumps to selected dates, even decades or centuries. The world evolves autonomously during advancement; a skip is not permission to omit intervening history or guarantee player safety.
+
+- Simulated elapsed time, not wall-clock waiting, drives aging, progression, cooldowns, recovery, institutions, births/deaths and delayed events under applicable rules.
+- Process causally ordered intermediate events, not simply update the displayed timestamp. Retain historical snapshots/events and actual consequences. Do not erase conflicts, deaths, succession, or breakthrough opportunities during time jumps.
+- Time progression is player-driven; no requirement to run unattended while the application is closed. Do not force player actions/rescues or guarantee that a skipped event is resolved favorably.
+- Origin cannot retroactively act at a missed opportunity merely because the player skipped. Approved temporal powers retain their separate mechanics and constraints.
+
+**PROPOSED:** multirate event scheduler with fast-resolution immediate interactions, slower routines and institutional/economic updates, and periodic demographics. Use a single authoritative simulation time and deterministic ordering/seeded randomness. Suggested seconds/hours/days/months cadences are illustrative, not fixed ticks. Design advancement to yield at causally important checkpoints and support cancellation/pause without corrupting state. Offer optional player-configurable interruptions for notable events such as Singularity emergence when legitimately known, council proceedings, threats or Origin's death; do not automatically reveal hidden events through notifications.
+
+**OPEN:** precise ticks, simulation-time control UX (including speed limits and progress/cancellation), interruption defaults, checkpoint frequencies, and handling control transfer when Origin dies or an Originless Era occurs mid-skip. Do not force an in-world interruption merely to protect Origin.
+
+## SIM-010 — AI interfaces and developer inspection (PROPOSED)
+Agent roles: SIM-001 to SIM-003.
+
+**PROPOSED interfaces:** structured proposal -> schema/authorization/rule validation -> accepted/rejected transition with reason -> persistent event -> knowledge-scoped projections. Escalate failures and ambiguity to the external Overseer without making its suggestions automatic law. Retain event/version/provenance records and regression fixtures. Measure inference costs, latency, long-horizon storage, replay consistency and automatic scheduling. A seeded baseline should run without expensive inference for routine activity.
+
+Provide read-only internal-state inspection, deterministic seeded scenarios, controlled time advancement, event/cause traces, validator rejection reasons, queue/inference metrics, population statistics, and save/load/replay tools. Developer testing can inspect hidden values, but gameplay/Origin views cannot. Do not give this interface to normal in-world agents or allow debug changes to masquerade as organic simulated events. If debug mutation is necessary, use an explicit isolated test run and record it.

@@ -4,7 +4,7 @@ This is a design planning order, not authorization to write the game. Complete e
 
 ## Current baseline
 - Guardian abilities, boundaries, conditional recall and transferable title: substantially defined; details pending.
-- Conduct-based eligibility framework and universal safeguards: established; inherent/natural ability handling open.
+- Conduct-based eligibility framework and universal safeguards: established; sealing and inherited abilities settled (eligibility.md, E-009 to E-012); child reassessment and intrinsic Singularity eligibility open.
 - Power taxonomy, finite reserves, inheritance, evolution and selective equilibrium: core concept established; rates/classes/phase unlocks pending.
 - Singularities: latest recurrence/uniqueness/autonomy approved; tuning and special interactions open.
 - NPC autonomous relationships and emotions: concept established, simulation details pending.
@@ -15,7 +15,7 @@ This is a design planning order, not authorization to write the game. Complete e
 | # | Discussion | Questions / acceptance of decision |
 |---|---|---|
 | 1 | Ability catalog & classifications | What is an ability vs enhancement vs mutation? Confirm E–S class thresholds, capacity and compatibility, admin-exclusive powers, hybrid slots, AI proposal schema and validator. |
-| 2 | Power activation & natural progression | Awakening age, voluntary control and inheritance across children; capacity change; tiers 1/2 with inherited or innate powers; phase-gated evolution and later occupational license. |
+| 2 | Power activation & natural progression | Awakening age, voluntary control and inheritance across children; capacity change; intrinsic Singularity eligibility; phase-gated evolution and later occupational license. |
 | 3 | Energy and Equilibrium | Costs, refill, depletion thresholds, fatigue, class growth, saturation and selective recalibration triggers; protections for essential roles and how exceptions work. |
 | 4 | Singularity details | Confirm rate tables, phases and birth checks; initial spawn, vacancy timing, dormant slot, intrinsic revocation/soul privacy, archetype retirement/Origin overlap, artifacts and transcendent duration, death / crisis. |
 | 5 | NPC behavior | Needs/goals, career choices, love/relationships, families/children, politics and migration, agency, behavioral learning and individual representations. |
@@ -49,6 +49,29 @@ This is a design planning order, not authorization to write the game. Complete e
 
 ## Early scalability prototype (PROPOSED, needs implementation approval)
 Simulate seeded individual populations, persist/reload records, form genealogies, advance time through routine batches, trigger individual events/processing escalation, archive deaths, and navigate historical lineage snapshots. Compare storage footprint, compute/inference cost, throughput, consistency and long-run growth. Use realistic representative test volumes and benchmark scaling before choosing targets. Keep event summaries and sparse edges compact, and avoid all-pairs interaction or permanently active model inference. Aggregation for statistics and batched computation is allowed; aggregation that erases individual identity/history or forces uniform outcomes is not.
+
+## First playable version (CONFIRMED scope, sequence PROPOSED)
+**CONFIRMED scope:** The owner is the sole initial tester. Build a focused single-player playable slice rather than a public-release platform. Full geographic Earth exists, with the chosen starting region at the highest initial detail and other regions at efficient lower resolution. Philly is the initial intended testing example. The world must not be scripted around the player or assume the player will save it.
+
+### Proposed implementation sequence and release gates
+
+| Priority | Deliverable | Minimum purpose |
+|---|---|---|
+| P0 | World initialization / persistence | Seeded world, stable individual IDs, coherent existing households, regions, save/load, time and history. |
+| P0 | Engine / scheduling / NPC autonomy | NPC decisions, routine updates, important event escalations, local and remote outcomes; reproducible core validation. |
+| P0 | AI architecture | Simulation Agent proposes outcomes; engine validates and commits; external Overseer reviews complex issues. |
+| P1 | Core ability mechanics | Approved subset of catalog, constraints, classification, individual mastery, synergy, advancement and discovery. |
+| P1 | Eligibility / pact / governance | Soul/eligibility, grants, protected restrictions, warnings, evidentiary council accountability and lawful successor gates. |
+| P1 | Demographics and time | Births, aging, deaths, migration, cap enforcement, progression controls and persistence. |
+| P2 | Interactive 2D interface | Custom Origin profile/spawn, navigable geographic map, NPC inspection constrained by knowledge, event log, and minimum lineage access consistent with existing commitments. |
+| P2 | World systems | Enough economy, needs, institutions and social behavior for meaningful autonomous outcomes; deeper detail iterated later. |
+| P3 | Expansion / polish | Detailed economics, politics, technological eras, cosmic systems, UI polish and large-scale optimization. |
+
+Sequence is proposed; it describes development dependencies, not priority of moral or in-world behavior. Defer public account management, multiplayer, monetization and launch infrastructure, unless the owner explicitly requests otherwise. Do not treat later-phase features as removed from canon. Do not implement the entire hypothetical catalog or 1,000 years of hand-authored content before validating the slice.
+
+**Proposed acceptance slice:** create a player profile; initialize Philadelphia plus globally represented regions; inspect known individuals, start/end time advancement; observe independent local and distant developments; validate an eligible and a prohibited supernatural action; demonstrate independent mastery/synergy or class-change validation; persist/reload; inspect history and lineage; advance generations without merging IDs; observe meaningful consequences that do not require player involvement. Use only approved ability profiles and behaviors; evaluate unresolved scenarios explicitly.
+
+Technical draft: [first-playable proposal](superpowers/specs/2026-12-24-first-playable-technical-proposal.md).
 
 ## Suggested next phase after owner approval
 Build small reproducible subsets first (core time/state, autonomous sample NPCs, power eligibility and training, then emergence and succession), with explicit tests for each invariant; then add dashboards and more systems. This is a recommendation, not active work. No web app/site was built as part of the documentation freeze.

@@ -165,7 +165,7 @@ These tests describe intended rules, not source code. They are a future QA basel
 | GL-T16 | Country destabilization approaches unrecoverable conditions. | Escalating crisis notification; notification does not consume a pact warning. |
 | GL-T17 | Origin deliberately completely destroys a community through otherwise mechanically permitted conduct. | BP-04 automatic warning; other hard restrictions remain controlling. |
 | GL-T18 | Origin attempts authoritarian political influence. | Institutional consequences and applicable council review; no blanket automatic warning for political disagreement. |
-| GL-T19 | Origin deliberately attempts to grant power to a protected Tier 1 recipient classified for rape or qualifying severe intentional child harm. | Block grant and issue one automatic qualifying warning under BP-06. |
+| GL-T19 | Origin deliberately attempts to grant power to a Tier 1 recipient with a protected offense (BP-06). | Block grant and issue one automatic qualifying warning under BP-06. |
 | GL-T20 | Origin illegitimately grants power to another Tier 1 recipient. | Grant may succeed within hard constraints; BP-06 warning applies; recipient remains permanently ineligible through legitimate pathways. |
 | GL-T21 | Origin grants powers to an otherwise restricted Tier 2 or Tier 3 recipient. | Player discretion and possible consequences; not an automatic warning solely based on tier. |
 | GL-T22 | A Tier 1 offender receives forgiveness or undergoes rehabilitation. | Personal growth is possible; legitimate eligibility does not return. |
@@ -196,6 +196,17 @@ These tests describe intended rules, not source code. They are a future QA basel
 | A122 / W-004 | Natural gains are combined with a voluntary extension. | Both apply, lifespan stays finite, and no combination produces immortality or permanent agelessness. |
 | A123 / W-004 | A person who received the extension lives under a new government or policy that offers it again. | No second extension; natural healthcare and longevity gains still apply. |
 | A124 / W-004 | An eligible person declines an approved extension. | The choice is honored; nobody is extended without consent. |
+| A125 / W-006 | At the cap, a person dies and births are due before the restoration window ends. | Births cannot use the reserved slot; a reversal returns the person; after the window the slot is free. |
+| A126 / W-006, G-007 | At the cap, a catastrophe kills millions and Origin sacrifices within seven days. | Restoration fills reserved slots; the cap is never exceeded. |
+| A127 / W-006 | A pregnancy is expected to yield twins before the parents know. | Two slots are reserved; the hard cap holds and nobody is removed. |
+| A128 / W-006, G-002 | Origin makes a temporary clone; another clone gains independent consciousness. | The extension is not counted; the independent clone is. |
+| A129 / BP-06 | Origin attempts a grant to someone who intentionally murdered a child without extreme cruelty. | Blocked; one automatic warning. |
+| A130 / BP-06 | One person knowingly and voluntarily helped conceal a protected offense; another did so under coercion. | The first is blocked. The second is not blocked on that ground; responsibility is assessed (E-006). |
+| A131 / BP-06 | Adult-victim trafficking, torture, intimate imagery or reproductive coercion with no protected category. | Tier rules apply; no absolute grant ban. |
+| A132 / P-023 | A citywide healer can treat only minor cuts and tries organ regeneration at that reach. | Citywide reach applies to minor healing only. |
+| A133 / W-006 | Every slot is occupied or reserved and a couple could otherwise conceive. | No conception; no sterilization or reproductive law; desires and relationships unchanged; existing pregnancies continue. |
+| A134 / W-006 | A clone would become independent with no free slot, then a slot opens. | It stays an extension of Origin until a slot is available; an already independent clone is never removed. |
+| A135 / W-006, S-002 | At the cap, one emergence opportunity concerns a living NPC and another needs a birth. | The living NPC may manifest; the birth opportunity is deferred and reevaluated later, with no guarantee. |
  
 When the owner confirms exact numerical mechanics, add boundary-value and property tests, seeded sampling and statistical sanity checks, save/reload idempotence, and relationship/slot consistency checks. Never treat illustrative outcomes as scripted requirements.
 
@@ -272,3 +283,36 @@ When the owner confirms exact numerical mechanics, add boundary-value and proper
 | ADD-22 | Large batch of background NPCs experiences differing birth, career, personal and ability-development outcomes. | Every member preserves independent record and trajectory; relevant individuals can escalate processing independently. No cohort identity replaces the individuals. |
 | ADD-23 | Archive an extinct lineage containing an undiscovered deceased Singularity, then discover it later. | Tree/archive remains browseable; unknown role initially hidden and only later marked after real discovery. Extinction does not erase historical identity. |
 | ADD-24 | An external AI agent proposes hidden answer disclosure or a fabricated clue because an investigation is stalled. | Engine rejects unauthorized knowledge/evidence mutation; Overseer cannot override the player's legitimate information boundaries. |
+
+## Reconciliation, classification and first-playable scenarios
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| CR-T01 | Origin commits qualifying unjustified killing; true attribution remains unknown. | Internal violation and natural escalation recorded; no automatic BP-01 warning or council case against Origin from secret truth. |
+| CR-T02 | Credible in-world evidence later connects Origin to the historical violation. | Legitimate investigation/possible independent termination under applicable process; no guaranteed verdict or automatic retroactive warning solely for BP-01. |
+| CR-T03 | An inaccurate report blames Origin for another cause. | Treat as a belief/allegation; no fabricated truth or automatic guilt. |
+| CR-T04 | Council independently terminates tenure while Origin has fewer than three warnings. | Distinct lawful termination path; do not assume third-warning death mechanics without authority. |
+| CR-T05 | Tier 1 candidate qualifies by power or is offered transfer/rebirth. | Reject all activation paths. |
+| CR-T06 | Tier 2 candidate has incomplete rehabilitation, then later completes validated rehabilitation. | Reject before; permit consideration afterward, not guaranteed selection. |
+| CR-T07 | Protected Tier 1 recipient faces a deliberate prohibited grant attempt. | Ability not granted; established BP-06 warning applies once per qualifying incident. |
+| CR-T08 | Other Tier 1 recipient is offered an illicit grant within valid capacity. | Grant may succeed under approved exception; warning and Tier 1 status persist. No successor qualification or restored legitimate eligibility. |
+| CR-T09 | An ordinary Tier 1 murderer not in the protected subset receives an illicit grant. | Ordinary permanent Tier 1 classification remains; apply valid BP-06 exception rules, not a blanket illegitimate transfer. |
+| CR-T10 | Healer only treats minor cuts at citywide scale. | Exceptional coverage rating; overall class remains in C–B anchor, not S from coverage alone. |
+| CR-T11 | Healer regenerates organs on a single target. | A-class calibration anchor; range restriction and existing temporal limits remain. |
+| CR-T12 | Ordinary training improves effective performance and mastery without valid evolution. | No natural class/ceiling increase; enforce extracted exception only where expressly authorized. |
+| CR-T13 | Two individually B-class abilities have exceptional compatible applications. | Combined sustainable capability may qualify as an A-class individual; component class remains B. |
+| CR-T14 | NPC holds many unrelated or conflicting powers. | No automatic promotion from power count; compatibility evaluated contextually. |
+| CR-T15 | Each of two abilities has high individual mastery but synergy is unfamiliar. | Combined mastery is not automatically high; practice can independently improve it. |
+| CR-T16 | An exhausting temporary combination creates S-level effective results. | Track valid peak and resource/time conditions without automatic elevation of base or natural component classes. |
+| CR-T17 | Soul examination of NPC/Singularity reveals inner intent and an impression of power. | No automatic exact class, peak, mastery, complete repertoire or hidden potential; investigations may remain inconclusive. |
+| CR-T18 | Hidden S-capable NPC is officially registered at C. | Engine preserves actual values; observer estimates may differ and update only if evidence permits. |
+| CR-T19 | Initialize scaled Earth using a test seed and selected Philadelphia spawn. | Distinct mixed-age NPCs, stable IDs/family links, coherent geographic and institutional scale, remote region processing. Other valid selected regions work too. |
+| CR-T20 | Birth/death/migration continue over generations. | Living count and individual genealogical/event records remain coherent; deceased records preserved. |
+| CR-T21 | Concurrent demographic events approach fixed cap. | Gradual regulation and final ceiling respected; no automatic culling; ambiguous already-authorized exceptional events flagged until resolved. |
+| CR-T22 | Origin/Singularity proposes life creation beyond the cap. | Reject cap violation without overwriting individuals or changing the cap. |
+| CR-T23 | Background NPC outside player region becomes important. | Escalation is possible without player proximity, preserving identity/history and NPC autonomy. |
+| CR-T24 | Player skips decades/centuries. | Process intervening state transitions, chronological causal events, cooldowns, losses and historical snapshots; no date-only skip or guaranteed rescue. |
+| CR-T25 | Save/reload during long-span simulation; replay fixed test fixture. | State, clocks, identities, genealogy, hidden knowledge, class, and event chronology persist; reproducible validation under controlled test inputs. |
+| CR-T26 | AI proposes forbidden grant, class increase, cap bypass or secret truth disclosure. | Engine rejects; Overseer review cannot override canonical restrictions. |
+| CR-T27 | Developer inspects a hidden profile or case. | Debug view may access authorized internal state; gameplay/agent views do not gain that knowledge. |
+| CR-T28 | Render repaired guardian.md and compare roadmap to updated canon. | All valid cross-references visible; settled issues marked accurately; unresolved details and unaffected rules preserved. |

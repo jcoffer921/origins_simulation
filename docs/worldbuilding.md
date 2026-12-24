@@ -43,3 +43,56 @@ Phase labels previously discussed: I Restoration, II International Solidarity, I
 
 ## W-005 — Player experience (CONFIRMED core; UI PROPOSED)
 Watch developments through a readable 2D interface with global and regional metrics, world events, soul examinations, individual profiles, timeline, ability lab, independent council, Guardian actions and eventually planetary exploration. The world advances when the player chooses, even without intervention. The time controls and playable detail/aggregation boundaries require further design.
+
+## W-006 — Initialization, population and living cap (CONFIRMED)
+Individual records: npc-system.md, N-005 and N-008.
+
+### scaled Earth
+
+Begin in the established present-world setting (2026–3026 timeline) with geographic Earth retained and a scaled, procedurally generated individual population, rather than billions of records from launch.
+
+- One simulated NPC represents exactly one living individual, not a placeholder representing thousands of unseen identical people.
+- Retain individual IDs, ages, histories, relationships, family records, decisions, ability instances and future agency, including for background inhabitants. Preserve v1.0/v1.1's randomized mixed-age initial population, life histories, genealogy, careers and independent development.
+- Geographic Earth retains the identity and locations of regions and cities. Population scale is reduced rather than shrinking Earth itself. Use internally consistent demand, infrastructure and institutions for the simulated population.
+- A reduced initial population grows or declines organically through births, deaths, migration, health, longevity, resources and social conditions; no artificial guaranteed population trajectory.
+- The player creates their own Origin profile and chooses a starting location. Philadelphia is the owner's initial test region, not a forced spawn, fixed cast or canonical center of the world.
+- The world can continue autonomously beyond the starting region and during Origin's absence.
+
+**PROPOSED initialization:** version geography and demographic input datasets; record source year and scale assumptions. Map seeded demographic distributions to regions/settlements, with coherent household/family links, pre-existing occupations, institutions and initial relations. Ensure small places are not accidentally erased solely by rounding; choose representative coverage in a documented manner. Randomize individuals without hard-coding morality, ability outcomes or narrative roles based on geography or demographic identity. Initialize regional resources/production and demand at coherent simulated scale instead of importing unscaled real-world totals without adjustment.
+
+### fixed living-population ceiling
+
+- A fixed global in-universe population ceiling limits the number of living NPCs. It is a universal law neither Origin nor Singularities may override, including through supernatural life creation.
+- Population growth remains emergent, with gradual regulation as the ceiling approaches and a hard final safeguard.
+- Fertility trends, demographic behavior, resource availability, living conditions, societal development and mortality inform growth. Do not guarantee a specific rate or count.
+- Existing NPCs must never be automatically eliminated simply to make room for births. Deceased NPCs retain historical/lineage records but do not count toward the living cap.
+- Finite lifespan and W-004 remain authoritative. Longevity and life-extension effects alter turnover naturally; they do not create immortality, force societal collapse or exempt a population from the ceiling.
+
+**PROPOSED implementation:** use validated living-count transitions and transactional capacity checks. Tune a gradual demographic regulation model with test populations; do not use forced killing or retroactive identity deletion. Validate concurrent births, universal conservation of identity, and cross-region migration (migration must not increase global count). Keep a versioned fixed cap for the run, not an invisible adaptive number changed whenever performance drops.
+
+**OPEN:** exact starting population and global cap, scale ratios, demographic distributions, and the detailed near-cap regulation mechanism. Clarify how capacity is reserved for already established pregnancies / births and how the cap interacts with exceptional previously authorized death reversal, voluntary restoration/sacrifice, succession/rebirth, and possible later interplanetary civilization. Do not silently cancel a confirmed temporal mechanic or exceed the cap: surface unresolved conflicts for creator review and block implementation of ambiguous interactions pending resolution. No new abortion, death, disease or forced fertility rule is implied.
+
+The illustrative 10,000 / 100,000 / 1 million / 10 million-plus benchmark sizes from discussion were development workload candidates, **not** approved starting limits or final caps. Select actual benchmark fixtures based on the hardware and measured performance.
+
+### Scale without replacing people
+
+**CONFIRMED:** World-wide individual history is retained across the millennium. The old cohort-as-person representation is superseded by N-005. Processing levels change without changing an individual's identity, intelligence, worth, opportunities, strength or autonomy.
+
+**PROPOSED:** support detailed active/local simulation, periodic background simulation, event-triggered low-priority/dormant processing, and escalation for consequential individuals/events anywhere. Batch routine simulation and statistics without collapsing individuals into one identity or making all outcomes identical. Archive dead individuals, use sparse indexed relationships/genealogies, snapshot and compact routine history while retaining required canonical events, and defer expensive AI inference until meaningful. Remote developments can become significant without proximity to Origin. Never delete required genealogy, suppress important distant events, or change outcomes solely because an NPC is computationally less visible.
+
+### Cap slot reservation (CONFIRMED)
+The cap is an absolute universal law. A recently deceased person's slot is held while temporal restoration is still possible, and ordinary births cannot use it. Unused slots are released when the window ends.
+
+| Event | Cap treatment |
+|---|---|
+| Ordinary birth | Needs free or already reserved capacity. |
+| Conception and pregnancy | Capacity for the actual number of expected children is reserved at conception, even before the parents know. Without enough capacity, conception cannot occur. The engine never ends an existing pregnancy to enforce the cap. |
+| Death reversal | Returns the person to their reserved slot within the reversal window (guardian.md, G-006; powers.md, P-008). |
+| Origin's Sacrifice | Restores qualifying people whose slots are still reserved in the seven-day window (G-007). |
+| Origin rebirth | Needs free capacity if a new individual is born. |
+| Singularity emergence | An existing living NPC manifesting adds nobody, so the cap does not apply. An emergence that needs a birth is deferred without capacity: the opportunity is reevaluated when capacity is available, and emergence is not guaranteed. |
+| Cloning | A clone with genuine independent consciousness and autonomous existence counts. Independence cannot occur without a free slot; until then the clone remains an extension of Origin. An independent clone is never forcibly removed. Temporary extensions of Origin are the same individual, whatever their appearance, and do not count. |
+
+The limit on conception at a full cap is biological. It involves no forced sterilization or institutional reproductive restriction, and changes no NPC's desires or relationships.
+
+The multiple-birth margin is configurable before a simulation is initialized. **OPEN:** its size, to be set by demographic and performance testing; whether deferred emergence opportunities accumulate; what happens to a clone awaiting a slot if Origin dies; other worlds.
