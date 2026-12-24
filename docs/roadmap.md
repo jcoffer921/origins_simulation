@@ -47,5 +47,8 @@ This is a design planning order, not authorization to write the game. Complete e
 - v0.5.1: courts cannot authorize Origin to override consent; only the emergency exception (G-009) can.
 - v0.5.2: pact breaches now accumulate as warnings (third is death) instead of immediate removal; Origin can illicitly grant to some ineligible people; consent violation is possible but penalized.
 
+## Early scalability prototype (PROPOSED, needs implementation approval)
+Simulate seeded individual populations, persist/reload records, form genealogies, advance time through routine batches, trigger individual events/processing escalation, archive deaths, and navigate historical lineage snapshots. Compare storage footprint, compute/inference cost, throughput, consistency and long-run growth. Use realistic representative test volumes and benchmark scaling before choosing targets. Keep event summaries and sparse edges compact, and avoid all-pairs interaction or permanently active model inference. Aggregation for statistics and batched computation is allowed; aggregation that erases individual identity/history or forces uniform outcomes is not.
+
 ## Suggested next phase after owner approval
 Build small reproducible subsets first (core time/state, autonomous sample NPCs, power eligibility and training, then emergence and succession), with explicit tests for each invariant; then add dashboards and more systems. This is a recommendation, not active work. No web app/site was built as part of the documentation freeze.

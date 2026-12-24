@@ -14,8 +14,8 @@ A living relationship network: friendships, romantic love, marriage, separation/
 ## N-004 — Life and occupations (CONFIRMED concept)
 NPCs are born, grow, age, may pursue relationships and careers, migrate, practice abilities, change preferences, have children, retire and die. Some NPCs decline or never obtain powers; others receive ordinary, occupational, hereditary or spontaneous powers. Career systems should not make powered people the only valuable people. Example specialty roles: physicians/healing and disease detection; firefighting/heat resistance; construction/strength; agriculture/plant growth; research/enhanced memory; rescue/flight and sensors; environmental work/purification; astronauts/radiation resistance. These are illustrative; occupational licenses and training are OPEN.
  
-## N-005 — Generational architecture (PROPOSED)
-Model the masses with realistic simulated cohorts and allocate detailed individual state to the Guardian, Singularities, relationships, leaders, and selected citizens (exact scale OPEN). Promote emergent notable actors to detailed simulation without rewriting their history; persist genealogy for relevant families. Births, migration, aging, deaths, skill accumulation and significant decisions should update world state. AI may propose character stories and dialogue constrained by actual recorded state; not direct outcome control. Economy, policing, health system and NPC decision model details are OPEN.
+## N-005 — Generational architecture (CONFIRMED identity, scale PROPOSED)
+Every NPC has a persistent individual identity, profile and genealogy (N-007; [lineage.md](lineage.md), LG-001). Processing detail varies ([simulation.md](simulation.md), SIM-006): routine activity may be aggregated, but individual records are kept. This replaces the earlier proposal to model the masses as cohorts. Promote notable actors without rewriting their history. Births, migration, aging, deaths, skills and significant decisions update world state. AI may propose stories and dialogue constrained by recorded state, without direct outcome control. Batching is a computational optimization: each member keeps its own state, outcomes and escalations, and batches never merge or destroy records. Population scale, economy, policing, health system and NPC decision model details are OPEN.
 
 ## N-006 — Skill and knowledge (CONFIRMED)
 NPCs hold separate mastery for each ability (powers.md, P-010) and act only on knowledge they have in-world. What the external AI learns never changes an NPC's knowledge or mastery (simulation.md, SIM-004).
@@ -23,3 +23,211 @@ NPCs hold separate mastery for each ability (powers.md, P-010) and act only on k
 How NPC decisions are made and when detail increases: simulation.md, SIM-005.
 
 Consent boundaries, mental resistance and psychic networks: [mental-powers.md](mental-powers.md).
+
+## N-007 — Persistent profile and knowledge (CONFIRMED)
+
+### Required profile domains
+
+| Domain | Data and behavior |
+|---|---|
+| Identity | Persistent NPC ID, name and naming history, date and place of birth, age, gender, ancestry, citizenship, current life status. |
+| Biology and presentation | Genetic characteristics, visible appearance, physical attributes, health, relevant disabilities or conditions, biological age, lifespan characteristics. |
+| Psychology | Three defining traits, underlying psychological attributes, current emotions, stress, resilience, fears, habits, interests, predispositions. |
+| Morality and beliefs | Values, beliefs, ideology, behavioral history, eligibility state/tier and assessment history as established by the eligibility system. |
+| Social life | Family and guardian links, friendships, partners, rivals, acquaintances, social affiliations, relationship attributes, reputation. |
+| Economic life | Education, credentials, occupations and employment history, income, assets, possessions, wealth, economic circumstances. |
+| Politics and institutions | Affiliations, ideological positions, institutional role, public influence, political history, civic participation. |
+| Supernatural profile | Ability IDs and provenance, per-ability current class, hidden potential class and mastery, soul capacity, occupied slots, ability status (including sealed states where applicable), awakening and evolution history, energy and applicable restrictions. |
+| Personal development | Primary aspiration when developed, secondary goals, core motivations, skills, natural aptitude, acquired proficiency, habits and interests. |
+| Individual history | Selective memories, significant experiences, achievements, losses, injuries, career changes, relationships, historical events witnessed. |
+| Current state | Location, activities, plans, intentions, physical and psychological condition, needs, energy, simulation processing level. |
+| Genealogy and legacy | References to biological ancestry, adoptive/guardian relationships, descendants, historical contributions, Origin/Singularity status history if applicable. |
+
+Do not represent all data as a single mutable biography paragraph. Store structured fields and relationships and derive summaries from canonical data. A newborn does not need an education, occupation, or mature aspiration merely because those fields exist; use an appropriate unformed/not-applicable state and develop values at the relevant stage.
+
+### Access and knowledge
+
+The complete internal profile is distinct from the player's knowledge of that NPC. Publicly observed identity/background, known abilities, demonstrated mastery, public reputation, known relationships, and observed behavior can be exposed. Private motivations, exact potential ceiling, precise internal personality attributes, unknown history, and unrevealed information are not automatically visible. Origin's examinations may reveal only what established supernatural examination and consent rules authorize.
+
+Lineage availability is an independent confirmed UI commitment: a player can open an NPC's lineage and historical family record. Do not treat the feature as a general license to reveal unrelated private profile fields.
+
+**PROPOSED implementation:** use an authoritative profile plus separately scoped knowledge/discovery views, with explicit provenance and visibility metadata. Preserve precise values internally; provide qualitative observations/clues where the player is not entitled to exact information. Do not render exact potential through a tooltip, sorting control, API exposed to the client, or family statistic.
+
+
+## N-008 — Population generation (CONFIRMED; generator steps PROPOSED)
+
+No moral or eligibility inheritance: [eligibility.md](eligibility.md) (E-010). Power inheritance: [powers.md](powers.md) (P-004).
+
+### Initial world population
+
+At simulation start in 2026, create a procedurally randomized population with varied ages, backgrounds, and established life histories. Do not assume all NPCs begin as newborns or without relationships.
+
+- Randomize individual personality traits with natural variation and coherent life backgrounds.
+- Build existing households, biological/adoptive family relationships, occupations, education, aspirations, beliefs, experiences, and socioeconomic circumstances consistent with age and world conditions.
+- Existing relationships and histories must reference real generated entities and valid historical events; avoid impossible ancestry, inconsistent ages, or disconnected conflicting records.
+- The starting population is not a fixed cast with predetermined plot functions.
+
+### Subsequent births
+
+Natural births differ from initialization. A new NPC enters the simulation unformed in mature occupation, ideology, and aspiration, and then lives a genuine simulated history.
+
+- Inherit biological characteristics and personality predispositions, with random individual variation. Do not mechanically copy the parents' three active traits.
+- Use upbringing, education, relationships, social environment, and experience to develop character; genetics are not destiny.
+- At birth, establish applicable parents, siblings/half-siblings, extended family, household, adoptive parents or guardians. Record existing links accurately; as future relatives are born, extend the tree.
+- Biological kinship is not the same as affection, trust, or familiarity. A biological parent can be absent while an adoptive guardian forms a strong emotional bond.
+- A child is born innocent. Parental eligibility tiers, offenses, moral judgments, or supposed criminal tendencies do not automatically transfer. Children of Tier 1 and Tier 2 persons must not be classified into those tiers because of their parents. Apply the universal eligibility rules when relevant.
+- Soul characteristics remain distinct from genetics. Parental ability class or soul capacity does not guarantee a child's capacity or potential.
+
+### Weighted procedural generation (confirmed concept; proposed implementation)
+
+Use a hybrid generator, not unrestricted AI biography generation and not uniform independent random choices for every field. Relevant inputs are (1) genetics, (2) soul characteristics, (3) environment and world era, (4) random variation, and (5) actual life experiences. The initial population uses randomized founder/pre-existing histories; later births use actual parent and world records.
+
+Recommended generator transaction:
+
+1. Assign a stable NPC ID and birth event or initial-population identity.
+2. Validate parents, age, family and household links or bootstrap founder records.
+3. Sample physical/biological features and independent psychological predispositions under coherent constraints.
+4. Determine distinct soul data through the supernatural system, not a simple parental average.
+5. Initialize the permitted personality profile, life stage, needs, health and relationships.
+6. Initialize only age-applicable occupation, education, beliefs and aspirations.
+7. For initial adults, generate plausible validated past events; for later births, log actual events going forward.
+8. Validate all required invariants, persist, and index the record for simulation and UI.
+
+Seeded, reproducible random generation is recommended for debugging and regression fixtures. Use distribution corrections rather than prescribing fixed family trajectories, careers, or social outcomes. No probability tables, trait inheritance coefficients, or class distribution percentages are established here; define and balance them separately. Never infer a person's moral character, intelligence, ambition, or competence from race, ancestry, gender, disability, or another identity category.
+
+
+## N-009 — Three defining traits (CONFIRMED)
+
+Catalog: [npc-catalogs.md](npc-catalogs.md) (C-001).
+
+
+Every NPC has **exactly three defining personality traits** sampled from an extensible catalog. These are the most salient descriptors, not the entirety of personality. Attributes such as empathy, ambition, integrity, aggression, sociability, curiosity, risk tolerance, self-discipline, resilience, and adaptability may be represented behind the scenes, independently of the three displayed defining traits. A dominant trait influences the probability and context of decisions; it does not force a specific action.
+
+- Allow mixed desirable, neutral, and challenging traits. Their importance depends on context.
+- Generally avoid directly contradictory defining traits; validate conflicts without forbidding nuanced mixed behavior.
+- Traits affect decisions, not direct eligibility classifications. An aggressive person may act protectively; a charismatic person can abuse influence; a compassionate person may make a selfish decision.
+- Through significant accumulated life experiences, a trait may be replaced. Keep exactly three active defining traits. Record the observed developmental causes and prior traits in history; do not arbitrarily re-roll the entire profile.
+- Examples: Reckless becomes Cautious; Pessimistic becomes Optimistic; Selfish becomes Generous.
+
+For newborns, the three-trait system must coexist with the principle of unformed moral character and inherited predispositions. **PROPOSED implementation:** initialize three provisional defining predispositions/traits, refine their expression with maturation and experience, and avoid attaching adult moral conduct labels as facts about an infant. The exact age-dependent presentation scheme is an implementation detail; do not treat inherited predispositions as actions or offenses.
+
+
+## N-010 — Aspirations and motivation (CONFIRMED)
+
+Catalog: C-002. An aspiration label never sets a tier; settled intent found by soul examination is judged under [eligibility.md](eligibility.md) (E-003).
+
+
+Each NPC develops one primary aspiration when mature enough, multiple secondary goals as appropriate, and core motivations that influence decision-making. Aspirations are not lifelong assignments at birth. They may be achieved, abandoned, altered, replaced, or become unavailable in changing world conditions. Goals must be attainable in principle within the NPC's era, abilities, education, opportunities, and environment, though an NPC can hold unrealistic hopes.
+
+Core motivations may include love, recognition, security, knowledge, wealth, justice, power, purpose, independence, belonging, or service. There is no requirement for a specific number of secondary goals or motivations. An individual may choose ordinary personal fulfillment rather than social influence.
+
+
+## N-011 — Careers and skills (CONFIRMED)
+
+Catalogs: C-003 and C-004.
+
+
+An NPC's occupation develops through autonomous choices, interests, aspiration, aptitude, education, training, qualifications and available employment or economic conditions. Careers may change across life. Do not assign career outcomes solely from three traits or supernatural class. Opportunity, inequality, institutions, technological advances, and historic events affect access.
+
+### Emergent occupations
+
+The Simulation Agent may propose occupations in response to societal or technological developments; the Overseer evaluates feasibility and coherence; the Simulation Engine validates and registers them under the applicable approved occupation-creation rules. Neither agent can silently introduce a canon-changing mechanic or fabricate unachieved knowledge, prerequisites, or technologies. Careers can evolve over eras through specialization, obsolescence, new tools, and institutional change.
+
+**PROPOSED implementation:** define catalog entries with field, required competencies, credentials where applicable, world-state prerequisites, incompatible conditions, and sector-specific availability. New registrations must use stable IDs, version and provenance. Simulate education/employment separately from aptitude. Distinguish job eligibility, hiring, performance, and personal career goals.
+
+### Skills and natural talent
+
+- **Natural aptitude:** predisposition or ease of learning a discipline, which can develop rather than functioning as an immutable ceiling.
+- **Acquired proficiency:** actual competence gained through education, practice, mentorship, and experience.
+- Aptitude and proficiency are distinct from supernatural mastery, current class, and potential class. Having extraordinary talent does not guarantee access to education, choosing that profession, or acquiring expertise.
+- Learning opportunities, resource constraints, physical condition, and environment matter. NPCs may never realize their potential.
+
+
+## N-012 — Memory, relationships and well-being (CONFIRMED)
+
+### Selective memory
+
+Maintain four broad memory categories: formative (upbringing, childhood, education), emotional (love, betrayal, grief, achievements), social (friends, disagreements, promises, interactions), and historical (events, social movements, disasters, Origin interventions). Not every routine interaction requires permanent full-text memory. Significant experiences can remain influential throughout life; others may fade. NPCs may recollect events imperfectly, misunderstand others, or hold conflicting beliefs about the past.
+
+The Simulation Engine retains the authoritative record of meaningful events and verified state transitions. NPC memory is subjective and must not overwrite engine history. Generational stories and myths can diverge from recorded events even when the underlying event is known to the engine.
+
+**PROPOSED implementation:** memory entries reference event IDs where available and contain subjective interpretation, salience, relationship impact, recollection confidence, and forgetting/consolidation metadata. Summarize repetitive, low-impact history rather than continually adding prose. Preserve identity, genealogy, and major historical records regardless of memory decay.
+
+### Multidimensional relationships
+
+Relationships exist from birth based on family/guardian and household links. Distinguish the objective relationship (biological parent, adoptive parent, sibling, partner, former partner, colleague, etc.) from subjective emotional relationships. These are not necessarily reciprocal.
+
+Track affection, trust, respect, loyalty, attraction where age/context appropriate, fear, resentment, and familiarity. NPC A may trust NPC B while B distrusts A. One relationship can combine love and resentment or loyalty and disagreement. Relationship roles and emotions evolve based on actual interaction, shared experiences, separation, conflict, reconciliation, and other relevant events. A person may never marry or have children. Respect established consent and eligibility rules.
+
+**PROPOSED implementation:** use typed objective relationship edges plus directed, independently updated relationship-state records; sparse storage for meaningful relationships rather than all-pairs matrices. Do not apply forced emotional reciprocity or equate biology with attachment.
+
+### Needs and temporary emotions
+
+Separate persistent personality traits from current needs and temporary psychological state. Individual needs include:
+
+| Domain | Needs |
+|---|---|
+| Physical | Food, water, sleep, health, shelter |
+| Safety | Physical security, stability, financial security |
+| Social | Friendship, companionship, age-appropriate intimacy, belonging |
+| Psychological | Autonomy, purpose, recognition, self-esteem |
+| Developmental | Education, achievement, personal growth |
+| Supernatural | Energy recovery, ability control, training, ability-specific physiological needs if applicable |
+
+Multiple emotions may coexist: happiness, sadness, anger, fear, anxiety, grief, loneliness, love, jealousy, hope, pride, shame, guilt, frustration, excitement, contentment. Needs and emotion priorities vary by individual personality, circumstances, goals, life stage, and relationships. Temporary emotional state influences but does not automatically override traits, morality, or agency.
+
+NPCs vary in resilience and stress thresholds. Prolonged hardship and unmet needs can contribute to psychological struggles or character changes. Supportive relationships, stable circumstances, and appropriate healthcare may improve well-being. Mental health conditions and hardship never automatically establish immoral conduct, criminal behavior, or eligibility classification.
+
+
+## N-013 — Worldviews and ideology (CONFIRMED)
+
+
+NPCs develop individual beliefs rather than a single assigned lifelong ideology. Worldviews may include overlapping, internally complex positions on political systems (e.g., democracy, authoritarianism, socialism, capitalism, anarchism), religion or nonreligion, economic policy, social organization, supernatural power distribution and regulation, environmental priorities, and philosophical values. These examples are nonexhaustive; communities may create new ideologies as history develops.
+
+Beliefs evolve through upbringing, social context, institutions, education, information, relationships, experience and introspection. Track the strength of conviction, open-mindedness, and ability to persuade. NPCs may support some Origin decisions while opposing others, change their views, form social movements, religions and political parties, disagree with supernatural power distribution, or advocate alternatives.
+
+**Disagreement with Origin is not itself a moral or eligibility violation.** Apply the established ethical eligibility criteria independently of loyalty. A person's worldview does not guarantee their conduct, and political/religious beliefs are not immutable traits assigned to infants. The engine may preserve confirmed conduct and eligibility state while individual or public opinions differ.
+
+
+## N-014 — Genetics, appearance, life stages and lifespan (CONFIRMED)
+
+Soul, capacity, potential and inherited dominance: [powers.md](powers.md) (P-020 to P-022).
+
+### Inheritance and physical development
+
+Genetic inheritance may influence skin tone, facial structure, hair texture and color, eye color, height, physiology, metabolism, health predispositions, aspects of natural longevity, learning aptitude, temperament, supernatural ability inheritance, and carrier status according to established ability rules. Siblings can differ substantially, express ancestral characteristics, carry unexpressed characteristics, and develop new variations. Neither physical appearance nor demographic identity determines moral standing, innate criminality, competence, or destiny.
+
+Appearance evolves through aging, puberty, nutrition and exercise, living conditions, injury, hair and grooming, fashion, illness, medical interventions and supernatural changes. Use reusable and composable 2D assets and profile parameters rather than requiring one AI-generated image per NPC. Represent disability or conditions respectfully and without automatic negative character implications.
+
+### Life stages and lifespan
+
+Life stages: infancy, childhood, adolescence, early adulthood, adulthood, later adulthood and elderhood. Relevant interests, physical and psychological development, attachment, education, career, participation, relationships and ability access evolve with stage. Do not force parenthood, marriage, traditional milestones, higher education, retirement, or a particular life path.
+
+Initial human aging follows plausible baseline human biology. Lifespan, immortality and voluntary extension are governed by [worldbuilding.md](worldbuilding.md) (W-004): no individual can become immortal or permanently ageless. Lifespan can lengthen through better living conditions, medicine, nutrition, sanitation, safety, healing abilities and other validated developments, and life expectancy can fall when conditions worsen. A single prosperity meter does not trigger it, and no numeric maximum, growth curve or age of death is set. Longevity never implies invulnerability, and existing death, reversal, sacrifice and succession rules are unchanged.
+
+**PROPOSED implementation:** track biological age, health, age-related risks and longevity modifiers separately from chronological age; derive life expectancy from actual conditions; enforce finite lifespan even when modifiers combine.
+
+An extended-lifespan society may face population pressures, intergenerational wealth accumulation, political incumbency, changes in family structures, institutions and resource demand. These consequences should emerge from world systems, not from guaranteed catastrophe or prosperity. No universal age threshold for stages or maximum lifespan is established here; model interventions via validated world capabilities.
+
+
+## N-015 — Decision drivers (CONFIRMED)
+
+Agent and engine boundaries: [simulation.md](simulation.md) (SIM-001 to SIM-003, SIM-006).
+
+
+Decision-making considers personality, needs, aspirations, current emotions, beliefs and values, subjective memories, relationships, skills and abilities, environment/opportunities, and incomplete knowledge/uncertainty. NPCs are not omniscient and do not automatically choose the globally optimal action. They can be inconsistent, irrational, short-sighted, altruistic, selfish, regret choices, learn, and change plans. A poor outcome is not automatically a faulty AI decision.
+
+NPCs cannot bypass physical laws, consent systems where they are enforced, resource limits, eligibility requirements, occupational prerequisites or other canonical constraints by proposing actions. The engine validates whether an attempted outcome can occur and what consequences arise; NPC decisions do not guarantee success.
+
+
+## N-016 — Death and archive (CONFIRMED)
+
+Family records: [lineage.md](lineage.md).
+
+
+On validated death, transition the NPC from active simulation to an archived historical state. Preserve permanent identity, dates, genealogy, relationships, accomplishments, career, institutions, ability and Origin/Singularity history, major events, contributions, property/estate history and relevant records. Do not continue routine autonomous decisions by a deceased NPC. Any exceptional reversal must use existing temporal/death rules and reconcile state; the archival mechanism itself cannot resurrect people.
+
+A deceased person's contributions may persist through descendants, scholarship, art, inventions, institutions, students, laws, cultural traditions and historical influence. Public interpretations can change, including forgetting, rediscovery, celebration, disagreement and controversy. The engine's authoritative record is distinct from these interpretations. No NPC's identity is completely erased merely because they die, are forgotten, become obscure or their lineage ends.
+
+**PROPOSED implementation:** retain compact immutable identity and event references, archive expensive inactive state as appropriate, and build searchable history views on demand rather than running dead-agent inference. Keep corrections or existing-law reversals auditable. Preserve genealogical links even when individual records are unloaded from the active simulation.
+

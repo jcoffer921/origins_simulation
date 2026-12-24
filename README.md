@@ -28,6 +28,7 @@ not directly control its inhabitants.
 
 - Autonomous NPCs and governments
 - Generational population simulation
+- Family lineages and a Lineage Explorer
 - Supernatural ability creation and distribution
 - Ability classes, training and mastery
 - Mimicry, ability extraction and supernatural tools

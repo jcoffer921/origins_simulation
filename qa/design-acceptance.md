@@ -192,5 +192,83 @@ These tests describe intended rules, not source code. They are a future QA basel
 | A118 / P-019 | Capacity-one person with a sealed ability is offered an illicit grant | Cannot receive it until the sealed ability is permanently removed. |
 | A119 / P-019 | Sealed mimicry abilities, then Tier 2 rehabilitation | Slots stayed occupied; unsealing causes no conflict. |
 | A120 / P-019, M-011 | Origin restores a removed ability to someone with no free slot | Restoration cannot exceed capacity. |
+| A121 / W-004 | Societies differ: one approves the voluntary extension, one rejects it, one later revisits its decision; conditions also worsen. | Each outcome is allowed; natural life expectancy moves independently of the policy and may rise, stall or fall on no fixed curve. |
+| A122 / W-004 | Natural gains are combined with a voluntary extension. | Both apply, lifespan stays finite, and no combination produces immortality or permanent agelessness. |
+| A123 / W-004 | A person who received the extension lives under a new government or policy that offers it again. | No second extension; natural healthcare and longevity gains still apply. |
+| A124 / W-004 | An eligible person declines an approved extension. | The choice is honored; nobody is extended without consent. |
  
 When the owner confirms exact numerical mechanics, add boundary-value and property tests, seeded sampling and statistical sanity checks, save/reload idempotence, and relationship/slot consistency checks. Never treat illustrative outcomes as scripted requirements.
+
+## NPC, lineage and technical scenarios
+
+| ID | Test scenario | Expected result |
+|---|---|---|
+| NPC-01 | Generate an initial mixed-age 2026 population with a fixed test seed. | Stable unique IDs, coherent ages, randomized three-trait profiles, applicable existing careers/history/families, and no impossible parent-child links. Replays with the same inputs are reproducible in test mode. |
+| NPC-02 | Generate siblings with the same biological parents in later generations. | Real parent links and inherited predispositions exist; individual variation is possible; traits are not literal copies, and identical outcomes are possible by chance but not required. |
+| NPC-03 | Generate a newborn whose parents are in Tier 1 and/or Tier 2. | The newborn is not automatically Tier 1 or Tier 2 and does not inherit an offense. Apply universal eligibility rules independently. |
+| NPC-04 | Create an infant and update life-stage progression. | Exactly three defining traits/predispositions; no mature occupation, lifelong ideology or developed career aspiration inappropriately assigned at birth. Traits and interests may develop. |
+| NPC-05 | Trigger meaningful trait development through validated simulated experiences. | One defining trait can change with cause/history recorded; exactly three active traits remain. A routine tick alone does not arbitrarily re-roll personality. |
+| NPC-06 | Generate a profile with potentially conflicting mixed traits. | Allowed nuanced combinations remain possible; invalid direct contradictions follow the approved compatibility policy; no trait alone decides moral eligibility. |
+| NPC-07 | NPC pursues and later achieves or abandons an aspiration. | The state and history update; a replacement aspiration/goal may develop; no guaranteed success or forced life milestone. |
+| NPC-08 | NPC with high aptitude lacks relevant training; trained NPC has moderate aptitude. | Aptitude is distinct from acquired proficiency; job eligibility respects real competence/opportunity/prerequisites. |
+| NPC-09 | Propose a futuristic occupation before required technology or abilities exist. | It is not made ordinarily available. New career registration requires validated world prerequisites and approved process. |
+| NPC-10 | Non-powered NPC pursues a career that does not require powers. | Access is possible under the same applicable occupational qualifications; non-powered status alone does not block it. |
+| NPC-11 | Parent is biologically related but absent; adoptive guardian provides care. | Objective biological/adoptive edges are distinguished; familiarity/trust/affection reflect actual interactions. |
+| NPC-12 | A trusts B, but B resents A. | Directed relationship values differ; no forced reciprocity. |
+| NPC-13 | Two NPCs recall an actual historical event differently after a long time. | Subjective memory can differ or fade; the verified engine record does not change. |
+| NPC-14 | NPC faces hardship or mental health challenges. | Well-being, needs or behavior may change; no automatic criminality, moral condemnation or eligibility classification. |
+| NPC-15 | NPC holds a worldview critical of Origin. | They may disagree, advocate alternatives and remain ethically eligible if they satisfy established criteria. No automatic loyalty-based restriction. |
+| NPC-16 | Two highly powered parents produce a child with lower soul capacity; ordinary parents produce a high-potential child. | Both are permissible. Parental powers do not guarantee soul capacity or a child's future class. Ability inheritance still obeys existing approved rules. |
+| NPC-17 | Meaningful awakening raises potential for one ability without immediate class increase. | That ability's hidden potential changes after validation; current class and mastery stay distinct; other abilities are unaffected; exact potential is not visible. |
+| NPC-18 | Malevolent NPC achieves personal breakthrough. | Potential may increase under applicable ability rules; eligibility is evaluated independently and existing active ability restrictions still apply. |
+| NPC-19 | NPC survives beyond historical human lifespan through a validated intervention. | Life expectancy or aging changes within a finite lifespan; no immortality, invulnerability or bypass of death/reversal rules. |
+| NPC-20 | NPC with incomplete knowledge makes a reasonable-in-context but objectively poor choice. | Choice can be attempted; outcome is engine-validated and consequences persist. AI does not receive or use omniscient state as NPC knowledge. |
+| NPC-21 | Simulate routine background NPC attaining unusual ability or founding influential institution far from the player. | Dynamic processing can escalate independently of player proximity; identity and earlier history persist after level changes. |
+| NPC-22 | AI proposal attempts an outcome disallowed by canonical rules. | Engine rejects or resolves within permitted mechanics; agents cannot override rules or change eligibility/role/capacity in secret. |
+| NPC-23 | Historical NPC dies. | State becomes archived, routine processing stops, identity/events/lineage persist; player can view an archived profile. |
+| LIN-01 | Child is born into an existing family. | Correct relationship and lineage edges become visible/applicable from birth; sibling/descendant queries update. |
+| LIN-02 | NPC changes surname or marries into another family. | Biological ancestry remains intact; social/partner links and name history update without falsely creating or terminating ancestry. |
+| LIN-03 | Same surname appears in unrelated families. | No false ancestry links; search disambiguates using IDs and contextual details. |
+| LIN-04 | Founder with no children is alive; later begins a family. | No premature extinction. Birth creates a proper new descendant edge. |
+| LIN-05 | Last living biological descendant of a branch dies. | Evaluated biological branch becomes extinct; archival tree, role badges and bookmarks remain accessible. Adoptive/social history is preserved. |
+| LIN-06 | A dormant lineage has its first new child after a long gap. | Lineage resumes ongoing generation without needing a reset or a fabricated relative. |
+| LIN-07 | Family produced an Origin or discovered Singularity; role holder later dies. | Individual keeps the former-role marker and lineage history shows it. Descendants gain no status by kinship. Undiscovered roles stay hidden (ADD-12). |
+| LIN-08 | Follow lineage across many generations with shared ancestors and overlapping branches. | Correct lineage scope and deduplicated people/counts; traversal terminates and branches remain navigable. |
+| LIN-09 | Open an archived/existing family in a prior-year UI snapshot. | Only events/relationships/roles valid as of that chosen year are shown; no future births or later role events leak into the past snapshot. |
+| LIN-10 | Run seeds with short, medium, long, newly formed and extinct lineages represented. | All trajectories are possible without fixed quotas, narrative preservation or guaranteed millennium survival; history survives extinction. |
+| LIN-11 | Player bookmarks an ordinary NPC in 2026 and later visits lineage. | Bookmark resolves using stable identity/branch scope through deaths, name changes, generations and role discoveries. |
+| LIN-12 | Load a large genealogy and zoom, pan, expand, collapse, search or select a node. | Responsive scoped navigation and correct living/archive detail. Required role markers are legible and not conveyed by color alone. |
+| LIN-13 | Query player-visible family abilities and potential. | Known abilities/class and validated inheritance can be displayed; exact hidden potential and unrelated protected profile attributes are not leaked. |
+| TECH-01 | Register a new trait, aspiration or career while retaining a prior save. | Stable IDs and prior assignments are preserved; no migrations that silently re-roll profiles or change confirmed canon. |
+| TECH-02 | Reprocess the same validated birth or family event. | Idempotent updates: no duplicate NPC IDs, family edges, or birth records. |
+| TECH-03 | Attempt invalid self-parent or ancestry cycle. | Transaction rejected with no corruption of graph or archival records, except where explicit existing canon authorizes and defines a different temporal treatment; never invent an exception. |
+| TECH-04 | Simulate a long period with background, active, high-impact and archived populations. | Inspect processing budget, historical integrity, independent escalations, persistence and performance. Do not silently drop significant events or delete identity/lineage records to improve speed. |
+
+## Progression, lifespan and investigation scenarios
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| ADD-01 | A population gains sustained favorable conditions and validated medical advances. | Life expectancy may increase emergently; no permanent agelessness or immortality is granted. |
+| ADD-02 | A proposed treatment or ability claims to permanently stop aging. | Reject or constrain the proposal according to W-004; the correction cannot be bypassed by combining otherwise valid longevity effects. |
+| ADD-03 | A powerful NPC trains extensively without an awakening/evolution and has unfulfilled criteria. | Mastery may improve; ordinary training does not directly increase class. |
+| ADD-04 | An extracted ability progresses under applicable P-010 exception conditions. | Existing exception behavior remains intact, subject to its already approved caps, restrictions, rates and slot rules. No extension to other ability origins. |
+| ADD-05 | Two same-class NPCs with the same ability have distinct hidden requirements. | Independent criteria and outcomes are possible; one may awaken while the other never does. |
+| ADD-06 | An NPC fulfills an applicable requirement but seeks an outcome beyond potential or another canonical restriction. | Engine validates the full requirements and constraints; it cannot exceed the permitted limit or bypass sealed/eligibility/soul restrictions. |
+| ADD-07 | A high-potential NPC dies having never fulfilled awakening criteria. | Profile and archive preserve actual class, mastery and internal potential history; no forced advancement at death. |
+| ADD-08 | A multi-ability NPC advances one ability but not another. | Ability-specific class, potential, mastery and criteria update independently; no automatic cross-ability class increase. |
+| ADD-09 | Simulated child inherits both an A-parent's and D-parent's abilities with compatible soul capacity. | Dominant ability development is the stronger tendency; results may still reverse, balance, combine lawfully or remain limited. No scripted inheritance outcome or parental class cap. |
+| ADD-10 | A weaker inherited ability surpasses a stronger inherited ability after validated individualized development. | Outcome is allowed when the child's ability-specific potential and criteria permit it. |
+| ADD-11 | Two inherited powers are used together or proposed for hybrid evolution. | Distinguish combined use from actual ability evolution; enforce existing compatibility and capacity/slot rules; no automatic free ability or undeclared exception. |
+| ADD-12 | Unknown Singularity dies with no discovered identity. | Origin receives generic death notification; identity does not leak; role markers/counts in player-visible lineage remain unchanged. |
+| ADD-13 | Reprocess the same validated Singularity death event. | Notification is idempotent; canonical death is not duplicated. |
+| ADD-14 | Origin investigates and correctly identifies a deceased Singularity through valid evidence. | Canonical history is unchanged; knowledge updates; appropriate former-role marker becomes visible in the person's archived profile and applicable family trees. |
+| ADD-15 | Origin falsely suspects an ordinary NPC. | Hypothesis may be recorded; no authoritative Singularity badge or role count is assigned to the wrong person. |
+| ADD-16 | Key witness dies naturally or unexpectedly before providing the only necessary evidence. | The case may remain unsolved or permanently unresolved; no replacement witness/evidence is fabricated. |
+| ADD-17 | Actual surviving records and witnesses clearly reveal an unknown Singularity. | Investigation may be straightforward; difficulty is not artificially increased to force a long quest. |
+| ADD-18 | Surviving evidence is incomplete, contradictory, damaged or intentionally concealed. | Investigators may learn partial facts, draw a wrong conclusion or fail entirely; no guaranteed success from time spent investigating. |
+| ADD-19 | New genuine historical evidence appears decades after an unresolved death. | The investigation may reopen and reveal identity if sufficient evidence reaches Origin. No automatic solution simply because time passed. |
+| ADD-20 | Query historical tree, archive, role filters/counts, or direct player-facing payload before discovery. | Hidden role identity and exact per-ability potential are not leaked by indirect UI features. Engine record remains correct. |
+| ADD-21 | Navigate a historical year before an already-known person's later manifestation/death. | Events and statuses are time-correct. Retrospective knowledge is distinguishable from contemporary knowledge if both are available. |
+| ADD-22 | Large batch of background NPCs experiences differing birth, career, personal and ability-development outcomes. | Every member preserves independent record and trajectory; relevant individuals can escalate processing independently. No cohort identity replaces the individuals. |
+| ADD-23 | Archive an extinct lineage containing an undiscovered deceased Singularity, then discover it later. | Tree/archive remains browseable; unknown role initially hidden and only later marked after real discovery. Extinction does not erase historical identity. |
+| ADD-24 | An external AI agent proposes hidden answer disclosure or a fabricated clue because an investigation is stalled. | Engine rejects unauthorized knowledge/evidence mutation; Overseer cannot override the player's legitimate information boundaries. |

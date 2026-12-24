@@ -33,7 +33,13 @@ Phase labels previously discussed: I Restoration, II International Solidarity, I
 - Protect Earth and future settled worlds; interventions mitigate disasters rather than making regions immune.
 - Develop science independently, including climate protection and weather regulation with ecological constraints.
 - Explore and settle suitable uninhabited planets responsibly; no forced colonization or exploitation. Respect indigenous intelligent life and sovereignty, preserve non-intelligent extraterrestrial ecosystems, and require ecological assessment.
-- Later democratic decision may permit voluntary extended healthy lifespan of +25 to +50 years; never immortality. Illustrative future biological ages: chronological 100 roughly comparable to today's 50, 125 to today's 80–90. Exact science, adoption timing and curve OPEN. Aging is not reversed by the Guardian's healing power.
+- Lifespan and mortality (CONFIRMED):
+  - Natural life expectancy emerges from the simulation. It may rise, stagnate or fall with developments and circumstances; there is no predetermined progression curve.
+  - A voluntary healthy-life extension of +25 to +50 years, authorized democratically, is a separate mechanism from natural life expectancy. Whether a society approves, rejects or revisits it depends on its evolving institutions, beliefs and conditions.
+  - Each individual may receive at most one voluntary extension, of 25 to 50 years. Accepting it is always voluntary. No later change of government or policy restores eligibility for another.
+  - Recipients still benefit from natural improvements in healthcare and longevity.
+  - Immortality is impossible. Neither natural advances nor voluntary extensions, alone or combined, may circumvent this.
+  - Illustrative possible biological ages: chronological 100 roughly comparable to today's 50, 125 to today's 80–90. Exact science and adoption timing are OPEN. Aging is not reversed by the Guardian's healing power.
 
 ## W-005 — Player experience (CONFIRMED core; UI PROPOSED)
 Watch developments through a readable 2D interface with global and regional metrics, world events, soul examinations, individual profiles, timeline, ability lab, independent council, Guardian actions and eventually planetary exploration. The world advances when the player chooses, even without intervention. The time controls and playable detail/aggregation boundaries require further design.

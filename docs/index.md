@@ -1,6 +1,6 @@
 # Origin design index — v0.1 (2026-12-24)
 
-Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, the two AI agents, mimicry, extraction, tools, mental powers, rehabilitation, governance, pillars, the binding pact and legacy). This is a living design baseline. Read [the handoff](../IMPLEMENTATION_HANDOFF.md) first. Confirmed rules outrank proposed defaults; open issues must not be silently resolved. When the owner changes a decision, update the canonical file and any affected QA cases/config.
+Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, the two AI agents, mimicry, extraction, tools, mental powers, rehabilitation, governance, pillars, the binding pact and legacy). Also includes the NPC and lineage specification v1.0 and its v1.1 addendum (lifespan, per-ability potential, inheritance, Singularity discovery). This is a living design baseline. Read [the handoff](../IMPLEMENTATION_HANDOFF.md) first. Confirmed rules outrank proposed defaults; open issues must not be silently resolved. When the owner changes a decision, update the canonical file and any affected QA cases/config.
 
 ## Documents
 
@@ -12,8 +12,10 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [Powers](powers.md) | ability taxonomy, genetics, training, energy, equilibrium, AI generator |
 | [Tools](tools.md) | tool classes, catalog, manufacturing, counterfeits, external means |
 | [Mental powers](mental-powers.md) | consent, detection, resistance, psychic conflict and networks |
-| [Singularities](singularities.md) | archetypes, rare emergence, relationships, threat and mortality |
-| [NPC system](npc-system.md) | autonomy, psychological growth, careers, relationships and generations |
+| [Singularities](singularities.md) | archetypes, rare emergence, relationships, threat, mortality, discovery and investigation |
+| [NPC system](npc-system.md) | profiles, generation, personality, aspirations, careers, relationships, aging and death |
+| [NPC catalogs](npc-catalogs.md) | traits, aspirations and professions |
+| [Lineage](lineage.md) | family graph, lineage states and the Lineage Explorer |
 | [Governance](governance.md) | pact, council, justice, protection, autonomy |
 | [Pillars](pillars.md) | founding mission and ten foundational pillars |
 | [Binding pact](binding-pact.md) | clauses, warnings, adjudication and termination |

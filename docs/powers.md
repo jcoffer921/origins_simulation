@@ -113,7 +113,7 @@ OPEN: class thresholds, units per ability family, scaling curves, classification
 - Training cannot raise natural class. Class increases need a separate awakening or evolution mechanism with its own rules. Sole exception: extracted abilities (P-016).
 - 100% is the limit at the current ceiling, not unlimited energy or freedom from restrictions.
 - AI may propose mastery changes from valid experiences; the engine validates and stores them. Narrative claims alone are not progress.
-- OPEN: curves, experience weights, training time, starting mastery, transfer between related skills, and mastery after evolution. 50% mastery need not mean 50% of each limit. Potential class and advancement are for question 5.
+- OPEN: curves, experience weights, training time, starting mastery, transfer between related skills, and mastery after evolution. 50% mastery need not mean 50% of each limit. Potential class: P-020. Awakening and evolution: P-021.
 
 ## P-011 — Ordinary mimicry (CONFIRMED)
 Mimicry is one innate power with at most four acquired-ability slots; it does not use a slot itself. Ordinary copying, recovery from a dead mimic (P-014) and true extraction (P-015) are separate mechanisms.
@@ -220,3 +220,65 @@ Sealing and suppression limit access; they do not remove an ability from the sou
 - Illicit grants (eligibility.md, E-012) need genuinely free capacity. A capacity-one person with sealed fire cannot receive new fire until the old ability is permanently removed by an authorized mechanism.
 - Permanent removal frees capacity, subject to the applicable removal rules.
 - Restoring a removed ability (guardian.md, M-011) needs enough free capacity at that time and never exceeds the soul's limit.
+
+## P-020 — Potential class, per ability (CONFIRMED)
+Each ability has its own current class, hidden potential class, mastery and advancement criteria (P-021). Current class is the natural class of P-009. Soul capacity stays an individual-level limit (P-003, P-017). This is separate from the guaranteed hereditary potential in P-004. Host class limits, tool caps and unique-entity restrictions still apply.
+
+- Potential is hidden and dynamic. Significant personal growth, extraordinary experiences, breakthroughs and evolution can raise it. Raising it guarantees no class advancement and requires no moral improvement; eligibility is independent. Not everyone can reach S-class.
+- The player sees demonstrated capabilities and indicators, never exact potential, in any profile, lineage, ranking, tooltip, filter, API projection or investigation view.
+- Parental class and soul capacity guarantee nothing about a child's class or capacity (P-022).
+
+## P-021 — Awakening, evolution and hidden criteria (CONFIRMED)
+P-010 remains authoritative. Ordinary training raises mastery and practical proficiency; it does not directly increase class. Training may help meet an awakening or evolution prerequisite, but improving mastery, investing time, repeatedly using a power, or reaching a generic experience-point milestone never independently guarantees a class increase.
+
+The existing P-010 exception for **extracted abilities** is preserved exactly as established in the current power/tool rules. Do not expand that exception to all inherited, copied, granted, sealed, or natural abilities; do not add or alter the extracted-ability training mechanics, tier ceilings, mastery rate, slot occupation or limitations here.
+
+Awakening and evolution can advance class toward ability-specific potential when genuinely applicable and validated. Potential itself can grow through meaningful development under existing rules (e.g., significant personal growth, extraordinary experience, breakthroughs, or evolution). Capability growth and ethical eligibility remain independent; a malicious NPC may develop potential without becoming eligible or regaining access to a sealed power.
+
+### Individualized hidden advancement criteria
+
+Every applicable NPC ability has hidden, individualized advancement requirements. Different users of the same type and class of ability may have different awakening/evolution conditions, and a single multi-ability NPC may have distinct requirements for each ability. There must not be a universal, guaranteed checklist or procedure that reliably produces S-class users.
+
+Possible contributing criteria (illustrative; not a compulsory universal set):
+
+- A level or form of relevant mastery.
+- A significant psychological, intellectual, or personal breakthrough.
+- A novel, valid application of the ability.
+- An extraordinary physical or supernatural experience.
+- Resolving an individualized internal limitation.
+- Demonstrating compatibility with another ability where applicable.
+- An applicable genetic or soul-related development.
+
+Generate requirements that are meaningful for the individual and ability, consistent with approved mechanics and attainable in principle in the world. Not every criterion is applicable to every individual; not every NPC will fulfill even potentially attainable requirements. Some NPCs never awaken or evolve at all, despite years of training, unusual experiences, or high potential. Others awaken earlier, later, or under circumstances unrelated to another user's advancement. Never force a breakthrough merely because an NPC is prominent or older.
+
+Neither the NPC nor Origin receives an exact hidden checklist through ordinary profile UI. Their knowledge can evolve through training, observation, research, experience and any lawfully applicable examination mechanisms. Meeting the relevant requirements is necessary for the corresponding validated advancement event; it cannot bypass soul capacity, existing class/potential limits, eligibility restrictions, sealed status, extraction/mimicry constraints or other relevant laws. Do not equate dangerous experiences with guaranteed awakening, or manufacture crises to ensure advancement.
+
+**PROPOSED implementation:** maintain ability-instance records with current class, potential class, mastery and references to individualized criteria; maintain criteria separately in engine-only state, with stable IDs, validated event predicates, provenance/state for evaluation, and contextual age/ability compatibility as relevant. The Simulation Agent may propose breakthroughs based on real observed history; the engine evaluates criteria and commits validated changes. The Overseer reviews anomalous interactions and exploits. Do not let a generic model-generated narration advance class. Balance criteria selection and difficulty in tests; no percentages, universal XP thresholds, or mandatory number of criteria have been approved.
+
+### Example (illustrative only)
+
+Two B-class fire users each have A-class potential:
+
+- One may need advanced mastery and an intellectual breakthrough in understanding a new thermal application.
+- The other may need a different mastery expression and a meaningful personal change followed by a validated new application.
+
+The first could awaken at a relatively young age while the second trains for decades without advancing beyond B. The requirements are not known beforehand to the player, and neither result is guaranteed by the example.
+
+## P-022 — Inherited dominance (CONFIRMED)
+When a child inherits abilities from parents whose manifested powers differ in strength/class, development of the stronger/dominant inherited ability should generally take precedence or be more likely to progress further. This is a natural probabilistic tendency, not an absolute outcome, class cap, certainty of advancement or guarantee of eventual use.
+
+Example: the mother possesses an A-class ability and the father possesses a D-class ability. A child inheriting both can be more predisposed to progress farther in the ability received from the mother, but their life and supernatural development may produce other outcomes. The example is subject to the existing inheritance, compatibility, soul-capacity and slot rules; it does not authorize automatic dual inheritance when those rules prohibit it. No initial inherited class, exact probability, mastery value or eventual class is predetermined by this example.
+
+| Possible outcome | Interpretation |
+|---|---|
+| Dominant development | The stronger parental ability develops farther in the child. This is the more likely tendency in the example, not a mandatory scripted outcome. |
+| Reversed development | The ability inherited from the initially weaker-powered parent develops farther or surpasses the dominant one. |
+| Balanced development | Both inherited abilities develop to similar classes. |
+| Combined application or hybrid evolution | The child may develop a creative combination of the abilities or a resulting compatible evolved ability over time under the applicable rules. |
+| Limited or incomplete development | One or both inherited abilities fail to reach potential because the NPC does not meet requirements, has other priorities, is limited by circumstances, or dies. |
+
+A child's eventual potential is not permanently capped at the relevant parent's current class. A D-class parent's inherited ability may develop beyond D in the child if their individual potential and canonical development support it. Parentage does not guarantee the child's current class, mastery, potential, moral eligibility or soul capacity. The inherited dominant ability does not make other abilities useless or prohibit their growth. NPCs may preferentially train or use a seemingly weaker ability because of personal interests or circumstances.
+
+Combined applications and genuine hybrid evolution are distinct possibilities: an NPC may creatively use compatible existing abilities together without automatically gaining a new ability. If a combination constitutes a new/evolved ability, validate it using existing ability, compatibility, evolution, capacity and slot rules. This addendum does not define whether a given fusion combines, consumes, replaces or occupies slots or permits incompatible abilities; flag a previously undefined case for canon review rather than granting extra capacity or bypassing restrictions.
+
+**PROPOSED implementation:** derive a configurable development predisposition from the inherited ability and the relevant parent's manifested class, together with genetics, distinct soul/ability characteristics, and individual variation. Store the tendency per inherited ability and allow actual history to produce different development. Do not set a deterministic ceiling equal to parental class, copy parental mastery, or choose the dominant ability once as an irreversible future trajectory. Keep dominance weights, distributions and edge-case handling configurable pending testing; use no fixed percentages in this version.

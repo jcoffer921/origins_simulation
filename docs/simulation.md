@@ -20,7 +20,7 @@ CONFIRMED: player controls the main Guardian, not society. 2D readable UI, civil
 - Engine state and rules are independent of graphical rendering. An NPC can act while the user examines another region.
 - Use reproducible random draws and deterministic ordering of state transitions per tick. A fast-forward of a fixed duration should not distort death or emergence probability just because the UI renders fewer frames; single and batched advances with identical actions/seed should produce equivalent outcomes.
 - Keep active/dormant Singularity slots and ancestry links consistent. Multiple simultaneous emergence attempts are serialized against the uniqueness invariant.
-- Do not ask a language model for every NPC decision. Use local behavioral rules, goals/needs, stochastic transitions and simulation cohorts; reserve AI for meaningful proposals, unique dialogue/context and ability definitions. Exact performance architecture, map geography, historical data source, time scale, platform and framework OPEN.
+- Do not ask a language model for every NPC decision. Use local behavioral rules, goals/needs, stochastic transitions and aggregated routine updates (individual records persist, npc-system.md N-005); reserve AI for meaningful proposals, unique dialogue/context and ability definitions. Exact performance architecture, map geography, historical data source, time scale, platform and framework OPEN.
 - AI is not the simulation authority. Validate generated proposals against permitted effects, energy, capacity, status/invariants and the existing rule catalog. Persist accepted generated content with provenance/version, prevent arbitrary or retroactive rewrites.
 - Differentiate private world truth, public reports, Guardian knowledge, player-observable interface state. The Guardian's soul perception and sporadic visions are scoped; do not expose secret NPC histories or Singularity identities merely because they exist in storage.
 - Use a durable snapshot plus event history; protect save/load from rerolling or duplicate event application. Exact storage/database approach OPEN.
@@ -132,3 +132,60 @@ Use event-driven and deterministic or reproducibly seeded validation where possi
 
 These are proposed engineering safeguards, not authorization to implement now.
 
+
+## SIM-006 — NPC processing levels (CONFIRMED)
+
+A level sets how much attention an NPC receives. Each individual decision still uses the mechanism in SIM-005.
+
+
+| Level | Use and processing |
+|---|---|
+| Background | Routine aging, needs, work, economic activity, relationships, travel and basic choices processed largely by rules, scheduled events or aggregated updates. Individual records persist. |
+| Active | Significant commitments, conversations, relationships, training, conflicts, local developments, career changes and decisions needing more frequent or selective AI interpretation. |
+| High-impact | Complex, consequential decisions and events in major governance, scientific breakthroughs, supernatural developments, societal conflict, disasters or other civilization-changing situations. Escalate to advanced reasoning/review when warranted. |
+
+Levels are processing priorities only. They do not alter an NPC's intelligence, morality, power, talent, likelihood of a meaningful life, or whether their history is preserved. No individual is permanently assigned a level. A background NPC may discover an exceptional ability, become an active participant, form a major organization, receive high-impact processing and later return to background. Escalate important world activity even when the player is far away or unaware. Player proximity can affect detail but must not become the only escalation mechanism.
+
+**PROPOSED implementation:** event-driven scheduling, relevance scoring, queued work, bounded context assembly, escalation rules, cached structured state and summarized memories. Use efficient spatial/social/occupation indexes and aggregate routine activity while preserving individual identity, outcomes and genealogy. Budget AI inference without silently dropping major world events or limiting meaningful advancement to visible NPCs. Exact thresholds, cadence, context budgets, population representation strategy and operational targets must be measured on prototype workloads.
+
+
+## SIM-007 — NPC and lineage storage (PROPOSED)
+
+This section describes a recommended data model; names and technologies are illustrative rather than mandated. Adapt them to the project's existing codebase and schema conventions.
+
+| Logical record or service | Responsibilities |
+|---|---|
+| NPC identity and state | Stable identity, current world state, creation/birth, lifecycle, processing level, references to domain records. |
+| Biography and event index | Significant events, verified outcomes, timelines, history references and archived records. |
+| Trait catalog and active assignment | Versioned extensible catalog, exactly three active traits per NPC, development and historical changes. |
+| Aspiration and motivation catalogs | Age/context eligibility, active aspiration, goals, motivations, changes, fulfillment/abandonment. |
+| Skill and occupation catalogs | Aptitude, proficiency, qualifications, prerequisite expressions, occupational registrations and availability. |
+| Psychology and needs state | Underlying behavioral values, emotion/need updates, stress and development. |
+| Belief state | Multiple beliefs with conviction, independent traits, evidence of changes over time. |
+| Family relationship graph | Permanent biological/adoptive/guardian/partner edges and historical timestamps; scope-aware graph traversal. |
+| Directed social relationship state | Emotional attributes per meaningful directed relationship and relationship events. |
+| Genetics and appearance components | Inheritance and expression parameters independently represented from soul and morality. |
+| Supernatural profile integration | Canonical ability IDs, eligibility, soul capacity, class, mastery, hidden potential, roles, and applicable restrictions from existing systems. |
+| Processing scheduler | Priorities, transitions, activity/event triggers, AI budget and escalation. |
+| NPC knowledge and public views | Separate subjective memory, perception and player-visible projections from canonical facts. |
+| Historical archive and genealogy projection | Searchable identities and timelines, as-of queries, bookmark persistence, derived family lifecycle statistics. |
+
+Prefer append-only canonical events for major identity, birth/death, family, career, meaningful personality, role, and historical transitions, or an equivalent auditable implementation. Avoid recording every low-level action at unlimited fidelity. Snapshot and index stable state where appropriate. Use event references to prevent duplicate contradictory histories across NPC, family, institutional and world records. Validate references before commit and design updates for concurrency, rollback and idempotency. Do not base persistent identifiers on display names or derived traits. Catalog additions must remain backward compatible with saved state.
+
+## SIM-008 — Investigation architecture (PROPOSED)
+Player-facing rules: [singularities.md](singularities.md) (S-006, S-007).
+
+Use these same engine/agent separation principles for additional emergent mysteries (disappearances, historical controversies, criminal investigations and unexplained supernatural events) where appropriate. This is a reusable architectural recommendation; it does not add arrest, legal procedure, psychic search, new evidence powers, or other unrelated gameplay canon.
+
+A possible model:
+
+- **Canonical event record:** verified actor/role/event information and outcomes; engine-only where hidden.
+- **Evidence record:** stable ID, originating event, evidence type, provenance, location/holder, creation time, accessibility, condition, reliability and any history of destruction, distortion or relocation. Evidence must refer to a real simulated event or valid derivative source.
+- **Witness memory/knowledge:** subjective recollection, confidence, belief, relationship and availability represented separately from the authoritative record; use the existing NPC memory and consent rules.
+- **Investigation state:** case reference, evidence that the investigating party legitimately knows, hypotheses, confirmed facts, and progress/outcome. Avoid storing the secret answer in player-visible case payloads. Multiple investigators may have different knowledge.
+- **Discovery event:** engine-validated acknowledgment that an investigator has established a fact; update only that party's knowledge and permitted downstream projections. Record source, time and provenance for auditability.
+- **Notification:** generic, idempotent awareness of the validated relevant death; not a direct reference exposing the hidden identity in client fields.
+
+The Simulation Agent can propose NPC actions, investigations, testimony, interpretations, concealment, research and other evidence-related developments. The Engine validates world events, maintains evidence and truth, and evaluates verified discoveries. The Overseer may review consistency and exploits using engine knowledge but cannot hand the player the hidden solution. Distinguish character knowledge, public knowledge, Origin's knowledge and engine truth.
+
+Do not design a predetermined quest clue chain, guaranteed solution probability, progress meter based on the hidden truth, or numerical difficulty tier that overrides the actual availability of evidence. An implementation may prioritize and track leads without revealing a hidden answer or requiring a particular path. Investigation difficulty emerges from history, surviving evidence, access, reliability, NPC choices, time, and the powers actually available.

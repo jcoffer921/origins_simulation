@@ -61,3 +61,58 @@ After Origin's Sacrifice (guardian.md, G-007) civilization continues on its own.
 Possible, never scripted: Singularities protect civilization or cooperate; rivals deepen a crisis; institutions left by former Origins hold; civilization advances without supernatural leadership; the world collapses or goes extinct before a new Origin emerges. No friendly Singularity or new Origin is spawned to save the player.
 
 Origin and Singularities are not immune to psychic abilities: see [mental-powers.md](mental-powers.md), M-006.
+
+## S-006 — Discovery and death notification (CONFIRMED)
+### Canonical truth vs. discovery
+
+The Simulation Engine retains the authoritative identity, unique role, existence and death history of each Singularity. Origin is not omniscient. A Singularity may remain undiscovered throughout their entire life and after death. Their archived NPC profile, public records, family tree, role counts, genealogy, search results and player-accessible historical statistics must not automatically reveal the true identity or Singularity status.
+
+A discovered Singularity retains the correct current/former indicator in family trees and archives, including after death or lineage extinction. An undiscovered one receives no player-visible Singularity marker merely because a tree is opened, a profile is archived, or time has passed. A lineage feature must not expose hidden role membership indirectly through a count, filter, icon, sort, tooltip, ability inheritance overlay, data export, or client-facing raw state. Engine-only role history remains complete.
+
+### Death notification
+
+When an undiscovered Singularity's death is canonically established, Origin receives a notification indicating that a Singularity has died. This does not automatically reveal their name, family, lineage, precise location, role type if undiscovered, cause of death or other hidden details. The notification is a specific awareness of the death, not general omniscience, a guaranteed tracking ability, or a revival of the deceased.
+
+Illustrative UI text:
+
+> **A Singularity has fallen**  
+> A unique supernatural presence has disappeared. Its identity remains unknown.
+
+Actual notification delivery is tied to the authoritative death event. Reprocessing a death event should not generate duplicate notifications. Existing role-history, death reversal, succession and unique-archetype mechanics continue to govern the world state; do not create new sensing ranges, cooldowns or death exceptions here.
+
+### Discovery and historical marking
+
+Origin may choose whether and when to investigate. Correct identification can occur through direct or indirect discovery based on actual world evidence; NPCs and institutions can also investigate independently and contribute discoveries through normal information channels. When the true identity is established through sufficient valid evidence and becomes known to Origin, reveal the appropriate role marker on that person's historical profile and applicable family-tree views. Preserve the former-role marker and recorded dates in the lineage history.
+
+Suspicion or a plausible but wrong suspect is not canonical identification. Player theories can be recorded as such, but an incorrect NPC never receives an authoritative Singularity marker merely because Origin suspects them. Actual lineage relationships and historical role records do not change when a mystery is solved; only knowledge/discovery changes.
+
+For time-navigation views, distinguish the engine's record of when the role existed from when it was discovered. Avoid using past-year views or historical filters to leak identities that Origin has not yet discovered. A retrospective view may annotate a now-confirmed former Singularity within the proper historical period; distinguish retrospective knowledge from what was known at the selected past time if the UI supports both modes.
+
+## S-007 — Emergent investigations (CONFIRMED)
+### Evidence emerges from the world
+
+The death can leave clues through actual simulated circumstances, and Origin may attempt to trace them. Clues are not generated simply to make every investigation solvable. They may already exist, arise as real consequences of the death or earlier actions, be created by actual NPC investigations/research, become available later, or cease to be accessible before Origin encounters them. The available evidence and difficulty depend on the actual state and history of the world.
+
+Possible sources (when actually applicable) include:
+
+- Witnesses, relatives, colleagues, acquaintances and people affected by supernatural incidents.
+- Historical documents, medical or institutional records, testimony, research, recordings and personal histories.
+- Observable or residual supernatural anomalies if existing mechanics permit such evidence.
+- Connections between otherwise unexplained events and confirmed past actions or ability manifestations.
+- Existing physical traces, verified information held by NPCs, or independently completed research.
+
+A witness may die naturally, die unexpectedly in an unrelated event, disappear, forget, be unreachable, refuse cooperation, misunderstand events or provide false testimony. Physical evidence or records can decay, be lost, destroyed, concealed, falsified, protected by lawful privacy or become inaccessible. Multiple sources can conflict. A person may have lived in isolation and left very little evidence. Alternatively, extensive surviving records and reliable witnesses may make the mystery relatively easy to solve.
+
+**Some mysteries are impossible to solve.** The simulation must allow investigations to fail permanently when necessary evidence is irretrievably lost. The engine's knowledge of the truth is not evidence available to Origin. Neither the Simulation Agent nor the Overseer may fabricate substitute clues, retroactively invent a witness, resurrect evidence, or reveal hidden information to compensate for the player's failure, unless a real, validated existing-law event legitimately changes the evidence situation. A notification is not proof of the individual's identity or a promise of a solvable investigation.
+
+### Investigation outcomes
+
+| Outcome | Meaning |
+|---|---|
+| Open/unsolved | Origin has not identified the person; the available evidence is absent, incomplete, conflicting or not yet investigated. |
+| Partially solved | Some genuine facts are known, but identity has not been adequately confirmed. |
+| Solved | The identity is correctly established through valid evidence available to Origin. |
+| Misidentified | Origin or an investigator incorrectly suspects another individual. Record the belief separately from canonical truth and confirmed identity. |
+| Permanently unresolved | Necessary evidence cannot be recovered through actual world means; the truth may remain undiscovered for the rest of the simulation. |
+
+A cold case may reopen later if real new evidence becomes available, including after decades or centuries. Truly irretrievable evidence need not become recoverable and may keep a case unsolved forever. Do not force all mysteries into solvable or permanently unresolved labels before their actual history determines the outcome, and do not expose an engine-only impossibility flag as an omniscient hint to the player.

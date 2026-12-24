@@ -2,6 +2,11 @@
   "documentVersion": "0.5.2",
   "status": "DESIGN_ONLY_NO_RUNTIME_AUTHORIZATION",
   "confirmed": {
+    "definingTraitsPerNpc": 3,
+    "immortalityPossible": false,
+    "maxVoluntaryLifeExtensionsPerIndividual": 1,
+    "voluntaryLifeExtensionYearsRange": [25, 50],
+    "potentialClassTrackedPerAbility": true,
     "startYear": 2026,
     "endYear": 3026,
     "maxNonOriginAbilities": 5,
@@ -104,7 +109,7 @@
     "Origin sacrifice prerequisites and success rules",
     "new Origin qualification and selection",
     "mastery curves, initial mastery and transfer",
-    "class awakening and evolution mechanism",
+    "awakening/evolution criteria schema and hybrid slot handling",
     "effective output modifiers and stacking",
     "NPC escalation thresholds, simulation frequencies and AI budgets",
     "review routing and storage schemas",
@@ -123,6 +128,9 @@
     "incident grouping and deliberate-attempt threshold",
     "Singularity escalation and legacy restriction tuning",
     "pillar thresholds and measures",
-    "later sealing of illicit grants"
+    "later sealing of illicit grants",
+    "trait weights, inheritance coefficients and replacement thresholds",
+    "potential growth, advancement criteria and inherited dominance weights",
+    "lineage state windows"
   ]
 }
