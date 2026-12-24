@@ -1,0 +1,66 @@
+{
+  "documentVersion": "0.1",
+  "status": "DESIGN_ONLY_NO_RUNTIME_AUTHORIZATION",
+  "confirmed": {
+    "startYear": 2026,
+    "endYear": 3026,
+    "maxNonOriginAbilities": 5,
+    "maxTimeReversalHours": 24,
+    "tier2AppealIntervalDays": 30,
+    "maxLivingPerSingularityArchetype": 1,
+    "maxLivingSingularities": 8,
+    "singularitySlotReopensOnDeath": true,
+    "onePerArchetypeForEntireMillennium": false,
+    "onlyOriginNormallyUnlimitedEnergy": true,
+    "singularityTemporaryUnlimitedEnergyPossible": true,
+    "singularityUniversalNaturalEmergence": true,
+    "twoPoweredParentsGuaranteeHereditaryPotential": true
+  },
+  "proposedTunables": {
+    "guardianApproxRecoveryHours": 24,
+    "abilityClassLabels": ["E", "D", "C", "B", "A", "S", "Origin"],
+    "singularityAnnualProbabilityPerVacantSlot": {
+      "innovator": 0.0100,
+      "successor": 0.0080,
+      "unifier": 0.0070,
+      "liberator": 0.0070,
+      "anomaly": 0.0060,
+      "betrayer": 0.0050,
+      "equal": 0.0040,
+      "terminator": 0.0025
+    },
+    "singularityAnnualProbabilityPhaseMultiplier": {
+      "initialAwakening": 0.25,
+      "phase1": 0.40,
+      "phase2": 0.65,
+      "phase3": 1.00,
+      "phase4": 1.25,
+      "phase5": 1.50
+    },
+    "singularitySpecialBirthCheckProbability": {
+      "oneSingularityParent": 0.01,
+      "twoSingularityParents": 0.05
+    },
+    "singularityRelativeLatentPotentialDistribution": {
+      "belowFullOriginThreatToDepletedOrigin": 0.50,
+      "matchesOrExceedsOriginInSpecialization": 0.30,
+      "matchesFullOriginOverall": 0.15,
+      "potentiallyExceedsFullOriginOverall": 0.05
+    }
+  },
+  "open": [
+    "ability class thresholds and catalog",
+    "awakening age and active power inheritance rules",
+    "inheritance probabilities except confirmed two-powered-parent potential",
+    "tier-specific power conditions and intrinsic/natural power administration",
+    "power evolution phase unlocks",
+    "Equilibrium thresholds, scope, recovery and singularity interaction",
+    "initial Singularity emergence check formula and special birth check sequencing",
+    "Singularity Transcendence maximum duration and recovery",
+    "Guardian pact and succession/recall protocol",
+    "NPC decision rules, geography, representation scale, tech stack",
+    "phase transition criteria and exact power rollout",
+    "spatial, cloning, energy and reality alteration costs",
+    "post-Origin player mode and persistence"
+  ]
+}

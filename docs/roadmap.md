@@ -1,0 +1,41 @@
+# Pre-production roadmap and open decisions
+
+This is a design planning order, not authorization to write the game. Complete each discussion, update the canonical docs and configuration, and then explicitly approve implementation.
+
+## Current baseline
+- Guardian abilities, boundaries, conditional recall and transferable title: substantially defined; details pending.
+- Conduct-based eligibility framework and universal safeguards: established; inherent/natural ability handling open.
+- Power taxonomy, finite reserves, inheritance, evolution and selective equilibrium: core concept established; rates/classes/phase unlocks pending.
+- Singularities: latest recurrence/uniqueness/autonomy approved; tuning and special interactions open.
+- NPC autonomous relationships and emotions: concept established, simulation details pending.
+- Governance, economy, science, expansion, UI: goals only or provisional framework.
+
+## Next design sessions
+
+| # | Discussion | Questions / acceptance of decision |
+|---|---|---|
+| 1 | Ability catalog & classifications | What is an ability vs enhancement vs mutation? Confirm E–S class thresholds, capacity and compatibility, admin-exclusive powers, hybrid slots, AI proposal schema and validator. |
+| 2 | Power activation & natural progression | Awakening age, voluntary control and inheritance across children; capacity change; tiers 1/2 with inherited or innate powers; phase-gated evolution and later occupational license. |
+| 3 | Energy and Equilibrium | Costs, refill, depletion thresholds, fatigue, class growth, saturation and selective recalibration triggers; protections for essential roles and how exceptions work. |
+| 4 | Singularity details | Confirm rate tables, phases and birth checks; initial spawn, vacancy timing, dormant slot, intrinsic revocation/soul privacy, archetype retirement/Origin overlap, artifacts and transcendent duration, death / crisis. |
+| 5 | NPC behavior | Needs/goals, career choices, love/relationships, families/children, politics and migration, agency, behavioral learning and individual representations. |
+| 6 | Governance & justice | Exact pact, council, votes, due process and review; initial restorative outreach to eventual universal opportunity; existing political transitions, defensive safeguards, consent and mental restoration, detention policy. |
+| 7 | Economy, resources and society | Currency, scarcity reduction, housing/food/energy, jobs, population, institutions, education, medicine, incentives and trade. |
+| 8 | World events and science | Independent emergencies, investigations, random visions, factions, disaster response, scientific discoveries, technology, climate. |
+| 9 | Multi-world expansion & long life | Interplanetary rules, non-colonization, ecological safeguards, outposts, extended lifespan laws and adoption. |
+| 10 | Time, persistence, player life | Tick cadence, calendar, pause/fast-forward, data scale, succession/player continuation, end-of-Origin mode. |
+| 11 | UI and technical choice | Choose actual platform, persistence, UI prototype and stack after mechanics defined. |
+| 12 | Implementation approval | Confirm MVP extents; plan incremental tests and build. No coding until explicit approval. |
+
+## Contradictions resolved here
+- Singularity recurrence: earlier unique-over-1000-years idea was explicitly reversed. The latest decision is one living per archetype; death reopens slot.
+- Guardian disaster prevention: earlier claim of immunity corrected; regions/planets cannot be made immune to all natural disasters.
+- Resurrection: ordinary direct resurrection prohibited; time rollback within 24 hours can prevent a death; limited Guardian crisis recall is distinct.
+- Infinity: only Origin has naturally unlimited ordinary-use energy, not all powers; temporary unlimited Singularity reserves are allowed.
+- Eligibility tier numbers differ from E–S power classes and Singularity archetypes; never conflate them.
+- Clean slate alone is insufficient for Tier 4, but intentions alone never create permanent Tier 1.
+- Initial staged outreach does not constrain universal natural Singularity emergence.
+- No forced story events, automatic alliances or player invulnerability; the player is not the center of all NPC lives.
+
+## Suggested next phase after owner approval
+Build small reproducible subsets first (core time/state, autonomous sample NPCs, power eligibility and training, then emergence and succession), with explicit tests for each invariant; then add dashboards and more systems. This is a recommendation, not active work. No web app/site was built as part of the documentation freeze.

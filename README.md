@@ -41,6 +41,7 @@ Pre-production and game design.
 
 Detailed game mechanics and worldbuilding
 are maintained in the docs directory.
+Start with the [design index](docs/index.md).
 
 ## Creator
 

@@ -1,0 +1,25 @@
+# Origin design index — v0.1 (2026-12-24)
+
+This is a living design baseline. Read [the handoff](../IMPLEMENTATION_HANDOFF.md) first. Confirmed rules outrank proposed defaults; open issues must not be silently resolved. When the owner changes a decision, update the canonical file and any affected QA cases/config.
+
+## Documents
+
+| File | Canonical subject |
+|---|---|
+| [Worldbuilding](worldbuilding.md) | player experience, narrative, phase and world goals |
+| [Guardian](guardian.md) | Origin Class abilities, restrictions, succession |
+| [Eligibility](eligibility.md) | tiers, conduct, context, review and exceptions |
+| [Powers](powers.md) | ability taxonomy, genetics, training, energy, equilibrium, AI generator |
+| [Singularities](singularities.md) | archetypes, rare emergence, relationships, threat and mortality |
+| [NPC system](npc-system.md) | autonomy, psychological growth, careers, relationships and generations |
+| [Governance](governance.md) | pact, council, justice, protection, autonomy |
+| [Simulation](simulation.md) | engine boundaries, time, state, UI and persistence proposal |
+| [Roadmap](roadmap.md) | work sequencing, decisions still unresolved |
+| [Draft settings](../config/design-defaults.json) | configurable numerical proposals only |
+| [Acceptance criteria](../qa/design-acceptance.md) | expected behavior and edge cases |
+
+## Rule status
+
+- CONFIRMED: explicit owner decision or agreement.
+- PROPOSED: suggested mechanic, label, or default; owner may approve, tune or replace it.
+- OPEN: not decided. Never use a placeholder as a final design requirement.
