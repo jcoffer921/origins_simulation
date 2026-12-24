@@ -1,0 +1,6 @@
+.superpowers/
+bench-results/
+__pycache__/
+*.save
+*.save-wal
+*.save-shm

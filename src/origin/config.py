@@ -1,0 +1,28 @@
+"""PROTOTYPE tuning values. Confirmed rule numbers live in code with their rule ID."""
+import dataclasses
+import functools
+import json
+import pathlib
+
+CONFIG_PATH = pathlib.Path(__file__).resolve().parents[2] / "config" / "prototype-values.json"
+
+
+@dataclasses.dataclass(frozen=True)
+class Config:
+    review_interval_seconds: dict[str, int]
+    quiet_decay_seconds: int
+    page_size: int
+    journal_enabled: bool
+    journal_retention_seconds: int
+    p_milestone: float
+    p_escalate: float
+
+
+def load_config(path: pathlib.Path | None = None) -> Config:
+    raw = json.loads((path or CONFIG_PATH).read_text(encoding="utf-8"))
+    return Config(**{field.name: raw[field.name] for field in dataclasses.fields(Config)})
+
+
+@functools.cache
+def default_config() -> Config:
+    return load_config()
