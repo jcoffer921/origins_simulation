@@ -30,11 +30,16 @@ def _remove(path: pathlib.Path) -> None:
 
 def _generate(out: pathlib.Path, size: int) -> dict:
     path = _base(out, size)
+    partial = out / f"partial-{size}.save"
     _remove(path)
-    store = create_save(path, seed=SEED, cap=round(1.1 * size))
-    with Timer() as timer:
-        summary = generate(store, living=size, dead=size // 2)
-    store.close()
+    _remove(partial)
+    store = create_save(partial, seed=SEED, cap=round(1.1 * size))
+    try:
+        with Timer() as timer:
+            summary = generate(store, living=size, dead=size // 2)
+    finally:
+        store.close()
+    partial.replace(path)  # only a finished save ever carries the base name
     bytes_total = measure.database_bytes(path)
     return {"seconds": timer.seconds, "database_bytes": bytes_total,
             "bytes_per_person": bytes_total / (size + size // 2),

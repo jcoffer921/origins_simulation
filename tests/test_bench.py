@@ -4,6 +4,7 @@ import pathlib
 import platform
 import tempfile
 import unittest
+from unittest import mock
 
 from origin.bench.__main__ import run
 from origin.bench.report import render
@@ -59,3 +60,16 @@ class Bench(unittest.TestCase):
             self.assertNotIn(secret.lower(), text.lower())
             self.assertNotIn(json.dumps(secret)[1:-1].lower(), text.lower())
         self.assertIn("routine", text)
+
+
+class InterruptedGenerate(unittest.TestCase):
+    def test_half_built_save_is_never_used_as_the_base(self):
+        def stop_halfway(*_, **__):
+            raise KeyboardInterrupt
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = pathlib.Path(directory)
+            with mock.patch("origin.bench.__main__.generate", stop_halfway):
+                with self.assertRaises(KeyboardInterrupt):
+                    run(SIZE, "generate", out)
+            self.assertFalse((out / f"base-{SIZE}.save").exists())
