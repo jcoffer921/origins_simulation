@@ -1,0 +1,47 @@
+# Origin
+
+Origin is a single-player, 2D civilization
+simulation set between 2026 and 3026.
+
+The player assumes the role of the Founding
+Guardian, an extraordinary individual capable
+of granting supernatural abilities, restoring
+communities, protecting life, and assisting
+humanity's advancement.
+
+## Vision
+
+Guide humanity toward liberation, peace,
+equality, scientific advancement, environmental
+restoration, and interplanetary civilization.
+
+The player influences civilization but does
+not directly control its inhabitants.
+
+## Core Features
+
+- Autonomous NPCs and governments
+- Generational population simulation
+- Supernatural ability creation and distribution
+- Soul examinations and eligibility assessments
+- Dynamic political and economic systems
+- Global events and humanitarian intervention
+- Scientific and technological advancement
+- Guardian energy and limitations
+- Constitutional safeguards and binding pacts
+- Guardian succession
+- Interplanetary exploration and settlement
+- A persistent 1,000-year simulation
+
+## Development Status
+
+Pre-production and game design.
+
+## Design Documentation
+
+Detailed game mechanics and worldbuilding
+are maintained in the docs directory.
+
+## Creator
+
+Jason Coffer
