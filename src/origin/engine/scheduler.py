@@ -1,12 +1,27 @@
 """The single event queue. Order: (due_time, priority, subject_id, id)."""
+import dataclasses
+import heapq
 import json
+from collections.abc import Callable
 
+from origin.config import Config
+from origin.engine.rng import draw, draw_int
+from origin.store import journal
 from origin.store.db import Store
 
 DEMOGRAPHIC = 10
 ESCALATION = 20
 ROUTINE = 50
 EXPIRY = 90
+# Queue rows are tuples: (due_time, priority, subject_id, id, kind, payload).
+_COLUMNS = "due_time, priority, subject_id, id, kind, payload"
+
+
+@dataclasses.dataclass(frozen=True)
+class AdvanceResult:
+    reached: int
+    processed: int
+    stopped: bool
 
 
 def schedule(store: Store, *, due_time: int, priority: int, kind: str, subject_id: int,
@@ -28,3 +43,106 @@ def cancel(store: Store, kind: str, subject_id: int) -> None:
         (kind, subject_id)).fetchall()
     if store.on_cancelled:
         store.on_cancelled([row[0] for row in removed])
+
+
+def advance(store: Store, config: Config, to_time: int, *,
+            should_stop: Callable[[], bool] = lambda: False) -> AdvanceResult:
+    """Process everything due up to to_time, one committed page at a time.
+
+    The order of work is the queue key alone, so page size, stepping and stopping
+    never change the result.
+    """
+    if to_time < store.sim_time:
+        raise ValueError("time only moves forward")
+    processed = 0
+    pages = 0
+    while True:
+        if pages and should_stop():
+            return AdvanceResult(store.sim_time, processed, True)
+        with store.transaction():
+            rows = store.conn.execute(
+                f"SELECT {_COLUMNS} FROM queue WHERE due_time <= ?"
+                " ORDER BY due_time, priority, subject_id, id LIMIT ?",
+                (to_time, config.page_size)).fetchall()
+            if not rows:
+                store.sim_time = to_time
+                return AdvanceResult(to_time, processed, False)
+            processed += _run_page(store, config, rows, to_time)
+            store.persist_time()
+            journal.prune(store, store.sim_time, config.journal_retention_seconds)
+        pages += 1
+
+
+def _run_page(store: Store, config: Config, rows: list[tuple], to_time: int) -> int:
+    from origin.engine import routine  # it schedules work through this module
+
+    end = rows[-1][:4] if len(rows) == config.page_size else (to_time + 1,)
+    heap = list(rows)  # already sorted, so already a heap
+    cancelled: set[int] = set()
+    shortest = min(config.review_interval_seconds.values())
+
+    def joined(row):
+        if row[:4] < end:
+            heapq.heappush(heap, row)
+
+    store.on_scheduled, store.on_cancelled = joined, cancelled.update
+    done = []
+    try:
+        while heap:
+            item = heapq.heappop(heap)
+            if item[3] in cancelled:
+                continue
+            store.set_item_time(item[0])
+            if item[4] == "routine":
+                batch = [item]
+                # Nothing a batch schedules can be due inside the batch's own span.
+                while (heap and heap[0][4] == "routine" and heap[0][0] < item[0] + shortest):
+                    following = heapq.heappop(heap)
+                    if following[3] not in cancelled:
+                        batch.append(following)
+                routine.review_batch(store, config, batch)
+            else:
+                batch = [item]
+                _handle(store, config, item)
+            done.extend((row[3],) for row in batch)
+            store.conn.executemany("DELETE FROM queue WHERE id = ?", done[-len(batch):])
+    finally:
+        store.on_scheduled = store.on_cancelled = None
+    return len(done)
+
+
+def _handle(store: Store, config: Config, item: tuple) -> None:
+    from origin.engine import lifecycle, population  # they schedule work through this module
+
+    _, _, subject_id, item_id, kind, payload = item
+    key = f"queue:{item_id}"
+    if kind == "hold_expiry":
+        population.expire_hold(store, subject_id)
+    elif kind == "death":
+        lifecycle.record_death(store, command_key=key, npc_id=subject_id,
+                               reversible=json.loads(payload)["reversible"], config=config)
+    elif kind == "delivery":
+        expected = store.conn.execute(
+            "SELECT expected FROM pregnancy WHERE id = ? AND status = 'active'",
+            (subject_id,)).fetchone()
+        if expected:
+            lifecycle.deliver(store, command_key=key, pregnancy_id=subject_id, config=config,
+                              children=[_child(store.seed, subject_id, index)
+                                        for index in range(expected[0])])
+    else:
+        raise ValueError(f"unknown queue kind: {kind}")
+
+
+def _child(seed: int, pregnancy_id: int, index: int):
+    """PROTOTYPE: sex and three different traits out of 72."""
+    sex = "f" if draw(seed, pregnancy_id, "child_sex", index) < 0.5 else "m"
+    traits: list[int] = []
+    attempt = 0
+    while len(traits) < 3:
+        trait = 1 + draw_int(seed, pregnancy_id, f"child_trait:{index}", attempt, 72)
+        attempt += 1
+        if trait not in traits:
+            traits.append(trait)
+    from origin.engine.lifecycle import NewChild
+
+    return NewChild(sex, tuple(traits))
