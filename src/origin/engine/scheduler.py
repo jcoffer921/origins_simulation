@@ -60,6 +60,8 @@ def advance(store: Store, config: Config, to_time: int, *,
         if pages and should_stop():
             return AdvanceResult(store.sim_time, processed, True)
         with store.transaction():
+            if to_time < store.sim_time:
+                raise ValueError("time only moves forward")
             rows = store.conn.execute(
                 f"SELECT {_COLUMNS} FROM queue WHERE due_time <= ?"
                 " ORDER BY due_time, priority, subject_id, id LIMIT ?",
@@ -88,7 +90,7 @@ def _run_page(store: Store, config: Config, rows: list[tuple], to_time: int) -> 
     store.on_scheduled, store.on_cancelled = joined, cancelled.update
     done = []
     try:
-        while heap:
+        while heap and len(done) < config.page_size:  # the rest stays queued
             item = heapq.heappop(heap)
             if item[3] in cancelled:
                 continue
@@ -96,7 +98,8 @@ def _run_page(store: Store, config: Config, rows: list[tuple], to_time: int) -> 
             if item[4] == "routine":
                 batch = [item]
                 # Nothing a batch schedules can be due inside the batch's own span.
-                while (heap and heap[0][4] == "routine" and heap[0][0] < item[0] + shortest):
+                while (heap and len(done) + len(batch) < config.page_size
+                       and heap[0][4] == "routine" and heap[0][0] < item[0] + shortest):
                     following = heapq.heappop(heap)
                     if following[3] not in cancelled:
                         batch.append(following)

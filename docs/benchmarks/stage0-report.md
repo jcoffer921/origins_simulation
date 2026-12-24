@@ -29,8 +29,13 @@ Intel Core Ultra 9 185H (22 logical processors, one used), 32 GB RAM, NVMe SSD, 
 | Save size | 30 MB | 310 MB | 3.2 GB |
 | Routine, one simulated year | 5 s | 80 s | 39 min, extrapolated from 30 days |
 | Quarterly reviews, one year | 2 s | 28 s | not measured (see below) |
-| Surge, events per second | 21,050 | 16,700 | 13,300 |
-| Surge, one simulated day | 0.06 s | 0.81 s | 10.2 s |
+| Surge: deaths per second | 5,500 | 5,600 | 4,900 |
+| Surge: restorations per second | 5,300 | 5,600 | 4,700 |
+| Surge: escalations per second | 10,600 | 10,000 | 7,600 |
+| Surge: conceptions per second | 5,900 | 7,300 | 7,200 |
+| Surge: all four of those, total time | under 1 s | about 6 s | about 69 s |
+| Advance after surge, events per second | 21,050 | 16,700 | 13,300 |
+| Advance after surge, one simulated day | 0.06 s | 0.81 s | 10.2 s |
 | Save copy | 0.07 s | 0.64 s | 7.8 s |
 | Profile and lineage queries, p95 | under 0.4 ms | under 0.2 ms | under 0.3 ms |
 | Peak memory | 104 MB | 130 MB | 342 MB |
@@ -45,7 +50,7 @@ The journal that supports time reversal added about 20% to a 90-day run at 100,0
 | Trigger | Measured | Crossed |
 |---|---|---|
 | Routine year at 100,000 over 60 s | 80 s median, 126 s worst | **Yes** |
-| Surge under 5,000 events per second | 16,700 | No |
+| Surge under 5,000 events per second | advance 16,700; slowest command, deaths, 5,600 (worst 5,073) | No, but deaths and restorations are within about 13% |
 | Surge day over 30 s | 0.81 s | No |
 | Save copy or reopen over 10 s | 7.8 s at 1,000,000 | No |
 | Queries p95 over 200 ms | under 0.3 ms | No |
@@ -63,7 +68,7 @@ Gate A (any 1,000,000 workload over 4 hours) was not crossed.
 | 100,000, one year | 82 s | 60 s | 148 MB |
 | 1,000,000, 30 days | 194 s | 110 s | 422 MB |
 
-One run each. This would bring a year at 1,000,000 to about 22 minutes, and puts 100,000 right at the trigger, not clearly under it.
+One run each, from a throwaway script; the raw results and the read/write sample were not saved. This would bring a year at 1,000,000 to about 22 minutes, and puts 100,000 right at the trigger, not clearly under it.
 
 **2. From the profile of one year at 100,000** (cumulative times, which overlap; 125 s total under the profiler):
 
@@ -90,7 +95,7 @@ Skipping centuries therefore cannot mean reviewing every person every month. The
 
 ## Test coverage
 
-65 tests, all passing. 96% of lines in `src/origin` ran during the tests (`py -3.14 tools/coverage.py`, measured before the last test was added). The gaps are mostly the benchmark command line and a few refusal paths. Line coverage only; branches are not measured.
+74 tests, all passing. 96% of lines in `src/origin` ran during the tests (`py -3.14 tools/coverage.py`). The gaps are mostly the benchmark command line and a few refusal paths. Line coverage only; branches are not measured.
 
 ## Architectural decisions
 
@@ -112,10 +117,33 @@ Choices made during implementation:
 
 - Placeholder behaviour and synthetic people; all intervals and probabilities are prototype values.
 - 1,000,000 has one run per workload, routine covers 30 days, and ten-year skips were not run.
-- Timings vary widely: at 100,000 the first of three rounds was about 60% slower on routine.
+- Timings vary widely on this machine: the same one-year routine run at 100,000 has taken from 80 to 145 s. It was over the 60 s trigger every time at the default cache.
 - The longest run covered ten simulated years.
 - A queued death carries no cause event, so the surge calls the death command directly.
 - An accidental second 1,000,000 run overlapped generation. Its results were discarded. It exposed that the benchmark would use a half-built save; this is fixed and tested.
+
+## Independent review
+
+One reviewer checked the branch. These were fixed, each with a test that failed first:
+
+- **Critical:** copying a save over a slot left by a crashed session corrupted the new save.
+- A small world ran a whole time skip as one step, which could not be stopped.
+- A restoration at exactly 24 hours was refused after advancing one day.
+- After a full disk or a failed commit, the open save was unusable and hid the cause.
+- A second open copy of a save could move time backwards.
+- This report left the slower surge commands out of its main table.
+
+All timings above were measured before these fixes. Old and new code run back to back gave the same routine speed.
+
+Minor findings, not fixed:
+
+- A failed `create_save` (for example a cap of 0) leaves a broken file behind.
+- People created by commands get no psychology record, so the profile query returns nothing for them.
+- An unknown event or region raises an error instead of returning a rejection; a birth time in the future is accepted.
+- A new person's first review ignores the demand setting.
+- The 389 s generation time at 1,000,000 may be slightly high because of the overlapping run.
+
+For Stage 1: a queued death carries no cause event, so deaths queued as part of a catastrophe would get 24 hours, not seven days.
 
 ## Open question
 

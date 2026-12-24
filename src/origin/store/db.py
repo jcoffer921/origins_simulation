@@ -50,18 +50,22 @@ class Store:
         self.conn.execute(f"SAVEPOINT {name}" if self._depth else "BEGIN IMMEDIATE")
         self._depth += 1
         try:
+            if self._depth == 1:
+                self._reload()  # another handle may have written since we last looked
             yield
+            self.conn.execute(f"RELEASE {name}" if self._depth > 1 else "COMMIT")
         except BaseException:
-            self._depth -= 1
-            if self._depth:
-                self.conn.execute(f"ROLLBACK TO {name}")
-                self.conn.execute(f"RELEASE {name}")
-            else:
-                self.conn.execute("ROLLBACK")
+            # SQLite rolls back by itself on some errors, such as a full disk.
+            if self.conn.in_transaction:
+                if self._depth > 1:
+                    self.conn.execute(f"ROLLBACK TO {name}")
+                    self.conn.execute(f"RELEASE {name}")
+                else:
+                    self.conn.execute("ROLLBACK")
             self._reload()
             raise
-        self._depth -= 1
-        self.conn.execute(f"RELEASE {name}" if self._depth else "COMMIT")
+        finally:
+            self._depth -= 1
 
     def close(self) -> None:
         self.conn.close()
@@ -120,11 +124,34 @@ def open_save(path: pathlib.Path) -> Store:
 def save_copy(store: Store, dest: pathlib.Path) -> None:
     """Write a consistent copy, replacing dest only once the copy is complete."""
     dest = pathlib.Path(dest)
+    if dest.exists() and os.path.samefile(dest, store.path):
+        raise SaveError("a save cannot be copied over itself")
     temporary = dest.with_name(dest.name + ".tmp")
     temporary.unlink(missing_ok=True)
-    target = sqlite3.connect(temporary)
     try:
-        store.conn.backup(target)
+        target = sqlite3.connect(temporary)
+        try:
+            store.conn.backup(target)
+        finally:
+            target.close()
+        _settle(dest)
+        os.replace(temporary, dest)
     finally:
-        target.close()
-    os.replace(temporary, dest)
+        temporary.unlink(missing_ok=True)
+
+
+def _settle(dest: pathlib.Path) -> None:
+    """Fold in or discard an old log, so it is never replayed into the new copy."""
+    if dest.exists():
+        try:
+            conn = sqlite3.connect(dest, isolation_level=None, timeout=1)
+            try:
+                conn.execute("PRAGMA journal_mode = DELETE")  # needs the file to itself
+            finally:
+                conn.close()
+        except sqlite3.OperationalError as error:
+            raise SaveError(f"{dest.name} is in use and cannot be replaced") from error
+        except sqlite3.DatabaseError:
+            pass  # not a database: nothing in its log is worth keeping
+    for suffix in ("-wal", "-shm", "-journal"):
+        dest.with_name(dest.name + suffix).unlink(missing_ok=True)

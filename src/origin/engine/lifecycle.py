@@ -140,7 +140,8 @@ def record_death(store: Store, *, command_key: str, npc_id: int, reversible: boo
         if window:
             store.conn.execute("INSERT INTO restoration_hold VALUES (?, ?, ?, ?)",
                                (npc_id, event, now, now + window))
-            scheduler.schedule(store, due_time=now + window, priority=scheduler.EXPIRY,
+            # The hold is valid through now + window, so it expires just after.
+            scheduler.schedule(store, due_time=now + window + 1, priority=scheduler.EXPIRY,
                                kind="hold_expiry", subject_id=npc_id)
         population.move(store, living=-1, restoration=1 if window else 0)
         status = "parent_dead" if window else "needs_canon_review"
@@ -170,7 +171,7 @@ def mark_catastrophe(store: Store, *, command_key: str, event_id: int,
             store.conn.execute("UPDATE restoration_hold SET expires_at = ? WHERE npc_id = ?",
                                (expires_at, npc_id))
             scheduler.cancel(store, "hold_expiry", npc_id)
-            scheduler.schedule(store, due_time=expires_at, priority=scheduler.EXPIRY,
+            scheduler.schedule(store, due_time=expires_at + 1, priority=scheduler.EXPIRY,
                                kind="hold_expiry", subject_id=npc_id)
         return accepted(_event(store, "catastrophe_marked", {"event": event_id}, []))
 

@@ -301,7 +301,7 @@ Queue kinds: `routine` (subject person, `ROUTINE`), `delivery` (subject pregnanc
 Behaviour:
 - Creation, conception, death, delivery and restoration move the `world` counters in **one** `UPDATE`, so the `CHECK` holds at every step.
 - Every living person has exactly one `routine` queue row; creation and restoration add it, death removes it.
-- A hold is valid while `now <= expires_at`. Its expiry is queued at `expires_at` with priority `EXPIRY`.
+- A hold is valid while `now <= expires_at`. Its expiry is queued at `expires_at + 1` with priority `EXPIRY`, so the last second of the window can still be used.
 - `mark_catastrophe` extends only holds that still exist, for reversible deaths caused by that event, to `death_time + 604_800`. A death recorded after marking gets seven days at once. It never depends on any NPC's knowledge.
 - An irreversible death gets no hold.
 - Gestating parent dies: status becomes `parent_dead`, slots stay reserved. Restored: back to `active`; an overdue delivery is rescheduled to `now + 1`. Hold ends or never existed: `needs_canon_review`, slots stay reserved. **Stage 0 does not decide what happens next; ask the owner.**
@@ -347,7 +347,7 @@ def test_invariants_detect_tampering(self):             # UPDATE world SET livin
 - `levels.set_demand_scale(store, *, command_key: str, scale: int) -> Result`: multiplies the background interval from each person's next review; records an event
 
 Ordering algorithm (required, so that page size and stepping never change results):
-1. Read up to `page_size` rows with `due_time <= to_time`, ordered by `(due_time, priority, subject_id, id)`, into a heap. The page end is the last key if the page is full, else unlimited up to `to_time`.
+1. Read up to `page_size` rows with `due_time <= to_time`, ordered by `(due_time, priority, subject_id, id)`, into a heap. The page end is the last key if the page is full, else unlimited up to `to_time`. A page also ends after `page_size` processed items; the rest stay queued.
 2. Pop in order. Set `sim_time` to the item's time, handle it, delete its row.
 3. An item scheduled during handling whose key is before the page end also goes onto the heap.
 4. Consecutive `routine` items go to `review_batch` together. A batch never spans another kind, and ends before any item due at or after (first item's due time + the shortest configured interval). Events and queue rows are inserted in item order, so IDs never depend on batch boundaries.
