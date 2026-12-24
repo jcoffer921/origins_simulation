@@ -42,7 +42,7 @@ Phase labels previously discussed: I Restoration, II International Solidarity, I
   - Illustrative possible biological ages: chronological 100 roughly comparable to today's 50, 125 to today's 80–90. Exact science and adoption timing are OPEN. Aging is not reversed by the Guardian's healing power.
 
 ## W-005 — Player experience (CONFIRMED core; UI PROPOSED)
-Watch developments through a readable 2D interface with global and regional metrics, world events, soul examinations, individual profiles, timeline, ability lab, independent council, Guardian actions and eventually planetary exploration. The world advances when the player chooses, even without intervention. The time controls and playable detail/aggregation boundaries require further design.
+Watch developments through a readable 2D interface with global and regional metrics, world events, soul examinations, individual profiles, timeline, ability lab, independent council, Guardian actions and eventually planetary exploration. The world advances when the player chooses, even without intervention. Player-controlled time: simulation.md, SIM-009. Playable detail and processing boundaries require further design.
 
 ## W-006 — Initialization, population and living cap (CONFIRMED)
 Individual records: npc-system.md, N-005 and N-008.
@@ -70,7 +70,7 @@ Begin in the established present-world setting (2026–3026 timeline) with geogr
 
 **PROPOSED implementation:** use validated living-count transitions and transactional capacity checks. Tune a gradual demographic regulation model with test populations; do not use forced killing or retroactive identity deletion. Validate concurrent births, universal conservation of identity, and cross-region migration (migration must not increase global count). Keep a versioned fixed cap for the run, not an invisible adaptive number changed whenever performance drops.
 
-**OPEN:** exact starting population and global cap, scale ratios, demographic distributions, and the detailed near-cap regulation mechanism. Clarify how capacity is reserved for already established pregnancies / births and how the cap interacts with exceptional previously authorized death reversal, voluntary restoration/sacrifice, succession/rebirth, and possible later interplanetary civilization. Do not silently cancel a confirmed temporal mechanic or exceed the cap: surface unresolved conflicts for creator review and block implementation of ambiguous interactions pending resolution. No new abortion, death, disease or forced fertility rule is implied.
+**OPEN:** exact starting population and global cap, scale ratios, demographic distributions, and the detailed near-cap regulation mechanism. Pregnancy, restoration, sacrifice, rebirth and clone cases are settled under Cap slot reservation below; other worlds remain open. Do not silently cancel a confirmed temporal mechanic or exceed the cap: surface any new conflict for creator review and block that interaction until resolved. No new abortion, death, disease or forced fertility rule is implied.
 
 The illustrative 10,000 / 100,000 / 1 million / 10 million-plus benchmark sizes from discussion were development workload candidates, **not** approved starting limits or final caps. Select actual benchmark fixtures based on the hardware and measured performance.
 
@@ -94,5 +94,15 @@ The cap is an absolute universal law. A recently deceased person's slot is held 
 | Cloning | A clone with genuine independent consciousness and autonomous existence counts. Independence cannot occur without a free slot; until then the clone remains an extension of Origin. An independent clone is never forcibly removed. Temporary extensions of Origin are the same individual, whatever their appearance, and do not count. |
 
 The limit on conception at a full cap is biological. It involves no forced sterilization or institutional reproductive restriction, and changes no NPC's desires or relationships.
+
+### Restoration reservation windows (CONFIRMED initial policy, replaceable)
+
+| Death circumstances | Slot reserved for |
+|---|---|
+| Qualifying ordinary reversible death | Up to 24 hours |
+| Qualifying existential catastrophe death | Up to seven days |
+| Irreversible death, including natural aging | No reservation |
+
+A reservation keeps restoration possible; it does not guarantee it. Temporal ability limits (guardian.md, G-006; powers.md, P-008) still apply.
 
 The multiple-birth margin is configurable before a simulation is initialized. **OPEN:** its size, to be set by demographic and performance testing; whether deferred emergence opportunities accumulate; what happens to a clone awaiting a slot if Origin dies; other worlds.

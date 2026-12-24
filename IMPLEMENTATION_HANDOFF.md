@@ -43,6 +43,8 @@ See detailed limitations and statuses in the domain docs before any future imple
 
 ## Future architecture direction (proposed, not implementation authorization)
 
+> Superseded in part: individual records in a scaled population replace aggregation (docs/npc-system.md, N-005; docs/worldbuilding.md, W-006). Current technical draft: docs/superpowers/specs/2026-12-24-phase1-technical-design.md.
+
 A deterministic or reproducibly seeded simulation core independent of UI; domain engines (guardian, NPC/relationship, power, world, event, time) exchange versioned events and state transitions. AI proposes constrained content (ability definitions, narrative events, character dialogue), not authoritative simulation logic. Rule validators and the simulation engine decide admissibility; persisted approved definitions may be reused offline. Do not require a live model call for each NPC or each tick. Ordinary population is aggregated with selected notable individuals instantiated; the exact performance/data architecture remains open. User will control the game from a readable 2D dashboard, not a 3D action view.
 
 ## Done criteria

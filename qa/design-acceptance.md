@@ -316,3 +316,8 @@ When the owner confirms exact numerical mechanics, add boundary-value and proper
 | CR-T26 | AI proposes forbidden grant, class increase, cap bypass or secret truth disclosure. | Engine rejects; Overseer review cannot override canonical restrictions. |
 | CR-T27 | Developer inspects a hidden profile or case. | Debug view may access authorized internal state; gameplay/agent views do not gain that knowledge. |
 | CR-T28 | Render repaired guardian.md and compare roadmap to updated canon. | All valid cross-references visible; settled issues marked accurately; unresolved details and unaffected rules preserved. |
+| CR-T29 / P-023 | A healer with minor-cut depth has exceptional coverage and applies for classification. | Overall class is C–B at most; A and S require advanced regeneration. |
+| CR-T30 / W-006 | At the cap, one death is ordinary and reversible, one is from an existential catastrophe, one is from natural aging. | Slots are held up to 24 hours, up to seven days, and not at all. No restoration is guaranteed. |
+| CR-T31 / W-006, P-008 | A reservation is still held after an NPC ability's temporal window has passed. | The held slot does not extend that ability's limit. |
+| CR-T32 / G-011 | The player creates a profile whose history makes it Tier 1, or Tier 2 without completed rehabilitation. | Creation is refused with the reason; no customization field bypasses it. |
+| CR-T33 / G-011 | The player creates a Tier 3 or Tier 4 profile. | It may be considered; no other rule is waived. |

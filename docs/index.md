@@ -23,6 +23,7 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [Simulation](simulation.md) | engine boundaries, time, state, UI and persistence proposal |
 | [Roadmap](roadmap.md) | work sequencing, decisions still unresolved |
 | [First-playable proposal](superpowers/specs/2026-12-24-first-playable-technical-proposal.md) | draft technical plan, not approved |
+| [Phase 1 technical design](superpowers/specs/2026-12-24-phase1-technical-design.md) | foundation architecture, awaiting approval |
 | [Draft settings](../config/design-defaults.json) | configurable numerical proposals only |
 | [Acceptance criteria](../qa/design-acceptance.md) | expected behavior and edge cases |
 

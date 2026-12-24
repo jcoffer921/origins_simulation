@@ -24,7 +24,7 @@ The player controls only the current holder of Origin Class; NPCs remain indepen
 | Mental & emotional | Consensual manipulation of memories, emotions, consciousness; no court order overrides consent; the only exception is G-009. Preserve emotional experience and autonomy. NPC mental powers and consent: see mental-powers.md. |
 | Precognition | Random visions, may concern anything; unpredictable frequency, months without a vision, no reliable threat detection. Correct interpretation and arrival can change circumstances; not omniscience. |
 | Cloning | Situational clones are extensions of Origin's consciousness but do not have full power. Limits/counts/duration OPEN. |
-| Binding pacts | Create enforceable conditions on self and granted supernatural abilities; precise clauses and per-tier limitations OPEN. |
+| Binding pacts | Create enforceable conditions on self and granted supernatural abilities. Pact clauses: binding-pact.md. Per-tier conditions on granted abilities OPEN. |
 
 ## G-003 — Energy, vulnerability and mortality (CONFIRMED)
 Origin normally possesses effectively unlimited energy, unlike other powered individuals. Power creation, granting/removal/strengthening, especially mass granting and soul-dependent costs, and very large physical-law changes deplete reserves. Normal use is ordinarily sustainable. A substantial depletion can result in roughly one day (24 hours) of vulnerability/recovery. Personal protective reserves remain, but Origin cannot effectively protect others; death is possible but unlikely in ordinary circumstances. Temporal death restoration has its own limits and recovery (G-006), which replace the roughly one-day figure for that use. Numerical thresholds, accounting and recovery timing for other operations OPEN. No scripted player invulnerability: Singularities may threaten Origin, particularly while depleted, and some can rival or surpass full strength.
@@ -121,6 +121,8 @@ Origin has a duty to protect civilization, not an obligation to die for it. Sacr
 
 ## G-011 — Successor eligibility (CONFIRMED)
 **CONFIRMED:** The successor eligibility gate applies to all means of becoming Origin, including legitimate succession/transfer, natural emergence and rebirth.
+
+**CONFIRMED:** The same gate applies when the player's first Origin profile is created: Tier 1 is prohibited, Tier 2 requires completed rehabilitation, and Tiers 3 and 4 are eligible for consideration. Character customization provides no eligibility loophole.
 
 | Conduct eligibility | Successor qualification |
 |---|---|

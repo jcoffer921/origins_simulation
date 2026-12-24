@@ -302,8 +302,8 @@ Every ability has its own profile across distinct dimensions:
 
 The dimensions can receive independent E–S ratings as part of their ability-specific profiles. A rating alone is not permission to exceed the underlying dimensional limits or any specialized rule. Use physically or mechanically meaningful units where appropriate.
 
-- Each ability category identifies its defining/primary attributes. These determine a maximum permissible overall class (classification ceiling).
-- Other/supporting attributes influence where within that ceiling the ability qualifies. An extraordinary secondary attribute cannot automatically bypass its ceiling.
+- Each ability category identifies its defining/primary attributes. These determine the baseline ceiling for overall class (classification ceiling).
+- Other/supporting attributes influence where within that ceiling the ability qualifies. **CONFIRMED:** an exceptional supporting attribute may raise the ceiling, only within limits set by that category's rubric. It never raises it automatically or without bound.
 - Requirements differ across categories; an inherently narrow ability may need a different rubric from a complex one. No universal requirement for a fixed number of S-rated attributes.
 - Do not use a single maximum of depth and area/range, a flat arithmetic average, a count of high ratings, or a generic combat damage score as the universal classifier.
 - One exceptionally high attribute does not automatically establish overall S-class. Multiple profiles can validly qualify at the same overall class through different supported combinations.
@@ -318,14 +318,14 @@ These creator-approved qualitative anchors are not exhaustive quantitative thres
 | Ability | Qualitative class anchor / expected reasoning |
 |---|---|
 | Healing minor cuts on one person | Low-class ordinary healing (E is illustrative). |
-| Healing only minor cuts but with citywide coverage | C–B overall, not S merely due to reach; exceptional coverage is still recorded. |
+| Healing only minor cuts but with citywide coverage | Depth alone gives a low baseline; exceptional coverage raises it to C–B. Coverage alone never qualifies a minor-injury healer for A or S, which need advanced regeneration. |
 | Regenerating organs on one nearby patient at a time | A-class regenerative specialist, not automatic S. |
 | Exceptional regeneration with extraordinary simultaneous treatment capacity/reach | S-class candidate only if category qualification and canonical limits are satisfied. |
 | Wind affecting a city but only with harmless breeze effects | Vast coverage alone must not establish S-class. |
 
 A narrow specialist may still be exceptionally valuable and outperform a higher overall-class individual at a specific task given mastery, context or specialty. The citywide and regeneration cases are conceptual comparison anchors, not changes to confirmed class-specific healer area, energy or temporal limits. Existing time-reversal windows and constraints must still be enforced.
 
-**Proposed category rubric examples:** healing emphasizes depth/intensity; elemental manipulation emphasizes intensity and coverage; teleportation emphasizes range and supported transfers; mind abilities emphasize type/depth and relevant reach; super strength emphasizes intensity and endurance. Determine the actual rubric with tests and creator review. Do not establish arbitrary numerical cutoffs or rewrite the catalog automatically.
+**Proposed category rubric examples:** healing emphasizes depth/intensity, with coverage as a supporting attribute that can raise the ceiling within limits; elemental manipulation emphasizes intensity and coverage; teleportation emphasizes range and supported transfers; mind abilities emphasize type/depth and relevant reach; super strength emphasizes intensity and endurance. Determine the actual rubric with tests and creator review. Do not establish arbitrary numerical cutoffs or rewrite the catalog automatically.
 
 ### Progression compatibility
 
@@ -349,7 +349,7 @@ Largest coverage shrinks as the healing gets more complex. No single area limit 
 | Moderate injuries | More restricted |
 | Severe trauma | Substantially restricted |
 | Organ regeneration (A-class anchor) | Highly localized |
-| Temporal death reversal | Existing temporal limits (P-008) |
+| Temporal death reversal (not part of healing) | Existing temporal limits (P-008) |
 
 An S-class healer needs exceptional capability beyond localized organ regeneration.
 

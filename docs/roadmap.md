@@ -71,7 +71,7 @@ Sequence is proposed; it describes development dependencies, not priority of mor
 
 **Proposed acceptance slice:** create a player profile; initialize Philadelphia plus globally represented regions; inspect known individuals, start/end time advancement; observe independent local and distant developments; validate an eligible and a prohibited supernatural action; demonstrate independent mastery/synergy or class-change validation; persist/reload; inspect history and lineage; advance generations without merging IDs; observe meaningful consequences that do not require player involvement. Use only approved ability profiles and behaviors; evaluate unresolved scenarios explicitly.
 
-Technical draft: [first-playable proposal](superpowers/specs/2026-12-24-first-playable-technical-proposal.md).
+Technical draft: [first-playable proposal](superpowers/specs/2026-12-24-first-playable-technical-proposal.md). Foundation: [Phase 1 design](superpowers/specs/2026-12-24-phase1-technical-design.md).
 
 ## Suggested next phase after owner approval
 Build small reproducible subsets first (core time/state, autonomous sample NPCs, power eligibility and training, then emergence and succession), with explicit tests for each invariant; then add dashboards and more systems. This is a recommendation, not active work. No web app/site was built as part of the documentation freeze.

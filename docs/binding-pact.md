@@ -120,7 +120,9 @@ This list sets only the illicit-grant gate. It adds nothing to and removes nothi
 
 All qualifying intentional unjustified murders and attempted murders still fall under ordinary E-002 permanent Tier 1 eligibility restrictions. The narrower protected-offense list changes the **illicit grant gate**, not the definition of murder or ordinary Tier 1 classification. No offense is added to or removed from the underlying tier catalog by inference.
 
-**PROPOSED:** judge established culpability, not rumors or keywords; one applicable protected offense is enough to block a grant. ### Mapping to E-002 (CONFIRMED)
+**PROPOSED:** judge established culpability, not rumors or keywords; one applicable protected offense is enough to block a grant.
+
+### Mapping to E-002 (CONFIRMED)
 E-002 has no offense identifiers, so this maps to its wording.
 
 | Protected category | E-002 offenses included |

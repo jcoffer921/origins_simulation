@@ -8,7 +8,7 @@ Origin is a single-player, 2D civilization simulation set from 2026 to 3026. The
 
 The Simulation Agent and Overseer Agent in [docs/simulation.md](docs/simulation.md) are parts of the game design, not instructions for coding agents.
 
-**Status: pre-production.** The repository holds design documents only. There is no application code, build, test suite or dependency manifest. The stack is undecided.
+**Status: pre-production.** The repository holds design documents only. There is no application code, build, test suite or dependency manifest. Python and SQLite are the provisional foundation; benchmarks decide whether to keep them. Runtime code needs a separate authorization.
 
 ## Read first
 

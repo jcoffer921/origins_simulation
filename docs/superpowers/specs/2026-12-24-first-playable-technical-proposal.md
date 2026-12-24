@@ -2,7 +2,7 @@
 
 **Status:** not approved. Everything here is PROPOSED. It authorizes no code, dependencies or deployment. The domain docs win over this file.
 
-Scope comes from [roadmap.md](../../roadmap.md) (first playable version). The stack is still undecided.
+Scope comes from [roadmap.md](../../roadmap.md) (first playable version). Python and SQLite are the provisional stack ([Phase 1 design](2026-12-24-phase1-technical-design.md)).
 
 ## Approaches considered
 
@@ -12,7 +12,7 @@ Scope comes from [roadmap.md](../../roadmap.md) (first playable version). The st
 | B. Game engine holding the simulation and UI together | Map and interface tools come ready | Rules tangle with rendering; long time skips and headless testing are harder |
 | C. Web app with a server | Familiar tooling | Adds accounts and hosting that a single local tester does not need |
 
-For A, a reasonable starting point is one typed language for the core, SQLite as the local save file and a 2D UI layer chosen after the core exists. Choose the language after a short benchmark, not before.
+For A, a reasonable starting point is one typed language for the core, SQLite as the local save file and a 2D UI layer chosen after the core exists. Python is the provisional choice; stage 0 benchmarks decide whether to change it.
 
 ## Parts
 

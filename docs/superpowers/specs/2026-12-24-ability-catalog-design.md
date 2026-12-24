@@ -13,7 +13,7 @@ The game needs one consistent way to say how powerful an ability is, so NPC grow
 - S healing cures any known disease or injury, including regrowing limbs. A new disease must be researched first.
 
 ## Proposed rules (please check)
-1. Overall class follows P-023: each domain has defining attributes that cap the class, and supporting attributes place it within that cap. Ratings cover depth, intensity, range, coverage, endurance and versatility. Area alone never sets the class.
+1. Overall class follows P-023: each domain has defining attributes that cap the class, supporting attributes place it within that cap, and an exceptional supporting attribute may raise the cap within the domain's limits. Ratings cover depth, intensity, range, coverage, endurance and versatility. Area alone never sets the class.
 2. Classes run E, D, C, B, A, S. Origin sits above them. Each ability has its own class.
 3. Settled in v0.3 (P-009, P-010): class is the ceiling; mastery (0 to 100% per ability) sets access, precision, control and efficiency. Ladders below show ceilings.
 4. Only Tier 3 and 4 NPCs can rise above their original class (P-002), by awakening or evolution.
