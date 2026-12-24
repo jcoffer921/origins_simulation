@@ -84,3 +84,20 @@ OPEN, for technical design: escalation thresholds, simulation frequencies and AI
 
 ## Mimicry and extraction state
 The engine validates slots, class ceilings, source condition and death, recovery expiry, device charges, ownership, immunity and progression (powers.md, P-011 to P-016). Neither agent may alter these to rescue an NPC or guarantee an outcome.
+
+## Mental-power records and processing
+
+Use structured and versioned records rather than unrestricted narrative adjudication. Possible records include:
+
+- Mental capability profiles, per-ability mastery and temporary modifiers.
+- Contextual consent permissions, boundaries and their withdrawal.
+- Mental interaction records with participants, actual effects, duration, resources, resistance and observer-specific awareness.
+- Psychic network membership, active contributions, resource accounting and interruptions.
+- Conduct events with agency and coercion evidence; victim-specific multidimensional impacts and any restoration.
+- Rehabilitation history, reevaluation schedule and independently supported eligibility findings.
+- Origin-removal and restoration provenance.
+
+Resolve routine supported interactions through deterministic or reproducibly seeded engine rules; escalate exceptional ambiguous cases to the Overseer without committing unauthorized changes. Avoid per-NPC, per-tick AI inference. Aggregate background activity where suitable, preserve individual records for consequential events, and use event-driven updates to manage persistent mental effects and networks efficiently.
+
+Maintain privacy between NPC knowledge and authoritative world state. Neither detection nor an institution's investigative interest automatically provides access to the engine's records.
+

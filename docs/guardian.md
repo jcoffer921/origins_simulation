@@ -21,7 +21,7 @@ The player controls only the current holder of Origin Class; NPCs remain indepen
 | Causality | When present, change consequences of events, within limits; cannot directly restore someone already dead. Probability control beyond correctly interpreting visions and acting on known information was NOT established. |
 | Pocket dimensions | Permanent gateway-based dimensions for storage, research, medical/chemical containment and advancement; potential humane custodial use only subject to later review. |
 | Cosmic | Celestial and planet-related manipulation, space travel and exploration; no colonizing inhabited worlds. |
-| Mental & emotional | Consensual manipulation of memories, emotions, consciousness; potential court-authorized criminal restoration is OPEN and must not be implemented until ethics/law resolved. Preserve emotional experience and autonomy. |
+| Mental & emotional | Consensual manipulation of memories, emotions, consciousness; no court order overrides consent; the only exception is G-009. Preserve emotional experience and autonomy. | NPC mental powers and consent: see mental-powers.md.
 | Precognition | Random visions, may concern anything; unpredictable frequency, months without a vision, no reliable threat detection. Correct interpretation and arrival can change circumstances; not omniscience. |
 | Cloning | Situational clones are extensions of Origin's consciousness but do not have full power. Limits/counts/duration OPEN. |
 | Binding pacts | Create enforceable conditions on self and granted supernatural abilities; precise clauses and per-tier limitations OPEN. |
@@ -83,3 +83,38 @@ PROPOSED annual global chance, at most one check per eligible simulated year:
 | 251+ | 5% |
 
 Fast-forwarding must not change these odds. No guaranteed date and no crisis-triggered respawn. PROPOSED: the candidate pool ignores ancestry, gender, family history and previous abilities. OPEN: qualification and selection rules.
+
+## M-011 — Origin-exclusive restoration of removed abilities
+
+**Confirmed absolute rule:** Once an ability has been taken by Origin, only Origin can restore that removed ability. The authority attaches to the position of Origin, not the particular individual who originally removed the ability.
+
+- No other individual, entity, Singularity, mimic, healer, psychic, device or supernatural mechanism may restore that Origin-removed ability.
+- Temporal reversal, ordinary copying, extraction, transfer, artificial granting or equivalent indirect mechanisms may not be used as workarounds to restore the same removed ability.
+- A future legitimate Origin can restore an ability removed by a predecessor, subject to applicable eligibility and other established rules.
+- During an Originless Era there is no active Origin able to perform this restoration. Succession or natural reemergence of Origin may make legitimate restoration available again.
+- Successful Tier 2 rehabilitation restores eligibility, not automatic possession of a previously removed ability. Restoration requires an authorized, separate act by Origin.
+- Tier 1 permanence cannot be nullified by a restoration request or coerced mental control.
+- Exclusive authority does not establish an automatic entitlement to restoration, a requirement for Origin to act immediately, or an exemption from other applicable power limits and consent requirements.
+- Conventional suppression, sealing, ordinary tool extraction and Origin removal are distinct mechanics. This exclusivity does not establish that ordinary extracted abilities can be restored only by Origin.
+
+**Proposed implementation:** Persist an authoritative Origin-removal marker and ability identity/provenance for the affected individual, with removal event, responsible Origin, applicable rules and authorized restoration history. Resolve restoration against the currently valid holder of Origin, not merely the identifier of the previous individual.
+
+Ensure that a save/load, successor change, Originless Era, temporal manipulation, ownership transfer, psychic domination or agent proposal cannot erase the marker or manufacture an equivalent restoration. Distinguish a genuine newly authorized ability grant under separate rules from a disguised return of the removed ability.
+
+**Open:** Exact cost, capacity, consent protocol and workflow of Origin's restoration action; how Origin removal interacts with sealed abilities, linked copies, and any previously extracted equivalents; whether other independently acquired abilities are permitted under the separate eligibility and acquisition rules. Do not introduce a blanket ability-acquisition ban or grant a workaround beyond established canon.
+
+
+## G-009 — Emergency consent exception (CONFIRMED)
+Origin is bound by consent. Mental consent may be overridden only when a credible threat endangers humanity or a significant population, and all of these hold:
+1. The threat is severe and credible.
+2. The mental intervention is necessary to prevent or mitigate it.
+3. Less intrusive alternatives are unavailable or insufficient.
+4. The intervention is proportionate.
+5. It ends when the emergency justification expires.
+
+It gives no permanent control or unrestricted access, and Origin is accountable for excess.
+
+**Courts and governments** cannot authorize Origin to break consent. A court order alone never justifies involuntary restoration, personality or memory alteration or psychological rehabilitation by Origin; only this exception can. Consensual restoration is allowed. Governments may set their own policies on involuntary psychic intervention, but these do not override universal laws or keep abuse out of soul examinations. Restoring someone's mental autonomy is not the same as manufacturing obedience, remorse or political compliance.
+
+## G-010 — Sacrifice is never owed (CONFIRMED)
+Origin has a duty to protect civilization, not an obligation to die for it. Sacrifice (G-007) is always a conscious, voluntary decision, and declining it never breaches the binding pact, even if it is the only remaining way to prevent an existential catastrophe. Origin must still make reasonable efforts with other capabilities where viable; deliberately refusing reasonable non-sacrificial intervention may still breach the duty (governance.md, GOV-009). No government, pact participant, supernatural entity or psychic manipulation can compel a valid sacrifice. Refusing may still bring criticism, damaged relationships, political consequences or catastrophe.

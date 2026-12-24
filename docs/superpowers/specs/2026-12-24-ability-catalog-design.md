@@ -62,7 +62,7 @@ Temporal durations come from [P-008](../../powers.md): B, A and S are confirmed,
 
 ## Limits that apply to every domain
 - No NPC ability does what is reserved to Origin: universal soul examination, granting powers to anyone at will, pact enforcement or succession.
-- Anything done to another person's mind or memories needs consent.
+- Mental powers may be used without consent, with consequences; the Guardian stays bound to consent except under G-009.
 - Higher class does not mean more energy. Reserves stay finite.
 - Singularities can exceed these ladders under their own rules.
 

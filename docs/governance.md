@@ -15,4 +15,41 @@ The owner wants new uncorrupt due process rather than assuming existing justice 
 Founder's goal is defense against ongoing harm, not killing as an objective. Prefer civilian safety regardless of identity, rescue and healing, humanitarian access, de-escalation, cease hostilities, peaceful disengagement, nonlethal and proportionate intervention; last-resort defense only when necessary to protect life from imminent threat. Surrendered and non-threatening individuals are protected. Separate accountability through independent proceedings. Defensive force never gains automatic moral legitimacy simply because someone belongs to a faction or opposes the Guardian. Powers provide restorative alternatives to coercion and destruction.
  
 ## GOV-005 — Autonomy and detention (OPEN)
-Memory/emotion/consciousness alteration: confirmed for consensual purposes. Court-requested criminal restoration is an idea requiring a separate ethics/design discussion; do not implement involuntary mind editing now. Pocket dimensions can support safe scientific research; potential incarceration requires humane, finite, independently controlled conditions. Reduce reliance on detention through prevention, social support and rehabilitation. No indefinite isolation, arbitrary extrajudicial detention or subjective time manipulation as punishment (proposed safeguards). Specific offenses, adjudication, consequences and release mechanisms remain unresolved.
+Memory/emotion/consciousness alteration: confirmed for consensual purposes. Courts cannot authorize Origin to override consent; the only exception is the emergency one (guardian.md, G-009). Pocket dimensions can support safe scientific research; potential incarceration requires humane, finite, independently controlled conditions. Reduce reliance on detention through prevention, social support and rehabilitation. No indefinite isolation, arbitrary extrajudicial detention or subjective time manipulation as punishment (proposed safeguards). Specific offenses, adjudication, consequences and release mechanisms remain unresolved.
+
+## GOV-006 — Founder, not ruler (CONFIRMED)
+Origin is the architect and founding protector of the new world, not its sovereign. While founding it, Origin may create foundational systems, distribute abilities, set universal safeguards, build infrastructure and help form independent institutions. After that, civilization governs itself. Origin has no automatic executive, legislative or judicial authority, and governments, institutions and citizens may disagree with, criticize or oppose Origin.
+
+Governments and institutions run their own laws and politics, investigations and courts, economy, healthcare and education, military and security, and administration. Origin avoids unnecessary involvement and may advise or assist when genuinely needed. A request for help transfers no authority, and civilization must not depend on Origin to function or develop.
+
+## GOV-007 — Universal and civilizational laws (CONFIRMED)
+- **Universal:** eligibility, soul examinations, fundamental supernatural restrictions, Origin's binding obligations and other established laws of supernatural abilities. No legislation can repeal them.
+- **Civilizational:** political structures, economic policy, sentencing, public services and institutional regulation. Each civilization sets and changes its own.
+
+Supernatural status does not by itself exempt Origin from applicable laws.
+
+## GOV-008 — Discretionary intervention (CONFIRMED)
+Origin may intervene when governments or organizations violate the foundational pillars of the new world, for example through systemic oppression, severe corruption, widespread exploitation, violations of fundamental rights or abuse of abilities. The player may advise, mediate, support accountability, assist those affected, act directly within Origin's authority, or stay out. No choice guarantees a good outcome, and each may have lasting consequences. This never permits overriding consent or other binding rules.
+
+## GOV-009 — Mandatory intervention (CONFIRMED)
+Origin has a duty to make a reasonable effort against a credible existential threat to a large or significant population, a civilization, one or more planets or the universe, when aware of it and able to act. Severity and context matter, not only a number. Success is not guaranteed: Origin may be unaware, depleted, facing competing emergencies or outmatched.
+
+The duty is in-world; the player can still neglect it. Deliberately refusing to address a known existential threat despite a reasonable opportunity is a serious violation and may be grounds for removal under the binding pact (GOV-002), following its requirements, never automatically. Failure, defeat, exhaustion, ignorance or being unable to save everyone is not abandonment. The simulation must tell inability apart from refusal.
+
+The Simulation Agent may propose threats, requests and consequences; the Overseer may review justifications and possible abuse; the engine validates. Neither may force the player to act, guarantee success or grant exemptions.
+
+Cross-border action: GOV-010.
+
+Declining Origin's Sacrifice is never a breach (guardian.md, G-010).
+
+## GOV-010 — Cross-border intervention (CONFIRMED)
+Against an existential threat (GOV-009), Origin may act without government authorization.
+
+For severe violations of the foundational pillars (GOV-008), Origin generally respects sovereignty, seeks cooperation first and weighs the consequences of acting alone. Sovereignty is not absolute protection: Origin may act unilaterally when:
+1. The violation is severe and credibly established.
+2. Cooperation and other legitimate routes have failed, been refused or would be too slow to prevent serious harm.
+3. The action is proportionate and aimed at stopping the harm and protecting people.
+4. It ends when the harm does. Origin does not take over the government or choose its replacement.
+5. Origin stays accountable afterward to independent oversight.
+
+This is a right, not a duty: the player may stay out. It does not bypass consent or other binding rules, and unilateral action may cost trust, provoke resistance or make things worse.

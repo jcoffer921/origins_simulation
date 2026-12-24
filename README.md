@@ -38,7 +38,7 @@ not directly control its inhabitants.
 ## Development Status
 
 Pre-production and game design. The design
-baseline is at v0.4. There is no playable
+baseline is at v0.5. There is no playable
 build or application code yet.
 
 ## Design Documentation

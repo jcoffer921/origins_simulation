@@ -21,3 +21,5 @@ Model the masses with realistic simulated cohorts and allocate detailed individu
 NPCs hold separate mastery for each ability (powers.md, P-010) and act only on knowledge they have in-world. What the external AI learns never changes an NPC's knowledge or mastery (simulation.md, SIM-004).
 
 How NPC decisions are made and when detail increases: simulation.md, SIM-005.
+
+Consent boundaries, mental resistance and psychic networks: [mental-powers.md](mental-powers.md).

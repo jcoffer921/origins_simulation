@@ -18,7 +18,7 @@ Thresholds depend on deliberate conduct, consequences, intent, context and mitig
 ### Upper
 - Rape, sexual assault, sexual coercion, attempted sexual violence.
 - Child sexual abuse and exploitation: molestation, grooming, sexual trafficking, knowingly viewing, buying, selling, trading, possessing, producing, commissioning or distributing child sexual abuse material, soliciting exploitative material from minors, knowingly facilitating such exploitation, and attempts. Accidental exposure without intentional engagement excluded.
-- Murder (intentional unjustified killing), attempted murder; legitimate defense excluded.
+- Murder (intentional unjustified killing), attempted murder; legitimate defense excluded. See "Killing and eligibility" below.
 - Deliberate torture, extreme child abuse, human trafficking, forced labor/enslavement, willing participation in atrocities including genocide.
  
 ### Middle
@@ -30,6 +30,21 @@ Thresholds depend on deliberate conduct, consequences, intent, context and mitig
 - Severe extortion threatening life/safety/freedom; deliberately malicious bullying aimed at severe injury or death, sustained abuse knowingly driving a person toward death.
 - Extreme reproductive coercion, forced marriage involving violence/enslavement/confinement, severe sexual exploitation/nonconsensual intimate imagery, extreme psychological abuse, severe financial abuse, malicious disclosure endangering life, grave retaliation or witness intimidation, knowingly endangering communities environmentally for profit.
  
+### Killing and eligibility (CONFIRMED)
+Cruelty or severity may affect criminal sentencing, never whether a murderer is Tier 1.
+
+| Circumstance | Eligibility outcome |
+|---|---|
+| Intentional, unjustified murder | Tier 1 |
+| Attempted murder with established intent and culpability | Tier 1 |
+| Justified self-defense | No automatic disqualification |
+| Accidental killing | Context-dependent |
+| Negligent or reckless killing | Context-dependent (see Lower, below) |
+| Killing under involuntary mental domination | Individual culpability assessed |
+| Violent thoughts without criminal action | No automatic Tier 1 |
+
+Rehabilitation, a victim's forgiveness, or even Origin reversing the victim's death cannot override an established Tier 1 classification.
+
 ### Lower
 - Conscious disregard of a substantial and unjustifiable risk of death or serious injury (reckless endangerment).
 - Extreme negligence involving conscious disregard of critical responsibility and foreseeable severe harm.
@@ -93,3 +108,67 @@ Ineligible people may operate extraction equipment, within limits (tools.md, T-0
 | 4 | Accessible abilities usable normally |
 
 Sealing does not necessarily destroy potential. For Tier 2, mastery and development stay recorded, sealed abilities cannot be activated, and successful reevaluation may restore access without relearning. Reclassification follows the eligibility rules; no AI agent may impose it arbitrarily. Sealing does not prevent source death, expiry or other loss. Sealed abilities cannot be extracted (powers.md, P-018). OPEN: whether they still occupy soul and storage slots, and how sealing applies to Singularities.
+
+## M-009 — Soul examinations, harm and culpability
+
+**Confirmed:** Nonconsensual mental interference is relevant to the universal conduct-based power eligibility framework. Evaluate actual conduct, intent, awareness, individual responsibility, circumstances, coercion and victim impact. The severity of an event is not determined solely by the power used.
+
+A soul examination should consider impact across multiple dimensions:
+
+| Dimension | Relevant consequences |
+|---|---|
+| Physical | Injury, disability, chronic pain, or death. |
+| Emotional | Fear, grief, distress, or other emotional suffering. |
+| Mental | Trauma, cognitive harm, violations of mental autonomy, or manipulation of consciousness. |
+| Sexual | Sexual violence, exploitation, or violations of bodily autonomy. |
+| Long-term | Persistent consequences, developmental disruption, or lasting suffering. |
+
+Also consider age and vulnerability of victims; number of victims; the offender's intentions and knowledge; abuse of authority, dependency or trust; repeated or escalating behavior; actual freedom of choice; attempts that are prevented; and any relevant circumstances.
+
+Distinguish intent and conduct from harmful outcomes alone. An accidental injury during a genuine rescue is not equivalent to deliberate abuse. A person who is forcibly controlled by another psychic is not automatically culpable for actions they could not freely choose. Determine responsibility for voluntary participation, coercion and interference individually.
+
+Do not automatically classify based on a victim's ability to recover, forgive, or demonstrate resilience. Such outcomes do not erase the harm or offender's conduct. Do not equate intent alone with a completed offense or independently impose permanent Tier 1 classification from unacted-on thoughts; preserve E-002/E-003/E-007 and their existing conduct requirements.
+
+### Criminal justice and supernatural eligibility are distinct
+
+The soul examination governs universal supernatural eligibility. In-world legal institutions conduct proceedings and impose legal consequences under their own applicable rules. These are related systems, but one must not automatically dictate every outcome of the other. In particular, avoid assuming that institutions automatically learn everything recorded in the authoritative simulation history or have direct access to private psychic information.
+
+**Proposed:** Record structured causal attribution, consent, attempted versus completed conduct, participant agency, victim-specific impacts, later interventions, rehabilitation evidence and applicable rule versions. Soul examination decisions should be auditable and grounded in valid state rather than a free-form moral judgment or a demographic stereotype.
+
+## M-010 — Criminal rehabilitation and reclassification
+
+**Confirmed:** Rehabilitation is a cornerstone of Origin's eligibility framework. Preserve the existing distinction between tiers:
+
+- **Tier 1:** Permanent supernatural ineligibility for qualifying, exceptionally severe offenses. Qualifying offenses are those in E-002, including intentional severe child abuse or exploitation, rape and comparably severe sexual violence, and every intentional, unjustified murder or attempted murder. The actual circumstances, intent, culpability, and victim impacts determine classification. Do not mechanically classify all accidents, every homicide, every injury to a child, or every action under coercion alike.
+- **Tier 2:** Conditional ineligibility with a genuine opportunity for reclassification after sustained, voluntary rehabilitation and successful soul reevaluation. Preserve the established 30-day voluntary reevaluation rule (E-001); that interval is an opportunity for examination, not a guaranteed rehabilitation duration or automatic upgrade.
+- **Tiers 3 and 4:** Continue to use existing eligibility and ability restrictions. This addendum does not redefine their admission or progression rules.
+
+Permanent Tier 1 supernatural ineligibility does not mean permanent psychological stagnation. Even a Tier 1 individual can experience remorse, develop better intentions, pursue personal growth, seek forgiveness, make constructive contributions, and potentially be reintegrated into society according to applicable social and legal circumstances. These developments do not restore eligibility.
+
+Eligibility is based on each individual's actual conduct and responsibility, not inherited guilt or the eligibility of their family. The children of Tier 1 or Tier 2 individuals are born innocent; their parentage does not classify them into either tier.
+
+### Psychic-assisted rehabilitation
+
+Distinguish:
+
+1. **Assisted rehabilitation:** Consensual treatment or therapeutic psychic assistance that helps a person develop genuine, independently sustained change. This is permitted.
+2. **Artificial rehabilitation:** Erasing intentions, rewriting personality, manufacturing remorse, or otherwise externally forcing apparent change. Artificial alteration alone is insufficient to restore eligibility.
+
+Reclassification can become possible following an artificial or permanent mental intervention if an eligible Tier 2 individual subsequently demonstrates genuine, independently developed and sustained intentions and behavior without continued psychic manipulation.
+
+An erased memory, manipulated emotion, forced apology, induced confession, or compelled good behavior cannot independently establish sufficient rehabilitation. The soul examination must distinguish actual individual accountability and growth from imposed states. Changes imposed without consent remain subject to separate scrutiny.
+
+**Open:** Exact evidence requirements, duration, thresholds, and methods for distinguishing genuine psychological recovery, stable personal transformation, coercion and continued manipulation. Do not prescribe a fixed success rate or guarantee reclassification.
+
+### Forgiveness and reparative conduct
+
+- An offender may voluntarily come forward, acknowledge their actions, accept responsibility and seek forgiveness. This can open a meaningful, potentially long rehabilitation path.
+- A victim may freely offer forgiveness. Forgiveness must not be manipulated or compelled.
+- Victims have no obligation to forgive, reconcile or participate in an offender's rehabilitation.
+- A victim's refusal to forgive does not automatically prevent legitimate Tier 2 rehabilitation.
+- Each victim's experiences and decisions remain independent, including cases involving multiple victims.
+- Forgiveness does not erase an offense, its historical consequences, or the distinction between Tier 1 and Tier 2.
+- Tier 1 offenders may pursue personal rehabilitation but cannot regain legitimate supernatural eligibility through forgiveness or rehabilitation.
+
+**Proposed interpretation for victim restoration:** Healing physical or psychological injury or reversing a qualifying death does not automatically erase the offender's culpability. Voluntary, meaningful efforts by a Tier 2 offender to repair harm may count as rehabilitation evidence, but they cannot override Tier 1 permanence. Track restoration and original conduct separately. Exact mitigating weight is open; do not equate restoration with an automatic downgrade.
+

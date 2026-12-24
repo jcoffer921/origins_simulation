@@ -21,7 +21,7 @@ Founding goals: Black-centered restorative empowerment as the opening narrative,
 
 ## High-priority non-negotiable rules (confirmed)
 
-> Superseded in part by v0.2 to v0.4: see G-006 to G-008, P-002 and P-008 to P-016. Current domain docs win over this list.
+> Superseded in part by v0.2 to v0.5: domain docs, including mental-powers.md and tools.md, win over this list. Current domain docs win over this list.
 
 - G-001: one player-controlled Guardian; NPCs act independently, with meaningful relationships and autonomous government and social decisions.
 - G-003 / P-005: Origin has effectively unlimited normal energy, with finite reserves during costly administration and unusually large alterations; others have finite energy unless a temporary Singularity state is achieved.

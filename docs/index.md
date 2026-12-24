@@ -1,6 +1,6 @@
 # Origin design index — v0.1 (2026-12-24)
 
-Updated to v0.4 (adds temporal powers, sacrifice, ability scaling, mastery, the two AI agents, mimicry and extraction). This is a living design baseline. Read [the handoff](../IMPLEMENTATION_HANDOFF.md) first. Confirmed rules outrank proposed defaults; open issues must not be silently resolved. When the owner changes a decision, update the canonical file and any affected QA cases/config.
+Updated to v0.5 (adds temporal powers, sacrifice, ability scaling, mastery, the two AI agents, mimicry, extraction, tools, mental powers and rehabilitation). This is a living design baseline. Read [the handoff](../IMPLEMENTATION_HANDOFF.md) first. Confirmed rules outrank proposed defaults; open issues must not be silently resolved. When the owner changes a decision, update the canonical file and any affected QA cases/config.
 
 ## Documents
 
@@ -11,6 +11,7 @@ Updated to v0.4 (adds temporal powers, sacrifice, ability scaling, mastery, the 
 | [Eligibility](eligibility.md) | tiers, conduct, context, review and exceptions |
 | [Powers](powers.md) | ability taxonomy, genetics, training, energy, equilibrium, AI generator |
 | [Tools](tools.md) | tool classes, catalog, manufacturing, counterfeits, external means |
+| [Mental powers](mental-powers.md) | consent, detection, resistance, psychic conflict and networks |
 | [Singularities](singularities.md) | archetypes, rare emergence, relationships, threat and mortality |
 | [NPC system](npc-system.md) | autonomy, psychological growth, careers, relationships and generations |
 | [Governance](governance.md) | pact, council, justice, protection, autonomy |

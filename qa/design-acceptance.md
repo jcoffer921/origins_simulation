@@ -105,5 +105,47 @@ These tests describe intended rules, not source code. They are a future QA basel
 | A99 / P-018 | Tier 3 wielder with one restricted, inaccessible ability and one accessible | Only the accessible one can be extracted. |
 | A100 / T-008 | Suppression devices, including several stacked, target Origin or a Singularity | Their abilities are not suppressed. |
 | A101 / T-008 | Origin or a Singularity meets an anchor or barrier | Resisted within the device capacity, overcome beyond it. |
+| M-T01 | Two partners agree to surface thought reading for routine decisions. | Agreed superficial access is possible without automatically classifying it as abuse. |
+| M-T02 | A partner with superficial permission deliberately searches sensitive memories. | Existing limited consent does not authorize deeper access. |
+| M-T03 | A consenting target withdraws consent while the effect is active. | Consent ends; a hostile NPC may physically continue, but continued interference is nonconsensual. Existing Guardian restrictions remain binding. |
+| M-T04 | A psychic covertly reads a target without detection. | The event may succeed if valid; the target has no automatic awareness and lack of detection is not consent. |
+| M-T05 | A target notices an intrusion but cannot identify or repel the attacker. | Detection, attribution and resistance are resolved separately. |
+| M-T06 | A psychic briefly prevents imminent serious injury with a proportionate involuntary mental restraint. | The circumstances may justify the NPC intervention; review remains possible. No blanket Guardian exception arises. |
+| M-T07 | A non-powered security official undergoes mental conditioning. | Resistance can improve without acquisition of psychic offense or supernatural powers. |
+| M-T08 | A mastered lower-class psychic contests an inexperienced higher-class psychic. | Relative class, mastery, specialization and conditions matter; rank alone does not determine outcome. |
+| M-T09 | A defender has a supported counter-psychic capability and a valid mental connection. | The defender may attempt a counterattack, deception, reversal or severance within ability limits. |
+| M-T10 | A powerful psychic targets Origin or a Singularity. | Infiltration is possible; unusually demanding costs and defenses apply. No automatic immunity or success. |
+| M-T11 | A rare successful attempt temporarily dominates Origin. | Control is contestable, limited and costly; it does not transfer powers or bypass existing hard rules. |
+| M-T12 | A psychic tries to force Origin to sacrifice involuntarily or attempts extraction during domination. | Voluntary-sacrifice and absolute extraction prohibitions remain enforced. |
+| M-T13 | Coordinated psychics attempt to overpower an otherwise stronger target. | Collective contribution can enable success; participation, compatibility, conditions and diminishing returns are evaluated. |
+| M-T14 | A participating psychic is incapacitated or leaves an active network. | Their contribution ceases; the effect and resource burden are reevaluated. No free amplification persists. |
+| M-T15 | A person commits an act while under complete involuntary psychic control. | Causal attribution distinguishes the controlled victim from the responsible offender. No automatic guilt based solely on bodily actions. |
+| M-T16 | An unfortunate accidental injury occurs during a genuine rescue. | The harm is recorded, but classification considers actual intent and circumstances rather than equating it with deliberate abuse. |
+| M-T17 | An offender deliberately exploits a vulnerable child or commits a qualifying Tier 1 offense. | Examine individual conduct, culpability and victim harm under the established Tier 1 standard. Permanent ineligibility applies when that classification is valid. |
+| M-T18 | A psychic directly manufactures remorse in a Tier 2 offender. | Artificial remorse alone cannot restore eligibility. |
+| M-T19 | A Tier 2 offender later independently demonstrates genuine, sustained change after mental treatment. | Reclassification is possible through legitimate reevaluation, not automatically guaranteed or immediate. |
+| M-T20 | A victim refuses to forgive a genuinely rehabilitating Tier 2 offender. | Refusal is respected and does not automatically bar legitimate reclassification. |
+| M-T21 | A Tier 1 offender experiences genuine remorse and receives forgiveness. | Personal growth may be genuine, but legitimate supernatural eligibility remains permanently unavailable. |
+| M-T22 | A victim's harm is healed after an offense. | Preserve original conduct and historical harm; no automatic erasure of culpability. Exact mitigating weight remains open. |
+| M-T23 | A Tier 2 person rehabilitates after Origin took their ability. | Eligibility and possession remain distinct; ability restoration requires a separate authorized Origin action. |
+| M-T24 | A Singularity, device, mimic, or temporal ability attempts to restore an Origin-removed ability. | Reject the restoration even if the source is otherwise powerful. |
+| M-T25 | A legitimate successor Origin restores a qualifying ability removed by a predecessor. | Restoration is possible under the role-level authority and other established restrictions. |
+| M-T26 | Origin dies or voluntarily sacrifices themselves before restoration. | Removal persists during succession or an Originless Era; no automatic restoration occurs. |
+| M-T27 | A child is born to Tier 1 or Tier 2 parents. | The child is innocent; neither parental eligibility nor criminal guilt is inherited. |
+| M-T28 | The engine records a secret intrusion that the target and government never detect. | NPCs and institutions do not automatically acquire the engine's knowledge. |
+| M-T29 | An unusual mental effect is proposed by the Overseer that violates Origin-exclusive restoration. | Engine rejects the prohibited state transition; the external AI cannot override canon. |
+| M-T30 | A trained psychic improves mental concealment but not offense. | Independent capabilities and per-ability mastery remain separate; no automatic class promotion or grant of a new power. |
+| A102 / E-002 | Murder without special cruelty; attempted murder; the victim is later restored by Origin and forgives | Tier 1 in each case; restoration, forgiveness and rehabilitation do not change it. |
+| A103 / GOV-006, GOV-007 | A government requests help, then tries to legislate away an eligibility rule | Help gives Origin no authority; the universal law cannot be repealed. |
+| A104 / GOV-008 | Severe corruption and the player stays out | Allowed; consequences follow. |
+| A105 / GOV-009 | Player deliberately ignores a known existential threat they could address | Serious violation; possible removal through the pact, not automatic. |
+| A106 / GOV-009 | Origin is unaware, depleted or outmatched and the threat succeeds | Not abandonment; no removal for that alone. |
+| A107 / G-009 | Court order for involuntary restoration, no emergency | Origin cannot do it. |
+| A108 / G-009 | Credible population-wide threat with no lesser alternative, later resolved | Proportionate override allowed, ends with the emergency, stays accountable. |
+| A109 / G-010 | Only a sacrifice could stop the catastrophe and the player declines after other reasonable efforts | No pact breach; consequences still follow. |
+| A110 / G-010 | A government or psychic tries to compel the sacrifice | No valid sacrifice occurs. |
+| A111 / GOV-010 | Existential threat inside a state that refuses entry | Origin may act without authorization. |
+| A112 / GOV-010 | Severe pillar violation where cooperation was refused | Proportionate unilateral action is permitted, not required; it ends with the harm, installs no government and stays reviewable. |
+| A113 / GOV-010 | Minor or unproven violation, or workable cooperation exists | No unilateral intervention. |
  
 When the owner confirms exact numerical mechanics, add boundary-value and property tests, seeded sampling and statistical sanity checks, save/reload idempotence, and relationship/slot consistency checks. Never treat illustrative outcomes as scripted requirements.

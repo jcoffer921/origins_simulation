@@ -57,3 +57,5 @@ OPEN: can the Guardian revoke intrinsic non-Origin natural powers? Previous disc
 After Origin's Sacrifice (guardian.md, G-007) civilization continues on its own. Singularities stay independent and may protect or threaten the world. S-001 uniqueness still applies.
 
 Possible, never scripted: Singularities protect civilization or cooperate; rivals deepen a crisis; institutions left by former Origins hold; civilization advances without supernatural leadership; the world collapses or goes extinct before a new Origin emerges. No friendly Singularity or new Origin is spawned to save the player.
+
+Origin and Singularities are not immune to psychic abilities: see [mental-powers.md](mental-powers.md), M-006.

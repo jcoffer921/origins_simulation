@@ -43,6 +43,8 @@ This is a design planning order, not authorization to write the game. Complete e
 - v0.4: an S mimic copies S abilities at S; ordinary copies last while the source lives.
 - v0.4: extracted abilities are the one case where training can raise class (P-016).
 - v0.4 supplements: Tier 1 and 2 cannot gain or use soul-bound abilities, but may use external equipment; eligibility is never inherited; existing abilities are sealed on reclassification.
+- v0.5: consent governs legitimacy, not whether a hostile psychic can act; Origin and Singularities are not mentally immune; only the Origin role can restore an ability Origin removed.
+- v0.5.1: courts cannot authorize Origin to override consent; only the emergency exception (G-009) can.
 
 ## Suggested next phase after owner approval
 Build small reproducible subsets first (core time/state, autonomous sample NPCs, power eligibility and training, then emergence and succession), with explicit tests for each invariant; then add dashboards and more systems. This is a recommendation, not active work. No web app/site was built as part of the documentation freeze.
