@@ -7,6 +7,7 @@ import pathlib
 import sqlite3
 
 from origin.config import Config, default_config
+from origin.store.ownership import SUFFIX, Ownership
 
 APPLICATION_ID = 0x4F52474E  # "ORGN"
 SCHEMA_VERSION = 3
@@ -26,6 +27,14 @@ class SaveError(Exception):
     pass
 
 
+class SaveBusy(SaveError):
+    """Someone else is changing this world now."""
+
+    def __init__(self, path: pathlib.Path):
+        super().__init__("another window or program is advancing this world"
+                         f" ({path.stem}) now; wait for it to finish")
+
+
 class Store:
     def __init__(self, path: pathlib.Path, conn: sqlite3.Connection):
         self.path = path
@@ -33,6 +42,7 @@ class Store:
         self.on_scheduled = None  # set while advancing, so new items join the page
         self.on_cancelled = None
         self._depth = 0
+        self.ownership = Ownership(path)
         self.seed = conn.execute("SELECT seed FROM world").fetchone()[0]
         version = conn.execute("PRAGMA user_version").fetchone()[0]
         self.versioned, self.identified = version >= 2, version >= 3
@@ -59,8 +69,20 @@ class Store:
     def persist_time(self) -> None:
         self.sim_time = self._sim_time
 
-    @contextlib.contextmanager
+    def owned(self):
+        """Hold the world against every other process and handle, across commits."""
+        return self.ownership.held(SaveBusy(self.path))
+
     def transaction(self):
+        return self._savepoint() if self._depth else self._owned_transaction()
+
+    @contextlib.contextmanager
+    def _owned_transaction(self):
+        with self.owned(), self._savepoint():
+            yield
+
+    @contextlib.contextmanager
+    def _savepoint(self):
         name = f"s{self._depth}"
         self.conn.execute(f"SAVEPOINT {name}" if self._depth else "BEGIN IMMEDIATE")
         self._depth += 1
@@ -86,6 +108,7 @@ class Store:
 
     def close(self) -> None:
         self.conn.close()
+        self.ownership.close()
 
 
 def _connect(path: pathlib.Path) -> sqlite3.Connection:
@@ -199,7 +222,7 @@ def set_aside(path: pathlib.Path) -> None:
 
 def discard(path: pathlib.Path) -> None:
     """Remove unfinished work that never carried a save's name."""
-    for suffix in ("", "-wal", "-shm", "-journal"):
+    for suffix in ("", "-wal", "-shm", "-journal", SUFFIX):
         path.with_name(path.name + suffix).unlink(missing_ok=True)
 
 
@@ -297,8 +320,13 @@ def save_copy(store: Store, dest: pathlib.Path) -> None:
             target.execute("UPDATE save_identity SET save_id = lower(hex(randomblob(16)))")
         finally:
             target.close()
-        _settle(dest)
-        os.replace(temporary, dest)
+        owner = Ownership(dest)
+        try:
+            with owner.held(SaveBusy(dest)):
+                _settle(dest)
+                os.replace(temporary, dest)
+        finally:
+            owner.close()
     finally:
         discard(temporary)
 

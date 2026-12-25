@@ -10,7 +10,7 @@ from origin.engine.population import check_invariants, counts
 from origin.engine.rng import draw, draw_int
 from origin.engine.scheduler import advance
 from origin.store import lineage
-from origin.store.db import Store, open_save, save_copy
+from origin.store.db import Store, discard, open_save, save_copy
 from origin.store.events import record_event
 from origin.bench.measure import database_bytes
 
@@ -176,7 +176,7 @@ def storage(store: Store, config: Config, days: float) -> dict:
                 "check_seconds": checking.seconds, "copy_bytes": copy.stat().st_size,
                 "copy_invariant_failures": len(problems)}
     finally:
-        _remove(copy)
+        discard(copy)
 
 
 def _percentiles(samples: list[float], name: str) -> dict:
@@ -230,7 +230,7 @@ def journal(store: Store, config: Config, days: float) -> dict:
         return {"seconds_off": off["seconds"], "seconds_on": on["seconds"], "journal_rows": rows,
                 "growth_bytes": database_bytes(store.path) - database_bytes(other)}
     finally:
-        _remove(other)
+        discard(other)
 
 
 def skip(store: Store, config: Config, days: float) -> dict:
@@ -264,10 +264,6 @@ def events(store: Store, config: Config, days: float) -> dict:
     metrics["queue_items"] = store.conn.execute("SELECT COUNT(*) FROM queue").fetchone()[0]
     return metrics
 
-
-def _remove(path) -> None:
-    for suffix in ("", "-wal", "-shm"):
-        path.with_name(path.name + suffix).unlink(missing_ok=True)
 
 
 WORKLOADS = {"routine": routine, "adaptive": adaptive, "surge": surge,

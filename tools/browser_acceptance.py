@@ -340,6 +340,12 @@ def interruption(page: Page, address: str, saves: pathlib.Path, years: int, done
     time.sleep(3)
     if run.poll() is not None:
         raise RuntimeError("the run ended before it could be killed; use more --years")
+    page.goto(address + "/w/cut")
+    check("in progress in another" in page.text() and "Resume to" not in page.text()
+          and "Advance one month" not in page.text(),
+          "a run in another program is shown and offers no controls", done)
+    if run.poll() is not None:
+        raise RuntimeError("the run ended before it could be killed; use more --years")
     run.kill()
     run.wait()
     target = f"{2026 + years}-01-01"

@@ -69,8 +69,15 @@ def advance(store: Store, config: Config, to_time: int, *,
 
     A page ends at page_size items or page_span_seconds of simulated time, so a
     stop never overshoots far. The order of work is the queue key alone, so page
-    bounds, stepping and stopping never change the result.
+    bounds, stepping and stopping never change the result. The world is owned from the
+    first page to the last, so nobody else can act between two commits.
     """
+    with store.owned():
+        return _advance(store, config, to_time, should_stop)
+
+
+def _advance(store: Store, config: Config, to_time: int,
+             should_stop: Callable[[], bool]) -> AdvanceResult:
     if to_time < store.sim_time:
         raise ValueError("time only moves forward")
     config = effective_config(store, config)

@@ -1,6 +1,7 @@
 """Everything a client may ask of a world, with no browser involved.
 
-One writer: each call opens the save, does one thing and closes it. An operation id is
+One writer: each call opens the save, does one thing and closes it. A command owns the
+world until it ends, so any other process is refused meanwhile. An operation id is
 accepted once, with its target date fixed, so a retry can only finish the same run.
 """
 import contextlib
@@ -14,7 +15,7 @@ import sqlite3
 from origin.config import default_config
 from origin.engine import calendar
 from origin.engine.scheduler import advance
-from origin.store.db import SaveError, Store, open_save, save_copy, upgrade
+from origin.store.db import SaveBusy, SaveError, Store, open_save, save_copy, upgrade
 from origin.world import region
 
 _SLOT = re.compile(r"[A-Za-z0-9_-]{1,40}")
@@ -46,6 +47,8 @@ class Saves:
             raise CommandError(str(error)) from error
         try:
             yield store
+        except SaveBusy as error:
+            raise CommandError(str(error)) from error
         finally:
             store.close()
 
@@ -55,7 +58,7 @@ class Saves:
 
     def status(self, name: str) -> dict:
         with self._open(name) as store:
-            return _status(store)
+            return _status(store) | {"running": store.ownership.elsewhere()}
 
     def new_world(self, name: str, *, seed: int) -> None:
         if not 0 <= seed < 2**63:
@@ -100,12 +103,12 @@ class Saves:
                 " WHERE json_extract(result, '$.target') > ?", (store.sim_time,))
             return {}
 
-        with self._open(name) as store:
+        with self._open(name) as store, store.owned():
             self._accept(store, operation_id, f"cancel:{expected_revision}", expected_revision,
                          choose)
 
     def _run(self, name: str, operation_id: str, expected: int, request: str, choose) -> dict:
-        with self._open(name) as store:
+        with self._open(name) as store, store.owned():
             target = self._accept(store, operation_id, request, expected, choose)["target"]
             if target > store.sim_time:
                 config = default_config()

@@ -14,7 +14,8 @@ from origin.bench.workloads import FIXED_BACKGROUND, WORKLOADS, Timer
 from origin.config import Config, load_config
 from origin.engine.clock import DAY
 from origin.engine.population import check_invariants
-from origin.store.db import SCHEMA_VERSION, create_save, open_save, save_version, upgrade
+from origin.store.db import (
+    SCHEMA_VERSION, create_save, discard, open_save, save_version, upgrade)
 from origin.world.synthetic import generate
 
 SEED = 2026
@@ -33,16 +34,11 @@ def _base(out: pathlib.Path, size: int, interval: int, event: bool = False) -> p
     return out / f"base-{size}-{'events' if event else f'{interval // DAY}d'}.save"
 
 
-def _remove(path: pathlib.Path) -> None:
-    for suffix in ("", "-wal", "-shm"):
-        path.with_name(path.name + suffix).unlink(missing_ok=True)
-
-
 def _generate(out: pathlib.Path, size: int, interval: int, event: bool = False) -> dict:
     path = _base(out, size, interval, event)
     partial = out / f"partial-{size}.save"
-    _remove(path)
-    _remove(partial)
+    discard(path)
+    discard(partial)
     store = create_save(partial, seed=SEED, cap=round(1.1 * size),
                         scheduling="event" if event else "quarterly")
     try:
@@ -51,6 +47,7 @@ def _generate(out: pathlib.Path, size: int, interval: int, event: bool = False) 
     finally:
         store.close()
     partial.replace(path)  # only a finished save ever carries the base name
+    discard(partial)
     bytes_total = measure.database_bytes(path)
     return {"seconds": timer.seconds, "database_bytes": bytes_total,
             "bytes_per_person": bytes_total / (size + size // 2),
@@ -102,13 +99,13 @@ def run(size: int, workload: str, out: pathlib.Path, *, profile: bool = False,
         if not base.exists():
             _generate(out, size, interval, event)
         work = path = out / f"work-{size}-{workload}.save"
-        _remove(work)
+        discard(work)
         shutil.copyfile(base, work)
         if save_version(work) < SCHEMA_VERSION:  # a base save from an older version
             upgraded = out / f"upgraded-{size}-{workload}.save"
-            _remove(upgraded)
+            discard(upgraded)
             upgrade(work, upgraded)
-            _remove(work)
+            discard(work)
             upgraded.replace(work)
     store = open_save(path)
     try:
@@ -132,7 +129,7 @@ def run(size: int, workload: str, out: pathlib.Path, *, profile: bool = False,
         store.close()
     metrics["peak_memory_bytes"] = measure.peak_memory_bytes()
     if work:
-        _remove(work)
+        discard(work)
     result = {"size": size, "workload": workload, "metrics": metrics,
               "invariant_failures": problems, "environment": measure.environment(disk),
               "statements": dict(statements), "processor": processor,

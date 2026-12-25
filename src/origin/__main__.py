@@ -44,7 +44,8 @@ def main(argv: list[str] | None = None) -> None:
 
 
 def _report(saves: Saves, name: str) -> None:
-    unfinished = saves.status(name)["unfinished"]
+    status = saves.status(name)
+    unfinished = status["unfinished"]
     conn = player.open_read(saves.path(name))
     try:
         data = player.PlayerView(conn).overview()
@@ -53,7 +54,9 @@ def _report(saves: Saves, name: str) -> None:
     print(f"{name}: {data['date']}, living {data['living']}, births {data['births']},"
           f" deaths {data['deaths']}")
     print(", ".join(f"{s['name']} {s['living']}" for s in data["settlements"]))
-    if unfinished:
+    if status["running"]:
+        print("A run is in progress in another window or program.")
+    elif unfinished:
         print(f"An advance to {unfinished['to']} was interrupted at {unfinished['reached']}. "
               "Use resume to finish it or cancel to stay at this date.")
 

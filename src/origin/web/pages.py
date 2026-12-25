@@ -53,6 +53,10 @@ def past_notice(path: str, as_of: str) -> str:
 def _run_controls(slot: str, status: dict, token: str, operation: str) -> str:
     hidden = {"token": token, "operation": operation, "revision": status["revision"]}
     unfinished = status["unfinished"]
+    if status["running"]:
+        return ("<p><strong>A run is in progress in another window or program.</strong> It had "
+                f"reached {e(status['date'])} when this page loaded. Reload to see how far it is; "
+                "controls return when it ends.</p>")
     if not unfinished:
         return form(f"/w/{slot}/advance", hidden,
                     '<button name="months" value="1">Advance one month</button> '
