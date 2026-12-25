@@ -11,6 +11,7 @@ from origin.bench.report import render
 from origin.bench.workloads import WORKLOADS
 from origin.config import load_config
 from origin.engine.clock import DAY
+from origin.engine.population import check_invariants
 from origin.store.db import create_save
 from origin.store.digest import world_digest
 from origin.world.synthetic import generate
@@ -33,7 +34,7 @@ class Bench(unittest.TestCase):
 
     def test_every_workload_reports_metrics(self):
         self.assertEqual(set(self.results), {"generate", "routine", "adaptive", "surge",
-                                             "storage", "queries", "journal", "skip"})
+                                             "storage", "queries", "journal", "skip", "events"})
         for name, result in self.results.items():
             self.assertTrue(result["metrics"], name)
             for metric, value in result["metrics"].items():
@@ -56,7 +57,8 @@ class Bench(unittest.TestCase):
         self.assertEqual(self.results["routine"]["metrics"]["extrapolated"], 1)
 
     def test_work_copies_are_removed(self):
-        self.assertEqual(sorted(p.name for p in self.out.glob("*.save*")), [f"base-{SIZE}-30d.save", f"base-{SIZE}-90d.save"])
+        self.assertEqual(sorted(p.name for p in self.out.glob("*.save*")), [f"base-{SIZE}-30d.save", f"base-{SIZE}-90d.save",
+                          f"base-{SIZE}-events.save"])
 
     def test_report_has_no_identifying_text(self):
         text = render(self.out) + "".join(
@@ -65,6 +67,19 @@ class Bench(unittest.TestCase):
             self.assertNotIn(secret.lower(), text.lower())
             self.assertNotIn(json.dumps(secret)[1:-1].lower(), text.lower())
         self.assertIn("routine", text)
+
+
+    def test_event_workload_runs_the_m1_scheduler_and_counts_its_timers(self):
+        metrics = self.results["events"]["metrics"]
+        self.assertGreater(metrics["timers_initiative"], 0)
+        self.assertGreater(metrics["timers_chance"], 0)
+        self.assertEqual(metrics["placeholder_events"], 0)
+        self.assertGreaterEqual(metrics["cpu_seconds"], 0)  # Windows ticks at 16 ms
+
+    def test_database_operations_can_be_counted(self):
+        result = run(SIZE, "events", self.out, days=30, count_statements=True)
+        self.assertGreaterEqual(result["statements"]["DELETE"], result["metrics"]["items"])
+        self.assertEqual(self.results["events"]["statements"], {})
 
 
 class InterruptedGenerate(unittest.TestCase):
@@ -90,6 +105,15 @@ class Workloads(unittest.TestCase):
         self.addCleanup(store.close)
         generate(store, living=people)
         return store
+
+    def test_an_event_world_population_has_timers_and_no_reviews(self):
+        store = create_save(pathlib.Path(self.directory.name) / "e.save", seed=5, cap=220,
+                            scheduling="event")
+        self.addCleanup(store.close)
+        generate(store, living=200, dead=50)
+        self.assertEqual(check_invariants(store), [])
+        self.assertEqual(dict(store.conn.execute("SELECT kind, COUNT(*) FROM queue GROUP BY kind")),
+                         {"timer": 400})
 
     def test_fixed_workload_ignores_the_configured_background_interval(self):
         config = load_config()

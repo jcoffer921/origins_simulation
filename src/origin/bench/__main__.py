@@ -1,11 +1,13 @@
 """python -m origin.bench --size N --workload NAME --out DIR | report --in DIR"""
 import argparse
+import collections
 import cProfile
 import json
 import pathlib
 import pstats
 import shutil
 import sys
+import time
 
 from origin.bench import measure, report
 from origin.bench.workloads import FIXED_BACKGROUND, WORKLOADS, Timer
@@ -27,8 +29,8 @@ def _interval(config: Config, workload: str) -> int:
     return config.review_interval_seconds["background"]
 
 
-def _base(out: pathlib.Path, size: int, interval: int) -> pathlib.Path:
-    return out / f"base-{size}-{interval // DAY}d.save"
+def _base(out: pathlib.Path, size: int, interval: int, event: bool = False) -> pathlib.Path:
+    return out / f"base-{size}-{'events' if event else f'{interval // DAY}d'}.save"
 
 
 def _remove(path: pathlib.Path) -> None:
@@ -36,12 +38,13 @@ def _remove(path: pathlib.Path) -> None:
         path.with_name(path.name + suffix).unlink(missing_ok=True)
 
 
-def _generate(out: pathlib.Path, size: int, interval: int) -> dict:
-    path = _base(out, size, interval)
+def _generate(out: pathlib.Path, size: int, interval: int, event: bool = False) -> dict:
+    path = _base(out, size, interval, event)
     partial = out / f"partial-{size}.save"
     _remove(path)
     _remove(partial)
-    store = create_save(partial, seed=SEED, cap=round(1.1 * size))
+    store = create_save(partial, seed=SEED, cap=round(1.1 * size),
+                        scheduling="event" if event else "quarterly")
     try:
         with Timer() as timer:
             summary = generate(store, living=size, dead=size // 2, review_interval=interval)
@@ -62,8 +65,22 @@ def _top_functions(profiler: cProfile.Profile, limit: int = 25) -> list[str]:
             for (file, line, name), (_, calls, _, cumulative, _) in ranked]
 
 
+def _processor_share(before, start, end, used: float) -> dict:
+    """Percent of all cores: busy before the run, busy during it, this process's part."""
+    if start is None or end is None or end[1] <= start[1]:
+        return {}
+    total = end[1] - start[1]
+    busy, own = 100 * (end[0] - start[0]) / total, 100 * used / total
+    found = {"busy_during_percent": busy, "own_percent": own,
+             "background_during_percent": max(0.0, busy - own)}
+    if start[1] > before[1]:
+        found["busy_before_percent"] = 100 * (start[0] - before[0]) / (start[1] - before[1])
+    return found
+
+
 def run(size: int, workload: str, out: pathlib.Path, *, profile: bool = False,
-        days: float = 365.25, disk: str = "unknown") -> dict:
+        days: float = 365.25, disk: str = "unknown", count_statements: bool = False,
+        settle: float = 0.0) -> dict:
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     if size >= LARGE and shutil.disk_usage(out).free < LARGE_FREE_BYTES:
@@ -71,7 +88,10 @@ def run(size: int, workload: str, out: pathlib.Path, *, profile: bool = False,
     profiler = cProfile.Profile() if profile else None
     config = load_config()
     interval = _interval(config, workload)
-    base = _base(out, size, interval)
+    event = workload == "events"
+    base = _base(out, size, interval, event)
+    statements: collections.Counter = collections.Counter()
+    processor: dict = {}
     if workload == "generate":
         if profiler:
             profiler.enable()
@@ -80,7 +100,7 @@ def run(size: int, workload: str, out: pathlib.Path, *, profile: bool = False,
         work = None
     else:
         if not base.exists():
-            _generate(out, size, interval)
+            _generate(out, size, interval, event)
         work = path = out / f"work-{size}-{workload}.save"
         _remove(work)
         shutil.copyfile(base, work)
@@ -93,9 +113,18 @@ def run(size: int, workload: str, out: pathlib.Path, *, profile: bool = False,
     store = open_save(path)
     try:
         if work:
+            before = measure.system_times()
+            time.sleep(settle)
+            start, used = measure.system_times(), time.process_time()
+            if count_statements:
+                store.conn.set_trace_callback(
+                    lambda sql: statements.update([sql.split(None, 1)[0].upper()]))
             if profiler:
                 profiler.enable()
             metrics = WORKLOADS[workload](store, config, days)
+            store.conn.set_trace_callback(None)
+            end, used = measure.system_times(), time.process_time() - used
+            processor = _processor_share(before, start, end, used)
         if profiler:
             profiler.disable()
         problems = check_invariants(store)
@@ -106,6 +135,7 @@ def run(size: int, workload: str, out: pathlib.Path, *, profile: bool = False,
         _remove(work)
     result = {"size": size, "workload": workload, "metrics": metrics,
               "invariant_failures": problems, "environment": measure.environment(disk),
+              "statements": dict(statements), "processor": processor,
               "profile": _top_functions(profiler) if profiler else []}
     number = 1
     while (target := out / f"result-{size}-{workload}-{number}.json").exists():
@@ -126,9 +156,13 @@ def main(argv: list[str]) -> None:
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--days", type=float, default=365.25)
     parser.add_argument("--disk", default="unknown")
+    parser.add_argument("--count-statements", action="store_true",
+                        help="count database statements; slows the run, so do not time it")
+    parser.add_argument("--settle", type=float, default=5.0,
+                        help="seconds to sample the machine before the run")
     args = parser.parse_args(argv)
     result = run(args.size, args.workload, args.out, profile=args.profile, days=args.days,
-                 disk=args.disk)
+                 disk=args.disk, count_statements=args.count_statements, settle=args.settle)
     print(args.workload, args.size, json.dumps(
         {key: round(value, 3) for key, value in result["metrics"].items()}),
         "FAILURES" if result["invariant_failures"] else "")

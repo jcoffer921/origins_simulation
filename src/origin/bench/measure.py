@@ -32,6 +32,18 @@ def peak_memory_bytes() -> int:
     return counters.PeakWorkingSetSize
 
 
+def system_times() -> tuple[float, float] | None:
+    """(busy, total) seconds summed over all cores, or None where not available."""
+    if os.name != "nt":
+        return None
+    idle, kernel, user = (ctypes.c_ulonglong() for _ in range(3))
+    if not ctypes.windll.kernel32.GetSystemTimes(
+            ctypes.byref(idle), ctypes.byref(kernel), ctypes.byref(user)):
+        return None
+    total = (kernel.value + user.value) / 1e7  # kernel time includes idle time
+    return total - idle.value / 1e7, total
+
+
 def database_bytes(path: pathlib.Path) -> int:
     path = pathlib.Path(path)
     connection = sqlite3.connect(path)

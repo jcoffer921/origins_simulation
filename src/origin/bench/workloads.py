@@ -240,10 +240,36 @@ def skip(store: Store, config: Config, days: float) -> dict:
     return metrics
 
 
+def events(store: Store, config: Config, days: float) -> dict:
+    """The M1 scheduler on an event world: every living person's own timers."""
+    def fired() -> dict:
+        return dict(store.conn.execute(
+            "SELECT kind, SUM(occurrence - 1) FROM process GROUP BY kind"))
+
+    def written(where: str) -> int:
+        return store.conn.execute(f"SELECT COUNT(*) FROM event WHERE {where}").fetchone()[0]
+
+    timers, placeholders, changes = (
+        fired(), written("kind LIKE 'placeholder%'"), written("kind = 'level_change'"))
+    size, processor = database_bytes(store.path), time.process_time()
+    metrics = _advance_span(store, config, days)
+    metrics["cpu_seconds"] = time.process_time() - processor
+    metrics["growth_bytes"] = database_bytes(store.path) - size
+    for kind, total in fired().items():
+        metrics[f"timers_{kind}"] = total - timers[kind]
+    metrics["reviews"] = metrics["items"] - sum(
+        metrics[f"timers_{kind}"] for kind in timers)
+    metrics["placeholder_events"] = written("kind LIKE 'placeholder%'") - placeholders
+    metrics["level_changes"] = written("kind = 'level_change'") - changes
+    metrics["queue_items"] = store.conn.execute("SELECT COUNT(*) FROM queue").fetchone()[0]
+    return metrics
+
+
 def _remove(path) -> None:
     for suffix in ("", "-wal", "-shm"):
         path.with_name(path.name + suffix).unlink(missing_ok=True)
 
 
 WORKLOADS = {"routine": routine, "adaptive": adaptive, "surge": surge,
-             "storage": storage, "queries": queries, "journal": journal, "skip": skip}
+             "storage": storage, "queries": queries, "journal": journal, "skip": skip,
+             "events": events}

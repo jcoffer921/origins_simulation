@@ -5,10 +5,12 @@ import hashlib
 from collections.abc import Callable
 
 from origin.config import default_config
+from origin.engine import processes
 from origin.engine.clock import YEAR
 from origin.engine.population import counts, move
 from origin.engine.scheduler import ROUTINE
 from origin.store.db import Store
+from origin.store.policy import effective_config
 
 REGIONS = 20
 CHUNK = 10_000
@@ -47,6 +49,8 @@ def generate(store: Store, *, living: int, dead: int = 0,
     if living > counts(store).free:
         raise ValueError("the living population would exceed the cap")
     seed, total = store.seed, living + dead
+    timed = store.scheduling == "event"  # then everyone living gets their own timers
+    rules = effective_config(store, default_config())
     interval = review_interval or default_config().review_interval_seconds["background"]
     conn = store.conn
     with store.transaction():
@@ -113,7 +117,7 @@ def generate(store: Store, *, living: int, dead: int = 0,
                 rows["event"].append((event_id, when, "milestone", "{}"))
                 rows["event_participant"].append((event_id, npc_id, "subject"))
                 event_id += 1
-            if alive:
+            if alive and not timed:
                 due = 1 + _whole(seed, npc_id, "first_review", interval)
                 rows["queue"].append((due, ROUTINE, npc_id, "routine"))
 
@@ -137,6 +141,10 @@ def generate(store: Store, *, living: int, dead: int = 0,
                 target = f"{table} ({columns})" if columns else table
                 conn.executemany(f"INSERT INTO {target} VALUES ({marks})", rows[table])
             move(store, living=sum(alive for _, alive in people[chunk_start:chunk_end]))
+            if timed:
+                for index in range(chunk_start, chunk_end):
+                    if people[index][1]:
+                        processes.start(store, rules, first + index)
         if progress:
             progress(chunk_end)
 
