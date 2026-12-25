@@ -10,6 +10,19 @@ NEEDS = ("physical", "safety", "social", "psychological", "developmental", "supe
 _LOWER = {"high_impact": "active", "active": "background"}
 
 
+def chance(p: float, elapsed: int, reference: int) -> float:
+    """p is the chance per reference period; this is the chance over elapsed time."""
+    return 1 - (1 - p) ** (elapsed / reference)
+
+
+def drift(value: float, roll: float, elapsed: int, reference: int) -> float:
+    """PROTOTYPE need change. The long-run average and spread do not depend on how often
+    it runs, and over one reference period it is (value + roll) / 2."""
+    kept = 0.5 ** (elapsed / reference)
+    moved = 0.5 + (value - 0.5) * kept + (roll - 0.5) * ((1 - kept * kept) / 3) ** 0.5
+    return min(1.0, max(0.0, moved))
+
+
 def review_batch(store: Store, config: Config, items: list[tuple]) -> None:
     ids = [item[2] for item in items]
     marks = ", ".join("?" * len(ids))
@@ -20,20 +33,24 @@ def review_batch(store: Store, config: Config, items: list[tuple]) -> None:
         f" WHERE npc_id IN ({marks})", ids)}
     demand_scale = store.conn.execute("SELECT demand_scale FROM world").fetchone()[0]
     updates, changes = [], []
+    reference = config.reference_period_seconds
     for item in items:
         due, npc_id = item[0], item[2]
         store.set_item_time(due)
         level, level_since = people[npc_id]
         old = needs[npc_id]
+        elapsed = due - old[-1]  # updated_at
         updates.append(tuple(
-            (value + draw(store.seed, npc_id, f"need:{name}", due)) / 2
+            drift(value, draw(store.seed, npc_id, f"need:{name}", due), elapsed, reference)
             for name, value in zip(NEEDS, old)) + (due, npc_id))
         if config.journal_enabled:
             changes.append((due, "needs", npc_id, dict(zip(NEEDS + ("updated_at",), old))))
-        if draw(store.seed, npc_id, "milestone", due) < config.p_milestone:
+        if draw(store.seed, npc_id, "milestone", due) < chance(
+                config.p_milestone, elapsed, reference):
             record_event(store, sim_time=due, kind="milestone", payload={},
                          participants=[(npc_id, "subject")])
-        if level == "background" and draw(store.seed, npc_id, "escalate", due) < config.p_escalate:
+        if level == "background" and draw(store.seed, npc_id, "escalate", due) < chance(
+                config.p_escalate, elapsed, reference):
             level = "active"
             levels.set_level(store, npc_id, level, "routine_significance")
         elif level != "background" and due - level_since >= config.quiet_decay_seconds:

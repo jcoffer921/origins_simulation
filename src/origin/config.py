@@ -17,6 +17,7 @@ class Config:
     p_milestone: float
     p_escalate: float
     cache_mb: int
+    reference_period_seconds: int
 
 
 def load_config(path: pathlib.Path | None = None) -> Config:

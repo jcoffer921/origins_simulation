@@ -8,5 +8,6 @@
   "journal_retention_seconds": 604800,
   "p_milestone": 0.01,
   "p_escalate": 0.002,
-  "cache_mb": 256
+  "cache_mb": 256,
+  "reference_period_seconds": 2592000
 }
