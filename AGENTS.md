@@ -46,7 +46,8 @@ PowerShell, from the repository root:
 $env:PYTHONPATH = 'src'
 py -3.14 -m unittest discover -s tests -t .                 # all tests
 py -3.14 tools/coverage.py                                  # line coverage
-py -3.14 -m origin new NAME --seed 1                        # headless: new, advance, status
+py -3.14 -m origin new NAME --seed 1                        # headless: new, advance, status, resume, cancel
+py -3.14 -m origin upgrade OLD NEW                          # current copy of an older save
 py -3.14 -m origin.web [--developer]                        # http://127.0.0.1:8026/
 py -3.14 tools/browser_acceptance.py <empty folder>         # needs Edge or Chrome
 py -3.14 -m origin.bench --size N --workload events --out <folder>

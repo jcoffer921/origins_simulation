@@ -26,6 +26,7 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [First-playable plan](superpowers/specs/2026-12-24-first-playable-plan.md) | approved scope, stages, AI budget principles and acceptance scenarios |
 | [Stage 1A ordinary life](superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md) | one-region ordinary lives and browser observer; M1 rulings approved, later milestones draft |
 | [Stage 1A M1 plan](superpowers/plans/2026-12-25-stage1a-m1.md) | approved M1 task list |
+| [M2 architecture proposal](superpowers/specs/2026-12-25-m2-architecture-proposal.md) | proposed split of M2 and its performance plan, awaiting review |
 | [Stage 1A M1 report](benchmarks/stage1a-m1-report.md) | M1 results, limits and measurements |
 | [Phase 1 technical design](superpowers/specs/2026-12-24-phase1-technical-design.md) | foundation architecture, awaiting approval |
 | [Draft settings](../config/design-defaults.json) | configurable numerical proposals only |

@@ -230,7 +230,7 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 
 An event type without a row is hidden from the player view. Profiles show name, age, kinship, household, settlement, school and job; they never show traits, needs, aptitude, aspirations, feelings, household means or whether a death was reversible. A birth shows the child and the parents, with the biological, adoptive or guardian distinction. Lineage visibility follows LG-001 and LG-005. Hidden events cannot be discovered through search, statistics, exports, family trees or any other indirect response. Developer inspection changes no simulation state, NPC knowledge or player knowledge. These rules cover the Stage 1A observer; Origin's own gameplay visibility gets a separate specification, and the design must let that knowledge grow from in-world experience and authorized abilities.
 
-A public reason is a link to a public earlier event that actually contributed. It never reveals a private factor, and otherwise the view says **Reason unknown**. Household events are visible to the people in that household and to developer mode, not to the player view. Where an event becomes public later, keep the date it did. Reopening a historical view must not reveal facts before then.
+A public reason is a link to a public earlier event that actually contributed. It never reveals a private factor, and otherwise the view says **Reason unknown**. Household events are visible to the people in that household and to developer mode, not to the player view. Where an event becomes public later, keep the date it did. A cause published after its effect is linked only once the connection itself has also been made public, because the link shows that the cause already existed; a death still names only an illness that was already public. Publishing an event never changes the public key of another. Reopening a historical view must not reveal facts before then.
 
 Enforce these rules in the engine-facing read service before sending data. Filter search results, family links, tooltips, counts, charts, exports, error details and event links as well as profile fields. Never send hidden values to player mode for the browser to conceal. Use separate caches per world, snapshot and view. Discard developer data on a view change. For the formal assessment, start a fresh player-only session with developer routes unavailable. Assess question 2 before unlocking diagnostics.
 
@@ -299,6 +299,8 @@ Gate B is accepted with a temporary exception through M2 ([Phase 1 design, secti
 
 ### M2 · School, work and household resources
 
+Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-architecture-proposal.md), awaiting review. FP-27 and the deferred Overseer case log are M2 requirements.
+
 - Implement education choices, training, qualifications, vacancies, job competition, job loss and retirement. Add a minimal household means rule and settlement comparisons.
 - Display changes in work and schooling together with their causes. Test one vacancy with multiple applicants and a closing workplace.
 - Build a benchmark that generates 100,000 living people with the M2 life systems. At the end of M2, its median of three comparable runs decides the 12-second gate. Run the original adaptive benchmark too, as a separate regression comparison (section 9.1). If the gate is missed, return for architectural review before M3.
@@ -307,6 +309,7 @@ Gate B is accepted with a temporary exception through M2 ([Phase 1 design, secti
 ### M3 · Relationships and generations
 
 - Implement encounters, directed relationships, mutual commitments, separation, households, parenting decisions, care, adoption and approved pregnancy outcomes.
+- Before births are enabled: make person IDs in page addresses non-sequential, refuse a second conception during a pregnancy, and settle the least time between one mother's births (300 days is a fixture value). Multiple births, half-siblings through a father, adopted children and wards are exempt from that spacing.
 - Implement the confirmed gestating-parent rule (section 3.2) and settle when a pregnancy can medically survive before enabling births. Establish safe handling of existing deaths and guardianship before creating new dependants.
 - Add the family tree, direct links between profiles and family histories that survive household changes.
 - **Demonstration** — Follow a child into adult life. Inspect both sides of a relationship, an adoption or change of care, and one capacity-constrained case using controlled fixtures when necessary.
@@ -432,12 +435,18 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Player identifiers | They must not reveal that a hidden event exists, or internal sequencing. |
 | Timer history | Compact counters replace permanent placeholder events; a detailed diagnostic log is optional. |
 | A19 | Partly tested in M1 with timers. It stays open until real autonomous behaviour and relationships can be verified. |
+| Interrupted advances | A shorter command never authorizes finishing a longer interrupted advance. |
+| Second-parent adoption | In generated same-sex couples, one biological and one adoptive parent is a temporary fixture shortcut. Automatic adoption is not simulation canon. |
+| Bookmarks | They follow the identity of the save file, never the world seed. |
+| Public person IDs | The redesign stays in M3, before births are enabled. |
 | M2 direction | Meaningful needs progression and consequences, circumstance-dependent rates, education, employment, competition and performance. The owner proposes distinct urban, suburban and rural opportunity structures, numbers configurable and tested. |
 
 ### 11.2 Still open
 
 | Decision | Recommendation for the owner | Needed before |
 |---|---|---|
+| Same-sex share of generated starting couples | 2% (`p_same_sex_partnership`), already used by region preset 3. | M1 acceptance |
+| How an interrupted advance is handled | Inspect, resume to the original date, or cancel the rest and keep the date reached. A minimal form is built ([M1 report](../../benchmarks/stage1a-m1-report.md)). | M1 acceptance |
 | Two-way migration or the departure-only shortcut | Test separately from the closed baseline. | M4 external movement |
 | Deliberate harm | Allow ordinary interpersonal conflict. Defer violence, abuse, theft and justice systems. | M2–M3 |
 | Technology and work | Keep 2026 technology and job categories fixed. Allow workplace changes and changing local prospects. | M2 |

@@ -1,224 +1,210 @@
 # Stage 1A M1 completion report
 
-Measured on 2026-12-25 on branch `phase1/stage1a-m1`. **M1 is pending the owner's final acceptance. M2 is not authorized.** This replaces the first version of the report, whose browser, storage and privacy statements were corrected after an independent review.
+Revised on 2026-12-25 after the owner's corrective pass, on branch `phase1/stage1a-m1`. **M1 is pending the owner's final acceptance. M2 implementation is not authorized.**
+
+**Revision tested:** `82b372993750b0406e98e062b0f9aee6f6c4581e`. Every test, browser run and benchmark below ran on that commit with a clean working tree, unless marked otherwise. Later commits change documents only.
 
 ## Summary
 
-A browser and a headless runner generate the three-settlement region, advance it, save and reopen it, and give the same world. A real browser clicked through a full century. The independent review found two Critical and six Important problems, and its verification pass found two more Important ones in the generated families. The code problems are fixed, each with a test that fails without the fix. **One needs your decision:** about half of the generated couples are same-sex.
+All 18 items of the corrective pass are done: 245 tests pass, and a real browser, a headless run and a run killed part way all give the same century.
 
-**M2 speed is still open.** At 100,000 people the M1 scheduler takes a median 11.5 s per simulated year, running timers only. The 12-second gate applies at the end of M2, with real life systems that do not exist yet. This figure leaves almost no room for them.
+**Three things need your decision:**
 
-## Independent review
+1. The 2% same-sex couple rate is active in new test worlds but stays PROPOSED until you confirm it.
+2. Resume and cancel are built in a minimal form, because refusing a shorter command would otherwise leave an interrupted world stuck. Confirm or change them.
+3. Existing test worlds must be upgraded to a new file before they open.
 
-An independent reviewer examined `b4ff2b1..fd42abf` before any correction.
+**Speed is the main risk for M2.** At 100,000 people the timers alone take a median 12.1 s per simulated year, already the whole of the 12-second M2 budget. A throwaway experiment cut that to about 4.3 s with the same final timer state. See the [M2 proposal](../superpowers/specs/2026-12-25-m2-architecture-proposal.md).
 
-| Finding | Correction |
+## What changed
+
+Each correction has regression tests that failed before the fix, except where the table says the behaviour was already right.
+
+| # | Item | Result |
+|---|---|---|
+| 1 | Leftover log files | A log beside an empty slot is renamed `NAME.save-wal.kept-1`, never replayed or deleted. A log from another save is refused and both files are left alone. Work committed by a killed run is still recovered |
+| 2 | Invalid bookmarks | Refused when made; ignored if already in the file |
+| 3 | Bookmark identity | Each save file has its own permanent random identity. Bookmarks follow that, not the seed |
+| 4 | Rule and calendar versions | Checked on every open, read-only pages included. The message names the version found and the one supported. An upgrade cannot get round it |
+| 5 | World digest | Paging, caching, journal and diagnostic-log settings are out. Settings that change outcomes stay in |
+| 6 | Cause published later | Appears once the viewing date reaches both the cause's publication and the connection's |
+| 7 | Publishing an older event | **Found a bug.** Between identical events, an existing key could move to the older event. Keys now follow the order of publication |
+| 8 | Returning to an earlier date | Later facts were already hidden. **Two leaks fixed:** the people list and overview showed current settlements, and some links silently returned to today |
+| 9 | Public person IDs | Unchanged. Redesign recorded for M3, before births |
+| 10, 11 | Interrupted runs | See below |
+| 12 | Same-sex couples | 2%, saved with each world, region preset version 3 |
+| 13 | Second-parent adoption | Kept, and labelled a temporary fixture shortcut in the code, the design and each event record |
+| 14 | Birth spacing | See below |
+| 18 | FP-27 and the Overseer case log | Remain M2 requirements |
+
+A chosen date now includes everything the page dates that day. Before, an event later in the day was missing.
+
+### One rule to check
+
+Item 6 needed a way to say that a causal connection is public. It is now a separate disclosure from the cause itself, because linking a job change to an illness published later reveals that the illness already existed. Nothing in M1 publishes such connections yet.
+
+Deaths are the exception. The confirmed table says a death names an illness only if it was already public, so a later disclosure does not add the name. Tell me if item 6 was meant to change that.
+
+## Interrupted advances
+
+**Before this pass.** I killed a headless century after five seconds, then asked for one month:
+
+| Step | World date |
 |---|---|
-| C1. Player event keys could be reversed to internal IDs | Keys are built only from what the page shows |
-| C2. About half of two-parent children had same-sex "biological" parents | Biological links are one woman and one man, or one known parent; a second same-sex partner adopts. Preset version 2 |
-| I1. A reason link could date an illness before it was public | A cause is used only if it was public on the effect's date |
-| I2. A second server could share the port | The port is now exclusive |
-| I3. Unexpected errors left no trace | The error type and stack go to stderr, without the message |
-| I4. Simulation events had no rule version | Every event from the engine and the region generator records its version and origin; the benchmark population's do not |
-| I5. No headless runner a person could run | `python -m origin new`, `advance`, `status` |
-| I6. Browser figures came from an uncommitted HTTP client | Replaced by a committed real-browser run |
-| Sibling births days apart (raised from Minor) | At least 300 days between a parent's children |
-| N2, found on verification. The C2 fix dated some adoptions years before the couple were partners | Elder partnerships are now dated before their first child |
-| N1, found on verification. The report did not say how many couples are same-sex | Stated below; the rate is your decision |
+| Century started, then killed | 2050-09-09 |
+| "Advance one month" | **2126-01-01** |
 
-### Same-sex couples in the fixture
+The old code finished any interrupted run first, whatever the next request said. The page warned about it, but one month still authorized 75 years.
 
-Each partner's sex is drawn independently, so 49–51% of partnerships are same-sex on seeds 1, 3 and 2026. In those households the first partner is the children's biological parent and the other adopts the day after the birth, so 295–343 children per world have one biological and one adoptive parent. The rate is an accident of the generator, not a design choice.
+**Now** a new advance is refused until you choose:
 
-### Privacy statement, corrected
+| Option | Browser | Headless | Effect |
+|---|---|---|---|
+| Inspect | World page | `status NAME` | Shows the start, the date reached and the original target. Changes nothing |
+| Resume | "Resume to 2126-01-01" | `resume NAME` | Finishes to the original target |
+| Cancel the rest | "Cancel the rest and stay at …" | `cancel NAME` | Keeps the date reached and clears the target. A late retry of the cancelled request is refused |
 
-The first report said the scrambled event keys had no known risk. **That was wrong.** Each key was an unsalted hash of the seed, which the tester types, and a sequential event ID, so IDs and their gaps could be recovered. Keys now contain no internal value. Identical-looking public events are numbered among themselves, which can show which of two visible events was recorded first and nothing about hidden ones.
+In the real browser, one month after cancelling moved one month. A killed and resumed century matched an uninterrupted one.
 
-**Not changed:** person IDs in page addresses are sequential. In M1 every person is public, so they reveal no hidden event, but they do show the order people were created. See the questions at the end.
+**For your review:**
 
-## Browser testing
+- After a cancel, the clock keeps the exact date reached, so later months count from there, for example the 28th. Moving to the first of the month would mean simulating time you did not ask for.
+- Cancel does not stop a run that is still active in another program. Pause and stop remain M5.
 
-Two different things are tested, and they are not interchangeable.
+## Families
 
-| Test | What it is |
+| Seed | Couples | Same-sex | Second-parent adoptions | Other adoptions |
+|---|---|---|---|---|
+| 1 | 468 | 10 (2.1%) | 10 | 19 |
+| 3 | 492 | 9 (1.8%) | 8 | 22 |
+| 2026 | 479 | 7 (1.5%) | 7 | 23 |
+
+The rate is `p_same_sex_partnership` in `config/prototype-values.json`. It shapes generated starting couples only and says nothing about how relationships form later. The same seed gives a different world than preset 2 did.
+
+**Birth-spacing review.** The old check required 300 days between any one parent's children. The new one follows whoever was pregnant and runs on every generated world.
+
+| Case | Rule now |
 |---|---|
-| `tests/test_web.py`, `tests/test_m1_acceptance.py` | An **HTTP client** posting forms. No browser. The acceptance comparison covers 3 years |
-| `tools/browser_acceptance.py` | A **real browser** (headless Edge 159) driven with mouse clicks and typed text |
+| Twins and other multiple births | One birth event, so no spacing. Two separate events on one day are an error |
+| Half-siblings through the mother | Spacing applies |
+| Half-siblings through the father | No spacing between different mothers |
+| Adopted children and wards | Not counted |
 
-The real-browser run passed 22 checks: generation, searching and filtering, profiles, bookmarking, family navigation, a past-date view, advancing by month and year, saving a copy, refusing an unconfirmed overwrite, reopening after a server restart, finding the same person, and a century clicked one year at a time that matched a headless run.
+For M3: 300 days is a fixture value and may be too strict after a premature birth. The engine also lets someone already pregnant conceive again. Nothing in M1 uses that path, but it must be settled before births are enabled.
 
-**To reproduce** (about one minute):
+## Verification
 
-```powershell
-py -3.14 tools/browser_acceptance.py <empty folder>              # --years 100 by default
-```
-
-The folder receives `result.json`, four screenshots and the saves. It needs an installed Edge or Chrome and nothing else.
-
-| Century in the browser | Result |
+| Check | Result |
 |---|---|
-| 100 clicks of "Advance one year" | 27.6 s, slowest year 0.30 s |
-| People page, profile page afterwards | 0.04 s, 0.04 s |
-| Page requests to other hosts | None (the browser's own background traffic was not watched) |
+| Automated suite | 245 tests pass, up from 192. Line coverage 96% (branches not measured) |
+| Real browser, headless Edge 159 | 29 checks pass, including 100 yearly clicks and the killed run |
+| Browser century against headless century | Same world |
+| Killed and resumed century against headless century | Same world |
+| One skip, ten decades, 100 yearly commands | Same world |
+| Save, copy, server restart, reopen | Same person, bookmark and date |
+| World soundness checks at 100,000 | No failures |
 
-**Not covered:** drop-down choices and the date field are set from script, the window is headless, and Chrome and narrow screens were not tried. The one browser console message is the expected refusal of the unconfirmed overwrite.
+The suite was run as one process per test file, six at a time. The browser run clicks and types for real, but drop-down choices and the date field are set from script. Chrome and narrow screens were not tried. The only browser message was the expected refusal of an unconfirmed overwrite.
 
-## Measurements
+| Acceptance check | State |
+|---|---|
+| A01, A03, A06, A16 | Pass |
+| A02 stepping, skipping, reopening | Passes; pause and stop are M5 |
+| A04 duplicate requests | Repeats and stale pages are refused; multi-client handling is M5 |
+| A13, A14 hidden facts and publication dates | Pass on synthetic private events; M1 produces none itself |
+| A19 quiet people over a century | **Partial.** Timers fire at the expected rates; no autonomous behaviour exists yet |
+| FP-27 Overseer case log | M2 requirement |
 
-Intel Core Ultra 9 185H (22 logical processors), 32 GB, NVMe SSD, Windows 11, Python 3.14.10, SQLite 3.50.4.
+## Performance
+
+**Configuration:** Intel Core Ultra 9 185H (22 logical processors, about one used), 32 GB, NVMe SSD, Windows 11, Python 3.14.10, SQLite 3.50.4, 256 MB database cache, 20,000-item pages of at most 30 days, seed 2026, diagnostic log off. Timed runs were made one at a time.
+
+### 100,000 people, one simulated year
+
+| Measure | M1 timers | Legacy adaptive |
+|---|---|---|
+| Three runs | 12.7, 11.8, 12.1 s | 25.0, 25.1, 24.6 s |
+| **Median, worst** | **12.1, 12.7 s** | **25.0, 25.1 s** |
+| Items processed | 326,491 | 607,545 |
+| Peak memory | 153 MB | 243 MB |
+| Other processor activity | 1.2–2.7% | 1.2–1.7% |
+
+These are different workloads, so the gap is not a speed-up. M1 timers do nothing yet when they fire.
+
+The previous report gave a median of 11.5 s. To see whether this pass slowed the engine, I alternated the two commits:
+
+| Commit | Three runs | Median |
+|---|---|---|
+| `161a7dc`, before | 12.3, 12.3, 12.2 s | 12.3 s |
+| `82b3729`, now | 12.6, 12.4, 12.3 s | 12.4 s |
+
+The difference is about 1%, within normal variation. The machine was slower than during the earlier session.
+
+**Where the time goes:** about 1.3 million database statements a year, four for each item. In a profiled run of 19.7 s, firing timers took 9.7 s of which queueing the next one took 4.6 s; SQLite calls took 8.0 s. These overlap.
+
+**Storage growth:** 12.2 MB in the first year, then 0.3–0.7 MB a year for four years.
 
 ### Test region, 2,000 people
 
-Processor load was not sampled for these runs, so treat the times as indicative.
+| Measure | Result |
+|---|---|
+| Generation, three runs | 0.29–0.31 s |
+| First year, three runs | 0.15–0.16 s |
+| Century in one skip | 16.5 s |
+| Century by decade | 17.1 s |
+| Century in 100 yearly commands | 18.6 s |
+| Century in the browser, 100 clicks | 26.2 s, slowest year 0.31 s |
+| Save size, start and after a century | 1.68 MB, 2.96 MB |
+| Peak memory | 38 MB |
 
-| Measure | Before | After |
-|---|---|---|
-| Century in one skip | 48.7 s | 18.8 s |
-| Century decade by decade | 48.9 s | 19.1 s |
-| Century in 100 yearly commands | 54.1 s | 21.1 s |
-| Save size at the start | 1.67 MB | 1.68 MB |
-| Save size after a century | 55.97 MB | 2.97 MB |
-| Generation, three runs | 0.30–0.32 s | 0.32–0.34 s |
-| First simulated year, three runs | 0.29–0.32 s | 0.18–0.19 s |
-| Peak memory of the measuring process | 126 MiB | 128 MiB |
+With the diagnostic log on, a century's save reaches 68.4 MB. That run gave these timer figures, and the default counters matched it firing for firing:
 
-Save size in MB by decade:
-
-| Year | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Counters (default) | 2.04 | 2.12 | 2.22 | 2.31 | 2.42 | 2.52 | 2.67 | 2.77 | 2.86 | 2.97 |
-| Diagnostic log on | 8.36 | 14.91 | 21.44 | 28.05 | 34.69 | 41.33 | 47.97 | 54.74 | 61.63 | 68.40 |
-
-With the diagnostic log on (`timer_event_log` in `config/prototype-values.json`), the century takes 55.2 s and the save reaches 68.4 MB. That is larger than before because every event now also records its rule version.
-
-Timer behaviour is unchanged over the century:
-
-| Measure | Initiative | Chance |
+| Measure over the century | Initiative | Chance |
 |---|---|---|
 | Firings, and expected | 406,231 / 405,822 | 200,384 / 200,132 |
 | Per person, minimum, median, maximum | 156, 203, 250 | 65, 100, 144 |
-| People with none | 0 | 0 |
-| Days between, 10th, 50th, 90th percentile | 19, 124, 411 | 38, 252, 831 |
 | Mean days between, and configured | 178.9 / 180 | 361.0 / 365 |
 
-There were 7,927 processing-level changes. The counters match the log firing for firing, and skipping, stepping by decade and yearly commands give one digest.
+## Existing test worlds
 
-### 100,000 people
-
-Three runs each, one simulated year, one process at a time. Processor load was 2–5% just before each run.
-
-| Measure | M1 scheduler (event world) | Legacy adaptive (quarterly world) |
-|---|---|---|
-| Time, three runs | 12.4, 11.5, 11.4 s | 24.9, 25.0, 26.2 s |
-| **Median, worst** | **11.5, 12.4 s** | **25.0, 26.2 s** |
-| Items processed | 326,491 | 607,545 |
-| Processor time used by the run | 10.6–11.5 s, about one core | not recorded |
-| This process, share of all processors | 4.2% | 4.2% |
-| **Other activity during the run** | **1.5–2.6%** | **1.8–2.8%** |
-| Peak memory | 152 MB (425 MB when the same process also generated) | 242 MB (426 MB likewise) |
-| Base save | 330.8 MB | 310.3 MB |
-| Invariant failures | None | None |
-
-The two columns are **different workloads** and the difference is not a speed-up. The legacy benchmark reviews people by processing level and writes needs and milestones. The event world fires timers that do nothing yet.
-
-**Timer counts for the event year:** 203,734 initiative, 100,250 chance, 22,507 level reviews, 3,493 level changes, no placeholder events, 200,505 items left queued.
-
-**Database statements** (separate counted run): 332,558 `SELECT`, 337,475 `INSERT`, 307,495 `UPDATE`, 328,507 `DELETE`, 5,492 savepoints in 18 transactions. About four statements per item.
-
-**Storage growth:** the file grew 12.2 MB in the first year and 0.3–0.7 MB in each of years two to five. Compacted copies show about 1 MB of new data in the first year and 0.5–0.6 MB a year after, against level-change counts of about 4,000 a year. The first-year jump is mostly page space, not history. The split was not measured further.
-
-**Profile** (separate run, 17.7 s with profiler overhead; cumulative times overlap):
-
-| Where | Seconds |
-|---|---|
-| Firing timers (`processes.fire`) | 8.8 |
-| of which queueing the next one | 4.2 |
-| SQLite `execute` | 6.9 |
-| Payload JSON encode and decode | 2.9 |
-| Transaction commit | 2.6 |
-
-**Reproduce:**
+Save files moved to schema 3, for the save identity and the order of publication. An older world is refused with an explanation until you write an upgraded copy:
 
 ```powershell
-$env:PYTHONPATH = 'src'
-py -3.14 -m origin.bench --size 100000 --workload events --out <folder> --disk NVMe      # three times
-py -3.14 -m origin.bench --size 100000 --workload adaptive --out <folder> --disk NVMe    # three times
-# add --profile or --count-statements to a separate run
+py -3.14 -m origin upgrade OLD NEW
 ```
 
-The earlier estimate of 9 to 11 seconds per year is **withdrawn**. It was never built or measured, and these figures do not replace it: they exclude the life systems it would have to carry.
+The old file is only read. I tested this on a copy of `saves/jay.save`; the original is untouched. An upgraded world keeps its old families. Its old bookmarks are not carried over, because they were tied to the seed.
 
-## Acceptance checks
+## Remaining limitations
 
-| Check | State |
-|---|---|
-| A01 same initial world | Passes |
-| A02 stepping, skipping, reopening | Passes; pause and stop controls are M5 |
-| A03 observing changes nothing | Passes |
-| A04 duplicate advance requests | Repeats and stale pages are refused; multi-client handling is M5 |
-| A06 failed saves | Passes |
-| A13, A14 hidden facts and publication dates | Pass on synthetic private events; M1 itself produces none |
-| A16 offline | The headless run works with sockets blocked; no new dependencies |
-| A19 quiet people over a century | **Partial.** Every person's timers fire at the expected rates. No autonomous behaviour or relationships exist yet |
-| FP-27 Overseer case log | Deferred to M2 |
-
-192 tests pass. Line coverage is 96% (branches not measured).
-
-## Accepted limits and deferrals
-
-The owner accepted the thinner M1 interface.
+- Lives do not change after 2026. Profiles, lists and counts at a past date give no settlement or household.
+- Upgrading is headless only.
+- Kept logs are not listed on any page and are never cleaned up. A log is only useful beside the save it came from.
+- A save file copied by hand, outside the program, keeps the original's identity.
+- A log beside a save from before schema 3 can only be checked for structural damage.
+- The soundness check after a killed run reads the whole save. Its cost at 100,000 people was not measured.
+- A stalled form post blocks other requests for about 30 s.
+- Some damaged saves and oversized numbers give a generic error page.
+- Pages do not forbid framing.
+- Some queries scan whole tables and will slow at scale.
+- Person IDs in page addresses show the order people were created, until M3.
 
 | Deferred | To |
 |---|---|
-| Occupation filter | M2 |
-| Expanded performance diagnostics in the developer page | M2 |
-| Meaningful demographic trends | M3 |
+| Occupation filter, expanded performance diagnostics, FP-27 with the Overseer case log | M2 |
+| Meaningful demographic trends, public person IDs, overlapping pregnancies, birth-spacing value | M3 |
+| Pause and stop during a run, multi-client handling | M5 |
 
-Also still true: lives do not change after 2026; profiles at a past date give no settlement or household; a run cannot be paused or stopped from the browser; no export or upgrade button (`origin.store.db.upgrade(source, dest)` writes a new file).
-
-Timer averages (180 days initiative, 365 chance) are prototype values for baseline comparison, not gameplay rules. M2 investigates circumstance-dependent scheduling without losing spontaneous initiative.
-
-## Minor review findings left open
-
-None was authorized for correction. The first three are worth fixing early in M2.
-
-- Bookmarking a nonexistent person number makes that world's overview fail every time.
-- Bookmarks are keyed by seed, so a recreated world with the same seed inherits them, against Stage 1A design 7.2.
-- A leftover `-wal` file from a killed run can corrupt a new world created under the same name.
-- A stalled form post blocks other requests for about 30 s.
-- Some damaged or old saves and oversized numbers give a generic error page.
-- Pages do not forbid framing.
-- Past-date views use current settlements in the list and overview, and some links drop the date.
-- Saved rule and calendar versions are not checked on open, and paging settings affect the world digest.
-- Some queries scan whole tables and will slow at scale. Profile pages search event participants without an index on the event; the reviewer measured 0.83 s for one timeline at 1.52 million rows.
-
-## Decisions made during the build
-
-| Decision | Cost if wrong |
-|---|---|
-| Quarterly worlds still take their settings from the caller; only event worlds run on saved settings | Settings recorded for an upgraded save are informational only |
-| The player view does not show sex, which the approved public list omits | A profile may feel incomplete |
-| In a same-sex couple, the first partner is the biological parent and the other adopts the day after the birth | Fixture families may not look as intended |
-| The diagnostic timer log reuses placeholder events | Turning it on changes event numbering, though nothing else |
-| Developer pages are served only with `--developer` | A restart is needed to see diagnostics |
-| A request after an interrupted run finishes that run first, whatever length it asked for | The date may move less than the button said; the page says so |
-| A restored person with no waiting time left is due one second later | That timer shifts by a second |
-| Saving a copy is not recorded by operation ID | A retried save without overwrite reports that the file exists |
-
-**Older M1 test worlds** still open and advance, but keep their old family links and placeholder history. Create a new world to see the corrections.
-
-## Questions for the owner
-
-1. Should person IDs in page addresses be made non-sequential? Recommendation: decide in M3, when births make creation order informative.
-2. What share of fixture couples should be same-sex, and is the biological-plus-adoptive recording of their children acceptable? The current half is not a choice anyone made.
-
-## Run it
+## Reproduce
 
 ```powershell
 $env:PYTHONPATH = 'src'
-py -3.14 -m origin.web                 # player view, http://127.0.0.1:8026/
-py -3.14 -m origin.web --developer     # adds engine diagnostics
+py -3.14 -m origin.web                                            # http://127.0.0.1:8026/
 py -3.14 -m origin new test --seed 2026
-py -3.14 -m origin advance test --months 12
+py -3.14 -m origin advance test --months 12                       # also: status, resume, cancel
 py -3.14 -m unittest discover -s tests -t .
+py -3.14 tools/browser_acceptance.py <empty folder>               # about 70 s
+py -3.14 tools/m1_report.py <folder> timed                        # then: logged
+py -3.14 -m origin.bench --size 100000 --workload events --out <folder> --disk NVMe      # three times
+py -3.14 -m origin.bench --size 100000 --workload adaptive --out <folder> --disk NVMe    # three times
 ```
