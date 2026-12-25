@@ -1,12 +1,12 @@
 # Stage 1A M2A report: scheduler and database
 
-2026-12-25, branch `phase1/stage1a-m2a`, uncommitted, built on `b021925`. **Awaiting the owner's review. M2B is not authorized.**
+2026-12-25, branch `phase1/stage1a-m2a`, code at `860ea96`. **Awaiting the owner's review: M2A is not accepted yet, and M2B is not authorized.**
 
 ## Summary
 
 | Condition ([M2 proposal](../superpowers/specs/2026-12-25-m2-architecture-proposal.md), section 3) | Result |
 |---|---|
-| Median of 6 s or less for timers alone | **Undecided.** M2A took 5.4 s, but the M1 reference took 14.6 s, outside the 11.07–13.53 s the owner set. The timing does not count |
+| Median of 6 s or less for timers alone | **Met: 4.66 s.** The timing counts: the M1 reference took 12.78 s, within the 11.07–13.53 s the owner set |
 | Same outcomes and event order as M1 at fixed rates | Met: 2,000 people for a century and 100,000 for a year, IDs included |
 | Page lengths, stepping, skipping and a kill at any commit give one world | Met |
 | Tests for rate changes, simultaneous events, interruption and recovery | Met |
@@ -18,29 +18,39 @@
 
 100,000 people, one simulated year, 326,491 items, alternating runs made one at a time on mains power. Nothing is scaled.
 
-| Session | M1 reference (`31105eb`) | M2A | Background load |
+**The deciding session** ran at `860ea96` with a clean working tree, after the EA app was closed:
+
+| Benchmark | Three runs | Median | Background load during each run |
 |---|---|---|---|
-| First | 14.2, 14.8, 14.2 s, median 14.2 s | 5.7, 5.4, 5.4 s, median 5.4 s | 12–14% |
-| Final code | 14.6, 14.9, 13.7 s, median **14.6 s** | 5.4, 5.4, 5.6 s, median **5.4 s** | 11–15% |
+| M1 reference (`31105eb`), fixed rates | 12.52, 12.78, 13.07 s | **12.78 s** | 2.4, 2.2, 2.1% |
+| M2A, fixed rates | 4.66, 4.62, 4.83 s | **4.66 s** | 2.7, 2.2, 1.7% |
+| M2A, test rates that vary by age, 358,899 items | 6.28, 5.99, 6.14 s | **6.14 s** | 4.1, 4.4, 2.2% |
+
+The fixed-rate result decides the condition. The varied-rate median is slightly above 6 s. It does more work, 10% more items, and M2B will use varied rates, so plan M2B's budget from that figure.
+
+Two earlier sessions did not count, because background load had slowed the reference:
+
+| Earlier session | M1 reference median | M2A median | Background load |
+|---|---|---|---|
+| First | 14.2 s | 5.4 s | 12–14% |
+| Second | 14.6 s | 5.4 s | 11–15% |
 
 | Median, first session | M1 | M2A |
 |---|---|---|
 | Peak memory | 152 MB | 138 MB |
 | Save growth in the year | 12.2 MB | 1.2 MB |
 
-With test rates that vary by age, one run in each session took 7.6 s and 6.8 s for 358,899 items. The six-second condition covers fixed rates only, but M2B will use varied ones.
-
-### Why the machine is slow
+### Why the machine was slow
 
 | Suspect | Finding |
 |---|---|
-| **Background load today** | **A cause.** The EA app keeps about two processor cores busy: 11–15% of the machine, against 1–4% during the 12.3 s runs. Adding two busy cores of my own slowed a small database test by 18–46%, and four by 47–78% |
-| Background load last night | Not the cause. The slow runs around 03:20 recorded only 2–5% |
+| **Background load on 25 December** | **A cause.** The EA app kept about two processor cores busy: 11–15% of the machine, against 1–4% during the 12.3 s runs. Adding two busy cores of my own slowed a small database test by 18–46%, and four by 47–78%. With the app closed, the reference returned to 12.78 s |
+| Background load the night before | Not the cause. The slow runs around 03:20 recorded only 2–5% |
 | Battery and power mode | Unlikely. No change of power source is logged after 19:41 on 24 December, and the plan is Balanced with no saver |
 | Heat | Not settled. Windows logged no processor limit, but temperatures cannot be read without administrator rights |
-| Slow processor cores | Possible last night. The same small test takes about twice as long on this processor's efficiency cores. Today the reference spent 97% of its time on fast ones; last night this was not recorded |
+| Slow processor cores | Possible the night before. The same small test takes about twice as long on this processor's efficiency cores. During the day the reference spent 97% of its time on fast ones; the night before, this was not recorded |
 
-So today's slowdown has a likely cause that can be removed, and last night's is still unexplained.
+Closing the EA app ended the daytime slowdown. The one the night before is still unexplained.
 
 ## What changed
 
@@ -75,6 +85,22 @@ Initiative over a century, 2,000 people. The test rates multiply how often it co
 | 80 and over | 5.7 | 3,728 of 216,000 | 11.1 | 14,403 of 106,000 |
 
 **The one-year limit on the average does not prevent long silences.** The oldest group sat exactly at that limit under the test rates, and about one wait in seven still passed two years. This bears on the open decision about a hard limit on a single wait. The group is large because nobody dies in this test region.
+
+### Neither timer firing
+
+The longest time anyone went with no initiative and no chance event, over the same century:
+
+| Age when it ended | Fixed: longest | Fixed: over 2 years | Test rates: longest | Test rates: over 2 years |
+|---|---|---|---|---|
+| 0–15 | 4.0 years | 41 of 19,812 | **5.1 years** | 177 of 13,121 |
+| 16–29 | 4.1 | 69 of 35,554 | 3.8 | 104 of 35,626 |
+| 30–59 | 4.1 | 250 of 121,831 | 3.7 | 61 of 162,231 |
+| 60–79 | 3.8 | 247 of 107,479 | 4.0 | 378 of 96,719 |
+| 80 and over | **4.8** | 758 of 323,955 | 4.0 | 156 of 427,220 |
+
+Complete silence is much shorter than the wait for initiative alone. In the oldest group under test rates, more frequent chance events fill most of the gap: 4.0 years against 11.1. Chance is something that happens to a person, though, so it does not replace acting on their own.
+
+Each silence is counted in the age group where it ended, and silences still running at the end are included. These figures come from a throwaway script run on the saves that `tools/m2a_report.py activity` makes; it is not in the repository. It checked that the firings match the timers' own counters and that the silences add up to the full century.
 
 ## Verification
 
