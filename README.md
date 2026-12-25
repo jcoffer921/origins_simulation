@@ -49,9 +49,12 @@ not directly control its inhabitants.
 
 ## Development Status
 
-Pre-production and game design. The design
-baseline is at v0.5.2. There is no playable
-build or application code yet.
+The design baseline is at v0.5.2. There is no
+playable game yet. Stage 1A M1 adds a
+prototype test world with a local browser
+observer: run `py -3.14 -m origin.web` with
+`PYTHONPATH` set to `src`. See the
+[M1 report](docs/benchmarks/stage1a-m1-report.md).
 
 ## Design Documentation
 
