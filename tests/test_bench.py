@@ -77,7 +77,7 @@ class InterruptedGenerate(unittest.TestCase):
             with mock.patch("origin.bench.__main__.generate", stop_halfway):
                 with self.assertRaises(KeyboardInterrupt):
                     run(SIZE, "generate", out)
-            self.assertFalse((out / f"base-{SIZE}.save").exists())
+            self.assertEqual(list(out.glob("base-*.save")), [])
 
 
 class Workloads(unittest.TestCase):
