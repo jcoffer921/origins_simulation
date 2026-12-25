@@ -12,7 +12,11 @@ def main() -> None:
     parser.add_argument("--developer", action="store_true",
                         help="also serve pages that show engine truth")
     args = parser.parse_args()
-    server = make_server(args.saves, port=args.port, developer=args.developer)
+    try:
+        server = make_server(args.saves, port=args.port, developer=args.developer)
+    except OSError:
+        parser.exit(1, f"Port {args.port} is not available. Stop the other server or "
+                       "choose another with --port.\n")
     print(f"Open http://127.0.0.1:{server.server_address[1]}/  (Ctrl+C to stop)")
     try:
         server.serve_forever()

@@ -4,7 +4,10 @@ import functools
 import pathlib
 import re
 import secrets
+import socket
+import sys
 import threading
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
@@ -71,7 +74,10 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, pages.message("Not done", str(error)))
         except ValueError:
             self._send(400, pages.message("Not done", "That input was not understood."))
-        except Exception:
+        except Exception as error:
+            # The kind and the place are enough to diagnose; a message could name a person.
+            print(f"request failed: {type(error).__name__}", file=sys.stderr)
+            traceback.print_tb(error.__traceback__, file=sys.stderr)
             self._send(500, pages.message("Failed", "Something went wrong. The last saved "
                                                     "state is kept."))
 
@@ -170,11 +176,21 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(303, location=f"/w/{slot}/p/{person}")
 
 
+class _Server(ThreadingHTTPServer):
+    daemon_threads = False
+    # Windows otherwise lets a second server, perhaps a player-only one, share the port
+    # and leave the first, perhaps a developer one, answering.
+    allow_reuse_address = not hasattr(socket, "SO_EXCLUSIVEADDRUSE")
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def make_server(folder: pathlib.Path, *, port: int,
                 developer: bool = False) -> ThreadingHTTPServer:
     """Loopback only. A run in progress finishes before the server closes."""
     handler = functools.partial(Handler, saves=Saves(folder), token=secrets.token_urlsafe(32),
                                 developer_mode=developer)
-    server = ThreadingHTTPServer(("127.0.0.1", port), handler)
-    server.daemon_threads = False
-    return server
+    return _Server(("127.0.0.1", port), handler)

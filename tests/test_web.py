@@ -1,4 +1,5 @@
 import http.client
+import io
 import pathlib
 import re
 import shutil
@@ -171,3 +172,18 @@ class Web(StoreCase):
         self.addCleanup(conn.close)
         conn.request("GET", "/", headers={"Host": self.host})
         self.assertEqual(conn.getresponse().status, 200)
+
+    def test_a_second_server_cannot_take_the_same_port(self):
+        first = self.serve(developer=True)
+        with self.assertRaises(OSError):
+            make_server(self.directory, port=first.server_address[1]).server_close()
+
+    def test_an_unexpected_failure_is_traced_without_private_text(self):
+        self.serve()
+        with mock.patch("origin.knowledge.player.PlayerView.overview",
+                        side_effect=RuntimeError("Ansa Yarrow")), \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as errors:
+            self.assertEqual(self.get("/w/home")[0], 500)
+        self.assertIn("RuntimeError", errors.getvalue())
+        self.assertIn("server.py", errors.getvalue())
+        self.assertNotIn("Ansa Yarrow", errors.getvalue())
