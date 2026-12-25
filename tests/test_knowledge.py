@@ -195,3 +195,39 @@ class Knowledge(StoreCase):
         self.addCleanup(later.close)
         self.assertIn("living count differs from the living people",
                       developer.overview(later)["failed_checks"])
+
+    def test_hidden_events_never_change_a_public_identifier(self):
+        """Two worlds with the same public history; one also has private events."""
+        def keys(name, private):
+            store = self.track(create_save(self.directory / name, seed=2, cap=20,
+                                           scheduling="event"))
+            (a, b, c), _, _ = build_world(store, 3, birth_time=-30 * 365 * DAY)
+            store.sim_time = NOW
+            for kind, day in (("job_loss", 5), ("move", 10), ("job_loss", 5)):
+                for number in range(private):
+                    record_event(store, sim_time=day * DAY, kind="conception", payload={},
+                                 participants=[(a, "subject")])
+                record_event(store, sim_time=day * DAY, kind=kind, payload={},
+                             participants=[(a, "subject")])
+            conn = player.open_read(store.path)
+            self.addCleanup(conn.close)
+            view = player.PlayerView(conn)
+            return [(item["kind"], item["key"]) for item in view.timeline(a)]
+
+        plain, busy = keys("plain.save", 0), keys("busy.save", 3)
+        self.assertEqual(plain, busy)
+        self.assertEqual(len({key for _, key in plain}), len(plain))  # twins stay distinct
+
+    def test_a_cause_made_public_later_than_its_effect_is_not_used(self):
+        illness = self.event("illness", 50, payload={"name": "lung fever"})
+        self.event("job_change", 100, cause=illness)
+        self.publish(illness, 300)
+        change = next(i for i in self.view().timeline(self.a) if i["kind"] == "job_change")
+        self.assertEqual((change["reason"], change["cause"]), ("Reason unknown", None))
+
+    def test_an_illness_published_after_the_death_is_not_named(self):
+        illness = self.event("illness", 50, payload={"name": "lung fever"})
+        self.event("death", 100, payload={"cause": "illness"}, cause=illness)
+        self.publish(illness, 300)
+        death = next(i for i in self.view().timeline(self.a) if i["kind"] == "death")
+        self.assertEqual((death["reason"], death["cause"]), ("Cause: illness", None))

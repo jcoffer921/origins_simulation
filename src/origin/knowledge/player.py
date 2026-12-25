@@ -1,8 +1,9 @@
 """The well-informed neighbour (Stage 1A design 6.2).
 
 Everything a player page shows is built here, from allow-lists. A kind without a rule
-is invisible, payloads are never passed through, and event ids never leave: their gaps
-would show that hidden events exist. This is the Stage 1A observer only. Origin's own
+is invisible, payloads are never passed through, and event ids never leave, in any form:
+their gaps would show that hidden events exist. An event's key is made only from what the
+page already shows. This is the Stage 1A observer only. Origin's own
 knowledge will be a different viewer.
 """
 import hashlib
@@ -59,30 +60,51 @@ class PlayerView:
             sim_time = None if row is None else row[0]
         return sim_time if sim_time is not None and sim_time <= self.as_of else None
 
-    def _key(self, event_id: int) -> str:
-        return hashlib.blake2b(f"{self.seed}:event:{event_id}".encode(), digest_size=8).hexdigest()
+    def _people(self, event_id: int) -> list[tuple[int, str]]:
+        """Who the event names publicly, as the page shows them."""
+        return sorted((npc_id, _ROLES.get(role, "involved")) for npc_id, role in self.conn.execute(
+            "SELECT npc_id, role FROM event_participant WHERE event_id = ?", (event_id,)))
 
-    def _causes(self, event_id: int, first: int | None) -> list[tuple]:
-        rows = self.conn.execute(
-            "SELECT id, kind, sim_time, payload FROM event WHERE id = ? OR id IN"
-            " (SELECT cause_event_id FROM event_link WHERE event_id = ?) ORDER BY sim_time, id",
-            (first, event_id)).fetchall()
-        return [row for row in rows if self._public_from(row[0], row[1], row[2]) is not None]
+    def _key(self, event_id: int, kind: str, when: int) -> str:
+        """Built from public content alone, so hidden events cannot show through it.
+        Identical public events are numbered among themselves and nothing else."""
+        people = self._people(event_id)
+        twins = self.conn.execute(
+            "SELECT DISTINCT e.id, e.sim_time FROM event_participant p JOIN event e"
+            " ON e.id = p.event_id WHERE p.npc_id = ? AND e.kind = ? AND e.id < ?",
+            (people[0][0] if people else None, kind, event_id)).fetchall()
+        number = sum(self._public_from(other, kind, at) == when and self._people(other) == people
+                     for other, at in twins)
+        content = json.dumps([kind, when, people, number])
+        return hashlib.blake2b(content.encode(), digest_size=8).hexdigest()
 
-    def _explain(self, event_id, kind, payload, first) -> tuple[str | None, str | None]:
+    def _causes(self, event_id: int, first: int | None, before: int) -> list[tuple]:
+        """(public date, key, kind, payload) of causes already public when the effect was.
+        A later publication would otherwise date something still private at the time."""
+        found = []
+        for cause_id, kind, sim_time, payload in self.conn.execute(
+                "SELECT id, kind, sim_time, payload FROM event WHERE id = ? OR id IN"
+                " (SELECT cause_event_id FROM event_link WHERE event_id = ?)",
+                (first, event_id)).fetchall():
+            when = self._public_from(cause_id, kind, sim_time)
+            if when is not None and when <= before:
+                found.append((when, self._key(cause_id, kind, when), kind, payload))
+        return sorted(found)
+
+    def _explain(self, event_id, kind, payload, first, when) -> tuple[str | None, str | None]:
         """(reason text, key of the public event that explains it)."""
         rule = RULES[kind]
         if rule == "cause":
             cause = payload.get("cause")
             text = f"Cause: {cause if cause in DEATH_CAUSES else 'unknown'}"
-            for row in self._causes(event_id, first):
-                if cause == "illness" and row[1] == "illness":
-                    return f"{text} ({json.loads(row[3]).get('name')})", self._key(row[0])
+            for _, key, other, details in self._causes(event_id, first, when):
+                if cause == "illness" and other == "illness":
+                    return f"{text} ({json.loads(details).get('name')})", key
             return text, None
         if rule in ("public", "death"):
-            for row in self._causes(event_id, first):
-                if rule == "public" or row[1] == "death":
-                    return None, self._key(row[0])
+            for _, key, other, _details in self._causes(event_id, first, when):
+                if rule == "public" or other == "death":
+                    return None, key
             return UNKNOWN, None
         return None, None
 
@@ -99,17 +121,18 @@ class PlayerView:
             if when is None:
                 continue
             payload = json.loads(payload)
-            reason, cause = self._explain(event_id, kind, payload, first)
+            reason, cause = self._explain(event_id, kind, payload, first, when)
             people = self.conn.execute(
                 "SELECT npc_id, role FROM event_participant WHERE event_id = ?", (event_id,))
-            shown.append((when, event_id, {
-                "key": self._key(event_id), "kind": kind,
+            shown.append({
+                "key": self._key(event_id, kind, when), "kind": kind,
                 "date": calendar.to_date(when).isoformat(), "reason": reason, "cause": cause,
                 "detail": payload.get("name") if RULES[kind] == "itself" else None,
                 "people": sorted(
                     ({"id": i, "name": self._name(i), "role": _ROLES.get(role, "involved")}
-                     for i, role in people), key=lambda p: (p["role"] != "child", p["id"]))}))
-        return [item for _, _, item in sorted(shown, key=lambda row: row[:2])]
+                     for i, role in people), key=lambda p: (p["role"] != "child", p["id"]))})
+        # Same-day order comes from public content too, never from creation order.
+        return sorted(shown, key=lambda item: (item["date"], item["kind"], item["key"]))
 
     # People
 
