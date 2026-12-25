@@ -4,7 +4,7 @@ import pathlib
 import unittest
 
 from origin.config import CONFIG_PATH, load_config
-from origin.engine.rng import draw, draw_int
+from origin.engine.rng import draw, draw_int, draw_many
 
 SRC = pathlib.Path(__file__).resolve().parents[1] / "src" / "origin"
 
@@ -33,6 +33,18 @@ class Basics(unittest.TestCase):
         for other in (draw(43, 7, "trait", 0), draw(42, 8, "trait", 0),
                       draw(42, 7, "need", 0), draw(42, 7, "trait", 1)):
             self.assertNotEqual(base, other)
+
+    def test_draw_many_is_keyed_and_in_range(self):
+        values = draw_many(42, 7, "review", 3, 8)
+        self.assertEqual(values, draw_many(42, 7, "review", 3, 8))
+        self.assertNotEqual(values, draw_many(42, 7, "review", 4, 8))
+        self.assertEqual(len(set(values)), 8)
+        self.assertTrue(all(0 <= value < 1 for value in values))
+
+    def test_draw_many_refuses_more_than_eight(self):
+        for count in (0, 9):
+            with self.assertRaises(ValueError):
+                draw_many(1, 1, "review", 0, count)
 
     def test_draw_int_in_range(self):
         values = {draw_int(1, 1, "x", i, 5) for i in range(200)}

@@ -1,7 +1,7 @@
 """Batched routine reviews. PROTOTYPE workload, not NPC behaviour."""
 from origin.config import Config
 from origin.engine import levels, scheduler
-from origin.engine.rng import draw
+from origin.engine.rng import draw_many
 from origin.store import journal
 from origin.store.db import Store
 from origin.store.events import record_event
@@ -40,16 +40,19 @@ def review_batch(store: Store, config: Config, items: list[tuple]) -> None:
         level, level_since = people[npc_id]
         old = needs[npc_id]
         elapsed = due - old[-1]  # updated_at
+        # One hash per review: the six needs, then milestone, then escalation.
+        *rolls, milestone, escalation = draw_many(
+            store.seed, npc_id, "review", due, len(NEEDS) + 2)
         updates.append(tuple(
-            drift(value, draw(store.seed, npc_id, f"need:{name}", due), elapsed, reference)
-            for name, value in zip(NEEDS, old)) + (due, npc_id))
+            drift(value, roll, elapsed, reference)
+            for value, roll in zip(old, rolls)) + (due, npc_id))
         if config.journal_enabled:
             changes.append((due, "needs", npc_id, dict(zip(NEEDS + ("updated_at",), old))))
-        if draw(store.seed, npc_id, "milestone", due) < chance(
+        if milestone < chance(
                 config.p_milestone, elapsed, reference):
             record_event(store, sim_time=due, kind="milestone", payload={},
                          participants=[(npc_id, "subject")])
-        if level == "background" and draw(store.seed, npc_id, "escalate", due) < chance(
+        if level == "background" and escalation < chance(
                 config.p_escalate, elapsed, reference):
             level = "active"
             levels.set_level(store, npc_id, level, "routine_significance")
