@@ -101,7 +101,7 @@ The two columns are **different workloads** and the difference is not a speed-up
 
 **Database statements** (separate counted run): 332,558 `SELECT`, 337,475 `INSERT`, 307,495 `UPDATE`, 328,507 `DELETE`, 5,492 savepoints in 18 transactions. About four statements per item.
 
-**Storage growth:** the file grew 12.2 MB in the first year and 0.3–0.9 MB in each of years two to five. Compacted copies show about 1 MB of new data in the first year and 0.5–0.6 MB a year after, against level-change counts of about 4,000 a year. The first-year jump is mostly page space, not history. The split was not measured further.
+**Storage growth:** the file grew 12.2 MB in the first year and 0.3–0.7 MB in each of years two to five. Compacted copies show about 1 MB of new data in the first year and 0.5–0.6 MB a year after, against level-change counts of about 4,000 a year. The first-year jump is mostly page space, not history. The split was not measured further.
 
 **Profile** (separate run, 17.7 s with profiler overhead; cumulative times overlap):
 
@@ -138,7 +138,7 @@ The earlier estimate of 9 to 11 seconds per year is **withdrawn**. It was never 
 | A19 quiet people over a century | **Partial.** Every person's timers fire at the expected rates. No autonomous behaviour or relationships exist yet |
 | FP-27 Overseer case log | Deferred to M2 |
 
-192 tests pass. Line coverage is 96% (branches not measured).
+191 tests pass. Line coverage is 96% (branches not measured).
 
 ## Accepted limits and deferrals
 
