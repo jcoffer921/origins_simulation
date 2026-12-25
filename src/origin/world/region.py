@@ -1,0 +1,216 @@
+"""The M1 test region: one region, three settlements, 2,000 people.
+
+A PROTOTYPE fixture. It sets no global population, limit or player spawn point. Every
+value comes from keyed draws, so a seed and preset version always give the same world.
+"""
+import json
+import pathlib
+
+from origin.config import Config, default_config
+from origin.engine import calendar, population, processes
+from origin.engine.rng import draw, draw_int
+from origin.store import people
+from origin.store.db import RULES_VERSION, SaveError, Store, create_save
+from origin.store.events import record_event
+from origin.store.policy import effective_config
+
+PRESET, PRESET_VERSION = "three-settlements", 1
+REGION = "Test Region"
+SETTLEMENTS = (("Millbrook", 1100), ("Harbour", 600), ("Fernhollow", 300))
+CAP = 2600
+_NAMES = pathlib.Path(__file__).with_name("names_v1.json")
+_PSYCHOLOGY = 10
+_NEEDS = 6
+
+
+def _names() -> dict:
+    return json.loads(_NAMES.read_text(encoding="utf-8"))
+
+
+class _Builder:
+    def __init__(self, store: Store, config: Config):
+        self.store, self.config = store, config
+        self.names = _names()
+        self.count = 0
+        self.births: dict[int, int] = {}
+        self.family: dict[int, str] = {}
+
+    def roll(self, subject: int, purpose: str, upper: int, occurrence: int = 0) -> int:
+        return draw_int(self.store.seed, subject, f"region:{purpose}", occurrence, upper)
+
+    def chance(self, subject: int, purpose: str) -> float:
+        return draw(self.store.seed, subject, f"region:{purpose}", 0)
+
+    def born(self, subject: int, low: int, high: int) -> int:
+        """A birth date giving an age from low to high at the start."""
+        newest = calendar.add_years(0, -low)
+        oldest = calendar.add_years(0, -(high + 1))
+        days = (newest - oldest) // 86_400
+        return oldest + (1 + self.roll(subject, "birth", days)) * 86_400
+
+    def event(self, kind: str, when: int, participants) -> None:
+        event_id = record_event(self.store, sim_time=when, kind=kind, payload={},
+                                participants=participants)
+        self.store.conn.execute("INSERT INTO event_meta VALUES (?, ?, 'initialization')",
+                                (event_id, RULES_VERSION))
+
+    def person(self, settlement: int, household: int, birth: int, family: str) -> int:
+        number = self.count = self.count + 1
+        sex = "f" if self.chance(number, "sex") < 0.5 else "m"
+        traits: list[int] = []
+        attempt = 0
+        while len(traits) < 3:
+            trait = 1 + self.roll(number, "trait", 72, attempt)
+            attempt += 1
+            if trait not in traits:
+                traits.append(trait)
+        npc_id = people.insert_person(self.store, birth_time=birth, sex=sex, region_id=settlement,
+                                      household_id=household, traits=tuple(traits))
+        given = self.names[sex][self.roll(number, "given", len(self.names[sex]))]
+        self.store.conn.execute("INSERT INTO person_name VALUES (?, ?, ?, ?)",
+                                (npc_id, birth, given, family))
+        self.store.conn.execute(
+            f"INSERT INTO psychology VALUES ({', '.join('?' * (_PSYCHOLOGY + 1))})",
+            (npc_id, *[draw(self.store.seed, number, "region:mind", i)
+                       for i in range(_PSYCHOLOGY)]))
+        self.store.conn.execute(
+            f"INSERT INTO needs VALUES ({', '.join('?' * (_NEEDS + 2))})",
+            (npc_id, *[0.25 + 0.5 * draw(self.store.seed, number, "region:need", i)
+                       for i in range(_NEEDS)], 0))
+        self.births[npc_id], self.family[npc_id] = birth, family
+        return npc_id
+
+    def surname(self, key: int) -> str:
+        return self.names["family"][self.roll(key, "family", len(self.names["family"]))]
+
+    def partners(self, one: int, two: int, before: int) -> None:
+        """A partnership dated after both were adults and before `before`."""
+        start = max(calendar.add_years(self.births[one], 18),
+                    calendar.add_years(self.births[two], 18))
+        span = max(1, (before - start) // 86_400)
+        since = start + self.roll(one, "partnered", span) * 86_400
+        people.add_family_edge(self.store, one, two, "partner", since)
+        self.event("partnership", since, [(one, "partner"), (two, "partner")])
+
+    def settlement(self, settlement: int, size: int) -> None:
+        end = self.count + size
+        grown: list[int] = []  # children of elders, not yet in a household of their own
+        number = 0
+        while self.count < end:
+            number += 1
+            key = settlement * 100_000 + number
+            household = people.add_household(self.store, settlement)
+            room = end - self.count
+            # The first fifth of households are elders, so later adults can be their children.
+            if self.count < end - size + size // 5:
+                self.elders(settlement, household, key, room, grown)
+            else:
+                self.younger(settlement, household, key, room, grown)
+
+    def elders(self, settlement: int, household: int, key: int, room: int, grown) -> None:
+        family = self.surname(key)
+        adults = [self.person(settlement, household,
+                              self.born(self.count + 1, 55, 88), family)]
+        if room > 1 and self.chance(key, "pair") < 0.6:
+            born = self.born(self.count + 1, 55, 88)
+            adults.append(self.person(settlement, household, born, family))
+            self.partners(adults[0], adults[1], 0)
+        for _ in range(self.roll(key, "grown", 3)):
+            grown.append(adults[0] if len(adults) == 1 else tuple(adults))
+
+    def younger(self, settlement: int, household: int, key: int, room: int, grown) -> None:
+        family = self.surname(key)
+        adults = []
+        parents = grown.pop(0) if grown and self.chance(key, "from_elders") < 0.7 else None
+        if parents is not None:
+            parents = parents if isinstance(parents, tuple) else (parents,)
+            latest = min(calendar.add_years(self.births[p], 45) for p in parents)
+            earliest = max(calendar.add_years(self.births[p], 20) for p in parents)
+            latest = min(latest, calendar.add_years(0, -19))
+            if earliest < latest:
+                born = earliest + self.roll(key, "child_of", (latest - earliest) // 86_400) * 86_400
+                family = self.family[parents[0]]
+                child = self.person(settlement, household, born, family)
+                for parent in parents:
+                    people.add_family_edge(self.store, parent, child, "biological", born)
+                self.event("birth", born,
+                           [(child, "born")] + [(parent, "parent") for parent in parents])
+                adults.append(child)
+        if not adults:
+            adults.append(self.person(settlement, household,
+                                      self.born(self.count + 1, 19, 54), family))
+        children = []
+        if room > 1 and self.chance(key, "pair") < 0.65:
+            born = self.born(self.count + 1, 19, 54)
+            adults.append(self.person(settlement, household, born, family))
+        wanted = min(room - len(adults), (0, 0, 1, 1, 2, 2, 3, 4)[self.roll(key, "children", 8)])
+        # Each parent must have been 18 to 45 at a child's birth, and the child under 18 now.
+        first = max(max(calendar.add_years(self.births[a], 19) for a in adults),
+                    calendar.add_years(0, -17))
+        last = min(min(calendar.add_years(self.births[a], 45) for a in adults), -86_400)
+        adopted = None
+        if wanted > 0 and first < last:
+            for index in range(wanted):
+                born = first + self.roll(key, "child", (last - first) // 86_400, index) * 86_400
+                child = self.person(settlement, household, born, family)
+                children.append((born, child))
+                if self.chance(child, "adopted") < 0.03:
+                    adopted = born + (0 - born) // 2
+                    for parent in adults:
+                        people.add_family_edge(self.store, parent, child, "adoptive", adopted)
+                    self.event("birth", born, [(child, "born")])
+                    self.event("adoption", adopted,
+                               [(child, "adopted")] + [(a, "carer") for a in adults])
+                else:
+                    for parent in adults:
+                        people.add_family_edge(self.store, parent, child, "biological", born)
+                    self.event("birth", born,
+                               [(child, "born")] + [(a, "parent") for a in adults])
+        if len(adults) == 2:
+            self.partners(adults[0], adults[1], min([born for born, _ in children] or [0]))
+
+
+def generate_region(store: Store, config: Config) -> None:
+    if store.conn.execute("SELECT 1 FROM npc LIMIT 1").fetchone():
+        raise SaveError("a region can only be generated into an empty world")
+    with store.transaction():
+        builder = _Builder(store, config)
+        top = people.add_region(store, REGION)
+        for name, size in SETTLEMENTS:
+            builder.settlement(people.add_region(store, name, top), size)
+        # Founders and newcomers have unknown parents; record when they were born.
+        for npc_id, birth in store.conn.execute(
+                "SELECT id, birth_time FROM npc n WHERE NOT EXISTS (SELECT 1 FROM"
+                " event_participant p JOIN event e ON e.id = p.event_id WHERE p.npc_id = n.id"
+                " AND p.role = 'born' AND e.kind = 'birth') ORDER BY id").fetchall():
+            builder.event("birth", birth, [(npc_id, "born")])
+        population.move(store, living=builder.count)
+        for npc_id in builder.births:
+            processes.start(store, config, npc_id)
+        store.conn.execute("UPDATE world_policy SET preset = ?, preset_version = ?",
+                           (PRESET, PRESET_VERSION))
+
+
+def create_world(path: pathlib.Path, *, seed: int, config: Config | None = None) -> None:
+    """Built beside the destination, so a half-made world never carries its name."""
+    path = pathlib.Path(path)
+    if path.exists():
+        raise SaveError(f"{path.name} already exists")
+    partial = path.with_name(path.name + ".partial")
+    _discard(partial)
+    try:
+        store = create_save(partial, seed=seed, cap=CAP, scheduling="event",
+                            config=config or default_config())
+        try:
+            generate_region(store, effective_config(store, config or default_config()))
+            store.conn.execute("PRAGMA journal_mode = DELETE")  # one file, ready to rename
+        finally:
+            store.close()
+        partial.rename(path)
+    finally:
+        _discard(partial)
+
+
+def _discard(path: pathlib.Path) -> None:
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        path.with_name(path.name + suffix).unlink(missing_ok=True)

@@ -1,0 +1,15 @@
+{
+ "note": "Invented names for the synthetic test region. Version 1; change by adding a new version.",
+ "f": ["Aveline","Brisa","Calla","Delwyn","Elowen","Fenna","Gisela","Hesper","Ilse","Jorun",
+       "Kaia","Lisbet","Maren","Neva","Odile","Perrin","Quilla","Runa","Sabeth","Tamsin",
+       "Ulla","Vessa","Wilna","Ysolde","Zelia","Ansa","Corrin","Dagny","Liora","Mirren"],
+ "m": ["Aldric","Bastian","Corwin","Davor","Emeric","Florian","Garrick","Halvard","Ivo","Jorah",
+       "Kasimir","Leander","Matthis","Nevin","Oren","Piers","Quillon","Rasmus","Soren","Torvald",
+       "Ulric","Varo","Wendel","Yorick","Zeno","Anselm","Cael","Edric","Lucan","Marek"],
+ "family": ["Ashgrove","Bellweather","Copperfell","Dunmarrow","Elderwick","Farrowgate",
+       "Glenhollow","Harrowmere","Ironwell","Juniper","Kettleby","Larkspur","Mossgrave",
+       "Northcott","Oakhaven","Pennyroyal","Quarrie","Rushford","Saltmarch","Thornbury",
+       "Umberly","Vantreese","Wickham","Yarrow","Zellner","Briarwood","Coldbrook","Dovecote",
+       "Emberlane","Fallowfield","Greyling","Hollis","Kirkwell","Lindmere","Merriweather",
+       "Nettleton","Orchardson","Pikewater","Redfern","Stillman"]
+}
