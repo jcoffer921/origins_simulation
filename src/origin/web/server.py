@@ -87,6 +87,11 @@ class Handler(BaseHTTPRequestHandler):
         self._handle(self._get)
 
     def do_POST(self):
+        # Read first, before taking a turn: a stalled form holds up nobody, and a refusal
+        # sent over an unread body can be lost with the connection.
+        length = self.headers.get("Content-Length") or "0"
+        length = int(length) if length.isascii() and length.isdigit() else _MOST_BYTES + 1
+        self.body = self.rfile.read(length) if length <= _MOST_BYTES else None
         self._handle(self._post)
 
     def _slot(self, name: str) -> pathlib.Path:
@@ -149,11 +154,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post(self, url) -> None:
         port = self.server.server_address[1]
-        length = int(self.headers.get("Content-Length") or 0)
-        if not 0 <= length <= _MOST_BYTES:
+        if self.body is None:
             raise _Forbidden
         fields = {key: values[0]
-                  for key, values in parse_qs(self.rfile.read(length).decode()).items()}
+                  for key, values in parse_qs(self.body.decode()).items()}
         if (self.headers.get("Origin") not in
                 (f"http://127.0.0.1:{port}", f"http://localhost:{port}")
                 or not secrets.compare_digest(fields.get("token", "").encode(),

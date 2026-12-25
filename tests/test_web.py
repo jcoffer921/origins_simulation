@@ -281,3 +281,30 @@ class Web(StoreCase):
         self.serve()
         self.assertNotIn("hiring", self.get("/w/home/p/5?as_of=2026-02-09")[1])
         self.assertIn("hiring", self.get("/w/home/p/5?as_of=2026-02-10")[1])
+
+    def unfinished_post(self, host):
+        """A form post whose body has been promised and not sent."""
+        sock = socket.create_connection(self.server.server_address, timeout=10)
+        self.addCleanup(sock.close)
+        sock.sendall(f"POST /w/home/advance HTTP/1.1\r\nHost: {host}\r\n"
+                     "Content-Length: 5\r\n\r\n".encode())
+        return sock
+
+    def test_a_refusal_waits_for_the_body_so_it_is_not_lost(self):
+        """Closing on an unread body makes Windows drop the reply with the connection."""
+        self.serve()
+        sock = self.unfinished_post("evil.example")
+        sock.settimeout(0.5)
+        with self.assertRaises(TimeoutError):
+            sock.recv(100)
+        sock.settimeout(10)
+        sock.sendall(b"a=b&c")
+        self.assertIn(b" 403 ", sock.recv(100))
+
+    def test_a_stalled_form_does_not_hold_up_others(self):
+        self.serve()
+        self.addCleanup(self.unfinished_post(self.host).close)
+        conn = http.client.HTTPConnection(*self.server.server_address, timeout=4)
+        self.addCleanup(conn.close)
+        conn.request("GET", "/", headers={"Host": self.host})
+        self.assertEqual(conn.getresponse().status, 200)
