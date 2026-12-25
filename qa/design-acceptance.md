@@ -332,7 +332,7 @@ Rules are in [M2B history](../docs/superpowers/specs/2026-12-25-m2b-history.md).
 | HIST-07 | A person has many setbacks. | No response is forced. | M2B step B |
 | HIST-08 | View a past date after refusals have been summarized. | Developer view shows exactly the state on that date. | M2B first step |
 | HIST-09 | One job search brings many refusals. | They count as one setback. | M2B step B |
-| HIST-10 | Refusals fall just below and at 2 years of preparation, and at importance 69 and 70. | Only the ones at the limit get their own event. | M2B first step |
+| HIST-10 | Refusals fall just below and at 2 years of preparation, and at importance 69 and 70. Then more follow in the same job search. | Only the ones at the limit get their own event, and at most one for each job search and aspiration. | M2B first step |
 | HIST-11 | Compare the last generated year with the first simulated one. | Rates are within 25%, and seekers, job losses, leavers and hirings balance. | M2B first step for hirings; step A for the balance |
 | HIST-12 | A child lives through a household's hardship. | They are exposed to it, but their beliefs do not change because of it in M2. | M2B step A |
 

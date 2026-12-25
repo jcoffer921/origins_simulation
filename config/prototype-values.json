@@ -3,7 +3,7 @@
   "note": "Invented test values. None is canon.",
   "review_interval_seconds": { "background": 7776000, "active": 604800, "high_impact": 86400 },
   "quiet_decay_seconds": 7776000,
-  "page_size": 20000,
+  "page_size": 50000,
   "page_span_seconds": 2592000,
   "journal_enabled": true,
   "journal_retention_seconds": 604800,

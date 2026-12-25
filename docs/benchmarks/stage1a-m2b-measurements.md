@@ -1,6 +1,6 @@
 # M2B measurements: timers with age rates B, and the job search
 
-2026-12-25, tasks 1 and 2 of the [M2B plan](../superpowers/specs/2026-12-25-m2b-plan.md), under the owner's performance revision v1.1. The engine is unchanged since M2A. **Both tasks are complete, and their timings count.** Work has stopped for the owner's review.
+2026-12-25, tasks 1 and 2 of the [M2B plan](../superpowers/specs/2026-12-25-m2b-plan.md), under the owner's performance revision v1.1. The engine is unchanged since M2A. **Both tasks are complete, and their timings count.** The owner has accepted both and authorized the first step. What was measured since then is under [Preparing the first step](#preparing-the-first-step).
 
 ## Result
 
@@ -210,6 +210,97 @@ A year, for 100,000 people. Every departure opens one post and adds one seeker. 
 - The application loads are set for measuring. They do not show how many applications people will choose to send.
 - The fixture has no school leavers, retirement or new posts.
 
+## Preparing the first step
+
+Measured later on 2026-12-25, after the owner accepted tasks 1 and 2. On mains power, M1 reference 12.69, 12.76 and 12.15 s: median **12.69, valid**. Background load was 1.4 to 4.2% for the reference and 0.5 to 2.6% for the look rates. It was not recorded for the page limit and scaling runs. The estimates above are from before this section.
+
+### How often employed people look
+
+Four weighed, one application a look, unsorted, seeds 2026 to 2028. Median outcomes; seconds are for the three seeds.
+
+| Departures | Looks by employed people | Seconds | Median | Notices seen | Applications | Job changes | Of employed people | Refused | Mean search, months | Without a job |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3,600 | 11,000 | 1.30, 1.24, 1.22 | **1.24** | 26 | 41,397 | 940 | 1.9% | 88% | 8.3 | 5.3–5.5% |
+| 3,600 | 22,000 | 1.70, 1.57, 1.57 | **1.57** | 30 | 47,199 | 1,896 | 3.8% | 88% | 7.9 | 5.1–5.3% |
+| 3,600 | 55,000 | 3.07, 3.04, 2.88 | **3.04** | 42 | 68,814 | 4,728 | 9.5% | 88% | 8.2 | 5.3–5.5% |
+| 6,000 | 11,000 | 1.64, 1.54, 1.60 | **1.60** | 46 | 41,415 | 1,391 | 2.8% | 77% | 5.5 | 5.4–5.6% |
+| 6,000 | 22,000 | 2.19, 1.99, 2.06 | **2.06** | 52 | 47,667 | 2,819 | 5.7% | 76% | 5.4 | 5.3–5.5% |
+| 6,000 | 55,000 | 3.83, 3.80, 3.79 | **3.80** | 69 | 68,491 | 6,989 | 14.1% | 77% | 5.5 | 5.4–5.6% |
+
+- More job changes keep more posts empty at once, so each combination starts with its own number of empty posts, found by untimed trials. Seekers stayed between 4 and 6% overall. One region reached 6.3% on some days.
+- Half the cost at 55,000 looks is reading the notices, because there are both more looks and more notices.
+
+**First step and full M2, in seconds.** Only the timers and the fixture's job search are measured; the rest is projected. Recorded events are scaled with the number of hirings.
+
+| Looks | First step, 3,600 departures | First step, 6,000 departures | Full M2, 3,600 departures |
+|---|---|---|---|
+| 11,000 | 8.6 | 9.2 | 10.8 |
+| 22,000 | 9.0 | 9.8 | 11.1 |
+| 55,000 | **10.6** | 11.8 | **12.8** |
+
+### Page limit: raised from 20,000 to 50,000 items
+
+**Whole worlds were identical,** so the owner's condition is met: 2,000 people for a century, and 100,000 for a year. So was a year at 200,000. At 2,000 people a page never holds 20,000 items, so I also ran that century with a limit of 500, which does cut pages. It matched too.
+
+| People | Limit | Seconds | Median | Pages | Longest page, seconds |
+|---|---|---|---|---|---|
+| 100,000 | 20,000 | 5.00, 5.16, 5.25 | 5.16 | 18 | 0.35–0.38 |
+| 100,000 | **50,000** | 4.55, 4.92, 4.79 | **4.79** | 14 | 0.40–0.43 |
+| 100,000 | 100,000 | 4.66, 4.95, 4.79 | 4.79 | 14 | 0.41–0.43 |
+| 200,000 | 20,000 | 12.65, 12.84, 12.76 | 12.76 | 35 | 0.47–0.52 |
+| 200,000 | **50,000** | 9.66, 9.71, 9.81 | **9.71** | 15 | 0.81–0.82 |
+| 200,000 | 100,000 | 9.38, 9.45, 9.41 | 9.41 | 14 | 0.82–0.84 |
+
+- **Stopping:** a stop takes effect at the end of a page, so the longest page is the longest wait. It rises by about 0.05 s at 100,000 people and 0.3 s at 200,000.
+- 100,000 items would gain nothing more at 100,000 people.
+- These worlds hold timers only. The comparison is repeated once hiring exists.
+
+### The rise between 10,000 and 100,000 people
+
+Microseconds a person, median of three runs each:
+
+| | 10,000 | 100,000 | Rise |
+|---|---|---|---|
+| Limit of 20,000 items | 36.5 | 49.1 | 34% |
+| Without that limit | 34.1 | 45.4 | 33% |
+| Also without folding the log into the save during the run | 29.6 | 35.3 | 19% |
+
+**About half of the remaining rise comes from SQLite folding its log into the save file.** It does so after almost every page, and a larger file makes that slower for each person. The page limit explains part of the original gap. The last 5.7 microseconds are spread over writing pages (2.2) and reading and ordering work (1.7), with little in any other part. I have not found their cause. Firing the timers costs the same at both sizes, and Python's memory cleanup plays no part.
+
+**A possible saving:** folding the log in less often would save up to 1.0 s at 100,000 people. That figure leaves out the final folding when the save closes, and the log file would grow larger in between. Nothing is changed. It would need the crash tests first.
+
+### What fills the 323 MB save
+
+**Nearly all of it is invented filler from the benchmark generator, not the game's own data.** The generator makes 50,000 dead people as well, and gives everyone 10 empty events, 10 pieces of knowledge and 5 relationships. The real test region takes 1.4 MB for 2,000 people, which would be about 70 MB at 100,000.
+
+| Record | MB today | MB if smaller | How |
+|---|---|---|---|
+| Knowledge, with its index | 108.0 | 31.6 | Short codes instead of repeated words, stored by observer |
+| Relationships | 48.0 | 22.2 | Whole numbers instead of long decimals |
+| Events | 41.4 | 24.8 | A code for the kind, and nothing for empty details |
+| Participants | 33.9 | 22.0 | A code for the role |
+| Index of causes | 15.4 | 0 | Only events that have a cause |
+| Psychology | 14.9 | 5.5 | Whole numbers |
+| Everything else | 61 | 61 | |
+| **Total** | **323** | **167** | |
+
+Sizes were measured by building each table both ways from the same data.
+
+**History, for 80,000 adults with four jobs each:**
+
+| | MB |
+|---|---|
+| One short row for each job | 8.6 |
+| Separate events for being hired and leaving, as events are stored today | 52.3 |
+
+**Proposal for the first step:**
+
+1. Store generated jobs as one row each. Public history is read from those rows.
+2. Index only events that have a cause.
+3. Store knowledge with codes. No game rule uses that table yet.
+
+That takes the benchmark save to about 231 MB, and to about 240 MB with job histories, inside the 250 MB aim. Workplaces, applications and aspirations come on top and are not yet known. The other three changes stay available. Whole numbers would slightly change stored values, so they are a rule change.
+
 ## Earlier session, on battery: NOT COMPARABLE
 
 Kept as a record and used in no estimate. The M1 reference was far outside its window.
@@ -232,6 +323,7 @@ On mains power, with the computer left alone:
 py -3.14 tools/m2b_measure.py reference <empty folder>  # first: if it misses the window, stop
 py -3.14 tools/m2b_measure.py timers <same folder>
 py -3.14 tools/m2b_measure.py search <same folder>
+py -3.14 tools/m2b_measure.py looks <same folder>
 ```
 
-The page and cache comparison came from a throwaway script that is not in the repository.
+The page, cache, scaling and record-size comparisons came from throwaway scripts that are not in the repository.

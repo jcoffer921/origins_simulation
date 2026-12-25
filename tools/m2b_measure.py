@@ -1,6 +1,6 @@
 """The two measurements that come before any M2B code. Changes nothing in the engine.
 
-Usage: py -3.14 tools/m2b_measure.py reference|timers|search|outcomes|probe OUT_DIR
+Usage: py -3.14 tools/m2b_measure.py reference|timers|search|outcomes|looks|probe OUT_DIR
 
 reference  The M1 reference alone: three runs at 100,000 people. Run it first. If the median is
            outside 11.07 to 13.53 s, no timing of the session counts.
@@ -9,9 +9,11 @@ timers     M2A with age rates B: three runs at each of 10,000, 50,000, 100,000 a
 search     The job search on invented people: 25 and 50 notices, four and eight weighed, and
            1, 2 and 4 applications a look. Three seeds, sorted and unsorted, then a profile.
 outcomes   The same runs side by side, for choices and balance only. Not for timing.
+looks      How often employed people look: 11,000, 22,000 and 55,000 a year for 100,000 people,
+           at 3,600 and 6,000 departures. Four weighed, one application a look, unsorted.
 probe      One small, quick search configuration, to check the code.
 
-The first three refuse to run on battery. Leave the computer alone meanwhile.
+All but outcomes and probe refuse to run on battery. Leave the computer alone meanwhile.
 """
 import collections
 import concurrent.futures
@@ -128,6 +130,10 @@ SEEDS = (2026, 2027, 2028)
 # changing jobs, and posts advertised again, come on top. Fixed across all combinations.
 NOTICES = {180: 25, 330: 50}
 EMPTY_AT_START = {180: 38, 330: 78}
+# The same for each rate of looking: (departures, employed looks) a year in each region, and the
+# posts that start empty. More job changes keep more posts empty at once. Found by trial.
+LOOKS = {(180, 550): 38, (180, 1100): 50, (180, 2750): 65,
+         (300, 550): 70, (300, 1100): 85, (300, 2750): 115}
 
 
 class Person:
@@ -222,8 +228,8 @@ class Market:
     """All regions for one span of days. Regions never touch each other."""
 
     def __init__(self, folder: pathlib.Path, regions: int, vacancies: int, rate: float,
-                 ordered: bool, limit: int, seed: int):
-        self.limit, self.seed = limit, seed
+                 ordered: bool, limit: int, seed: int, looks: int, empty: int):
+        self.limit, self.seed, self.looks, self.empty = limit, seed, looks, empty
         self.rnd = [random.Random(f"{seed}:{r}") for r in range(regions)]
         self.regions, self.vacancies, self.ordered = regions, vacancies, ordered
         self.rate, self.chance, self.number, self.post = rate, rate / 2, 0, 0
@@ -232,7 +238,7 @@ class Market:
         self.notices: list[list[Notice]] = [[] for _ in range(regions)]
         self.waiting: list[list[Notice]] = [[] for _ in range(regions)]
         for region, rnd in enumerate(self.rnd):  # posts already empty, their notices staggered
-            for _ in range(EMPTY_AT_START[vacancies]):
+            for _ in range(empty):
                 self.post += 1
                 self.notices[region].append(
                     Notice(self.post, Person(0, rnd, True, 0).post, -rnd.randrange(OPEN_DAYS)))
@@ -302,7 +308,7 @@ class Market:
         looking = [p for p in self.seekers[region]
                    if p.accepted is None and p.next_look <= day]
         rnd, workers = self.rnd[region], self.workers[region]
-        some = (day + 1) * EMPLOYED_LOOKS // YEAR - day * EMPLOYED_LOOKS // YEAR
+        some = (day + 1) * self.looks // YEAR - day * self.looks // YEAR
         busy = [p for p in rnd.sample(workers, some) if p.accepted is None]
         for person in looking:
             person.next_look = day + LOOK_DAYS
@@ -443,7 +449,7 @@ class Market:
             people = len(self.seekers[region]) + len(self.workers[region])
             empty = len(self.notices[region]) + len(self.waiting[region])
             posts = len(self.workers[region]) + empty
-            if (people, posts) != (WORKING_AGE, EMPLOYED + EMPTY_AT_START[self.vacancies]):
+            if (people, posts) != (WORKING_AGE, EMPLOYED + self.empty):
                 raise SystemExit(f"region {region} is out of balance: {people} people, {posts} posts")
 
     def _save(self) -> None:
@@ -462,8 +468,10 @@ class Market:
 
 
 def one_year(folder: pathlib.Path, regions: int, vacancies: int, rate: float,
-             ordered: bool, limit: int, seed: int, profiler=None) -> dict:
-    market = Market(folder, regions, vacancies, rate, ordered, limit, seed)
+             ordered: bool, limit: int, seed: int, profiler=None,
+             looks: int = EMPLOYED_LOOKS, empty: int | None = None) -> dict:
+    market = Market(folder, regions, vacancies, rate, ordered, limit, seed, looks,
+                    EMPTY_AT_START[vacancies] if empty is None else empty)
     for _ in range(3):  # settle first: hiring reaches its usual level, and so does the rate
         market.reset()
         market.run(getattr(market, "day", 0), YEAR)
@@ -551,6 +559,21 @@ def search(out: pathlib.Path, regions: int = 20, seeds: tuple = SEEDS,
         _show(key, rows)
 
 
+def looks(out: pathlib.Path) -> None:
+    mains()
+    found = collections.defaultdict(list)
+    for seed in SEEDS:
+        for (departures, rate), empty in LOOKS.items():
+            found[departures, rate].append(one_year(out, 20, departures, 1, False, 4, seed,
+                                                    looks=rate, empty=empty))
+    mains()
+    for (departures, rate), rows in found.items():
+        print(json.dumps({"departures": 20 * departures, "employed_looks": 20 * rate,
+                          "median": statistics.median(row["total"] for row in rows)}))
+        for row in rows:
+            print("  ", json.dumps({k: v for k, v in row.items() if k != "choices"}), flush=True)
+
+
 def search_profile(out: pathlib.Path) -> None:
     print("## profile: 25 notices, 4 weighed, 1 a look, sorted. Not a timing")
     profiler = cProfile.Profile()
@@ -577,7 +600,7 @@ def outcomes(out: pathlib.Path, seeds: tuple = SEEDS) -> None:
 
 
 if __name__ == "__main__":
-    tasks = ("reference", "timers", "search", "outcomes", "probe")
+    tasks = ("reference", "timers", "search", "outcomes", "looks", "probe")
     if len(sys.argv) != 3 or sys.argv[1] not in tasks:
         raise SystemExit(__doc__)
     folder = pathlib.Path(sys.argv[2]).resolve()
@@ -590,4 +613,4 @@ if __name__ == "__main__":
     elif sys.argv[1] == "probe":
         search(folder, regions=2, seeds=SEEDS[:1], combinations=[(180, 4, 1), (330, 8, 4)])
     else:
-        {"reference": reference, "timers": timers, "outcomes": outcomes}[sys.argv[1]](folder)
+        {"reference": reference, "timers": timers, "outcomes": outcomes, "looks": looks}[sys.argv[1]](folder)

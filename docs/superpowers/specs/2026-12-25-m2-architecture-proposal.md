@@ -337,7 +337,7 @@ One database read costs 4.4 microseconds, which is more than the whole allowance
 | 4 | Privacy: vacancy notices and hirings are public; applications, offers, refusals, withdrawals and exposure are not | Player pages show none of them, nor anything computed from them |
 | 5 | Measure at 100,000 people under the benchmark rules of the plan, with four vacancies deciding and eight compared | The limits in the plan |
 
-Aspirations, beliefs and means are present and scored from the start, so their reading cost is included. They do not change yet, so the cost of recording their changes is not measured here. Other causes of vacancies do not exist yet either, so the benchmark opens 6,000 a year on a fixed schedule. Each comes from a worker who leaves that job and starts looking. That schedule is used for measuring only.
+Aspirations, beliefs and means are present and scored from the start, so their reading cost is included. They do not change yet, so the cost of recording their changes is not measured here. Other causes of vacancies do not exist yet either, so the benchmark schedules departures: 3,600 a year as standard and 6,000 as the cautious load. Each is a worker who leaves that job and starts looking. That schedule is used for measuring only.
 
 The benchmark uses the approved mix of aspirations by age. Importance and commitment vary independently, and the world includes ties for the highest importance and aspirations that conflict. Everyone at five is a stress test, reported separately.
 

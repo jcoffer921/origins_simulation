@@ -29,6 +29,7 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [M2 architecture proposal](superpowers/specs/2026-12-25-m2-architecture-proposal.md) | split of M2 and its performance plan; M2A accepted, M2B section awaiting review |
 | [M2B plan](superpowers/specs/2026-12-25-m2b-plan.md) | the owner's final M2B decisions: order of work, budget, benchmark rules, conflicts and gaps |
 | [M2B history](superpowers/specs/2026-12-25-m2b-history.md) | lives before 2026, exposure, refusals and how experience changes people |
+| [M2B job mobility](superpowers/specs/2026-12-25-m2b-job-mobility.md) | proposed rates of looking for work and changing jobs, and a rule for new posts |
 | [M2B aspirations](superpowers/specs/2026-12-25-m2b-aspirations.md) | approved prototype values and list for N-010, proposed details and costs |
 | [M2B employment](superpowers/specs/2026-12-25-m2b-employment.md) | withdrawal, leaving a job, vacancies, progression and costs for N-011; decisions recorded |
 | [Stage 1A M1 report](benchmarks/stage1a-m1-report.md) | M1 results, limits and measurements |
