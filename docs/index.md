@@ -24,7 +24,8 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [Roadmap](roadmap.md) | work sequencing, decisions still unresolved |
 | [First-playable proposal](superpowers/specs/2026-12-24-first-playable-technical-proposal.md) | draft technical plan, not approved |
 | [First-playable plan](superpowers/specs/2026-12-24-first-playable-plan.md) | approved scope, stages, AI budget principles and acceptance scenarios |
-| [Stage 1A ordinary life](superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md) | one-region ordinary lives and browser observer, draft, not approved |
+| [Stage 1A ordinary life](superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md) | one-region ordinary lives and browser observer; M1 rulings approved, later milestones draft |
+| [Stage 1A M1 plan](superpowers/plans/2026-12-25-stage1a-m1.md) | approved M1 task list |
 | [Phase 1 technical design](superpowers/specs/2026-12-24-phase1-technical-design.md) | foundation architecture, awaiting approval |
 | [Draft settings](../config/design-defaults.json) | configurable numerical proposals only |
 | [Acceptance criteria](../qa/design-acceptance.md) | expected behavior and edge cases |

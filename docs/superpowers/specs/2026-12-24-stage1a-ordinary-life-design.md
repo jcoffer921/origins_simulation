@@ -2,11 +2,11 @@
 
 **Stage 1A · Ordinary lives and a browser observer**
 
-**Version 1.2 · December 25, 2026 · Draft for the owner and the coding agent**
+**Version 1.3 · December 25, 2026 · For the owner and the coding agent**
 
-**Status:** draft, not approved. The owner has conditionally approved its architectural direction, including event-driven processing (section 5.2). The design and the decisions in section 11 still need approval. It replaces the earlier text-observer draft of this file. Domain docs win over it.
+**Status:** M1 is approved and authorized ([M1 plan](../plans/2026-12-25-stage1a-m1.md)); the rulings in section 11.1 are confirmed. Later milestones and the open rows of section 11 are not approved. It replaces the earlier text-observer draft of this file. Domain docs win over it.
 
-**Decision requested** — Approve the scope of the one-region experiment and the browser as its testing interface. This document grants no permission to implement, install dependencies, commit changes or begin Unity work.
+**Authorization** — M1 runtime work and local commits are authorized (2026-12-25). Pushes, new dependencies, M2 and Unity work each need separate permission.
 
 ## 1. What this stage must prove
 
@@ -212,15 +212,23 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 
 | Event | Player sees the event | Player sees a reason |
 |---|---|---|
-| Birth, death | Public | Cause of death is public |
+| Birth | Public | No |
+| Death | Public | A broad cause only: old age, illness, injury or unknown. The illness is named only if it was already public |
 | Partnership formed or ended | Public | No |
 | Friendship, courtship, quarrel, trying for a child | Private | No |
 | School start, finish, leaving | Public | Only a public earlier event |
 | Hiring, job change, retirement, job loss | Public | Only a public earlier event, such as a closure |
 | Move | Public | Only a public earlier event, such as a closure, new job, death or partnership |
-| Illness or injury | Household; public once it stops work or school | The illness or injury itself |
+| Illness or injury | Public from the day it stops work or school, dated that day. The onset date stays private | The illness or injury itself |
+| Conception and pregnancy, including after the birth | Private | No |
+| Job application, offer, refusal or rejection | Private | No |
+| Training | As school | Only a public earlier event |
+| Restoration (test fixtures only) | Public | No |
+| Processing levels, placeholders, settings, catastrophe marks | Developer only | No |
 | Adoption or change of carer | Public | Only a death |
 | Aspiration or trait change | Private | No |
+
+An event type without a row is hidden from the player view. Profiles show name, age, kinship, household, settlement, school and job; they never show traits, needs, aptitude, aspirations, feelings, household means or whether a death was reversible. A birth shows the child and the parents, with the biological, adoptive or guardian distinction. Lineage visibility follows LG-001 and LG-005. Hidden events cannot be discovered through search, statistics, exports, family trees or any other indirect response. Developer inspection changes no simulation state, NPC knowledge or player knowledge. These rules cover the Stage 1A observer; Origin's own gameplay visibility gets a separate specification, and the design must let that knowledge grow from in-world experience and authorized abilities.
 
 A public reason is a link to a public earlier event that actually contributed. It never reveals a private factor, and otherwise the view says **Reason unknown**. Household events are visible to the people in that household and to developer mode, not to the player view. Where an event becomes public later, keep the date it did. Reopening a historical view must not reveal facts before then.
 
@@ -403,19 +411,37 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 
 **Exit rule** — Resolve every failing invariant, hidden-data leak, save failure or replay mismatch. No scorecard exception can waive these. Return any missed performance target to the owner with evidence. Each applicable owner question needs a pass or an explicitly accepted limitation. A **Needs work** result leads to a targeted revision and a repeat review. The owner decides whether Stage 1A passes.
 
-## 11. Decisions to settle
+## 11. Decisions
+
+### 11.1 Ruled on 2026-12-25 (CONFIRMED)
+
+| Subject | Ruling |
+|---|---|
+| Interface | A local browser is the main testing surface. Headless runs and text reporting remain. |
+| Dependencies | Python standard library, the existing SQLite implementation, server-rendered HTML, CSS and optional vanilla JavaScript. Nothing new for M1. The interface stays separate from the engine so a later Unity client can reuse the services. Revisit only on a demonstrated limitation. |
+| Player viewpoint | The well-informed neighbour and the section 6.2 table and rules. |
+| Test world | One synthetic region, three settlements of about 1,100, 600 and 300 people, 2,000 living, capacity 2,600, internal moves only, versioned invented name lists with duplicates allowed, reproducible generation, persistent identities and coherent genealogies. A fixture only: it sets no global limit. Keep room for geographical Earth, chosen start locations, international migration and independent regions. |
+| Deferred from M1 | Occupations, education, aspirations and beliefs until M2 (N-008 stays confirmed). Natural mortality and births until M3. |
+| Saves | M1 saves may be disposable for compatibility, but a save is never silently deleted or overwritten. Overwriting needs explicit confirmation; a failed save keeps the existing one. |
+| Calendar | Whole seconds from 2026-01-01 00:00 UTC, Gregorian calendar, age by completed birthdays. A missing anniversary date uses the last valid day of the month and keeps the original date for later years. Restoration windows, cooldowns and other durations stay exact elapsed time. The legacy benchmark keeps its labelled 365.25-day year. Verify across 2026 to 3026. |
+| Scheduling | M1 builds the event-driven core (section 5.2). New worlds have no quarterly review of quiet people. Active and high-impact people keep periodic reviews, which in M1 manage processing levels only. Processing serially comes before batching. Existing saves and benchmarks keep the quarterly policy. |
+| Placeholders | Labelled, developer-only, never character history, never an influence on personality, skills, relationships, memories or aspirations. |
+| Overseer case log | Deferred to M2 together with FP-27 of the first-playable plan. |
+| A19 | Partly tested in M1 with timers. It stays open until real autonomous behaviour and relationships can be verified. |
+| M2 direction | Meaningful needs progression and consequences, circumstance-dependent rates, education, employment, competition and performance. The owner proposes distinct urban, suburban and rural opportunity structures, numbers configurable and tested. |
+
+### 11.2 Still open
 
 | Decision | Recommendation for the owner | Needed before |
 |---|---|---|
-| Browser versus text-only observer | Approve the browser as the primary testing surface and keep headless reporting. | M1 |
-| Dependencies | None new for the first version. Decide again if plain pages cannot support a review. | M1 |
-| Player viewpoint | Approve the neighbour viewpoint and the visibility table in section 6.2. | M1 |
-| Test world and migration | Start around 2,000 living with about 2,600 places. Use internal moves for the baseline. Decide separately whether to test two-way migration or the draft’s departure-only shortcut. | M1 preset, M4 external movement |
+| Two-way migration or the departure-only shortcut | Test separately from the closed baseline. | M4 external movement |
 | Deliberate harm | Allow ordinary interpersonal conflict. Defer violence, abuse, theft and justice systems. | M2–M3 |
 | Technology and work | Keep 2026 technology and job categories fixed. Allow workplace changes and changing local prospects. | M2 |
+| Loyalty, fear, attraction and temporary emotions (N-012) | Section 4.1 omits them. Settle which milestone adds each. | M2–M3 |
 | Surviving a parent's death | The reservation rule is decided (section 3.2). Settle when a pregnancy can medically survive the parent. | M3 births |
-| Care and estates | Verify N-016 covers the no-carer case and simplified estate handling. Obtain a decision for missing cases. | M3 dependants, M4 estates |
-| Performance | Decided at Gate B: the 12-second target stands, with an exception through M2. | End of M2 |
+| Care and estates | Verify N-016 covers the no-carer case and simplified estate handling. | M3 dependants, M4 estates |
+
+The 12-second performance target was decided at Gate B and is tested at the end of M2.
 
 ## 12. Handoff to the coding agent
 
