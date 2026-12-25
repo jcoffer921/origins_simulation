@@ -85,10 +85,10 @@ class Workloads(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
 
-    def world(self, name):
-        store = create_save(pathlib.Path(self.directory.name) / name, seed=5, cap=220)
+    def world(self, name, people=200):
+        store = create_save(pathlib.Path(self.directory.name) / name, seed=5, cap=people + 20)
         self.addCleanup(store.close)
-        generate(store, living=200)
+        generate(store, living=people)
         return store
 
     def test_fixed_workload_ignores_the_configured_background_interval(self):
@@ -108,3 +108,11 @@ class Workloads(unittest.TestCase):
         for part in (1, 2, 3, 4):
             self.assertEqual(sum(metrics[f"part{part}_{level}"] for level in
                                  ("background", "active", "high_impact")), 200)
+
+    def test_adaptive_reports_the_mix_that_actually_ran(self):
+        metrics = WORKLOADS["adaptive"](self.world("mix.save", 2000), load_config(), 365.25)
+        # Counted right after seeding: 1% burst on top of 0.1% high-impact in part 2.
+        self.assertGreaterEqual(metrics["part2_high_impact"], 10)
+        self.assertGreater(metrics["average_high_impact"], 0)
+        self.assertAlmostEqual(sum(metrics[f"average_{level}"] for level in
+                                   ("background", "active", "high_impact")), 2000)

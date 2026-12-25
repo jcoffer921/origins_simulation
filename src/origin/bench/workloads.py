@@ -1,5 +1,6 @@
 """Each workload takes a fresh copy of a generated save and returns numbers."""
 import dataclasses
+import json
 import time
 
 from origin.config import Config
@@ -78,17 +79,48 @@ def _seed_mix(store: Store, config: Config, part: int) -> None:
     _batched(store, chosen, lambda pick: levels.escalate(store, config, *pick, "bench_mix"))
 
 
+def _by_level(store: Store) -> dict[str, int]:
+    found = dict(store.conn.execute(
+        "SELECT level, COUNT(*) FROM npc WHERE death_time IS NULL GROUP BY level"))
+    return {level: found.get(level, 0) for level in levels.LEVELS}
+
+
+def _average_by_level(store: Store, start: int, first: dict[str, str]) -> dict:
+    """People at each level, weighted by time, replayed from the level changes."""
+    current, counts_now = dict(first), dict.fromkeys(levels.LEVELS, 0)
+    for level in current.values():
+        counts_now[level] += 1
+    totals, since = dict.fromkeys(levels.LEVELS, 0), start
+    changes = store.conn.execute(
+        "SELECT e.sim_time, p.npc_id, e.payload FROM event e"
+        " JOIN event_participant p ON p.event_id = e.id"
+        " WHERE e.kind = 'level_change' AND e.sim_time >= ? ORDER BY e.sim_time, e.id",
+        (start,)).fetchall()
+    for when, npc_id, payload in changes + [(store.sim_time, None, None)]:
+        for level in levels.LEVELS:
+            totals[level] += counts_now[level] * (when - since)
+        since = when
+        if npc_id is not None:
+            level = json.loads(payload)["level"]
+            counts_now[current[npc_id]] -= 1
+            counts_now[level] += 1
+            current[npc_id] = level
+    return {f"average_{level}": totals[level] / (store.sim_time - start)
+            for level in levels.LEVELS}
+
+
 def adaptive(store: Store, config: Config, days: float) -> dict:
     """A year by configured levels, with the approved mix and one burst. All timed."""
     start, items, shares = store.sim_time, 0, {}
+    first = dict(store.conn.execute("SELECT id, level FROM npc WHERE death_time IS NULL"))
     with Timer() as timer:
         for part in range(PARTS):
             _seed_mix(store, config, part)
+            shares |= {f"part{part + 1}_{level}": number
+                       for level, number in _by_level(store).items()}
             end = start + int(days * DAY) * (part + 1) // PARTS
             items += advance(store, config, end).processed
-            found = dict(store.conn.execute(
-                "SELECT level, COUNT(*) FROM npc WHERE death_time IS NULL GROUP BY level"))
-            shares |= {f"part{part + 1}_{level}": found.get(level, 0) for level in levels.LEVELS}
+    shares |= _average_by_level(store, start, first)
     return {"items": items, "seconds": timer.seconds, "items_per_second": items / timer.seconds,
             "simulated_days": days, "seconds_per_simulated_day": timer.seconds / days,
             "seconds_per_year": timer.seconds * (YEAR / DAY) / days,
