@@ -2,17 +2,13 @@
 
 Revised on 2026-12-25 after the owner's corrective pass, on branch `phase1/stage1a-m1`. **M1 is pending the owner's final acceptance. M2 implementation is not authorized.**
 
-**Revision tested:** `82b372993750b0406e98e062b0f9aee6f6c4581e`. Every test, browser run and benchmark below ran on that commit with a clean working tree, unless marked otherwise. Later commits change documents only.
+**Revision tested:** `82b372993750b0406e98e062b0f9aee6f6c4581e`. Every test, browser run and benchmark below ran on that commit with a clean working tree, unless marked otherwise. Later commits change documents and one code comment only.
 
 ## Summary
 
 All 18 items of the corrective pass are done: 245 tests pass, and a real browser, a headless run and a run killed part way all give the same century.
 
-**Three things need your decision:**
-
-1. The 2% same-sex couple rate is active in new test worlds but stays PROPOSED until you confirm it.
-2. Resume and cancel are built in a minimal form, because refusing a shorter command would otherwise leave an interrupted world stuck. Confirm or change them.
-3. Existing test worlds must be upgraded to a new file before they open.
+**Accepted by the owner on 2026-12-25:** the 2% same-sex couple rate as a configurable fixture value, the temporary second-parent adoption shortcut, the inspect, resume and cancel behaviour, keeping the exact date after a cancel, the existing rule for deaths, and upgrading older saves by copy. The rulings are in the [Stage 1A design](../superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 11.1.
 
 **Speed is the main risk for M2.** At 100,000 people the timers alone take a median 12.1 s per simulated year, already the whole of the 12-second M2 budget. A throwaway experiment cut that to about 4.3 s with the same final timer state. See the [M2 proposal](../superpowers/specs/2026-12-25-m2-architecture-proposal.md).
 
@@ -39,11 +35,11 @@ Each correction has regression tests that failed before the fix, except where th
 
 A chosen date now includes everything the page dates that day. Before, an event later in the day was missing.
 
-### One rule to check
+### Causes published later
 
 Item 6 needed a way to say that a causal connection is public. It is now a separate disclosure from the cause itself, because linking a job change to an illness published later reveals that the illness already existed. Nothing in M1 publishes such connections yet.
 
-Deaths are the exception. The confirmed table says a death names an illness only if it was already public, so a later disclosure does not add the name. Tell me if item 6 was meant to change that.
+Deaths are the exception. The confirmed table says a death names an illness only if it was already public, so a later disclosure does not add the name. The owner kept this exception.
 
 ## Interrupted advances
 
@@ -65,8 +61,6 @@ The old code finished any interrupted run first, whatever the next request said.
 | Cancel the rest | "Cancel the rest and stay at …" | `cancel NAME` | Keeps the date reached and clears the target. A late retry of the cancelled request is refused |
 
 In the real browser, one month after cancelling moved one month. A killed and resumed century matched an uninterrupted one.
-
-**For your review:**
 
 - After a cancel, the clock keeps the exact date reached, so later months count from there, for example the 28th. Moving to the first of the month would mean simulating time you did not ask for.
 - Cancel does not stop a run that is still active in another program. Pause and stop remain M5.

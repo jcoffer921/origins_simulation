@@ -435,7 +435,10 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Player identifiers | They must not reveal that a hidden event exists, or internal sequencing. |
 | Timer history | Compact counters replace permanent placeholder events; a detailed diagnostic log is optional. |
 | A19 | Partly tested in M1 with timers. It stays open until real autonomous behaviour and relationships can be verified. |
-| Interrupted advances | A shorter command never authorizes finishing a longer interrupted advance. |
+| Interrupted advances | A shorter command never authorizes finishing a longer interrupted advance. The tester inspects it, resumes to the original date, or cancels the rest. Cancelling keeps the exact simulation date reached. |
+| Same-sex share of generated starting couples | 2% (`p_same_sex_partnership`), a configurable fixture value. |
+| Death disclosure | Unchanged: a death names an illness only if it was already public, even if the illness is disclosed later (section 6.2). |
+| Older saves | They open only after an upgraded copy is written to a new file. The old file is never changed. |
 | Second-parent adoption | In generated same-sex couples, one biological and one adoptive parent is a temporary fixture shortcut. Automatic adoption is not simulation canon. |
 | Bookmarks | They follow the identity of the save file, never the world seed. |
 | Public person IDs | The redesign stays in M3, before births are enabled. |
@@ -445,8 +448,6 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 
 | Decision | Recommendation for the owner | Needed before |
 |---|---|---|
-| Same-sex share of generated starting couples | 2% (`p_same_sex_partnership`), already used by region preset 3. | M1 acceptance |
-| How an interrupted advance is handled | Inspect, resume to the original date, or cancel the rest and keep the date reached. A minimal form is built ([M1 report](../../benchmarks/stage1a-m1-report.md)). | M1 acceptance |
 | Two-way migration or the departure-only shortcut | Test separately from the closed baseline. | M4 external movement |
 | Deliberate harm | Allow ordinary interpersonal conflict. Defer violence, abuse, theft and justice systems. | M2–M3 |
 | Technology and work | Keep 2026 technology and job categories fixed. Allow workplace changes and changing local prospects. | M2 |
