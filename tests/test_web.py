@@ -12,6 +12,7 @@ from unittest import mock
 from origin.engine.commands import Saves
 from origin.store.db import open_save
 from origin.store.digest import world_digest
+from origin.web import __main__ as launcher
 from origin.web.server import make_server
 from tests.helpers import StoreCase
 
@@ -187,3 +188,13 @@ class Web(StoreCase):
         self.assertIn("RuntimeError", errors.getvalue())
         self.assertIn("server.py", errors.getvalue())
         self.assertNotIn("Ansa Yarrow", errors.getvalue())
+
+    def test_the_launcher_explains_a_port_that_is_taken(self):
+        port = str(self.serve().server_address[1])
+        with mock.patch("sys.argv", ["origin.web", "--saves", str(self.directory),
+                                     "--port", port]), \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as errors, \
+                self.assertRaises(SystemExit) as stop:
+            launcher.main()
+        self.assertEqual(stop.exception.code, 1)
+        self.assertIn("not available", errors.getvalue())
