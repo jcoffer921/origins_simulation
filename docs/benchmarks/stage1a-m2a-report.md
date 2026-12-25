@@ -1,6 +1,6 @@
 # Stage 1A M2A report: scheduler and database
 
-2026-12-25, branch `phase1/stage1a-m2a`, code at `860ea96`. **Awaiting the owner's review: M2A is not accepted yet, and M2B is not authorized.**
+2026-12-25, branch `phase1/stage1a-m2a`, code at `860ea96`. **Accepted by the owner on 2026-12-25. M2B is not authorized.**
 
 ## Summary
 

@@ -38,7 +38,7 @@ Consent boundaries, mental resistance and psychic networks: [mental-powers.md](m
 | Economic life | Education, credentials, occupations and employment history, income, assets, possessions, wealth, economic circumstances. |
 | Politics and institutions | Affiliations, ideological positions, institutional role, public influence, political history, civic participation. |
 | Supernatural profile | Ability IDs and provenance, per-ability current class, hidden potential class and mastery, soul capacity, occupied slots, ability status (including sealed states where applicable), awakening and evolution history, energy and applicable restrictions. |
-| Personal development | Primary aspiration when developed, secondary goals, core motivations, skills, natural aptitude, acquired proficiency, habits and interests. |
+| Personal development | Zero to five aspirations with their importance and commitment, past aspirations, short-term goals, core motivations, skills, natural aptitude, acquired proficiency, habits and interests. |
 | Individual history | Selective memories, significant experiences, achievements, losses, injuries, career changes, relationships, historical events witnessed. |
 | Current state | Location, activities, plans, intentions, physical and psychological condition, needs, energy, simulation processing level. |
 | Genealogy and legacy | References to biological ancestry, adoptive/guardian relationships, descendants, historical contributions, Origin/Singularity status history if applicable. |
@@ -117,9 +117,53 @@ For newborns, the three-trait system must coexist with the principle of unformed
 Catalog: C-002. An aspiration label never sets a tier; settled intent found by soul examination is judged under [eligibility.md](eligibility.md) (E-003).
 
 
-Each NPC develops one primary aspiration when mature enough, multiple secondary goals as appropriate, and core motivations that influence decision-making. Aspirations are not lifelong assignments at birth. They may be achieved, abandoned, altered, replaced, or become unavailable in changing world conditions. Goals must be attainable in principle within the NPC's era, abilities, education, opportunities, and environment, though an NPC can hold unrealistic hopes.
+Revised by the owner on 2026-12-25. This replaces the earlier rule of one primary aspiration with secondary goals.
 
-Core motivations may include love, recognition, security, knowledge, wealth, justice, power, purpose, independence, belonging, or service. There is no requirement for a specific number of secondary goals or motivations. An individual may choose ordinary personal fulfillment rather than social influence.
+### Capacity
+
+- An NPC holds **zero to five** aspirations at once. Five is the prototype maximum and is configurable.
+- Nobody has to have one, including starting adults, and a whole life without any is valid. Such a person keeps full autonomy, personality, initiative, needs and decision-making.
+- Contentment without aspirations is distinct from dissatisfaction caused by having no direction.
+- Short-term goals are separate and use no place. Core motivations also influence decisions and may include love, recognition, security, knowledge, wealth, justice, power, purpose, independence, belonging or service. Neither has a required number.
+- Reaching the maximum never replaces an aspiration automatically. The NPC reconsiders the ones they hold and decides.
+
+### Importance and commitment
+
+Each aspiration has two independent values from 0 to 100. **Importance** is how much it means to the person. **Commitment** is how much effort, persistence and sacrifice they will give it. The two may differ widely and change separately, and neither guarantees a decision or an outcome.
+
+- No separate priority is stored. The aspirations with the highest importance are the primary ones, and ties are allowed.
+- Obsession is not a status or a label. It emerges from very high commitment, never guarantees success, and has consequences only through systems that exist: neglected aspirations, money, refused jobs, long training, relationships, health.
+
+### Status
+
+| Status | Uses a place |
+|---|---|
+| Active, temporarily blocked, or dormant but still desired | Yes |
+| Fulfilled, abandoned, or permanently unattainable | No |
+
+- **Permanently unattainable** applies once the person learns or accepts it. Until then the aspiration keeps its place and may still be pursued.
+- Setbacks and long inactivity may prompt reconsideration. They never force abandonment.
+- An abandoned aspiration may be rediscovered when circumstances permit and a place is free. It continues its original record as a new period.
+- A fulfilled aspiration stays fulfilled in history. If its result is later lost, the person may form a new, linked one.
+- Fulfilment may satisfy less than expected, may be regretted, and does not generate a replacement.
+
+### Formation and influence
+
+- Aspirations can form, conflict, gain or lose strength and change direction throughout life. None is assigned at birth.
+- An aspiration must fit the NPC's era and what the simulation can do. Difficult and unlikely ones are allowed. None is generated impossible at the start.
+- What is objectively possible is distinct from what the person believes is possible. They may underestimate the difficulty or overestimate themselves.
+- An aspiration never bypasses employment, education or qualification requirements. Aptitude does not guarantee success, and lacking it does not prevent trying.
+- **Parents may influence** a child's aspirations: by example, expectation, pressure, a wish for approval, family legacy or their own unfulfilled ambitions. The child may also rebel or follow independent interests. Nothing is inherited automatically, and siblings may respond differently. An aspiration that began as someone else's may become the person's own, and one of their own may fade.
+
+### History and privacy
+
+- Past aspirations are kept permanently with their causes, progress and outcomes.
+- A permanent event records each formation, each status change and each meaningful change in importance or commitment. Smaller changes add up with their causes and are recorded when they reach the threshold.
+- Record the reasons that actually contributed, when they do. Never invent them afterwards. A starting adult's aspiration names an origin only if a generated event supports it; otherwise the origin is "not recorded".
+- **PROPOSED:** record one or more origins: independent interest, personal experience, parental inspiration, parental expectation or pressure, family legacy, financial circumstances, educational exposure, professional exposure, social influence, personal adversity.
+- Aspirations do not determine personality, competence, morality or eligibility.
+
+Proposed threshold, youngest age and prototype list: [M2B aspirations](superpowers/specs/2026-12-25-m2b-aspirations.md).
 
 
 ## N-011 — Careers and skills (CONFIRMED)
@@ -127,7 +171,7 @@ Core motivations may include love, recognition, security, knowledge, wealth, jus
 Catalogs: C-003 and C-004.
 
 
-An NPC's occupation develops through autonomous choices, interests, aspiration, aptitude, education, training, qualifications and available employment or economic conditions. Careers may change across life. Do not assign career outcomes solely from three traits or supernatural class. Opportunity, inequality, institutions, technological advances, and historic events affect access.
+An NPC's occupation develops through autonomous choices, interests, any aspirations (N-010), aptitude, education, training, qualifications and available employment or economic conditions. Careers may change across life. Do not assign career outcomes solely from three traits or supernatural class. Opportunity, inequality, institutions, technological advances, and historic events affect access.
 
 ### Emergent occupations
 
@@ -174,7 +218,7 @@ Separate persistent personality traits from current needs and temporary psycholo
 | Developmental | Education, achievement, personal growth |
 | Supernatural | Energy recovery, ability control, training, ability-specific physiological needs if applicable |
 
-Multiple emotions may coexist: happiness, sadness, anger, fear, anxiety, grief, loneliness, love, jealousy, hope, pride, shame, guilt, frustration, excitement, contentment. Needs and emotion priorities vary by individual personality, circumstances, goals, life stage, and relationships. Temporary emotional state influences but does not automatically override traits, morality, or agency.
+Multiple emotions may coexist: happiness, sadness, anger, fear, anxiety, grief, loneliness, love, jealousy, hope, pride, shame, guilt, frustration, excitement, contentment. Needs and emotion priorities vary by individual personality, circumstances, goals, life stage, and relationships. Temporary emotional state influences but does not automatically override traits, morality, or agency. Having no aspirations is not in itself an unmet need, and fulfilling one may satisfy needs less than expected (N-010).
 
 NPCs vary in resilience and stress thresholds. Prolonged hardship and unmet needs can contribute to psychological struggles or character changes. Supportive relationships, stable circumstances, and appropriate healthcare may improve well-being. Mental health conditions and hardship never automatically establish immoral conduct, criminal behavior, or eligibility classification.
 
@@ -184,7 +228,7 @@ NPCs vary in resilience and stress thresholds. Prolonged hardship and unmet need
 
 NPCs develop individual beliefs rather than a single assigned lifelong ideology. Worldviews may include overlapping, internally complex positions on political systems (e.g., democracy, authoritarianism, socialism, capitalism, anarchism), religion or nonreligion, economic policy, social organization, supernatural power distribution and regulation, environmental priorities, and philosophical values. These examples are nonexhaustive; communities may create new ideologies as history develops.
 
-Beliefs evolve through upbringing, social context, institutions, education, information, relationships, experience and introspection. Track the strength of conviction, open-mindedness, and ability to persuade. NPCs may support some Origin decisions while opposing others, change their views, form social movements, religions and political parties, disagree with supernatural power distribution, or advocate alternatives.
+Beliefs evolve through upbringing, social context, institutions, education, information, relationships, experience and introspection. Track the strength of conviction, open-mindedness, and ability to persuade. Beliefs and aspirations (N-010) may influence each other, but they are separate records and neither determines the other. NPCs may support some Origin decisions while opposing others, change their views, form social movements, religions and political parties, disagree with supernatural power distribution, or advocate alternatives.
 
 **Disagreement with Origin is not itself a moral or eligibility violation.** Apply the established ethical eligibility criteria independently of loyalty. A person's worldview does not guarantee their conduct, and political/religious beliefs are not immutable traits assigned to infants. The engine may preserve confirmed conduct and eligibility state while individual or public opinions differ.
 

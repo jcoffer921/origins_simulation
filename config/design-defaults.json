@@ -3,6 +3,9 @@
   "status": "DESIGN_ONLY_NO_RUNTIME_AUTHORIZATION",
   "confirmed": {
     "definingTraitsPerNpc": 3,
+    "maxHeldAspirationsPrototype": 5,
+    "aspirationImportanceRange": [0, 100],
+    "aspirationCommitmentRange": [0, 100],
     "immortalityPossible": false,
     "oneNpcIsOneLivingPerson": true,
     "fixedLivingPopulationCap": true,
@@ -62,6 +65,11 @@
     "twoPoweredParentsGuaranteeHereditaryPotential": true
   },
   "proposedTunables": {
+    "aspirationYoungestAgeYears": 10,
+    "aspirationRecordedChangePoints": 10,
+    "aspirationReconsiderAfterSetbacks": 3,
+    "aspirationReconsiderAfterYearsWithoutProgress": 5,
+    "aspirationStartingMixByNumberHeld": { "0": 0.25, "1": 0.25, "2": 0.20, "3": 0.15, "4": 0.10, "5": 0.05 },
     "guardianApproxRecoveryHours": 24,
     "mentalAttributeBands": { "0": "none", "1-4": "basic", "5-8": "developed", "9-12": "advanced", "13-16": "exceptional", "17-19": "elite", "20": "peak baseline" },
     "npcTemporalMaxMinutes": { "E": 1, "D": 3, "C": 5 },

@@ -158,7 +158,7 @@ This section describes a recommended data model; names and technologies are illu
 | NPC identity and state | Stable identity, current world state, creation/birth, lifecycle, processing level, references to domain records. |
 | Biography and event index | Significant events, verified outcomes, timelines, history references and archived records. |
 | Trait catalog and active assignment | Versioned extensible catalog, exactly three active traits per NPC, development and historical changes. |
-| Aspiration and motivation catalogs | Age/context eligibility, active aspiration, goals, motivations, changes, fulfillment/abandonment. |
+| Aspiration and motivation catalogs | Age/context suitability, zero to five held aspirations and all past ones, importance, commitment, status, periods, causes, short-term goals, motivations (N-010). |
 | Skill and occupation catalogs | Aptitude, proficiency, qualifications, prerequisite expressions, occupational registrations and availability. |
 | Psychology and needs state | Underlying behavioral values, emotion/need updates, stress and development. |
 | Belief state | Multiple beliefs with conviction, independent traits, evidence of changes over time. |

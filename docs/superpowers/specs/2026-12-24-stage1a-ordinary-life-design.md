@@ -87,10 +87,10 @@ At every committed change, reconcile living people plus all distinct reserved pl
 | Identity and continuity | Stable person ID, dates, life status, household and settlement history. Preserve deceased people for lineage and timelines. |
 | Personality | Exactly three traits from the approved set of 72 under N-009. Keep temperament hidden. A supported trait replacement records the old trait, new trait and cause. |
 | Needs | Physical, safety, social, psychological and developmental needs. Keep the supernatural component neutral. |
-| Ambition | One primary aspiration from adolescence or later, capable of changing with experience under N-010. Omit supernatural goals. |
+| Ambition | Zero to five aspirations under N-010, each with an importance and a commitment, changing with experience. Past ones are kept. Omit supernatural and impossible ones. |
 | Learning and work | Distinguish aptitude from earned proficiency. Track school, training, applications, employment and retirement under N-011. |
 | Connections | Track affection, trust, respect, resentment and familiarity in each direction under N-012. Keep biological, adoptive, guardian, partner and household links distinct. |
-| Resources | A proposed household means level from 1 to 5 with documented changes for work, loss and household splits. No price economy. |
+| Resources | A proposed household means level from 1 to 5 with documented changes for work, job loss and retirement. Household splits are not in M2. No price economy. |
 | Health and care | Good, ill or chronic as prototype states. Record injuries, recovery, care requirements and support separately where needed. |
 | Experience | Up to 20 salient memories as an initial tuning value. Record why an experience remains influential. Retiring a memory leaves the historical event intact. |
 | Knowledge | Track facts the individual has learned, their source and when they became known. Keep NPC knowledge, player knowledge and engine truth separate. |
@@ -103,7 +103,7 @@ Use the draft’s opportunity-based approach. A vacancy, an illness, a new acqua
 
 1. Establish the trigger, time, participants and facts each actor could know.
 2. Generate feasible actions, including waiting, declining or staying where applicable. Validate age, consent, capacity, qualifications and existing obligations.
-3. Score the options using relevant needs, personality, aspiration, skills, relationships and memories. Keep the contributions that actually influenced the result. Use seeded variation where the rule allows it.
+3. Score the options using relevant needs, personality, any aspirations, skills, relationships and memories. Keep the contributions that actually influenced the result. Use seeded variation where the rule allows it.
 4. Resolve competing claims in a stable order. Recheck constraints at commitment. A vacancy cannot go to two successful applicants. An unsuccessful applicant can reconsider later.
 5. Commit the outcome, changes, reasons and follow-up work together. Notify affected people when the information can plausibly reach them. Schedule immediate reviews for consequential changes.
 6. Preserve the distinction between an external event, a response and a consequence. An accident may have no choosing actor. A refusal is a legitimate outcome.
@@ -169,7 +169,7 @@ Build the event record in the first milestone. It is needed long before the fina
 |---|---|
 | Event identity | Stable event ID, simulation date and ordering key, type, rule version |
 | Participants | People and relevant household, workplace or location IDs with roles |
-| Causal evidence | Trigger, links to relevant earlier events, chosen action where applicable and up to three contributing reasons |
+| Causal evidence | Trigger, links to relevant earlier events, chosen action where applicable and up to three contributing reasons. An event that records several small changes together links to all of their causes |
 | Consequences | Committed changes and resulting opportunities or obligations |
 | Visibility | Which facts or reasons can be revealed, on what evidence and from which date |
 | Developer detail | Rule identifier, constraints, relevant scores and seeded outcome where needed for diagnosis |
@@ -226,13 +226,14 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 | Restoration (test fixtures only) | Public | No |
 | Processing levels, placeholders, settings, catastrophe marks | Developer only | No |
 | Adoption or change of carer | Public | Only a death |
-| Aspiration or trait change | Private | No |
+| Aspiration: forming, any change, ending or return | Private | No |
+| Trait change | Private | No |
 
-An event type without a row is hidden from the player view. Profiles show name, age, kinship, household, settlement, school and job; they never show traits, needs, aptitude, aspirations, feelings, household means or whether a death was reversible. A birth shows the child and the parents, with the biological, adoptive or guardian distinction. Lineage visibility follows LG-001 and LG-005. Hidden events cannot be discovered through search, statistics, exports, family trees or any other indirect response. Developer inspection changes no simulation state, NPC knowledge or player knowledge. These rules cover the Stage 1A observer; Origin's own gameplay visibility gets a separate specification, and the design must let that knowledge grow from in-world experience and authorized abilities.
+An event type without a row is hidden from the player view. Profiles show name, age, kinship, household, settlement, school and job; they never show traits, needs, aptitude, aspirations or their importance and commitment, feelings, household means or whether a death was reversible. A birth shows the child and the parents, with the biological, adoptive or guardian distinction. Lineage visibility follows LG-001 and LG-005. Hidden events cannot be discovered through search, statistics, exports, family trees or any other indirect response. Developer inspection changes no simulation state, NPC knowledge or player knowledge. These rules cover the Stage 1A observer; Origin's own gameplay visibility gets a separate specification, and the design must let that knowledge grow from in-world experience and authorized abilities.
 
 A public reason is a link to a public earlier event that actually contributed. It never reveals a private factor, and otherwise the view says **Reason unknown**. Household events are visible to the people in that household and to developer mode, not to the player view. Where an event becomes public later, keep the date it did. A cause published after its effect is linked only once the connection itself has also been made public, because the link shows that the cause already existed; a death still names only an illness that was already public. Publishing an event never changes the public key of another. Reopening a historical view must not reveal facts before then.
 
-Enforce these rules in the engine-facing read service before sending data. Filter search results, family links, tooltips, counts, charts, exports, error details and event links as well as profile fields. Never send hidden values to player mode for the browser to conceal. Use separate caches per world, snapshot and view. Discard developer data on a view change. For the formal assessment, start a fresh player-only session with developer routes unavailable. Assess question 2 before unlocking diagnostics.
+Enforce these rules in the engine-facing read service before sending data. Filter search results, family links, tooltips, counts, charts, exports, error details and event links as well as profile fields. Never send hidden values to player mode for the browser to conceal. A public career change never hints at a private aspiration behind it. Use separate caches per world, snapshot and view. Discard developer data on a view change. For the formal assessment, start a fresh player-only session with developer routes unavailable. Assess question 2 before unlocking diagnostics.
 
 ## 7. Engine and browser integration
 
@@ -299,7 +300,7 @@ Gate B is accepted with a temporary exception through M2 ([Phase 1 design, secti
 
 ### M2 · School, work and household resources
 
-Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-architecture-proposal.md), awaiting review. FP-27 and the deferred Overseer case log are M2 requirements.
+Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-architecture-proposal.md). M2A is accepted; the M2B section awaits review. FP-27 and the deferred Overseer case log are M2 requirements.
 
 - Implement education choices, training, qualifications, vacancies, job competition, job loss and retirement. Add a minimal household means rule and settlement comparisons.
 - Display changes in work and schooling together with their causes. Test one vacancy with multiple applicants and a closing workplace.
@@ -311,12 +312,13 @@ Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-a
 - Implement encounters, directed relationships, mutual commitments, separation, households, parenting decisions, care, adoption and approved pregnancy outcomes.
 - Before births are enabled: make person IDs in page addresses non-sequential, refuse a second conception during a pregnancy, and settle the least time between one mother's births (300 days is a fixture value). Multiple births, half-siblings through a father, adopted children and wards are exempt from that spacing.
 - Implement the confirmed gestating-parent rule (section 3.2) and settle when a pregnancy can medically survive before enabling births. Establish safe handling of existing deaths and guardianship before creating new dependants.
+- Add parental influence on aspirations, consequences of commitment for relationships, regret, and the difference between contentment and having no direction (N-010).
 - Add the family tree, direct links between profiles and family histories that survive household changes.
 - **Demonstration** — Follow a child into adult life. Inspect both sides of a relationship, an adoption or change of care, and one capacity-constrained case using controlled fixtures when necessary.
 
 ### M4 · Health, movement and consequences
 
-- Complete illness, injury, care, recovery, loss, grief, death, estate handling, relocation and supported trait changes. Exercise approved migration rules separately from the closed baseline.
+- Complete illness, injury, care, recovery, loss, grief, death, estate handling, relocation, supported trait changes and the health cost of very high commitment (N-010). Exercise approved migration rules separately from the closed baseline.
 - Complete the combined report with causal links, date filters, archived relatives and known versus unknown outcomes.
 - **Demonstration** — Trace how a loss or move affected later choices. Verify the same event in each view. Demonstrate an ended family branch without creating a replacement heir.
 
@@ -388,6 +390,7 @@ Earlier placeholder runs are useful context only. The reported ten-year growth o
 | A17 | Compare review policies on controlled exposures | Check repeated opportunities, waiting times and reachable need thresholds. Investigate systematic losses before accepting a faster policy. |
 | A18 | Inspect decade-old records while processing a long run | Reports use consistent revisions, pagination has no gaps or duplicates, and time controls remain reachable. |
 | A19 | Run quiet people for a century with no outside prompting | They still take initiatives, form relationships and meet unexpected events at the expected rates. None goes unprocessed because nothing external happened. |
+| A20 | Run the aspiration scenarios ASP-01 to ASP-15 of the [acceptance criteria](../../../qa/design-acceptance.md) | Each passes at the milestone it names. |
 
 Use controlled fixtures for rare boundary conditions. Keep forced cases separate from natural seed reviews. Existing Stage 0 and Stage 0.5 regression suites must remain green.
 
@@ -441,7 +444,9 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Older saves | They open only after an upgraded copy is written to a new file. The old file is never changed. |
 | One process at a time | While one process moves a world, advance, resume and cancel from any other are refused, including between commits. |
 | M1 | Accepted on 2026-12-25, at `31105eb` with documents at `b021925`. |
-| M2A | Authorized on 2026-12-25, for M2A only, with a review before M2B. Conditions: [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 3. |
+| M2A | Accepted on 2026-12-25, at `860ea96`, with the results in the [M2A report](../../benchmarks/stage1a-m2a-report.md). M2B is not authorized. |
+| M2B scope | Occupations, household means, the Overseer log, what is left out and the first step: [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.1. |
+| Aspirations | Zero to five at once, with importance and commitment, replacing the single primary aspiration (N-010). Parental influence, regret and telling contentment from directionlessness come in M3. |
 | M1 worlds after M1 | Refused with an explanation, files preserved, no converter. The schema 3 upgrade stays. Save compatibility becomes a higher priority once generations are simulated. |
 | Longest average initiative wait | One year for prototype tests: a configurable balancing value, not canon and not a limit on any single wait. |
 | Second-parent adoption | In generated same-sex couples, one biological and one adoptive parent is a temporary fixture shortcut. Automatic adoption is not simulation canon. |
@@ -453,11 +458,11 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 
 | Decision | Recommendation for the owner | Needed before |
 |---|---|---|
-| A hard limit on any single initiative wait | None yet. The measured waits are in the [M2A report](../../benchmarks/stage1a-m2a-report.md). | M2B |
+| A hard limit on any single initiative wait | The owner has ruled none for now. The measured waits are in the [M2A report](../../benchmarks/stage1a-m2a-report.md). | Not set |
+| Aspiration values, youngest age and the M2 list | [M2B aspirations](2026-12-25-m2b-aspirations.md), sections 1, 5 and 8. | M2B |
 | Two-way migration or the departure-only shortcut | Test separately from the closed baseline. | M4 external movement |
 | Deliberate harm | Allow ordinary interpersonal conflict. Defer violence, abuse, theft and justice systems. | M2–M3 |
-| Technology and work | Keep 2026 technology and job categories fixed. Allow workplace changes and changing local prospects. | M2 |
-| Loyalty, fear, attraction and temporary emotions (N-012) | Section 4.1 omits them. Settle which milestone adds each. | M2–M3 |
+| Loyalty, fear, attraction and temporary emotions (N-012) | Not in M2 (decided). Proposed milestones are in the [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.12. | M3 |
 | Surviving a parent's death | The reservation rule is decided (section 3.2). Settle when a pregnancy can medically survive the parent. | M3 births |
 | Care and estates | Verify N-016 covers the no-carer case and simplified estate handling. | M3 dependants, M4 estates |
 

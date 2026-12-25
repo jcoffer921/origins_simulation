@@ -26,9 +26,10 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [First-playable plan](superpowers/specs/2026-12-24-first-playable-plan.md) | approved scope, stages, AI budget principles and acceptance scenarios |
 | [Stage 1A ordinary life](superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md) | one-region ordinary lives and browser observer; M1 rulings approved, later milestones draft |
 | [Stage 1A M1 plan](superpowers/plans/2026-12-25-stage1a-m1.md) | approved M1 task list |
-| [M2 architecture proposal](superpowers/specs/2026-12-25-m2-architecture-proposal.md) | split of M2 and its performance plan; M2A authorized, the rest awaiting review |
+| [M2 architecture proposal](superpowers/specs/2026-12-25-m2-architecture-proposal.md) | split of M2 and its performance plan; M2A accepted, M2B section awaiting review |
+| [M2B aspirations](superpowers/specs/2026-12-25-m2b-aspirations.md) | proposed values, 12-aspiration list and costs for N-010; awaiting review |
 | [Stage 1A M1 report](benchmarks/stage1a-m1-report.md) | M1 results, limits and measurements |
-| [Stage 1A M2A report](benchmarks/stage1a-m2a-report.md) | scheduler and database results, awaiting review |
+| [Stage 1A M2A report](benchmarks/stage1a-m2a-report.md) | scheduler and database results, accepted |
 | [Phase 1 technical design](superpowers/specs/2026-12-24-phase1-technical-design.md) | foundation architecture, awaiting approval |
 | [Draft settings](../config/design-defaults.json) | configurable numerical proposals only |
 | [Acceptance criteria](../qa/design-acceptance.md) | expected behavior and edge cases |

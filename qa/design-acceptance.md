@@ -223,7 +223,7 @@ When the owner confirms exact numerical mechanics, add boundary-value and proper
 | NPC-04 | Create an infant and update life-stage progression. | Exactly three defining traits/predispositions; no mature occupation, lifelong ideology or developed career aspiration inappropriately assigned at birth. Traits and interests may develop. |
 | NPC-05 | Trigger meaningful trait development through validated simulated experiences. | One defining trait can change with cause/history recorded; exactly three active traits remain. A routine tick alone does not arbitrarily re-roll personality. |
 | NPC-06 | Generate a profile with potentially conflicting mixed traits. | Allowed nuanced combinations remain possible; invalid direct contradictions follow the approved compatibility policy; no trait alone decides moral eligibility. |
-| NPC-07 | NPC pursues and later achieves or abandons an aspiration. | The state and history update; a replacement aspiration/goal may develop; no guaranteed success or forced life milestone. |
+| NPC-07 | NPC pursues and later achieves or abandons an aspiration. | The status and history update and its place is freed; a new aspiration may develop but none is generated automatically; no guaranteed success or forced life milestone. |
 | NPC-08 | NPC with high aptitude lacks relevant training; trained NPC has moderate aptitude. | Aptitude is distinct from acquired proficiency; job eligibility respects real competence/opportunity/prerequisites. |
 | NPC-09 | Propose a futuristic occupation before required technology or abilities exist. | It is not made ordinarily available. New career registration requires validated world prerequisites and approved process. |
 | NPC-10 | Non-powered NPC pursues a career that does not require powers. | Access is possible under the same applicable occupational qualifications; non-powered status alone does not block it. |
@@ -257,6 +257,28 @@ When the owner confirms exact numerical mechanics, add boundary-value and proper
 | TECH-02 | Reprocess the same validated birth or family event. | Idempotent updates: no duplicate NPC IDs, family edges, or birth records. |
 | TECH-03 | Attempt invalid self-parent or ancestry cycle. | Transaction rejected with no corruption of graph or archival records, except where explicit existing canon authorizes and defines a different temporal treatment; never invent an exception. |
 | TECH-04 | Simulate a long period with background, active, high-impact and archived populations. | Inspect processing budget, historical integrity, independent escalations, persistence and performance. Do not silently drop significant events or delete identity/lineage records to improve speed. |
+
+## Aspiration scenarios (N-010)
+
+Milestones are those of the [Stage 1A design](../docs/superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md). "First step" and "step 2" are parts of M2B in the [M2 proposal](../docs/superpowers/specs/2026-12-25-m2-architecture-proposal.md) (sections 4.14 and 4.15).
+
+| ID | Scenario | Expected result | Milestone |
+|---|---|---|---|
+| ASP-01 | An NPC lives for a century without ever forming an aspiration. | Valid. None is forced, and no need falls because of it. | M2B step 2 |
+| ASP-02 | An NPC holds five aspirations at once. | All five are stored and can influence choices, within one shared limit. | M2B first step |
+| ASP-03 | An NPC with five is drawn to a sixth. | Nothing is replaced silently. They decline it, or first end one by a recorded choice. | M2B step 2 |
+| ASP-04 | Several aspirations share the highest importance. | All of them are primary. No separate priority is stored. | M2B first step |
+| ASP-05 | An experience changes importance but not commitment, and the reverse. | Each value moves alone. Small changes add up and are recorded with every cause at the threshold. | M2B step 2 |
+| ASP-06 | An option advances one aspiration and harms another. | Both effects count, and the recorded reasons show the trade-off. | M2B first step for job choices; step 2 for the rest |
+| ASP-07 | An NPC with commitment of 90 or more pursues an aspiration through repeated failure. | They may accept heavy costs and still fail. Requirements still apply. No label is stored. | M2B step 2 |
+| ASP-08 | An NPC fulfils an aspiration. | Needs may improve less than expected, and no replacement is generated. Regret is tested separately. | M2B step 2 for needs; M3 for regret |
+| ASP-09 | Circumstances again favour an abandoned aspiration. | It may return as a new period of the same record, only if a place is free. | M2B step 2 |
+| ASP-10 | An NPC has many past aspirations. | They use no places and stay in history with their causes. | M2B step 2 |
+| ASP-11 | Compare people with and without aspirations over a century. | Their own initiative comes equally often in the same circumstances. | M2B step 2 |
+| ASP-12 | Search every player page, count, export and link. | No aspiration, importance, commitment or private motive appears or can be inferred from an identifier. | M2B first step, then every milestone |
+| ASP-13 | Step, skip, save, reopen, interrupt and recover. | One world, including aspirations, collected small changes and their causes. | M2B first step, then every milestone |
+| ASP-14 | Siblings face the same parental expectations. | They can respond differently. Nothing is inherited automatically. | M3 |
+| ASP-15 | Observe or bookmark an NPC during a matched run. | Their aspirations and decisions are unchanged. | M2B first step, then every milestone |
 
 ## Progression, lifespan and investigation scenarios
 
