@@ -1,16 +1,21 @@
 """Save files: one SQLite database per world. The Engine is the only writer."""
 import contextlib
+import dataclasses
+import json
 import os
 import pathlib
 import sqlite3
 
-from origin.config import default_config
+from origin.config import Config, default_config
 
 APPLICATION_ID = 0x4F52474E  # "ORGN"
-SCHEMA_VERSION = 1
-# MIGRATIONS[i] upgrades version i + 1 to i + 2. Append only.
-MIGRATIONS: list[str] = []
+SCHEMA_VERSION = 2
+RULES_VERSION = 1
+CALENDAR = "gregorian-utc-1"
 _SCHEMA = pathlib.Path(__file__).with_name("schema.sql")
+# MIGRATIONS[i] upgrades version i + 1 to i + 2. Append only.
+MIGRATIONS: list[str] = [
+    pathlib.Path(__file__).with_name("schema_v2.sql").read_text(encoding="utf-8")]
 
 
 class SaveError(Exception):
@@ -25,6 +30,9 @@ class Store:
         self.on_cancelled = None
         self._depth = 0
         self.seed = conn.execute("SELECT seed FROM world").fetchone()[0]
+        versioned = conn.execute("PRAGMA user_version").fetchone()[0] >= 2
+        self.scheduling = (conn.execute("SELECT scheduling FROM world_policy").fetchone()[0]
+                           if versioned else "quarterly")
         self._reload()
 
     def _reload(self) -> None:
@@ -82,7 +90,22 @@ def _connect(path: pathlib.Path) -> sqlite3.Connection:
     return conn
 
 
-def create_save(path: pathlib.Path, *, seed: int, cap: int, birth_margin: int = 0) -> Store:
+def _migrate(conn: sqlite3.Connection, version: int) -> None:
+    for step, script in enumerate(MIGRATIONS[version - 1:], start=version + 1):
+        conn.executescript(f"BEGIN;{script};PRAGMA user_version = {step};COMMIT;")
+
+
+def _record_policy(conn: sqlite3.Connection, scheduling: str, config: Config,
+                   *, assumed: bool) -> None:
+    conn.execute(
+        "INSERT INTO world_policy (id, scheduling, calendar, rules_version, settings,"
+        " settings_assumed) VALUES (1, ?, ?, ?, ?, ?)",
+        (scheduling, CALENDAR, RULES_VERSION,
+         json.dumps(dataclasses.asdict(config), sort_keys=True), int(assumed)))
+
+
+def create_save(path: pathlib.Path, *, seed: int, cap: int, birth_margin: int = 0,
+                scheduling: str = "quarterly", config: Config | None = None) -> Store:
     path = pathlib.Path(path)
     if path.exists():
         raise SaveError(f"{path.name} already exists")
@@ -91,7 +114,10 @@ def create_save(path: pathlib.Path, *, seed: int, cap: int, birth_margin: int = 
     conn.execute("INSERT INTO world (id, seed, cap, birth_margin) VALUES (1, ?, ?, ?)",
                  (seed, cap, birth_margin))
     conn.execute(f"PRAGMA application_id = {APPLICATION_ID}")
-    conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+    conn.execute("PRAGMA user_version = 1")
+    _migrate(conn, 1)
+    if SCHEMA_VERSION >= 2:
+        _record_policy(conn, scheduling, config or default_config(), assumed=False)
     return Store(path, conn)
 
 
@@ -115,13 +141,44 @@ def _check(path: pathlib.Path) -> int:
     return version
 
 
+def save_version(path: pathlib.Path) -> int:
+    return _check(pathlib.Path(path))
+
+
 def open_save(path: pathlib.Path) -> Store:
     path = pathlib.Path(path)
-    version = _check(path)
-    conn = _connect(path)
-    for step, script in enumerate(MIGRATIONS[version - 1:], start=version + 1):
-        conn.executescript(f"BEGIN;{script};PRAGMA user_version = {step};COMMIT;")
-    return Store(path, conn)
+    if _check(path) < SCHEMA_VERSION:
+        raise SaveError(f"{path.name} is from an older version: upgrade it to a new file")
+    return Store(path, _connect(path))
+
+
+def upgrade(source: pathlib.Path, dest: pathlib.Path) -> None:
+    """Write an upgraded copy. The source is only read and dest is never replaced."""
+    source, dest = pathlib.Path(source), pathlib.Path(dest)
+    version = _check(source)
+    if dest.exists():
+        raise SaveError(f"{dest.name} already exists")
+    if version >= SCHEMA_VERSION:
+        raise SaveError(f"{source.name} needs no upgrade")
+    temporary = dest.with_name(dest.name + ".tmp")
+    temporary.unlink(missing_ok=True)
+    try:
+        reader = sqlite3.connect(f"{source.resolve().as_uri()}?mode=ro", uri=True)
+        target = sqlite3.connect(temporary, isolation_level=None)
+        try:
+            reader.backup(target)
+            _migrate(target, version)
+            if version < 2:  # schema 1 never stored its settings
+                _record_policy(target, "quarterly", default_config(), assumed=True)
+            target.execute("PRAGMA journal_mode = DELETE")  # one file, no log to carry over
+        finally:
+            target.close()
+            reader.close()
+        os.rename(temporary, dest)  # refuses an existing dest on Windows
+    except sqlite3.DatabaseError as error:
+        raise SaveError(f"{source.name} could not be upgraded") from error
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def save_copy(store: Store, dest: pathlib.Path) -> None:

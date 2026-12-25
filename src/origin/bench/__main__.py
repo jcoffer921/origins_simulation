@@ -12,7 +12,7 @@ from origin.bench.workloads import FIXED_BACKGROUND, WORKLOADS, Timer
 from origin.config import Config, load_config
 from origin.engine.clock import DAY
 from origin.engine.population import check_invariants
-from origin.store.db import create_save, open_save
+from origin.store.db import SCHEMA_VERSION, create_save, open_save, save_version, upgrade
 from origin.world.synthetic import generate
 
 SEED = 2026
@@ -84,6 +84,12 @@ def run(size: int, workload: str, out: pathlib.Path, *, profile: bool = False,
         work = path = out / f"work-{size}-{workload}.save"
         _remove(work)
         shutil.copyfile(base, work)
+        if save_version(work) < SCHEMA_VERSION:  # a base save from an older version
+            upgraded = out / f"upgraded-{size}-{workload}.save"
+            _remove(upgraded)
+            upgrade(work, upgraded)
+            _remove(work)
+            upgraded.replace(work)
     store = open_save(path)
     try:
         if work:

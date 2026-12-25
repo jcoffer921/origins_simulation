@@ -10,5 +10,8 @@
   "p_milestone": 0.01,
   "p_escalate": 0.002,
   "cache_mb": 256,
-  "reference_period_seconds": 2592000
+  "reference_period_seconds": 2592000,
+  "initiative_mean_seconds": 15552000,
+  "chance_mean_seconds": 31536000,
+  "p_chance_escalate": 0.02
 }

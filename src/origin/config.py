@@ -19,6 +19,15 @@ class Config:
     p_escalate: float
     cache_mb: int
     reference_period_seconds: int
+    initiative_mean_seconds: int = 15_552_000
+    chance_mean_seconds: int = 31_536_000
+    p_chance_escalate: float = 0.02
+
+
+# Settings that change outcomes. Paging, caching and the journal switch do not.
+RULE_FIELDS = ("review_interval_seconds", "quiet_decay_seconds", "p_milestone", "p_escalate",
+               "reference_period_seconds", "initiative_mean_seconds", "chance_mean_seconds",
+               "p_chance_escalate")
 
 
 def load_config(path: pathlib.Path | None = None) -> Config:
