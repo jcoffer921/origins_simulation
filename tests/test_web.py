@@ -1,5 +1,6 @@
 import http.client
 import io
+import json
 import pathlib
 import re
 import shutil
@@ -9,9 +10,11 @@ import threading
 import urllib.parse
 from unittest import mock
 
+from origin.engine.clock import DAY
 from origin.engine.commands import Saves
 from origin.store.db import open_save
 from origin.store.digest import world_digest
+from origin.store.events import record_event
 from origin.web import __main__ as launcher
 from origin.web.server import make_server
 from tests.helpers import StoreCase
@@ -200,3 +203,81 @@ class Web(StoreCase):
             launcher.main()
         self.assertEqual(stop.exception.code, 1)
         self.assertIn("not available", errors.getvalue())
+
+    def test_an_impossible_bookmark_is_refused_and_breaks_no_page(self):
+        self.serve()
+        mark = self.form("/w/home/p/5", "/w/home/bookmark")
+        for person in ("99999", "0", str(10**30)):
+            status, _, _ = self.request("POST", "/w/home/bookmark", mark | {"person": person})
+            self.assertEqual(status, 400, person)
+        self.assertEqual(self.get("/w/home")[0], 200)
+
+    def test_an_already_saved_impossible_bookmark_breaks_no_page(self):
+        self.saves.set_bookmark("home", 5, True)
+        prefs = self.directory / "home.prefs.json"
+        data = json.loads(prefs.read_text("utf-8"))
+        prefs.write_text(json.dumps(data | {"bookmarks": [5, 77_777, 10**30]}), "utf-8")
+        self.serve()
+        status, page = self.get("/w/home")
+        self.assertEqual(status, 200)
+        self.assertIn('href="/w/home/p/5"', page)
+
+    def test_an_unsupported_save_explains_itself_on_every_page(self):
+        store = open_save(self.directory / "home.save")
+        store.conn.execute("UPDATE world_policy SET rules_version = 999")
+        store.close()
+        self.serve()
+        for path in ("/w/home", "/w/home/people", "/w/home/p/5"):
+            status, page = self.get(path)
+            self.assertEqual(status, 400, path)
+            self.assertIn("rules version 999", page)
+        self.assertEqual(self.get("/")[0], 200)
+
+    def interrupted(self, target):
+        store = open_save(self.directory / "home.save")
+        store.conn.execute("INSERT INTO command_record VALUES ('lost', 'x', ?)",
+                           (json.dumps({"target": target * DAY}),))
+        store.close()
+
+    def test_an_interrupted_run_offers_resume_and_cancel_but_no_advance(self):
+        self.interrupted(36_524)
+        self.serve()
+        page = self.get("/w/home")[1]
+        self.assertIn("2126-01-01", page)
+        self.assertNotIn("Advance one month", page)
+        fields = self.form("/w/home", "/w/home/cancel")
+        self.assertEqual(self.request("POST", "/w/home/cancel", fields)[0], 303)
+        page = self.get("/w/home")[1]
+        self.assertIn("Advance one month", page)
+        self.assertIn("2026-01-01", page)
+
+    def test_resume_from_the_page_reaches_the_original_target(self):
+        self.interrupted(31)
+        self.serve()
+        fields = self.form("/w/home", "/w/home/resume")
+        self.assertEqual(self.request("POST", "/w/home/resume", fields)[0], 303)
+        page = self.get("/w/home")[1]
+        self.assertIn("Date <strong>2026-02-01", page)
+        self.assertIn("Advance one month", page)
+
+    def test_a_past_date_stays_chosen_while_moving_around(self):
+        self.serve()
+        for path in ("/w/home/p/5", "/w/home", "/w/home/people"):
+            page = self.get(path + "?as_of=2025-06-01")[1]
+            links = re.findall(r'href="(/w/home[^"#]*)"', page)
+            self.assertTrue(links)
+            present = [link for link in links if "as_of=2025-06-01" not in link]
+            self.assertLessEqual(len(set(present)), 1, path)  # only the way back to today
+            self.assertIn("2025-06-01", page)
+        self.assertIn('name="as_of" value="2025-06-01"',
+                      self.get("/w/home/people?as_of=2025-06-01")[1])
+
+    def test_a_date_includes_everything_public_that_day(self):
+        store = open_save(self.directory / "home.save")
+        store.sim_time = 100 * DAY
+        record_event(store, sim_time=40 * DAY + 3600, kind="hiring", payload={},
+                     participants=[(5, "subject")])
+        store.close()
+        self.serve()
+        self.assertNotIn("hiring", self.get("/w/home/p/5?as_of=2026-02-09")[1])
+        self.assertIn("hiring", self.get("/w/home/p/5?as_of=2026-02-10")[1])

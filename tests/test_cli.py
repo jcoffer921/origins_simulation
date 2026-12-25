@@ -1,8 +1,12 @@
 """The headless runner: the same command service, no browser."""
 import io
+import json
 from unittest import mock
 
 from origin.__main__ import main
+from origin.engine.clock import DAY
+from origin.store import db
+from origin.store.db import open_save
 from tests.helpers import StoreCase
 
 
@@ -30,3 +34,30 @@ class Headless(StoreCase):
         self.assertEqual(code, 1)
         self.assertIn("does not exist", text)
         self.assertNotIn("Traceback", text)
+
+    def test_an_interrupted_run_is_shown_resumed_or_cancelled_by_name(self):
+        self.run_cli("new", "a", "--seed", "4")
+        for command, date in (("resume", "2026-04-01"), ("cancel", "2026-04-01")):
+            store = open_save(self.directory / "a.save")
+            store.conn.execute("INSERT INTO command_record VALUES (?, 'x', ?)",
+                               (command, json.dumps({"target": 90 * DAY if command == "resume"
+                                                     else 200 * DAY})))
+            store.close()
+            self.assertIn("interrupted", self.run_cli("status", "a")[1])
+            code, text = self.run_cli("advance", "a", "--months", "1")
+            self.assertEqual(code, 1)
+            self.assertIn("cancel", text)
+            code, text = self.run_cli(command, "a")
+            self.assertEqual(code, 0, text)
+            self.assertIn(date, text)
+            self.assertNotIn("interrupted", text)
+
+    def test_upgrade_writes_a_second_save(self):
+        with mock.patch.object(db, "MIGRATIONS", db.MIGRATIONS[:1]), \
+                mock.patch.object(db, "SCHEMA_VERSION", 2):
+            self.run_cli("new", "old")
+        code, text = self.run_cli("status", "old")
+        self.assertEqual(code, 1)
+        self.assertIn("upgrade", text)
+        self.assertEqual(self.run_cli("upgrade", "old", "new")[0], 0)
+        self.assertIn("living 2000", self.run_cli("status", "new")[1])

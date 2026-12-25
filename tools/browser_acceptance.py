@@ -2,7 +2,8 @@
 
 Starts the player-view server, drives an installed Edge or Chrome (headless) through the
 DevTools protocol with mouse clicks and typed text, then compares the century it clicked
-through with a headless run. Screenshots and result.json go to OUT_DIR, which must be
+through with a headless run. It also kills a century half way and inspects, cancels and
+resumes it from the page. Screenshots and result.json go to OUT_DIR, which must be
 empty or new. Standard library only; nothing leaves this machine.
 
 Two controls have no clickable surface in a headless browser and are set from script:
@@ -278,6 +279,9 @@ def journey(page: Page, address: str, done: list) -> tuple[str, str]:
     page.press("Show")
     check("Not recorded for past dates" in page.text(), "shows an earlier date", done)
     page.follow("Overview")
+    check("Viewing as of 2025-01-01" in page.text() and "Advance one month" not in page.text(),
+          "keeps the earlier date while moving around", done)
+    page.follow("Return to today")
     check([row[0] for row in page.rows("Bookmarks")] == [name], "lists the bookmark", done)
     check("Developer diagnostics" not in page.text(), "player server links no diagnostics", done)
 
@@ -324,6 +328,42 @@ def century(page: Page, address: str, years: int, done: list) -> dict:
             "profile_page_seconds": round(time.perf_counter() - start, 2)}
 
 
+def interruption(page: Page, address: str, saves: pathlib.Path, years: int, done: list) -> None:
+    """Kill a real run part way, then use the page to look, cancel one copy and resume."""
+    page.goto(address + "/")
+    page.type("name", "cut")
+    page.type("seed", str(SEED))
+    page.press("New test world")
+    run = subprocess.Popen(
+        [sys.executable, "-m", "origin", "--saves", str(saves), "advance", "cut",
+         "--months", str(12 * years)], env=os.environ | {"PYTHONPATH": str(ROOT / "src")})
+    time.sleep(3)
+    if run.poll() is not None:
+        raise RuntimeError("the run ended before it could be killed; use more --years")
+    run.kill()
+    run.wait()
+    target = f"{2026 + years}-01-01"
+    page.goto(address + "/w/cut")
+    check("A run was interrupted" in page.text() and target in page.text(),
+          "a killed run is explained on the page", done)
+    check("Advance one month" not in page.text(), "no shorter advance is offered meanwhile", done)
+    reached = page.js("document.querySelector('main strong').textContent")
+    page.shot("interrupted")
+    page.type("dest", "cancelled")
+    page.press("Save")
+    page.goto(address + "/w/cancelled")
+    page.press(f"Cancel the rest and stay at {reached}")
+    check(f"Date {reached}" in page.text(), "cancelling keeps the date reached", done)
+    page.press("Advance one month")
+    later = page.js("document.querySelector('main strong').textContent")
+    check(reached < later < target and
+          (int(later[:4]) - int(reached[:4])) * 12 + int(later[5:7]) - int(reached[5:7]) == 1,
+          "one month then means one month", done)
+    page.goto(address + "/w/cut")
+    page.press(f"Resume to {target}")
+    check(f"Date {target}" in page.text(), "resuming reaches the original date", done)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("out", type=pathlib.Path)
@@ -357,6 +397,7 @@ def main() -> None:
                   "finds the same person after reopening", done)
             page.shot("reopened")
             result["century"] = century(page, address, args.years, done)
+            interruption(page, address, saves_path, args.years, done)
         requests = [e["params"]["request"]["url"] for e in tools.events
                     if e.get("method") == "Network.requestWillBeSent"]
         check(all(url.startswith(("http://127.0.0.1:", "about:", "data:"))
@@ -372,6 +413,8 @@ def main() -> None:
     headless.advance("century", "all", 0, months=12 * args.years)
     check(digest(saves, "century") == digest(headless, "century"),
           "browser and headless centuries give the same world", done)
+    check(digest(saves, "cut") == digest(headless, "century"),
+          "the killed and resumed century gives the same world", done)
     result["checks_passed"] = done
     (args.out / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "checks_passed"}, indent=2))

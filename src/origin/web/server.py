@@ -12,8 +12,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 from origin.engine import calendar
+from origin.engine.clock import DAY
 from origin.engine.commands import CommandError, Saves
 from origin.knowledge import developer, player
+from origin.store.db import SaveError
 from origin.web import pages
 from origin.world.region import SETTLEMENTS
 
@@ -70,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(403, pages.message("Refused", "This request is not allowed."))
         except _NotFound:
             self._send(404, pages.message("Not found", "There is nothing to show here."))
-        except CommandError as error:
+        except (CommandError, SaveError) as error:  # both are safe to show
             self._send(400, pages.message("Not done", str(error)))
         except ValueError:
             self._send(400, pages.message("Not done", "That input was not understood."))
@@ -111,20 +113,22 @@ class Handler(BaseHTTPRequestHandler):
 
     def _world_page(self, conn, slot: str, rest: str, query: dict) -> None:
         as_of = query.get("as_of", "")
-        view = player.PlayerView(
-            conn, calendar.to_time(datetime.date.fromisoformat(as_of)) if as_of else None)
+        # A date means its last second, so everything the page dates that day is included.
+        view = player.PlayerView(conn, calendar.to_time(
+            datetime.date.fromisoformat(as_of)) + DAY - 1 if as_of else None)
         if rest == "":
             marks = [p for p in map(view.profile, self.saves.bookmarks(slot)) if p]
             return self._send(200, pages.world(
                 slot, view.overview(), marks, self.saves.status(slot), self.token,
-                secrets.token_hex(16), self.developer_mode))
+                secrets.token_hex(16), self.developer_mode, as_of))
         if rest == "/people":
             wanted, place = query.get("q", ""), query.get("settlement", "")
             ages = query.get("ages", "")
             found = view.people(wanted, place or None, int(query.get("after", 0)),
                                 ages=ages or None)
             return self._send(200, pages.people(
-                slot, found, [name for name, _ in SETTLEMENTS], wanted, place, ages))
+                slot, found, [name for name, _ in SETTLEMENTS], wanted, place, ages,
+                as_of))
         if person := re.fullmatch(r"/p/(\d{1,12})", rest):
             data = view.profile(int(person[1]))
             if data is None:
@@ -158,7 +162,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/new":
             self.saves.new_world(fields.get("name", ""), seed=int(fields.get("seed", "")))
             return self._send(303, location=f"/w/{fields['name']}")
-        match = re.fullmatch(rf"/w/{_SLOT}/(advance|copy|bookmark)", url.path)
+        match = re.fullmatch(rf"/w/{_SLOT}/(advance|resume|cancel|copy|bookmark)", url.path)
         if not match:
             raise _NotFound
         slot, what = match[1], match[2]
@@ -167,13 +171,19 @@ class Handler(BaseHTTPRequestHandler):
             self.saves.advance(slot, fields.get("operation", ""), int(fields.get("revision", "")),
                                months=int(fields.get("months", "")))
             return self._send(303, location=f"/w/{slot}")
+        if what in ("resume", "cancel"):
+            act = self.saves.resume if what == "resume" else self.saves.cancel_remaining
+            act(slot, fields.get("operation", ""), int(fields.get("revision", "")))
+            return self._send(303, location=f"/w/{slot}")
         if what == "copy":
             self.saves.copy(slot, fields.get("dest", ""),
                             overwrite=fields.get("overwrite") == "yes")
             return self._send(303, location=f"/w/{slot}")
         person = int(fields.get("person", ""))
+        as_of = fields.get("as_of", "")
+        past = f"?as_of={datetime.date.fromisoformat(as_of)}" if as_of else ""
         self.saves.set_bookmark(slot, person, fields.get("marked") == "yes")
-        return self._send(303, location=f"/w/{slot}/p/{person}")
+        return self._send(303, location=f"/w/{slot}/p/{person}{past}")
 
 
 class _Server(ThreadingHTTPServer):

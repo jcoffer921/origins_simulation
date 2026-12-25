@@ -22,6 +22,7 @@ class Config:
     initiative_mean_seconds: int = 15_552_000
     chance_mean_seconds: int = 31_536_000
     p_chance_escalate: float = 0.02
+    p_same_sex_partnership: float = 0.02  # PROPOSED, for generated starting couples only
     timer_event_log: bool = False  # keep a diagnostic record of every timer firing
 
 
@@ -29,6 +30,8 @@ class Config:
 RULE_FIELDS = ("review_interval_seconds", "quiet_decay_seconds", "p_milestone", "p_escalate",
                "reference_period_seconds", "initiative_mean_seconds", "chance_mean_seconds",
                "p_chance_escalate")
+# Settings that only shape a newly generated world.
+GENERATION_FIELDS = ("p_same_sex_partnership",)
 
 
 def load_config(path: pathlib.Path | None = None) -> Config:

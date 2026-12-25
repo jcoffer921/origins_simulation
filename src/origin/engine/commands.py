@@ -14,7 +14,7 @@ import sqlite3
 from origin.config import default_config
 from origin.engine import calendar
 from origin.engine.scheduler import advance
-from origin.store.db import SaveError, Store, open_save, save_copy
+from origin.store.db import SaveError, Store, open_save, save_copy, upgrade
 from origin.world import region
 
 _SLOT = re.compile(r"[A-Za-z0-9_-]{1,40}")
@@ -67,23 +67,58 @@ class Saves:
 
     def advance(self, name: str, operation_id: str, expected_revision: int,
                 *, months: int) -> dict:
+        """Move forward by whole months. Refused while a longer run is unfinished: asking
+        for a month never authorizes the rest of a century."""
         if not 1 <= months <= MOST_MONTHS:
             raise CommandError(f"advance by 1 to {MOST_MONTHS} months")
-        payload = hashlib.sha256(f"advance:{expected_revision}:{months}".encode()).hexdigest()
+
+        def choose(store: Store) -> dict:
+            if unfinished := _status(store)["unfinished"]:
+                raise CommandError(
+                    f"an advance to {unfinished['to']} was interrupted at "
+                    f"{unfinished['reached']}. Resume it or cancel the rest first")
+            return {"from": store.sim_time,
+                    "target": calendar.add_months(store.sim_time, months)}
+
+        return self._run(name, operation_id, expected_revision,
+                         f"advance:{expected_revision}:{months}", choose)
+
+    def resume(self, name: str, operation_id: str, expected_revision: int) -> dict:
+        """Finish an interrupted run, to the date it was first asked for."""
+        def choose(store: Store) -> dict:
+            return {"from": store.sim_time, "target": _need_unfinished(store)}
+
+        return self._run(name, operation_id, expected_revision,
+                         f"resume:{expected_revision}", choose)
+
+    def cancel_remaining(self, name: str, operation_id: str, expected_revision: int) -> None:
+        """Give up the rest of an interrupted run. The date it reached is kept."""
+        def choose(store: Store) -> dict:
+            _need_unfinished(store)
+            store.conn.execute(
+                "UPDATE command_record SET result = json_set(result, '$.cancelled', 1)"
+                " WHERE json_extract(result, '$.target') > ?", (store.sim_time,))
+            return {}
+
         with self._open(name) as store:
-            target = self._accept(store, operation_id, payload, expected_revision, months)
+            self._accept(store, operation_id, f"cancel:{expected_revision}", expected_revision,
+                         choose)
+
+    def _run(self, name: str, operation_id: str, expected: int, request: str, choose) -> dict:
+        with self._open(name) as store:
+            target = self._accept(store, operation_id, request, expected, choose)["target"]
             if target > store.sim_time:
                 config = default_config()
                 if PAGE_SIZE:
                     config = dataclasses.replace(config, page_size=PAGE_SIZE)
                 advance(store, config, target)
-            revision = _status(store)["revision"]
             return {"operation_id": operation_id, "date": calendar.to_date(target).isoformat(),
-                    "revision": revision}
+                    "revision": _status(store)["revision"]}
 
-    def _accept(self, store: Store, operation_id: str, payload: str, expected: int,
-                months: int) -> int:
-        """The target date of this operation, fixed the first time it is seen."""
+    def _accept(self, store: Store, operation_id: str, request: str, expected: int,
+                choose) -> dict:
+        """What this operation settled on, fixed the first time it is seen."""
+        payload = hashlib.sha256(request.encode()).hexdigest()
         with store.transaction():
             row = store.conn.execute(
                 "SELECT payload_hash, result FROM command_record WHERE operation_id = ?",
@@ -91,15 +126,24 @@ class Saves:
             if row:
                 if row[0] != payload:
                     raise CommandError("that operation id was already used for something else")
-                return json.loads(row[1])["target"]
+                result = json.loads(row[1])
+                if result.get("cancelled"):
+                    raise CommandError("the rest of that run was cancelled")
+                return result
             if _status(store)["revision"] != expected:
                 raise CommandError("the world changed since this page was loaded; reload it")
-            # An interrupted run is finished first, so dates never drift off the calendar.
-            target = _unfinished(store) or calendar.add_months(store.sim_time, months)
+            result = choose(store)
             store.conn.execute("INSERT INTO command_record VALUES (?, ?, ?)",
-                               (operation_id, payload, json.dumps({"target": target})))
+                               (operation_id, payload, json.dumps(result)))
             store.conn.execute("UPDATE world_revision SET revision = revision + 1")
-            return target
+            return result
+
+    def upgrade(self, source: str, dest: str) -> None:
+        """Write a current-version copy of an older save. The old one is only read."""
+        try:
+            upgrade(self.path(source), self.path(dest))
+        except SaveError as error:
+            raise CommandError(str(error)) from error
 
     def copy(self, source: str, dest: str, *, overwrite: bool = False) -> None:
         destination = self.path(dest)
@@ -108,43 +152,74 @@ class Saves:
         with self._open(source) as store:
             try:
                 save_copy(store, destination)
-            except (SaveError, OSError, sqlite3.Error) as error:
+            except SaveError as error:
+                raise CommandError(f"saving failed; {dest} is unchanged: {error}") from error
+            except (OSError, sqlite3.Error) as error:
                 raise CommandError(f"saving failed; {dest} is unchanged") from error
         marks = self.bookmarks(source)
         self._write_marks(dest, marks)
 
     # Bookmarks are the viewer's, not the world's, so they live beside the save.
 
-    def _identity(self, name: str) -> int:
+    def _identity(self, name: str) -> str:
         with self._open(name) as store:
-            return store.seed
+            return store.conn.execute("SELECT save_id FROM save_identity").fetchone()[0]
+
+    def _prefs(self, name: str) -> pathlib.Path:
+        return self.path(name).with_suffix(".prefs.json")
 
     def bookmarks(self, name: str) -> list[int]:
+        """Only this save's own, and only numbers a person could have. Anything else in the
+        file is ignored: preferences must never stop a world from opening."""
         try:
-            data = json.loads(self.path(name).with_suffix(".prefs.json").read_text("utf-8"))
+            data = json.loads(self._prefs(name).read_text("utf-8"))
         except (OSError, ValueError):
             return []
-        return data["bookmarks"] if data.get("world") == self._identity(name) else []
+        if not isinstance(data, dict) or data.get("save") != self._identity(name):
+            return []
+        marks = data.get("bookmarks")
+        return sorted({mark for mark in marks if _possible(mark)}
+                      if isinstance(marks, list) else [])
 
     def _write_marks(self, name: str, marks: list[int]) -> None:
-        self.path(name).with_suffix(".prefs.json").write_text(
-            json.dumps({"world": self._identity(name), "bookmarks": marks}), "utf-8")
+        self._prefs(name).write_text(
+            json.dumps({"save": self._identity(name), "bookmarks": marks}), "utf-8")
 
     def set_bookmark(self, name: str, npc_id: int, marked: bool) -> None:
+        if marked:
+            with self._open(name) as store:
+                if not _possible(npc_id) or not store.conn.execute(
+                        "SELECT 1 FROM npc WHERE id = ? AND birth_time <= ?",
+                        (npc_id, store.sim_time)).fetchone():
+                    raise CommandError("there is no such person to bookmark")
         marks = set(self.bookmarks(name))
         marks = marks | {npc_id} if marked else marks - {npc_id}
         self._write_marks(name, sorted(marks))
 
 
-def _unfinished(store: Store) -> int | None:
-    """The target of a run that was accepted and never reached."""
-    target = store.conn.execute(
-        "SELECT MAX(json_extract(result, '$.target')) FROM command_record").fetchone()[0]
-    return target if target is not None and target > store.sim_time else None
+def _possible(npc_id) -> bool:
+    return type(npc_id) is int and 0 < npc_id < 2**63
+
+
+def _unfinished(store: Store) -> tuple[int, int | None] | None:
+    """(target, start) of a run that was accepted, never reached and not cancelled."""
+    return store.conn.execute(
+        "SELECT json_extract(result, '$.target') AS target, json_extract(result, '$.from')"
+        " FROM command_record WHERE target > ? AND json_extract(result, '$.cancelled') IS NULL"
+        " ORDER BY target DESC, rowid LIMIT 1", (store.sim_time,)).fetchone()
+
+
+def _need_unfinished(store: Store) -> int:
+    found = _unfinished(store)
+    if found is None:
+        raise CommandError("there is nothing unfinished in this world")
+    return found[0]
 
 
 def _status(store: Store) -> dict:
-    target = _unfinished(store)
-    return {"unfinished": None if target is None else calendar.to_date(target).isoformat(),
-            "date": calendar.to_date(store.sim_time).isoformat(),
+    found, reached = _unfinished(store), calendar.to_date(store.sim_time).isoformat()
+    return {"unfinished": found and {
+                "from": None if found[1] is None else calendar.to_date(found[1]).isoformat(),
+                "reached": reached, "to": calendar.to_date(found[0]).isoformat()},
+            "date": reached,
             "revision": store.conn.execute("SELECT revision FROM world_revision").fetchone()[0]}

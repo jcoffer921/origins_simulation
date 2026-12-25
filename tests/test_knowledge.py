@@ -239,3 +239,85 @@ class Knowledge(StoreCase):
         self.assertEqual(developer.overview(conn)["timers"], [
             {"kind": "chance", "fired": 9, "running": 3},
             {"kind": "initiative", "fired": 0, "running": 3}])
+
+    def link_public(self, effect, cause, day):
+        self.store.conn.execute("INSERT INTO disclosure VALUES (?, ?, ?, NULL)",
+                                (effect, f"cause:{cause}", day * DAY))
+
+    def item(self, kind, day):
+        return next(i for i in self.view(day * DAY).timeline(self.a) if i["kind"] == kind)
+
+    def test_a_private_cause_appears_once_it_and_the_connection_are_public(self):
+        illness = self.event("illness", 50, payload={"name": "lung fever"})
+        change = self.event("job_change", 100, cause=illness)
+        self.publish(illness, 300)
+        self.link_public(change, illness, 300)
+        for day in (100, 299):
+            self.assertEqual((self.item("job_change", day)["reason"],
+                              self.item("job_change", day)["cause"]), ("Reason unknown", None))
+            self.assertNotIn("lung fever", self.everything(self.view(day * DAY)))
+        for day in (300, 900):
+            self.assertEqual(self.item("job_change", day)["cause"],
+                             self.item("illness", day)["key"])
+            self.assertIsNone(self.item("job_change", day)["reason"])
+
+    def test_the_connection_waits_for_its_own_publication(self):
+        illness = self.event("illness", 50, payload={"name": "lung fever"})
+        change = self.event("job_change", 100, cause=illness)
+        self.publish(illness, 300)
+        self.link_public(change, illness, 400)
+        self.assertEqual(self.item("job_change", 399)["reason"], "Reason unknown")
+        self.assertEqual(self.item("job_change", 400)["cause"], self.item("illness", 400)["key"])
+
+    def test_a_public_connection_never_reveals_a_private_cause(self):
+        illness = self.event("illness", 50, payload={"name": "lung fever"})
+        change = self.event("job_change", 100, cause=illness)
+        self.link_public(change, illness, 100)
+        before = self.everything(self.view())
+        self.assertEqual(self.item("job_change", 900)["reason"], "Reason unknown")
+        self.assertNotIn("lung fever", before)
+
+    def test_publishing_an_older_private_event_changes_no_existing_key(self):
+        """The older twin is recorded first, private, and published after the newer one,
+        with the same public date, so the two look identical on the page."""
+        older = self.event("illness", 40, payload={"name": "lung fever"})
+        newer = self.event("illness", 60, payload={"name": "lung fever"})
+        self.event("job_change", 310)
+        self.publish(newer, 300)
+        before = {i["key"]: i["kind"] for i in self.view().timeline(self.a)}
+        self.publish(older, 300)
+        after = {i["key"]: i["kind"] for i in self.view().timeline(self.a)}
+        self.assertEqual(len(after), len(before) + 1)
+        self.assertEqual({key: after.get(key) for key in before}, before)
+
+    def test_publishing_leaves_the_link_to_an_existing_twin_alone(self):
+        older = self.event("illness", 40, payload={"name": "lung fever"})
+        newer = self.event("illness", 60, payload={"name": "lung fever"})
+        self.publish(newer, 300)
+        self.event("job_change", 310, cause=newer)
+        before = self.item("job_change", 900)["cause"]
+        self.publish(older, 300)
+        self.assertEqual(self.item("job_change", 900)["cause"], before)
+
+    def test_returning_to_an_earlier_date_conceals_what_was_disclosed_since(self):
+        illness = self.event("illness", 50, payload={"name": "lung fever"})
+        change = self.event("job_change", 100, cause=illness)
+        early = self.everything(self.view(200 * DAY))
+        self.publish(illness, 300)
+        self.link_public(change, illness, 300)
+        self.event("death", 400, payload={"cause": "illness"}, cause=illness)
+        self.store.conn.execute("UPDATE npc SET death_time = ? WHERE id = ?", (400 * DAY, self.a))
+        self.store.conn.execute("INSERT INTO person_name VALUES (?, ?, 'Zora', 'Newname')",
+                                (self.a, 350 * DAY))
+        self.assertIn("lung fever", self.everything(self.view(900 * DAY)))
+        self.assertEqual(self.everything(self.view(200 * DAY)), early)
+
+    def test_a_past_date_does_not_show_where_someone_moved_later(self):
+        early = self.everything(self.view(200 * DAY))
+        self.assertNotIn("Test region", early)
+        self.assertIn("Test region", self.everything(self.view()))
+        self.store.conn.execute("INSERT INTO region (name) VALUES ('Elsewhere')")
+        self.store.conn.execute("UPDATE npc SET region_id = last_insert_rowid() WHERE id = ?",
+                                (self.a,))
+        self.assertEqual(self.everything(self.view(200 * DAY)), early)
+        self.assertEqual(self.view(200 * DAY).people(settlement="Elsewhere")["people"], [])

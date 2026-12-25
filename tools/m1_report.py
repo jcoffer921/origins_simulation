@@ -1,4 +1,8 @@
-"""Measurements for the M1 completion report. Usage: py -3.14 tools/m1_report.py OUT_DIR"""
+"""Measurements for the M1 completion report. Run the parts in this order:
+
+    py -3.14 tools/m1_report.py OUT_DIR timed     # alone: these are timings
+    py -3.14 tools/m1_report.py OUT_DIR logged    # timer distributions; may share the machine
+"""
 import dataclasses
 import json
 import pathlib
@@ -96,7 +100,7 @@ def timers(path) -> dict:
         store.close()
 
 
-def main(out: pathlib.Path) -> None:
+def timed_part(out: pathlib.Path) -> dict:
     saves = Saves(out)
     report = {"environment": measure.environment("NVMe SSD")}
     generation, year = [], []
@@ -132,7 +136,13 @@ def main(out: pathlib.Path) -> None:
         store.close()
     report["replay"] = {"skip_equals_decades": skipped == stepped,
                         "skip_equals_yearly_commands": skipped == commanded}
-    # The same century with the diagnostic log on: the gaps between firings come from it.
+    report["peak_memory_bytes"] = measure.peak_memory_bytes()
+    return report
+
+
+def logged_part(out: pathlib.Path) -> dict:
+    """The same century with the diagnostic log on: the gaps between firings come from it."""
+    saves, report = Saves(out), {}
     saves.new_world("logged", seed=SEED)
     seconds, sizes, _ = by_decade(
         saves.path("logged"), dataclasses.replace(default_config(), timer_event_log=True))
@@ -140,9 +150,9 @@ def main(out: pathlib.Path) -> None:
     report["logged_bytes_after_each_decade"] = sizes
     report["timers"] = timers(saves.path("logged"))
     report["counters_match_log"] = counters(saves.path("skip")) == counters(saves.path("logged"))
-    report["peak_memory_bytes"] = measure.peak_memory_bytes()
-    print(json.dumps(report, indent=2))
+    return report
 
 
 if __name__ == "__main__":
-    main(pathlib.Path(sys.argv[1]))
+    part = {"timed": timed_part, "logged": logged_part}[sys.argv[2]]
+    print(json.dumps(part(pathlib.Path(sys.argv[1])), indent=2))

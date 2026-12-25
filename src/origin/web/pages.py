@@ -35,9 +35,36 @@ def form(action: str, hidden: dict, inside: str) -> str:
     return f'<form method="post" action="{e(action)}">{fields}{inside}</form>'
 
 
-def person_link(slot: str, person: dict, as_of: str = "") -> str:
+def link(path: str, text: str, as_of: str = "") -> str:
+    """Within a world. A chosen past date stays chosen."""
     query = "?" + urlencode({"as_of": as_of}) if as_of else ""
-    return f'<a href="/w/{e(slot)}/p/{int(person["id"])}{e(query)}">{e(person["name"])}</a>'
+    return f'<a href="{e(path + query)}">{e(text)}</a>'
+
+
+def person_link(slot: str, person: dict, as_of: str = "") -> str:
+    return link(f"/w/{slot}/p/{int(person['id'])}", person["name"], as_of)
+
+
+def past_notice(path: str, as_of: str) -> str:
+    return (f"<p><strong>Viewing as of {e(as_of)}.</strong> {link(path, 'Return to today')}</p>"
+            if as_of else "")
+
+
+def _run_controls(slot: str, status: dict, token: str, operation: str) -> str:
+    hidden = {"token": token, "operation": operation, "revision": status["revision"]}
+    unfinished = status["unfinished"]
+    if not unfinished:
+        return form(f"/w/{slot}/advance", hidden,
+                    '<button name="months" value="1">Advance one month</button> '
+                    '<button name="months" value="12">Advance one year</button>')
+    began = f", which began on {e(unfinished['from'])}," if unfinished["from"] else ""
+    return (f"<p><strong>A run was interrupted.</strong> The advance to {e(unfinished['to'])}"
+            f"{began} stopped at {e(unfinished['reached'])}. Everything up to then is saved. "
+            "Choose what to do before moving on.</p>"
+            + form(f"/w/{slot}/resume", hidden,
+                   f"<button>Resume to {e(unfinished['to'])}</button>")
+            + form(f"/w/{slot}/cancel", hidden,
+                   f"<button>Cancel the rest and stay at {e(unfinished['reached'])}</button>"))
 
 
 def home(saves: list[dict], token: str) -> str:
@@ -50,34 +77,31 @@ def home(saves: list[dict], token: str) -> str:
 
 
 def world(slot: str, data: dict, marks: list[dict], status: dict, token: str,
-          operation: str, developer: bool) -> str:
+          operation: str, developer: bool, as_of: str = "") -> str:
     facts = (f"<p>Date <strong>{e(data['date'])}</strong> · living {e(data['living'])} · "
              f"births since the start {e(data['births'])} · deaths {e(data['deaths'])}</p>"
              "<p>Births, deaths, work and school are not yet modelled, so these lives do not "
              "change in this version.</p>")
-    if status["unfinished"]:
-        facts += (f"<p><strong>A run was interrupted.</strong> Advancing now finishes it, up to "
-                  f"{e(status['unfinished'])}.</p>")
-    run = form(f"/w/{slot}/advance",
-               {"token": token, "operation": operation, "revision": status["revision"]},
-               '<button name="months" value="1">Advance one month</button> '
-               '<button name="months" value="12">Advance one year</button>')
+    run = _run_controls(slot, status, token, operation)
     save = form(f"/w/{slot}/copy", {"token": token},
                 '<label>Save a copy as <input name="dest" required maxlength="40"></label> '
                 '<label><input type="checkbox" name="overwrite" value="yes"> '
                 "Overwrite if it exists</label> <button>Save</button>")
     settlements = table("Settlements", ["Name", "Living", "Households"],
                         [[e(s["name"]), e(s["living"]), e(s["households"])]
-                         for s in data["settlements"]])
-    bookmarks = table("Bookmarks", ["Person"], [[person_link(slot, p)] for p in marks])
-    links = f'<p><a href="/w/{e(slot)}/people">Find people</a>'
+                         for s in data["settlements"]],
+                        "Not recorded for past dates" if as_of else "None")
+    bookmarks = table("Bookmarks", ["Person"], [[person_link(slot, p, as_of)] for p in marks])
+    links = "<p>" + link(f"/w/{slot}/people", "Find people", as_of)
     if developer:
         links += f' · <a href="/w/{e(slot)}/dev">Developer diagnostics</a>'
+    if as_of:  # the clock and saves belong to the present
+        run, save = past_notice(f"/w/{slot}", as_of), ""
     return layout(f"World {slot}", facts + run + save + links + "</p>" + settlements + bookmarks)
 
 
 def people(slot: str, found: dict, names: list[str], query: str, settlement: str,
-           ages: str = "") -> str:
+           ages: str = "", as_of: str = "") -> str:
     options = "".join(
         f'<option value="{e(n)}"{" selected" if n == settlement else ""}>{e(n)}</option>'
         for n in names)
@@ -89,14 +113,18 @@ def people(slot: str, found: dict, names: list[str], query: str, settlement: str
                         for k, v in (("child", "Under 18"), ("adult", "18 to 64"),
                                      ("older", "65 and over")))
               + "</select></label> <button>Search</button></form>")
-    rows = [[person_link(slot, p), e(p["age"]), e(p["settlement"]),
+    if as_of:
+        search = search.replace(
+            "<label>Name", f'<input type="hidden" name="as_of" value="{e(as_of)}"><label>Name', 1)
+    rows = [[person_link(slot, p, as_of), e(p["age"]), e(p["settlement"]),
              "Living" if p["alive"] else "Died"] for p in found["people"]]
     more = ""
     if found["next"]:
         after = urlencode({"q": query, "settlement": settlement, "ages": ages,
-                           "after": found["next"]})
+                           "after": found["next"]} | ({"as_of": as_of} if as_of else {}))
         more = f'<p><a href="/w/{e(slot)}/people?{e(after)}">More people</a></p>'
-    return layout("People", f'<p><a href="/w/{e(slot)}">Overview</a></p>' + search
+    return layout("People", f"<p>{link(f'/w/{slot}', 'Overview', as_of)}</p>"
+                  + past_notice(f"/w/{slot}/people", as_of) + search
                   + table("Results", ["Name", "Age", "Settlement", "Status"], rows,
                           "Nobody matches") + more)
 
@@ -116,7 +144,7 @@ def profile(slot: str, data: dict, timeline: list[dict], marked: bool, token: st
     for item in timeline:
         why = e(item["reason"] or "")
         if item["cause"]:
-            why = f'<a href="#event-{e(item["cause"])}">Earlier event</a>'
+            why = f'<a href="#event-{e(item["cause"])}">Related event</a>'
         who = ", ".join(f"{e(p['role'])}: {person_link(slot, p, as_of)}" for p in item["people"])
         what = e(item["kind"].replace("_", " "))
         if item["detail"]:
@@ -124,15 +152,18 @@ def profile(slot: str, data: dict, timeline: list[dict], marked: bool, token: st
         events.append([e(item["date"]), f'<span id="event-{e(item["key"])}">{what}</span>',
                        who, why])
     bookmark = form(f"/w/{slot}/bookmark",
-                    {"token": token, "person": data["id"], "marked": "no" if marked else "yes"},
+                    {"token": token, "person": data["id"], "marked": "no" if marked else "yes"}
+                    | ({"as_of": as_of} if as_of else {}),
                     f"<button>{'Remove bookmark' if marked else 'Bookmark'}</button>")
     view = (f'<form method="get" action="/w/{e(slot)}/p/{int(data["id"])}"><label>View as of '
             f'<input type="date" name="as_of" value="{e(as_of)}"></label> '
             "<button>Show</button></form>")
-    links = f'<p><a href="/w/{e(slot)}">Overview</a> · <a href="/w/{e(slot)}/people">People</a>'
+    links = (f"<p>{link(f'/w/{slot}', 'Overview', as_of)} · "
+             f"{link(f'/w/{slot}/people', 'People', as_of)}")
     if developer:
         links += f' · <a href="/w/{e(slot)}/dev/p/{int(data["id"])}">Developer record</a>'
-    return layout(data["name"], links + "</p>" + bookmark + view
+    return layout(data["name"], links + "</p>" + past_notice(f"/w/{slot}/p/{data['id']}", as_of)
+                  + bookmark + view
                   + table("Profile", ["Field", "Value"], facts)
                   + f"<p><strong>Household:</strong> {household}</p>" + relatives
                   + table("Life events", ["Date", "Event", "People", "Reason"], events,

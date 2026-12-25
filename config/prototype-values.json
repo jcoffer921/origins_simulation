@@ -14,5 +14,6 @@
   "initiative_mean_seconds": 15552000,
   "chance_mean_seconds": 31536000,
   "p_chance_escalate": 0.02,
+  "p_same_sex_partnership": 0.02,
   "timer_event_log": false
 }

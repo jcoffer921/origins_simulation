@@ -1,17 +1,21 @@
-import pathlib
+import dataclasses
 from unittest import mock
 
-from origin.engine import calendar
+from origin.config import default_config
+from origin.engine import calendar, lifecycle
+from origin.engine.clock import DAY
 from origin.engine.population import check_invariants, counts
 from origin.store.digest import world_digest
+from origin.store.people import add_family_edge
 from origin.store.policy import read_policy
 from origin.world import region
-from tests.helpers import StoreCase
+from tests.helpers import StoreCase, build_world
 
 
 class Region(StoreCase):
-    def world(self, seed=11, name="w.save"):
-        region.create_world(self.directory / name, seed=seed)
+    def world(self, seed=11, name="w.save", **settings):
+        region.create_world(self.directory / name, seed=seed,
+                            config=dataclasses.replace(default_config(), **settings))
         from origin.store.db import open_save
         return self.track(open_save(self.directory / name))
 
@@ -34,7 +38,7 @@ class Region(StoreCase):
                          [(1,)])
         policy = read_policy(store)
         self.assertEqual((policy.scheduling, policy.preset, policy.preset_version),
-                         ("event", "three-settlements", 2))
+                         ("event", "three-settlements", 3))
         self.assertEqual(check_invariants(store), [])
 
     def test_households_stay_inside_one_settlement(self):
@@ -142,3 +146,97 @@ class Region(StoreCase):
                        " WHERE a.kind = 'adoptive'")
             self.assertTrue(found)
             self.assertEqual([pair for pair in found if pair[0] < pair[1]], [])
+
+    def couples(self, store):
+        """(all, same-sex) partnerships."""
+        return self.rows(
+            store, "SELECT COUNT(*), SUM(a.sex = b.sex) FROM family_edge e"
+                   " JOIN npc a ON a.id = e.from_id JOIN npc b ON b.id = e.to_id"
+                   " WHERE e.kind = 'partner'")[0]
+
+    def test_the_same_sex_share_of_couples_follows_the_saved_setting(self):
+        total = same = 0
+        for number, seed in enumerate((1, 3, 2026)):
+            store = self.world(seed=seed, name=f"{number}.save")
+            counts = self.couples(store)
+            total, same = total + counts[0], same + counts[1]
+        self.assertEqual(read_policy(store).settings["p_same_sex_partnership"], 0.02)
+        self.assertTrue(0.01 < same / total < 0.035, (same, total))
+        for name, share in (("none.save", 0.0), ("all.save", 1.0)):
+            count, alike = self.couples(self.world(name=name, p_same_sex_partnership=share))
+            self.assertEqual(alike, count * share)
+
+    def test_second_parent_adoption_is_labelled_a_fixture_shortcut(self):
+        store = self.world(p_same_sex_partnership=0.5)
+        shortcuts = self.rows(
+            store, "SELECT COUNT(*) FROM event WHERE kind = 'adoption'"
+                   " AND json_extract(payload, '$.fixture_shortcut') = 'second_parent'")[0][0]
+        linked = self.rows(
+            store, "SELECT COUNT(DISTINCT a.to_id) FROM family_edge a JOIN family_edge b"
+                   " ON b.to_id = a.to_id AND b.kind = 'biological' WHERE a.kind = 'adoptive'")
+        self.assertGreater(shortcuts, 0)
+        self.assertEqual(linked, [(shortcuts,)])
+
+    def test_generated_births_are_a_pregnancy_apart_for_each_mother(self):
+        self.assertEqual(region.close_births(self.world().conn), [])
+
+
+class BirthSpacing(StoreCase):
+    """What the spacing check must and must not object to."""
+
+    def setUp(self):
+        super().setUp()
+        self.store = self.new_store()
+        self.ids, self.region, self.home = build_world(self.store, 4)
+        self.store.conn.execute("UPDATE npc SET sex = 'm' WHERE id = ?", (self.ids[3],))
+
+    def child(self, day, *parents, kind="biological"):
+        result = lifecycle.create_person(
+            self.store, command_key=f"{day}{parents}{kind}", birth_time=day * DAY, sex="f",
+            region_id=self.region, household_id=self.home, traits=(1, 2, 3))
+        for parent in parents:
+            add_family_edge(self.store, parent, result.entity_ids[0], kind, day * DAY)
+        return result.entity_ids[0]
+
+    def close(self):
+        return region.close_births(self.store.conn)
+
+    def test_one_mother_cannot_have_births_months_apart(self):
+        first, second = self.child(-1000, self.ids[0]), self.child(-800, self.ids[0])
+        self.assertEqual(self.close(), [(self.ids[0], first, second)])
+
+    def test_births_a_pregnancy_apart_are_accepted(self):
+        self.child(-1000, self.ids[0])
+        self.child(-700, self.ids[0])
+        self.assertEqual(self.close(), [])
+
+    def test_a_multiple_birth_is_one_birth(self):
+        mother, father = self.ids[0], self.ids[3]
+        pregnancy = lifecycle.conceive(self.store, command_key="c", gestating_id=mother,
+                                       other_id=father, expected=3, due_time=DAY).entity_ids[0]
+        self.store.sim_time = DAY
+        born = lifecycle.deliver(self.store, command_key="d", pregnancy_id=pregnancy, children=[
+            lifecycle.NewChild(sex, (1, 2, 3)) for sex in "fmf"])
+        self.assertEqual(len(born.entity_ids), 3)
+        self.assertEqual(self.close(), [])
+
+    def test_two_separate_births_on_one_day_are_not_a_multiple_birth(self):
+        self.child(-1000, self.ids[0])
+        self.child(-1000, self.ids[0], self.ids[3])
+        self.assertEqual(len(self.close()), 1)
+
+    def test_half_siblings_through_the_father_may_be_close(self):
+        self.child(-1000, self.ids[0], self.ids[3])
+        self.child(-990, self.ids[1], self.ids[3])
+        self.assertEqual(self.close(), [])
+
+    def test_half_siblings_through_the_mother_may_not(self):
+        self.child(-1000, self.ids[0], self.ids[3])
+        self.child(-900, self.ids[0])
+        self.assertEqual(len(self.close()), 1)
+
+    def test_adopted_children_and_wards_do_not_count(self):
+        self.child(-1000, self.ids[0])
+        self.child(-990, self.ids[0], kind="adoptive")
+        self.child(-980, self.ids[0], kind="guardian")
+        self.assertEqual(self.close(), [])

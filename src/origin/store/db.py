@@ -9,13 +9,17 @@ import sqlite3
 from origin.config import Config, default_config
 
 APPLICATION_ID = 0x4F52474E  # "ORGN"
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 RULES_VERSION = 1
 CALENDAR = "gregorian-utc-1"
+# What this build can continue without changing how a saved world works.
+SUPPORTED_RULES = (RULES_VERSION,)
+SUPPORTED_CALENDARS = (CALENDAR,)
 _SCHEMA = pathlib.Path(__file__).with_name("schema.sql")
 # MIGRATIONS[i] upgrades version i + 1 to i + 2. Append only.
 MIGRATIONS: list[str] = [
-    pathlib.Path(__file__).with_name("schema_v2.sql").read_text(encoding="utf-8")]
+    pathlib.Path(__file__).with_name(f"schema_v{number}.sql").read_text(encoding="utf-8")
+    for number in (2, 3)]
 
 
 class SaveError(Exception):
@@ -30,7 +34,8 @@ class Store:
         self.on_cancelled = None
         self._depth = 0
         self.seed = conn.execute("SELECT seed FROM world").fetchone()[0]
-        self.versioned = conn.execute("PRAGMA user_version").fetchone()[0] >= 2
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
+        self.versioned, self.identified = version >= 2, version >= 3
         self.scheduling = (conn.execute("SELECT scheduling FROM world_policy").fetchone()[0]
                            if self.versioned else "quarterly")
         self._reload()
@@ -63,6 +68,8 @@ class Store:
             if self._depth == 1:
                 self._reload()  # another handle may have written since we last looked
             yield
+            if self._depth == 1 and self.identified:  # see schema_v3.sql
+                self.conn.execute("UPDATE save_identity SET commits = commits + 1")
             self.conn.execute(f"RELEASE {name}" if self._depth > 1 else "COMMIT")
         except BaseException:
             # SQLite rolls back by itself on some errors, such as a full disk.
@@ -113,6 +120,7 @@ def create_save(path: pathlib.Path, *, seed: int, cap: int, birth_margin: int = 
     path = pathlib.Path(path)
     if path.exists():
         raise SaveError(f"{path.name} already exists")
+    set_aside(path)
     conn = _connect(path)
     conn.executescript("BEGIN;" + _SCHEMA.read_text(encoding="utf-8") + "COMMIT;")
     conn.execute("INSERT INTO world (id, seed, cap, birth_margin) VALUES (1, ?, ?, ?)",
@@ -125,23 +133,106 @@ def create_save(path: pathlib.Path, *, seed: int, cap: int, birth_margin: int = 
     return Store(path, conn)
 
 
+def _log(path: pathlib.Path) -> pathlib.Path:
+    return path.with_name(path.name + "-wal")
+
+
+def _has_content(path: pathlib.Path) -> bool:
+    return path.exists() and path.stat().st_size > 0
+
+
+@contextlib.contextmanager
+def _peek(path: pathlib.Path, *, without_log: bool = False):
+    """Read-only. With no log to read, SQLite is told not to create files beside the save."""
+    alone = without_log or not _has_content(_log(path))
+    conn = sqlite3.connect(
+        f"{path.resolve().as_uri()}?mode=ro{'&immutable=1' if alone else ''}", uri=True)
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+def _identity(path: pathlib.Path, *, without_log: bool) -> str | None:
+    try:
+        with _peek(path, without_log=without_log) as conn:
+            return conn.execute("SELECT save_id FROM save_identity").fetchone()[0]
+    except (sqlite3.DatabaseError, TypeError):
+        return None  # an older save, or one whose log holds the only good copy
+
+
+def _check_log(path: pathlib.Path) -> None:
+    """A killed session leaves committed work in a log, which SQLite replays. A log from
+    some other file would be replayed too and ruin this one, so look before the first
+    write. Only a save with a log is examined."""
+    if not _has_content(_log(path)):
+        return
+    try:
+        with _peek(path) as conn:
+            sound = conn.execute("PRAGMA quick_check(1)").fetchone()[0] == "ok"
+    except sqlite3.DatabaseError:
+        sound = False
+    alone, together = (_identity(path, without_log=flag) for flag in (True, False))
+    if not sound or (alone and together and alone != together):
+        raise SaveError(f"{path.name} does not match the log beside it ({_log(path).name})."
+                        " Neither file was changed. The log may belong to a deleted save:"
+                        " move it elsewhere, keep it, and open this save again")
+
+
+def set_aside(path: pathlib.Path) -> None:
+    """Free a slot that has no save in it from what an earlier save left beside it. A log
+    can hold work that exists nowhere else, so it is renamed, never deleted."""
+    try:
+        path.with_name(path.name + "-shm").unlink(missing_ok=True)  # an index, rebuilt freely
+        for suffix in ("-wal", "-journal"):
+            left = path.with_name(path.name + suffix)
+            if not _has_content(left):
+                left.unlink(missing_ok=True)
+                continue
+            number = 1
+            while (kept := left.with_name(f"{left.name}.kept-{number}")).exists():
+                number += 1
+            os.rename(left, kept)
+    except PermissionError as error:
+        raise SaveError(f"files beside {path.name} are in use") from error
+
+
+def discard(path: pathlib.Path) -> None:
+    """Remove unfinished work that never carried a save's name."""
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        path.with_name(path.name + suffix).unlink(missing_ok=True)
+
+
+def _check_policy(conn: sqlite3.Connection, name: str) -> None:
+    row = conn.execute("SELECT rules_version, calendar FROM world_policy").fetchone()
+    if row is None:
+        raise SaveError(f"{name} does not say which rules it uses, so it cannot be opened safely")
+    for what, found, known in (("rules version", row[0], SUPPORTED_RULES),
+                               ("calendar", row[1], SUPPORTED_CALENDARS)):
+        if found not in known:
+            raise SaveError(
+                f"{name} uses {what} {found}, but this version of Origin supports only "
+                f"{', '.join(map(str, known))}. Continuing would change how its world works. "
+                "The file was not changed; open it with the version that made it")
+
+
 def _check(path: pathlib.Path) -> int:
     """Read-only look, so a refused file is never modified."""
     if not path.is_file():
         raise SaveError(f"{path.name} does not exist")
+    _check_log(path)
     try:
-        conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
-        try:
+        with _peek(path) as conn:
             application = conn.execute("PRAGMA application_id").fetchone()[0]
             version = conn.execute("PRAGMA user_version").fetchone()[0]
-        finally:
-            conn.close()
+            if application != APPLICATION_ID:
+                raise SaveError(f"{path.name} is not an Origin save")
+            if version > SCHEMA_VERSION:
+                raise SaveError(f"{path.name} is from a newer version of the game")
+            if version >= 2:
+                _check_policy(conn, path.name)
     except sqlite3.DatabaseError as error:
         raise SaveError(f"{path.name} is not an Origin save") from error
-    if application != APPLICATION_ID:
-        raise SaveError(f"{path.name} is not an Origin save")
-    if version > SCHEMA_VERSION:
-        raise SaveError(f"{path.name} is from a newer version of the game")
     return version
 
 
@@ -149,10 +240,17 @@ def save_version(path: pathlib.Path) -> int:
     return _check(pathlib.Path(path))
 
 
-def open_save(path: pathlib.Path) -> Store:
+def check_current(path: pathlib.Path) -> None:
+    """Refuse, with the reason, anything this version cannot open as it is."""
     path = pathlib.Path(path)
     if _check(path) < SCHEMA_VERSION:
-        raise SaveError(f"{path.name} is from an older version: upgrade it to a new file")
+        raise SaveError(f"{path.name} is from an older version: upgrade it to a new file with "
+                        "python -m origin upgrade OLD NEW")
+
+
+def open_save(path: pathlib.Path) -> Store:
+    path = pathlib.Path(path)
+    check_current(path)
     return Store(path, _connect(path))
 
 
@@ -165,47 +263,50 @@ def upgrade(source: pathlib.Path, dest: pathlib.Path) -> None:
     if version >= SCHEMA_VERSION:
         raise SaveError(f"{source.name} needs no upgrade")
     temporary = dest.with_name(dest.name + ".tmp")
-    temporary.unlink(missing_ok=True)
+    discard(temporary)
     try:
-        reader = sqlite3.connect(f"{source.resolve().as_uri()}?mode=ro", uri=True)
         target = sqlite3.connect(temporary, isolation_level=None)
         try:
-            reader.backup(target)
+            with _peek(source) as reader:
+                reader.backup(target)
             _migrate(target, version)
             if version < 2:  # schema 1 never stored its settings
                 _record_policy(target, "quarterly", default_config(), assumed=True)
         finally:
             target.close()
-            reader.close()
+        set_aside(dest)
         os.rename(temporary, dest)  # refuses an existing dest on Windows
     except sqlite3.DatabaseError as error:
         raise SaveError(f"{source.name} could not be upgraded") from error
     finally:
-        temporary.unlink(missing_ok=True)
+        discard(temporary)
 
 
 def save_copy(store: Store, dest: pathlib.Path) -> None:
-    """Write a consistent copy, replacing dest only once the copy is complete."""
+    """Write a consistent copy, replacing dest only once the copy is complete. The copy
+    is a save of its own, with its own identity."""
     dest = pathlib.Path(dest)
     if dest.exists() and os.path.samefile(dest, store.path):
         raise SaveError("a save cannot be copied over itself")
     temporary = dest.with_name(dest.name + ".tmp")
-    temporary.unlink(missing_ok=True)
+    discard(temporary)
     try:
-        target = sqlite3.connect(temporary)
+        target = sqlite3.connect(temporary, isolation_level=None)
         try:
             store.conn.backup(target)
+            target.execute("UPDATE save_identity SET save_id = lower(hex(randomblob(16)))")
         finally:
             target.close()
         _settle(dest)
         os.replace(temporary, dest)
     finally:
-        temporary.unlink(missing_ok=True)
+        discard(temporary)
 
 
 def _settle(dest: pathlib.Path) -> None:
-    """Fold in or discard an old log, so it is never replayed into the new copy."""
+    """Leave no log beside dest, so none is ever replayed into the new copy."""
     if dest.exists():
+        _check_log(dest)  # a log that cannot be folded in may be all that is left: refuse
         try:
             conn = sqlite3.connect(dest, isolation_level=None, timeout=1)
             try:
@@ -215,6 +316,5 @@ def _settle(dest: pathlib.Path) -> None:
         except sqlite3.OperationalError as error:
             raise SaveError(f"{dest.name} is in use and cannot be replaced") from error
         except sqlite3.DatabaseError:
-            pass  # not a database: nothing in its log is worth keeping
-    for suffix in ("-wal", "-shm", "-journal"):
-        dest.with_name(dest.name + suffix).unlink(missing_ok=True)
+            pass  # not a database, and it has no log
+    set_aside(dest)
