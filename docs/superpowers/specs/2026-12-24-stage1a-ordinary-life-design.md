@@ -92,7 +92,7 @@ At every committed change, reconcile living people plus all distinct reserved pl
 | Connections | Track affection, trust, respect, resentment and familiarity in each direction under N-012. Keep biological, adoptive, guardian, partner and household links distinct. |
 | Resources | A proposed household means level from 1 to 5 with documented changes for work, job loss and retirement. Household splits are not in M2. No price economy. |
 | Health and care | Good, ill or chronic as prototype states. Record injuries, recovery, care requirements and support separately where needed. |
-| Experience | Up to 20 salient memories as an initial tuning value. Record why an experience remains influential. Retiring a memory leaves the historical event intact. |
+| Experience | In M2, an experience changes a person once, when it happens ([M2B history](2026-12-25-m2b-history.md)). From M3, up to 20 salient memories as an initial tuning value. Record why an experience remains influential. Retiring a memory leaves the historical event intact. |
 | Knowledge | Track facts the individual has learned, their source and when they became known. Keep NPC knowledge, player knowledge and engine truth separate. |
 
 Children begin with their own histories. They may inherit tendencies and experience consequences of family circumstances. They never inherit guilt, eligibility penalties or a copied personality. Identity characteristics cannot stand in for ability, competence or morality.
@@ -221,6 +221,8 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 | Move | Public | Only a public earlier event, such as a closure, new job, death or partnership |
 | Illness or injury | Public from the day it stops work or school, dated that day. The onset date stays private | The illness or injury itself |
 | Conception and pregnancy, including after the birth | Private | No |
+| Rising from the initial to the experienced grade | Public | No |
+| Being exposed to an event through one's household | Private | No |
 | Advertised vacancy: workplace, settlement, occupation, grade, requirements, pay band when disclosed, opening date, deadline | Public; shown only as open or closed | No |
 | Workplace closure | Public | No |
 | Job application, applicant, ranking, score or number of applicants | Private | No |
@@ -305,7 +307,7 @@ Gate B is accepted with a temporary exception through M2 ([Phase 1 design, secti
 
 ### M2 · School, work and household resources
 
-Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-architecture-proposal.md). M2A is accepted; the M2B section awaits review. FP-27 and the deferred Overseer case log are M2 requirements.
+Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-architecture-proposal.md). M2A is accepted. The owner's final M2B decisions are in the [M2B plan](2026-12-25-m2b-plan.md); its code is not authorized. FP-27 and the deferred Overseer case log are M2 requirements.
 
 - Implement education choices, training, qualifications, vacancies, job competition, job loss and retirement. Add a minimal household means rule and settlement comparisons.
 - Display changes in work and schooling together with their causes. Test one vacancy with multiple applicants and a closing workplace.
@@ -395,7 +397,7 @@ Earlier placeholder runs are useful context only. The reported ten-year growth o
 | A17 | Compare review policies on controlled exposures | Check repeated opportunities, waiting times and reachable need thresholds. Investigate systematic losses before accepting a faster policy. |
 | A18 | Inspect decade-old records while processing a long run | Reports use consistent revisions, pagination has no gaps or duplicates, and time controls remain reachable. |
 | A19 | Run quiet people for a century with no outside prompting | They still take initiatives, form relationships and meet unexpected events at the expected rates. None goes unprocessed because nothing external happened. |
-| A20 | Run the aspiration scenarios ASP-01 to ASP-21 and the employment scenarios EMP-01 to EMP-24 of the [acceptance criteria](../../../qa/design-acceptance.md) | Each passes at the milestone it names. |
+| A20 | Run the aspiration scenarios ASP-01 to ASP-21 and the employment scenarios EMP-01 to EMP-24 and the history scenarios HIST-01 to HIST-12 of the [acceptance criteria](../../../qa/design-acceptance.md) | Each passes at the milestone it names. |
 
 Use controlled fixtures for rare boundary conditions. Keep forced cases separate from natural seed reviews. Existing Stage 0 and Stage 0.5 regression suites must remain green.
 
@@ -465,7 +467,7 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Decision | Recommendation for the owner | Needed before |
 |---|---|---|
 | A hard limit on any single initiative wait | The owner has ruled none for now. The measured waits are in the [M2A report](../../benchmarks/stage1a-m2a-report.md). | Not set |
-| Whether the employment work fits the budget | Measured by the first two tasks of the [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.14. | M2B first step |
+| Gaps in the M2B decisions | [M2B plan](2026-12-25-m2b-plan.md), section 7. | M2B first step |
 | Two-way migration or the departure-only shortcut | Test separately from the closed baseline. | M4 external movement |
 | Deliberate harm | Allow ordinary interpersonal conflict. Defer violence, abuse, theft and justice systems. | M2–M3 |
 | Loyalty, fear, attraction and temporary emotions (N-012) | Not in M2 (decided). Proposed milestones are in the [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.12. | M3 |

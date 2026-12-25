@@ -66,12 +66,13 @@ At simulation start in 2026, create a procedurally randomized population with va
 - Build existing households, biological/adoptive family relationships, occupations, education, aspirations, beliefs, experiences, and socioeconomic circumstances consistent with age and world conditions.
 - Existing relationships and histories must reference real generated entities and valid historical events; avoid impossible ancestry, inconsistent ages, or disconnected conflicting records.
 - The starting population is not a fixed cast with predetermined plot functions.
+- Starting adults' lives are consistent and end at their present circumstances. Quiet lives are normal. Generated history is marked as initialization, and each occupation has an earliest year. Rules for M2: [M2B history](superpowers/specs/2026-12-25-m2b-history.md).
 
 ### Subsequent births
 
 Natural births differ from initialization. A new NPC enters the simulation unformed in mature occupation, ideology, and aspiration, and then lives a genuine simulated history.
 
-- Inherit biological characteristics and personality predispositions, with random individual variation. Do not mechanically copy the parents' three active traits.
+- Inherit biological characteristics and personality predispositions, with random individual variation. Do not mechanically copy the parents' three active traits. No trait, belief or aspiration is inherited automatically; genetic influence on temperament remains (N-014).
 - Use upbringing, education, relationships, social environment, and experience to develop character; genetics are not destiny.
 - At birth, establish applicable parents, siblings/half-siblings, extended family, household, adoptive parents or guardians. Record existing links accurately; as future relatives are born, extend the tree.
 - Biological kinship is not the same as affection, trust, or familiarity. A biological parent can be absent while an adoptive guardian forms a strong emotional bond.
@@ -207,6 +208,8 @@ The Simulation Agent may propose occupations in response to societal or technolo
 Maintain four broad memory categories: formative (upbringing, childhood, education), emotional (love, betrayal, grief, achievements), social (friends, disagreements, promises, interactions), and historical (events, social movements, disasters, Origin interventions). Not every routine interaction requires permanent full-text memory. Significant experiences can remain influential throughout life; others may fade. NPCs may recollect events imperfectly, misunderstand others, or hold conflicting beliefs about the past.
 
 The Simulation Engine retains the authoritative record of meaningful events and verified state transitions. NPC memory is subjective and must not overwrite engine history. Generational stories and myths can diverge from recorded events even when the underlying event is known to the engine.
+
+**CONFIRMED 2026-12-25:** an experience changes a person once, when it happens. Later choices read the person's present state and never score the past again, and no number of setbacks forces a response. Subjective memory is built in M3.
 
 **PROPOSED implementation:** memory entries reference event IDs where available and contain subjective interpretation, salience, relationship impact, recollection confidence, and forgetting/consolidation metadata. Summarize repetitive, low-impact history rather than continually adding prose. Preserve identity, genealogy, and major historical records regardless of memory decay.
 

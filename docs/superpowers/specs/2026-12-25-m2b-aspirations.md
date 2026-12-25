@@ -66,7 +66,7 @@ These values are in [design-defaults.json](../../../config/design-defaults.json)
 
 **Reasons.** The strongest three are named on the event, as in the Stage 1A design (section 5.3). Every contributing group stays linked.
 
-**Origins.** One aspiration can have several, from the list in N-010. A starting adult's origin is named only when a generated event supports it, and is otherwise "not recorded". Expect "not recorded" for most of them. Generated aspirations are marked as initialization, are possible when generated, and come with no invented past aspirations.
+**Origins.** One aspiration can have several, from the list in N-010. A starting adult's origin is named only when a generated event supports it, and is otherwise "not recorded". Generated aspirations are marked as initialization, are possible when generated, and may have a generated date of forming, from which time counts. None that ended before 2026 is invented ([M2B history](2026-12-25-m2b-history.md)).
 
 ## 4. Reconsidering, ending and returning
 
@@ -125,7 +125,7 @@ These values are in [design-defaults.json](../../../config/design-defaults.json)
 - **The last three describe a personal contribution,** not a change in society. Their 10 years, like those of "Master a profession", are a total, so a break in between does not cancel them.
 - **"Improve education" counts courses people choose to take,** such as training or study after 16. Leaving school at 16 does not count, because it happens to everyone by date. The count shows the person was there, not that they caused each success.
 - **Three need a small addition.** "Improve education" needs a record of who was senior where a course was finished. "Lead an organization" needs one post in each workplace marked as the leading one. "Mentor others" needs a record of when a trainee qualifies and who was senior there.
-- **"Achieve financial independence" cannot be fulfilled until retirement is built** (section 4.15 of the M2 proposal, step 2).
+- **"Achieve financial independence" cannot be fulfilled until retirement is built** (section 4.15 of the M2 proposal, step B).
 
 ### Considered and left out of M2
 
@@ -144,7 +144,7 @@ These values are in [design-defaults.json](../../../config/design-defaults.json)
 
 ## 6. Cost
 
-**Volumes at 100,000 people.** Ages in the benchmark world run evenly from 0 to 90, so about 89,000 people are 10 or over. The first column uses the approved mix by age, so it replaces the 156,000 in the M2 proposal once the owner's Benchmark section arrives.
+**Volumes at 100,000 people.** Ages in the benchmark world run evenly from 0 to 90, so about 89,000 people are 10 or over. The first column uses the approved mix by age.
 
 | | Stated mix | Everyone 10 and over at five |
 |---|---|---|
@@ -162,7 +162,7 @@ What follows for the design:
 - **The cost of a firing must not grow with the number held.** Each person keeps one combined weight for each kind of option, worked out again only when an aspiration changes. The separate contributions are worked out only when a choice is committed, so the reasons are still the real ones.
 - **Loading is paid once for each advance,** so many short steps cost more than one long one.
 
-The budget and the benchmark runs, both waiting for the owner's Benchmark section, are in sections 4.13 and 4.14 of the [M2 proposal](2026-12-25-m2-architecture-proposal.md).
+The budget and the benchmark rules are in the [M2B plan](2026-12-25-m2b-plan.md).
 
 ## 7. Tests
 

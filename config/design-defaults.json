@@ -77,6 +77,9 @@
     "vacanciesSeriouslyConsideredAtOnce": 4,
     "newApplicationsPerLookMax": 4,
     "vacancyRepeatNoticeIntervalDays": 30,
+    "significantRefusalPreparationYears": 2,
+    "significantRefusalAspirationImportance": 70,
+    "generatedToSimulatedRateToleranceFraction": 0.25,
     "m2bAgeRates": {
       "0-5": { "initiative": 0.5, "chance": 1 },
       "6-15": { "initiative": 0.75, "chance": 1 },
@@ -89,6 +92,7 @@
   "proposedTunables": {
     "employmentStartDaysAfterAcceptance": 14,
     "resignationNoticeDays": 14,
+    "occupationEarliestYear": { "Software engineer": 1960, "Paramedic": 1970 },
     "guardianApproxRecoveryHours": 24,
     "mentalAttributeBands": { "0": "none", "1-4": "basic", "5-8": "developed", "9-12": "advanced", "13-16": "exceptional", "17-19": "elite", "20": "peak baseline" },
     "npcTemporalMaxMinutes": { "E": 1, "D": 3, "C": 5 },

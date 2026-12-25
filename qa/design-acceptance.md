@@ -260,31 +260,31 @@ When the owner confirms exact numerical mechanics, add boundary-value and proper
 
 ## Aspiration scenarios (N-010)
 
-Milestones are those of the [Stage 1A design](../docs/superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md). "First step" and "step 2" are parts of M2B in the [M2 proposal](../docs/superpowers/specs/2026-12-25-m2-architecture-proposal.md) (sections 4.14 and 4.15).
+Milestones are those of the [Stage 1A design](../docs/superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md). "First step" and "step B" are parts of M2B in the [M2 proposal](../docs/superpowers/specs/2026-12-25-m2-architecture-proposal.md) (section 4) and the [M2B plan](../docs/superpowers/specs/2026-12-25-m2b-plan.md).
 
 | ID | Scenario | Expected result | Milestone |
 |---|---|---|---|
-| ASP-01 | An NPC lives for a century without ever forming an aspiration. | Valid. None is forced, and no need falls because of it. | M2B step 2 |
+| ASP-01 | An NPC lives for a century without ever forming an aspiration. | Valid. None is forced, and no need falls because of it. | M2B step B |
 | ASP-02 | An NPC holds five aspirations at once. | All five are stored and can influence choices, within one shared limit. | M2B first step |
-| ASP-03 | An NPC with five is drawn to a sixth. | Nothing is replaced silently. They decline it, or first end one by a recorded choice. | M2B step 2 |
+| ASP-03 | An NPC with five is drawn to a sixth. | Nothing is replaced silently. They decline it, or first end one by a recorded choice. | M2B step B |
 | ASP-04 | Several aspirations share the highest importance. | All of them are primary. No separate priority is stored. | M2B first step |
-| ASP-05 | An experience changes importance but not commitment, and the reverse. | Each value moves alone. Small changes add up and are recorded with every cause at the threshold. | M2B step 2 |
-| ASP-06 | An option advances one aspiration and harms another. | Both effects count, and the recorded reasons show the trade-off. | M2B first step for job choices; step 2 for the rest |
-| ASP-07 | An NPC with commitment of 90 or more pursues an aspiration through repeated failure. | They may accept heavy costs and still fail. Requirements still apply. No label is stored. | M2B step 2 |
-| ASP-08 | An NPC fulfils an aspiration. | Needs may improve less than expected, and no replacement is generated. Regret is tested separately. | M2B step 2 for needs; M3 for regret |
-| ASP-09 | Circumstances again favour an abandoned aspiration. | It may return as a new period of the same record, only if a place is free. | M2B step 2 |
-| ASP-10 | An NPC has many past aspirations. | They use no places and stay in history with their causes. | M2B step 2 |
-| ASP-11 | Compare people with and without aspirations over a century. | Their own initiative comes equally often in the same circumstances. | M2B step 2 |
+| ASP-05 | An experience changes importance but not commitment, and the reverse. | Each value moves alone. Small changes add up and are recorded with every cause at the threshold. | M2B step B |
+| ASP-06 | An option advances one aspiration and harms another. | Both effects count, and the recorded reasons show the trade-off. | M2B first step for job choices; step B for the rest |
+| ASP-07 | An NPC with commitment of 90 or more pursues an aspiration through repeated failure. | They may accept heavy costs and still fail. Requirements still apply. No label is stored. | M2B step B |
+| ASP-08 | An NPC fulfils an aspiration. | Needs may improve less than expected, and no replacement is generated. Regret is tested separately. | M2B step B for needs; M3 for regret |
+| ASP-09 | Circumstances again favour an abandoned aspiration. | It may return as a new period of the same record, only if a place is free. | M2B step B |
+| ASP-10 | An NPC has many past aspirations. | They use no places and stay in history with their causes. | M2B step B |
+| ASP-11 | Compare people with and without aspirations over a century. | Their own initiative comes equally often in the same circumstances. | M2B step B |
 | ASP-12 | Search every player page, count, export and link. | No aspiration, importance, commitment or private motive appears or can be inferred from an identifier. | M2B first step, then every milestone |
 | ASP-13 | Step, skip, save, reopen, interrupt and recover. | One world, including aspirations, collected small changes and their causes. | M2B first step, then every milestone |
 | ASP-14 | Siblings face the same parental expectations. | They can respond differently. Nothing is inherited automatically. | M3 |
 | ASP-15 | Observe or bookmark an NPC during a matched run. | Their aspirations and decisions are unchanged. | M2B first step, then every milestone |
-| ASP-16 | An aspiration is impossible for anyone in the era; another is impossible only for this person, who has no way to know. | The first cannot form. The second may form and be pursued, and no message or reason tells the person it is impossible. | M2B step 2, with prepared cases |
-| ASP-17 | The world changes after an aspiration became permanently unattainable. | It keeps that status. The person may form a new, linked aspiration. | M2B step 2, with a prepared case |
-| ASP-18 | A person completes stages of a course lasting over five years without other progress. | Each stage counts as progress, so inactivity does not prompt reconsideration. | M2B step 2, with a prepared case |
-| ASP-19 | A person is hired to a senior post against other qualified applicants. | They learn the number on their first day, and it can count towards professional recognition. The player never sees it. | M2B step 2; privacy in the first step |
-| ASP-20 | A person already has years in post, or a standing result, when an aspiration could form. | Time and counts start at formation. None forms while its result already stands. | M2B first step for starting worlds; step 2 for the rest |
-| ASP-21 | A person reaches high proficiency and 10 years in an occupation without a senior post, with a break in between. | "Master a profession" is achieved. Years before the aspiration formed do not count. | M2B step 2 |
+| ASP-16 | An aspiration is impossible for anyone in the era; another is impossible only for this person, who has no way to know. | The first cannot form. The second may form and be pursued, and no message or reason tells the person it is impossible. | M2B step B, with prepared cases |
+| ASP-17 | The world changes after an aspiration became permanently unattainable. | It keeps that status. The person may form a new, linked aspiration. | M2B step B, with a prepared case |
+| ASP-18 | A person completes stages of a course lasting over five years without other progress. | Each stage counts as progress, so inactivity does not prompt reconsideration. | M2B step B, with a prepared case |
+| ASP-19 | A person is hired to a senior post against other qualified applicants. | They learn the number on their first day, and it can count towards professional recognition. The player never sees it. | M2B step B; privacy in the first step |
+| ASP-20 | A person already has years in post, or a standing result, when an aspiration could form. | Time and counts start at formation. None forms while its result already stands. | M2B first step for starting worlds; step B for the rest |
+| ASP-21 | A person reaches high proficiency and 10 years in an occupation without a senior post, with a break in between. | "Master a profession" is achieved. Years before the aspiration formed do not count. | M2B step B |
 
 ## Employment scenarios (N-011)
 
@@ -295,12 +295,12 @@ Milestones as above. Details are in [M2B employment](../docs/superpowers/specs/2
 | EMP-01 | An NPC accepts an offer, then thinks again before starting. | They can withdraw, with the actual reasons recorded privately. | M2B first step |
 | EMP-02 | An accepted offer is withdrawn. | The reserved post is released. | M2B first step |
 | EMP-03 | Another suitable applicant remains after a withdrawal. | They were told they were not chosen, but get the offer the next day, after a fresh check. | M2B first step |
-| EMP-04 | A post is cut or its workplace closes before work starts. | The hiring is cancelled. Nobody works at a workplace that does not exist. | First step with a prepared case; step 1 for real closures |
+| EMP-04 | A post is cut or its workplace closes before work starts. | The hiring is cancelled. Nobody works at a workplace that does not exist. | First step with a prepared case; step A for real closures |
 | EMP-05 | The new job disappears for someone still in the old one. | They stay employed. | As EMP-04 |
-| EMP-06 | The new job disappears for someone who already left. | They have neither job, and are not reinstated. | M2B step 1 |
+| EMP-06 | The new job disappears for someone who already left. | They have neither job, and are not reinstated. | M2B step A |
 | EMP-07 | Start dates, departures, offers and answers fall in the same second. | Nobody holds two full-time posts or two commitments. | M2B first step |
-| EMP-08 | An NPC stays in an entry-level occupation for a whole working life. | Valid. Nothing falls because of it alone. | M2B step 2 |
-| EMP-09 | An NPC gains proficiency without promotion. | Both are recorded separately. | M2B step 1 |
+| EMP-08 | An NPC stays in an entry-level occupation for a whole working life. | Valid. Nothing falls because of it alone. | M2B step B |
+| EMP-09 | An NPC gains proficiency without promotion. | Both are recorded separately. | M2B step A |
 | EMP-10 | An NPC is offered a promotion and prefers to stay. | They can decline. | M2B first step |
 | EMP-11 | An NPC knows of many vacancies. | At most four are fully weighed at each look, or the configured number. All stay known. | M2B first step |
 | EMP-12 | The four are rebuilt while applications and offers are pending. | Applications and offers are unaffected. | M2B first step |
@@ -313,9 +313,28 @@ Milestones as above. Details are in [M2B employment](../docs/superpowers/specs/2
 | EMP-19 | Step, skip, save, reopen and recover from a crash. | The same employment outcomes. | M2B first step, then every milestone |
 | EMP-20 | Swap demographic identity between applicants. | Competence, eligibility, ranking and outcome are unchanged. | M2B first step |
 | EMP-21 | An offer arrives for someone who has accepted another job. | It is answered before the first job starts, and they end with one commitment at most. | M2B first step |
-| EMP-22 | A workplace announces its closure. | It opens no vacancies, and its open ones close that day. | First step with a prepared case; step 1 for real closures |
-| EMP-23 | A person who gave notice asks to withdraw it. | Allowed until the job ends. Refused only if the post is being cut. | M2B step 1 |
+| EMP-22 | A workplace announces its closure. | It opens no vacancies, and its open ones close that day. | First step with a prepared case; step A for real closures |
+| EMP-23 | A person who gave notice asks to withdraw it. | Allowed until the job ends. Refused only if the post is being cut. | M2B step A |
 | EMP-24 | A person looks when many vacancies suit them. | They send at most four new applications, each for a vacancy they fully weighed. | M2B first step |
+
+## History scenarios (M2B)
+
+Rules are in [M2B history](../docs/superpowers/specs/2026-12-25-m2b-history.md).
+
+| ID | Scenario | Expected result | Milestone |
+|---|---|---|---|
+| HIST-01 | Generate starting adults, including quiet ones. | Each life is consistent and ends at the present job, skills, means, beliefs and aspirations. | M2B first step for jobs; step A for the rest |
+| HIST-02 | Look for anyone in an occupation before its earliest year. | Nobody. | M2B first step |
+| HIST-03 | Measure autonomy and run the Overseer's limits on a new world. | Generated history counts in neither. | M2B first step; step C for the Overseer |
+| HIST-04 | An event affects a whole household. | It is stored once. Members are exposed, not participants, and no player page links them to it. | M2B first step |
+| HIST-05 | A person makes many choices after one experience. | It changed them once. Later choices read only their present state. | M2B step B |
+| HIST-06 | One closure leads to a job loss, lower means and a missed training place. | One chain of causes gets one response. | M2B step B |
+| HIST-07 | A person has many setbacks. | No response is forced. | M2B step B |
+| HIST-08 | View a past date after refusals have been summarized. | Developer view shows exactly the state on that date. | M2B first step |
+| HIST-09 | One job search brings many refusals. | They count as one setback. | M2B step B |
+| HIST-10 | Refusals fall just below and at 2 years of preparation, and at importance 69 and 70. | Only the ones at the limit get their own event. | M2B first step |
+| HIST-11 | Compare the last generated year with the first simulated one. | Rates are within 25%, and seekers, job losses, leavers and hirings balance. | M2B first step for hirings; step A for the balance |
+| HIST-12 | A child lives through a household's hardship. | They are exposed to it, but their beliefs do not change because of it in M2. | M2B step A |
 
 ## Progression, lifespan and investigation scenarios
 
