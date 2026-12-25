@@ -92,7 +92,7 @@
   "proposedTunables": {
     "employmentStartDaysAfterAcceptance": 14,
     "resignationNoticeDays": 14,
-    "occupationEarliestYear": { "Software engineer": 1960, "Paramedic": 1970 },
+    "occupationEarliestYear": { "Software engineer": 1960, "Paramedic": 1970, "allOthers": 1950 },
     "guardianApproxRecoveryHours": 24,
     "mentalAttributeBands": { "0": "none", "1-4": "basic", "5-8": "developed", "9-12": "advanced", "13-16": "exceptional", "17-19": "elite", "20": "peak baseline" },
     "npcTemporalMaxMinutes": { "E": 1, "D": 3, "C": 5 },

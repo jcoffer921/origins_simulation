@@ -8,11 +8,11 @@
 |---|---|---|
 | Autonomy at every stage of work, including leaving, refusing promotion and returning after retirement | CONFIRMED | As each part arrives |
 | Four vacancies fully weighed at each look, configurable, and at most four new applications | CONFIRMED prototype value | First step |
-| Comparing four with eight | CONFIRMED, reported separately; does not decide the result. Moving to eight needs the owner | First step |
+| Comparing four with eight | CONFIRMED, reported separately; does not decide the result. Moving to eight needs the owner | Task 2 on invented data, and the first step on the real system |
 | Public vacancy notices, and word of mouth within a household | CONFIRMED | First step |
 | Withdrawing after accepting | CONFIRMED | First step |
 | Keeping the old job until the new one starts | CONFIRMED for the first step | First step |
-| Choosing how to leave the old job, and withdrawing a notice | CONFIRMED direction, CONDITIONAL on measured cost | Step A |
+| Choosing how to leave the old job, and withdrawing a notice | CONFIRMED. Its cost is measured there | Step A |
 | 35 occupations, the Facilities sector, and progression | CONFIRMED | Occupations in the first step; rising a grade in step A |
 | Grade titles, the 14 days between acceptance and start, and 14 days' notice | PROPOSED | |
 | Private recruitment, reputation, employer resentment, damaged relationships | DEFERRED | |
@@ -53,7 +53,7 @@ Someone who withdrew is not offered that opening again. They may apply if it is 
 
 ## 4. Leaving the old job (step A)
 
-**CONDITIONAL.** In the first step everyone keeps the old job until the new one starts. In step A, together with job loss and household means, an employed person who accepts a job also decides how to leave the present one:
+**CONFIRMED for step A.** In the first step everyone keeps the old job until the new one starts. In step A, together with job loss and household means, an employed person who accepts a job also decides how to leave the present one:
 
 | Choice | Old job ends | If the new job disappears |
 |---|---|---|
@@ -135,7 +135,7 @@ At 100,000 people, in seconds for each simulated year. The two columns differ in
 
 **The reserve is still used up, and the cautious case still passes both limits.** The limits do not move. The figures come from small throwaway scripts with invented data, medians of three to seven runs, so they show the scale and are not a result.
 
-**These are the estimates from before the measurements.** The measured figures are in the [measurement report](../../benchmarks/stage1a-m2b-measurements.md), and the limits in the [M2B plan](2026-12-25-m2b-plan.md).
+**These are the estimates from before the measurements, and before history.** The [M2B plan](2026-12-25-m2b-plan.md) replaces the last two rows: 12.3 and 12.6 s for full M2, 9.9 and 10.2 s for the first step. The measured figures are in the [measurement report](../../benchmarks/stage1a-m2b-measurements.md), and the limits in the plan.
 
 **Other effects:**
 
@@ -144,7 +144,7 @@ At 100,000 people, in seconds for each simulated year. The two columns differ in
 - **Events** rise by about 3,500 a year to 75,500, still under the 90,000 planned.
 - **Storage:** 40,000 applications a year is roughly 2.4 MB a year. Nothing is stored for vacancies people only looked at.
 
-**Four against eight** is run with the same seed, workload and starting world. The report gives time, peak memory, database growth, vacancies known, weighed and applied for, the most applications anyone has open, offers received, accepted and declined, hirings, how evenly chances are spread, and effects on quiet people nobody watches.
+**Four against eight, in the first step,** is run with the same seed, workload and starting world. The report gives time, peak memory, database growth, vacancies known, weighed and applied for, the most applications anyone has open, offers received, accepted and declined, hirings, how evenly chances are spread, and effects on quiet people nobody watches.
 
 ## 9. Still open
 

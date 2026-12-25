@@ -335,11 +335,11 @@ One database read costs 4.4 microseconds, which is more than the whole allowance
 | 2 | A simple one-at-a-time version of the choice, kept as the reference | Tests for each row of 4.4, each rule in 4.5 and 4.6, and the EMP and HIST scenarios marked for the first step |
 | 3 | The fast version, in page memory | Same world as the reference, at any page length, stepped, skipped or killed at any commit |
 | 4 | Privacy: vacancy notices and hirings are public; applications, offers, refusals, withdrawals and exposure are not | Player pages show none of them, nor anything computed from them |
-| 5 | Measure at 100,000 people under the benchmark rules of the plan, and four against eight separately | The limits in the plan |
+| 5 | Measure at 100,000 people under the benchmark rules of the plan, with four vacancies deciding and eight compared | The limits in the plan |
 
-Aspirations, beliefs and means are present and scored from the start, so their reading cost is included. They do not change yet, so the cost of recording their changes is not measured here. Other causes of vacancies do not exist yet either, so the benchmark opens 6,000 a year on a fixed schedule. That schedule is used for measuring only.
+Aspirations, beliefs and means are present and scored from the start, so their reading cost is included. They do not change yet, so the cost of recording their changes is not measured here. Other causes of vacancies do not exist yet either, so the benchmark opens 6,000 a year on a fixed schedule. Each comes from a worker who leaves that job and starts looking. That schedule is used for measuring only.
 
-The benchmark uses the approved mix of aspirations by age. Importance and commitment vary independently, and the world includes ties for the highest importance and aspirations that conflict. Everyone at five is run once and only reported.
+The benchmark uses the approved mix of aspirations by age. Importance and commitment vary independently, and the world includes ties for the highest importance and aspirations that conflict. Everyone at five is a stress test, reported separately.
 
 The report also gives applications, the most anyone has open, offers, refusals, withdrawals and hirings, and database growth. If there are fewer than 30,000 applications, the timing is reported as under-loaded and does not count. **Work stops here for the owner's review, whatever the result.**
 
@@ -408,7 +408,7 @@ A is the simplest and hides life stages. C shows them most clearly, but makes ab
 
 | Check | Pass condition |
 |---|---|
-| **M2 gate** | 100,000 living people, all M2 systems on, median of three comparable runs at 12 s per simulated year or less |
+| **M2 gate** | 100,000 living people, all M2 systems on, three comparable runs at 12.0 s per simulated year or less, judged by the bands in the [plan](2026-12-25-m2b-plan.md), section 4 |
 | Original adaptive benchmark | Reported separately; does not decide the gate |
 | Century at 2,000 people | Browser, headless, stepped and killed-and-resumed runs give one world |
 | Quality | Rates of initiative, applications, hiring and job changes, and people with no activity, reported beside every timing |

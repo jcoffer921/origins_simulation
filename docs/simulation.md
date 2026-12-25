@@ -146,6 +146,10 @@ A level sets how much attention an NPC receives. Each individual decision still 
 
 Levels are processing priorities only. They do not alter an NPC's intelligence, morality, power, talent, likelihood of a meaningful life, or whether their history is preserved. No individual is permanently assigned a level. A background NPC may discover an exceptional ability, become an active participant, form a major organization, receive high-impact processing and later return to background. Escalate important world activity even when the player is far away or unaware. Player proximity can affect detail but must not become the only escalation mechanism.
 
+**CONFIRMED 2026-12-25:** significant circumstances bring timely individual attention wherever the person is. Examples are a lost job, financial hardship, competing offers, a deadline that matters, or a real decision about a deeply held aspiration. Ordinary scheduling returns once the matter settles, and other obligations stay scheduled. A bookmark or a browser visit changes no decision.
+
+**PROPOSED for M2:** use existing events, deadlines and need thresholds, without constant checking. High importance alone does not keep a person at frequent processing. Measure how often attention rises, for how long, and any missed opportunities.
+
 **PROPOSED implementation:** event-driven scheduling, relevance scoring, queued work, bounded context assembly, escalation rules, cached structured state and summarized memories. Use efficient spatial/social/occupation indexes and aggregate routine activity while preserving individual identity, outcomes and genealogy. Budget AI inference without silently dropping major world events or limiting meaningful advancement to visible NPCs. Exact thresholds, cadence, context budgets, population representation strategy and operational targets must be measured on prototype workloads.
 
 

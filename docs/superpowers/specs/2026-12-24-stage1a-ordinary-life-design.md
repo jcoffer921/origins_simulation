@@ -355,6 +355,8 @@ Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-a
 | M2 regression comparison | The original adaptive benchmark, reported separately | Whether the engine has slowed or sped up; it does not decide the gate |
 | Observer overhead | Matched runs with no browser, browser idle and browser actively inspecting the same family at defined checkpoints | Whether observation slows processing, blocks controls or changes the world |
 
+**M2 rules** — How the gate, slowdowns, memory, storage and the century are judged: [M2B plan](2026-12-25-m2b-plan.md), section 4.
+
 **Provisional budget** — Twenty minutes for 100 years at 100,000 people equals 12 seconds per simulated year on average. A one-year time is only a screening measurement. Label extrapolations and distinguish them from a measured century. A small-world pass provides no evidence that the larger population meets its target. A Gate B pass measured on today’s placeholder reviews says little about full lives. In Stage 1A, also report processing time per living person per simulated year and compare it with the budget, which is 120 microseconds (12 seconds across 100,000 people).
 
 For each experiment, record hardware, software versions, commit, seed, policy, starting and ending population, date range, cache settings, journal mode, logging level and observer activity. Use equivalent starting saves. Keep profiling runs separate from timing runs. Report each result, the median and the slowest run. Preserve correctness results alongside the timings.

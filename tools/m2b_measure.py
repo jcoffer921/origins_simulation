@@ -1,19 +1,25 @@
 """The two measurements that come before any M2B code. Changes nothing in the engine.
 
-Usage: py -3.14 tools/m2b_measure.py timers|search|outcomes|probe OUT_DIR
+Usage: py -3.14 tools/m2b_measure.py reference|timers|search|outcomes|probe OUT_DIR
 
-timers  M2A with age rates B beside the M1 reference: three runs of each at 100,000 people,
-        alternating, then one run at 10,000, 50,000 and 200,000. Leave the computer alone.
-search  The job search on invented people and notices: notices sorted once against an
-        unsorted search, 25 and 50 notices, and 1, 2 and 4 applications a look.
-outcomes  Every search configuration once each way, side by side: whether the choices match,
-        refusals and the balance of the job market. Not for timing.
-probe   One small, quick search configuration, to check the code.
+reference  The M1 reference alone: three runs at 100,000 people. Run it first. If the median is
+           outside 11.07 to 13.53 s, no timing of the session counts.
+timers     M2A with age rates B: three runs at each of 10,000, 50,000, 100,000 and 200,000,
+           then one profiled run that is not a timing.
+search     The job search on invented people: 25 and 50 notices, four and eight weighed, and
+           1, 2 and 4 applications a look. Three seeds, sorted and unsorted, then a profile.
+outcomes   The same runs side by side, for choices and balance only. Not for timing.
+probe      One small, quick search configuration, to check the code.
+
+The first three refuse to run on battery. Leave the computer alone meanwhile.
 """
+import collections
 import concurrent.futures
+import cProfile
 import hashlib
 import json
 import pathlib
+import pstats
 import random
 import sqlite3
 import statistics
@@ -25,7 +31,6 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
 
 import m2a_report  # noqa: E402
 from origin.bench import measure  # noqa: E402
-from origin.bench.report import judge  # noqa: E402
 from origin.engine.rng import draw  # noqa: E402
 
 # Section 4.17 of the M2 proposal, set B: [from age, initiative, chance].
@@ -41,55 +46,93 @@ main(sys.argv[1:])
 
 # ---------------------------------------------------------------- task 1
 
-def _bench(out: pathlib.Path, name: str, size: int) -> dict:
-    folder = out / name
+SIZES = (10_000, 50_000, 100_000, 200_000)
+REFERENCE_WINDOW = (11.07, 13.53)
+
+
+def mains() -> None:
+    state = m2a_report.power()
+    print(json.dumps(state), flush=True)
+    if not state.get("on_mains"):
+        raise SystemExit("Not on mains power: no timing was started.")
+
+
+def _bench(out: pathlib.Path, name: str, size: int, *extra: str) -> dict:
+    folder = out / (name + "-profile" if extra else name)
     source = m2a_report.exported(out) if name == "m1" else ROOT / "src"
     start = ["-m", "origin.bench"] if name == "m1" else ["-c", RUN_B]
     workload = "events" if name == "m1" else "varied"
     m2a_report.python(source, *start, "--size", str(size), "--workload", workload,
-                      "--out", str(folder), "--disk", "NVMe", "--settle", "3")
+                      "--out", str(folder), "--disk", "NVMe", "--settle", "3", *extra)
     newest = max(folder.glob(f"result-{size}-*.json"), key=lambda p: p.stat().st_mtime)
     data = json.loads(newest.read_text("utf-8"))
     if data["invariant_failures"]:
         raise SystemExit(f"{name}: {data['invariant_failures']}")
+    if extra:
+        print("\n".join(data["profile"]))
+        return {}
     found = data["metrics"]
     base = next(folder.glob(f"base-{size}-*.save"))
     row = {"run": name, "size": size, "seconds": round(found["seconds"], 2),
            "cpu_seconds": round(found["cpu_seconds"], 2), "items": found["items"],
-           "firings": found["timers_initiative"] + found["timers_chance"],
+           "initiative": found["timers_initiative"], "chance": found["timers_chance"],
            "microseconds_per_person": round(1e6 * found["seconds"] / size, 1),
+           "items_per_person": round(found["items"] / size, 3),
            "peak_memory_mb": round(found["peak_memory_bytes"] / 1e6),
            "start_save_mb": round(base.stat().st_size / 1e6),
            "growth_mb": round(found["growth_bytes"] / 1e6, 1),
            "background_percent": round(data["processor"].get("background_during_percent", -1), 1)}
+    row |= {k: v for k, v in found.items() if "_per_person_" in k or k.endswith("_nobody_yet")}
     print(json.dumps(row), flush=True)
     return row
 
 
+def reference(out: pathlib.Path) -> None:
+    mains()
+    median = statistics.median(_bench(out, "m1", 100_000)["seconds"] for _ in range(3))
+    mains()
+    print(json.dumps({"reference_median": median, "window": REFERENCE_WINDOW,
+                      "timings_count": REFERENCE_WINDOW[0] <= median <= REFERENCE_WINDOW[1]}))
+
+
 def timers(out: pathlib.Path) -> None:
-    print(json.dumps(m2a_report.power()), flush=True)
-    rows = [_bench(out, name, 100_000) for name in ("m1", "b") * 3]
-    rows += [_bench(out, "b", size) for size in (10_000, 50_000, 200_000)]
-    print(json.dumps(m2a_report.power()))
-    print(json.dumps(judge([r["seconds"] for r in rows[:6] if r["run"] == "m1"],
-                           [r["seconds"] for r in rows[:6] if r["run"] == "b"]), indent=2))
+    mains()
+    rows = [_bench(out, "b", size) for _ in range(3) for size in SIZES]
+    mains()
+    each = {size: statistics.median(r["microseconds_per_person"] for r in rows
+                                    if r["size"] == size) for size in SIZES}
+    for before, size in zip((None, *SIZES), SIZES):
+        print(json.dumps({"size": size, "median_microseconds_per_person": each[size],
+                          "against_10000_percent": round(100 * each[size] / each[SIZES[0]] - 100, 1),
+                          "against_previous_percent":
+                          round(100 * each[size] / each[before] - 100, 1) if before else None}))
+    print("## profile at 100,000, not a timing")
+    _bench(out, "b", 100_000, "--profile")
 
 
 # ---------------------------------------------------------------- task 2
 
 REGION_PEOPLE, OCCUPATIONS, GRADES, PLACES = 5_000, 35, 3, 3
-SEEKERS, EMPLOYED = 130, 2_470  # in each region: 5% of 2,600 aged 18-64 look for work
+SEEKERS, EMPLOYED = 130, 2_470  # in each region: 5% of 2,600 aged 18-64 have no job
+WORKING_AGE = SEEKERS + EMPLOYED
+BAND = (4.0, 6.0)               # percent of them who may be without a job
 EMPLOYED_LOOKS = 550            # a year in each region
 OPEN_DAYS, LOOK_DAYS, REPLY_DAYS, START_DAYS, PAGE_DAYS, YEAR = 30, 28, 7, 14, 30, 365
 ENTRY = range(30, 35)           # the five occupations that need no training
-KEEN = (1.0, 0.6, 0.35, 0.2)    # people apply to what they like best more often
+KEEN = (1.0, 0.6, 0.35, 0.2, 0.12, 0.08, 0.05, 0.03)  # people apply to what they like best more often
 FACTORS = 9
-SEED = 2026
+SEEDS = (2026, 2027, 2028)
+# Jobs less workers never changes, so people without a job less empty posts never does either.
+# Scheduled openings a year in each region, and the posts that start empty. Both were found by
+# trial, so that people see about 25 or 50 notices and seekers stay near 5%. Posts left by people
+# changing jobs, and posts advertised again, come on top. Fixed across all combinations.
+NOTICES = {180: 25, 330: 50}
+EMPTY_AT_START = {180: 38, 330: 78}
 
 
 class Person:
     __slots__ = ("id", "place", "fit", "can", "keys", "pay", "travel", "skill", "employed",
-                 "job", "since", "accepted", "applied", "next_look", "refused")
+                 "post", "left", "since", "accepted", "applied", "next_look", "refused")
 
     def __init__(self, number: int, rnd: random.Random, employed: bool, since: int):
         own = rnd.randrange(30) if rnd.random() < 0.6 else rnd.choice(ENTRY)
@@ -107,20 +150,19 @@ class Person:
         self.pay = rnd.randrange(5, 25)
         self.travel = [0 if place == self.place else -rnd.randrange(5, 30) for place in range(PLACES)]
         self.skill = [rnd.randrange(20, 90) if o in self.can else 0 for o in range(OCCUPATIONS)]
-        self.job = rnd.randrange(60, 130) if employed else 0
+        self.post = (own, min(grade, self.can[own]), self.place)  # what they do, or used to
+        self.left = 0  # the job they left, which they do not ask for again
         self.accepted, self.applied, self.refused = None, {}, 0
         self.next_look = since + rnd.randrange(LOOK_DAYS)
 
 
 class Notice:
-    __slots__ = ("id", "occupation", "grade", "place", "first", "closes", "applicants",
+    __slots__ = ("id", "job", "occupation", "grade", "place", "first", "closes", "applicants",
                  "ranked", "offer", "holder", "starts", "open")
 
-    def __init__(self, number: int, rnd: random.Random, day: int):
-        self.id = number
-        self.occupation = rnd.choice(ENTRY) if rnd.random() < 0.45 else rnd.randrange(30)
-        self.grade = rnd.choices((0, 1, 2), (65, 28, 7))[0]
-        self.place = rnd.choices(range(PLACES), (55, 30, 15))[0]
+    def __init__(self, number: int, post: tuple, day: int):
+        self.id = self.job = number
+        self.occupation, self.grade, self.place = post
         self.first = day
         self.advertise(day)
 
@@ -130,47 +172,47 @@ class Notice:
         self.starts, self.open = -1, True
 
 
-def best_unsorted(person: Person, notices: list, limit: int = 4) -> list:
+def best_unsorted(person: Person, notices: list, limit: int, seed: int) -> list:
     """Every open notice is checked, one at a time."""
-    can, fit, travel, pay, applied, found = (
-        person.can, person.fit, person.travel, person.pay, person.applied, [])
+    can, fit, travel, pay, applied, left, found = (
+        person.can, person.fit, person.travel, person.pay, person.applied, person.left, [])
     for n in notices:
-        if can.get(n.occupation, -1) >= n.grade and n.id not in applied:
+        if can.get(n.occupation, -1) >= n.grade and n.id not in applied and n.job != left:
             found.append((-(fit[n.occupation] + pay * n.grade + travel[n.place]), n.id, n))
-    return _top(person, found, limit)
+    return _top(person, found, limit, seed)
 
 
-def best_sorted(person: Person, index: dict, limit: int = 4) -> list:
+def best_sorted(person: Person, index: dict, limit: int, seed: int) -> list:
     """Only the kinds of post this person could take are looked up."""
-    fit, travel, pay, applied, found = (
-        person.fit, person.travel, person.pay, person.applied, [])
+    fit, travel, pay, applied, left, found = (
+        person.fit, person.travel, person.pay, person.applied, person.left, [])
     get = index.get
     for key in person.keys:
         kind = get(key)
         if kind:
             base = fit[key[0]] + pay * key[1]
             for n in kind:
-                if n.id not in applied:
+                if n.id not in applied and n.job != left:
                     found.append((-(base + travel[n.place]), n.id, n))
-    return _top(person, found, limit)
+    return _top(person, found, limit, seed)
 
 
-def _top(person: Person, found: list, limit: int) -> list:
+def _top(person: Person, found: list, limit: int, seed: int) -> list:
     """The best few. Equal scores are settled by a keyed draw, never by order."""
     found.sort(key=lambda row: row[0])
     if len(found) > 1 and any(found[i][0] == found[i + 1][0]
                               for i in range(min(limit, len(found) - 1))):
-        found.sort(key=lambda row: (row[0], draw(SEED, person.id, "tie", row[1])))
+        found.sort(key=lambda row: (row[0], draw(seed, person.id, "tie", row[1])))
     return [row[2] for row in found[:limit]]
 
 
-def weigh(person: Person, notice: Notice, chance: float) -> tuple | None:
+def weigh(person: Person, notice: Notice, chance: float, seed: int) -> tuple | None:
     """Nine factors, one keyed draw, and the three strongest reasons if they apply."""
     fit = person.fit
     parts = [(fit[(notice.occupation + k) % OCCUPATIONS] * (k + 1) // FACTORS, k)
              for k in range(FACTORS)]
     total = sum(value for value, _ in parts)
-    if draw(SEED, person.id, "weigh", notice.id) >= chance:
+    if draw(seed, person.id, "weigh", notice.id) >= chance:
         return None
     parts.sort(reverse=True)
     return total, parts[0][1], parts[1][1], parts[2][1]
@@ -180,14 +222,20 @@ class Market:
     """All regions for one span of days. Regions never touch each other."""
 
     def __init__(self, folder: pathlib.Path, regions: int, vacancies: int, rate: float,
-                 ordered: bool):
-        self.rnd = [random.Random(f"{SEED}:{r}") for r in range(regions)]
+                 ordered: bool, limit: int, seed: int):
+        self.limit, self.seed = limit, seed
+        self.rnd = [random.Random(f"{seed}:{r}") for r in range(regions)]
         self.regions, self.vacancies, self.ordered = regions, vacancies, ordered
         self.rate, self.chance, self.number, self.post = rate, rate / 2, 0, 0
         self.seekers = [[self._person(r, False, 0) for _ in range(SEEKERS)] for r in range(regions)]
         self.workers = [[self._person(r, True, 0) for _ in range(EMPLOYED)] for r in range(regions)]
         self.notices: list[list[Notice]] = [[] for _ in range(regions)]
         self.waiting: list[list[Notice]] = [[] for _ in range(regions)]
+        for region, rnd in enumerate(self.rnd):  # posts already empty, their notices staggered
+            for _ in range(EMPTY_AT_START[vacancies]):
+                self.post += 1
+                self.notices[region].append(
+                    Notice(self.post, Person(0, rnd, True, 0).post, -rnd.randrange(OPEN_DAYS)))
         path = folder / "search.db"
         for old in folder.glob("search.db*"):
             old.unlink()
@@ -210,7 +258,8 @@ class Market:
         self.count = dict.fromkeys((
             "seeker_looks", "employed_looks", "weighed", "seeker_weighed", "seeker_applications",
             "employed_applications", "offers", "declined", "withdrawn", "hired_seekers",
-            "hired_employed", "refusals", "unfilled", "closed", "known"), 0)
+            "hired_employed", "refusals", "unfilled", "closed", "known", "scheduled", "cascading"), 0)
+        self.shares, self.region_shares, self.looking = [], [], []
         self.per_notice, self.searches, self.most_open, self.tied = [], [], 0, 0
         self.chosen = hashlib.blake2b(digest_size=8)
 
@@ -220,6 +269,11 @@ class Market:
                 self._open(region, day)
                 self._look(region, day)
                 self._hire(region, day)
+            without = [len(people) for people in self.seekers]
+            self.shares.append(100 * sum(without) / WORKING_AGE / self.regions)
+            self.region_shares += (100 * min(without) / WORKING_AGE, 100 * max(without) / WORKING_AGE)
+            self.looking.append(100 * sum(p.accepted is None for people in self.seekers
+                                          for p in people) / WORKING_AGE / self.regions)
             if (day + 1) % PAGE_DAYS == 0:
                 self._save()
         self._save()
@@ -227,8 +281,22 @@ class Market:
     def _open(self, region: int, day: int) -> None:
         rnd = self.rnd[region]
         for _ in range((day + 1) * self.vacancies // YEAR - day * self.vacancies // YEAR):
-            self.post += 1
-            self.notices[region].append(Notice(self.post, rnd, day))
+            workers = self.workers[region]
+            place = rnd.randrange(len(workers))
+            while workers[place].accepted is not None:  # already leaving for another job
+                place = rnd.randrange(len(workers))
+            workers[place], workers[-1] = workers[-1], workers[place]
+            person = workers.pop()  # they leave, their post opens and they start looking
+            person.employed, person.since, person.refused = False, day, 0
+            person.next_look = day + rnd.randrange(LOOK_DAYS)
+            self.seekers[region].append(person)
+            self._empty(region, person, day)
+            self.count["scheduled"] += 1
+
+    def _empty(self, region: int, person: Person, day: int) -> None:
+        self.post += 1
+        person.left = self.post
+        self.notices[region].append(Notice(self.post, person.post, day))
 
     def _look(self, region: int, day: int) -> None:
         looking = [p for p in self.seekers[region]
@@ -247,15 +315,15 @@ class Market:
             index: dict = {}
             for n in notices:
                 index.setdefault((n.occupation, n.grade), []).append(n)
-            best = [best_sorted(person, index) for person in everyone]
+            best = [best_sorted(person, index, self.limit, self.seed) for person in everyone]
         else:
-            best = [best_unsorted(person, notices) for person in everyone]
+            best = [best_unsorted(person, notices, self.limit, self.seed) for person in everyone]
         middle = time.perf_counter()
         sent = []
         for person, four in zip(everyone, best):
             for place, n in enumerate(four):
                 found = weigh(person, n, (self.chance if not person.employed else 0.3)
-                              * KEEN[place])
+                              * KEEN[place], self.seed)
                 if found:
                     sent.append((person, n, found))
         end = time.perf_counter()
@@ -310,7 +378,7 @@ class Market:
             self.count["closed"] += 1
             self.per_notice.append(len(n.applicants))
             order = sorted(n.applicants, key=lambda p: (
-                -p.skill[n.occupation], draw(SEED, p.id, "rank", n.id)))
+                -p.skill[n.occupation], draw(self.seed, p.id, "rank", n.id)))
             n.ranked = order
             if not self._offer(n, day):
                 self._again(region, n, day)
@@ -320,7 +388,7 @@ class Market:
                 n.offer = None
                 likes = 0.95 if not person.employed else 0.7
                 if (person.accepted is None and n.id in person.applied
-                        and draw(SEED, person.id, "answer", n.id) < likes):
+                        and draw(self.seed, person.id, "answer", n.id) < likes):
                     person.accepted, n.holder, n.starts = n, person, day + START_DAYS
                     self.rows["answer"].append((n.id, person.id, day, "accepted"))
                     for other in n.applicants:
@@ -332,7 +400,7 @@ class Market:
                     if not self._offer(n, day + 1):
                         self._again(region, n, day)
             elif n.holder and n.starts <= day + 1 and draw(
-                    SEED, n.holder.id, "withdraw", n.id) < 0.05:
+                    self.seed, n.holder.id, "withdraw", n.id) < 0.05:
                 self.count["withdrawn"] += 1
                 self.rows["answer"].append((n.id, n.holder.id, day, "withdrew"))
                 n.holder.accepted = None
@@ -357,17 +425,26 @@ class Market:
         person.accepted = None
         for other in list(person.applied.values()):  # the search is over
             person.applied.pop(other.id, None)
-        if person.employed:
+        if person.employed:  # the post they leave opens in turn
             self.count["hired_employed"] += 1
+            self.count["cascading"] += 1
+            self._empty(region, person, day)
         else:
             self.count["hired_seekers"] += 1
             self.searches.append((day - person.since, person.refused))
             self.seekers[region].remove(person)
-            workers = self.workers[region]
+            self.workers[region].append(person)
             person.employed, person.refused = True, 0
-            workers.append(person)
-            workers.pop(0)  # someone retires, so the number of workers holds
-            self.seekers[region].append(self._person(region, False, day))
+        person.post = (n.occupation, n.grade, n.place)
+
+    def check(self) -> None:
+        """Nobody and no post was added or lost."""
+        for region in range(self.regions):
+            people = len(self.seekers[region]) + len(self.workers[region])
+            empty = len(self.notices[region]) + len(self.waiting[region])
+            posts = len(self.workers[region]) + empty
+            if (people, posts) != (WORKING_AGE, EMPLOYED + EMPTY_AT_START[self.vacancies]):
+                raise SystemExit(f"region {region} is out of balance: {people} people, {posts} posts")
 
     def _save(self) -> None:
         start = time.perf_counter()
@@ -385,8 +462,8 @@ class Market:
 
 
 def one_year(folder: pathlib.Path, regions: int, vacancies: int, rate: float,
-             ordered: bool) -> dict:
-    market = Market(folder, regions, vacancies, rate, ordered)
+             ordered: bool, limit: int, seed: int, profiler=None) -> dict:
+    market = Market(folder, regions, vacancies, rate, ordered, limit, seed)
     for _ in range(3):  # settle first: hiring reaches its usual level, and so does the rate
         market.reset()
         market.run(getattr(market, "day", 0), YEAR)
@@ -397,10 +474,15 @@ def one_year(folder: pathlib.Path, regions: int, vacancies: int, rate: float,
     market.reset()
     before = measure.system_times()
     used = time.process_time()
+    if profiler:
+        profiler.enable()
     market.run(market.day, YEAR)
+    if profiler:
+        profiler.disable()
     after, used = measure.system_times(), time.process_time() - used
     total = after[1] - before[1]
     background = max(0.0, 100 * (after[0] - before[0] - used) / total)
+    market.check()
     count = market.count
     waits = sorted(days for days, _ in market.searches)
     refusals = [r for _, r in market.searches]
@@ -416,7 +498,12 @@ def one_year(folder: pathlib.Path, regions: int, vacancies: int, rate: float,
         "applicants_per_notice_median": statistics.median(market.per_notice),
         "refused_percent": round(100 * count["refusals"] / applications, 1),
         "refusals_per_completed_search": round(statistics.mean(refusals), 1),
-        "months_in_search_by_pool": round(12 * SEEKERS * regions / count["hired_seekers"], 1),
+        "working_age": WORKING_AGE * regions,
+        "without_job_percent": [round(min(market.shares), 2), round(max(market.shares), 2)],
+        "without_job_percent_one_region": [round(min(market.region_shares), 2),
+                                           round(max(market.region_shares), 2)],
+        "still_looking_percent": [round(min(market.looking), 2), round(max(market.looking), 2)],
+        "in_band": BAND[0] <= min(market.shares) and max(market.shares) <= BAND[1],
         "months_in_search_median": round(statistics.median(waits) / 30.4, 1),
         "months_in_search_mean": round(statistics.mean(waits) / 30.4, 1),
         "searches_over_a_year_percent": round(100 * sum(w > 365 for w in waits) / len(waits), 1),
@@ -425,56 +512,82 @@ def one_year(folder: pathlib.Path, regions: int, vacancies: int, rate: float,
     return result
 
 
-def search(out: pathlib.Path, regions: int = 20, runs: int = 3,
-           rates: tuple = (1, 2, 4), notices: tuple = (300, 600)) -> None:
-    print(json.dumps(m2a_report.power()), flush=True)
-    for vacancies in notices:
-        for rate in rates:
-            rows: dict[bool, list] = {False: [], True: []}
-            for _ in range(runs):
-                for ordered in (False, True):
-                    rows[ordered].append(one_year(out, regions, vacancies, rate, ordered))
-            same = len({row["choices"] for part in rows.values() for row in part}) == 1
-            shown = rows[True][0]
-            print(f"## {vacancies * 30 / 365:.0f} notices, {rate} applications a look: "
-                  f"same choices = {same}")
-            for ordered, part in rows.items():
-                print("sorted  " if ordered else "unsorted", json.dumps({
-                    key: [row["seconds"][key] for row in part] for key in part[0]["seconds"]}
-                    | {"total": [row["total"] for row in part],
-                       "background": [row["background"] for row in part]}))
-            print(json.dumps({k: v for k, v in shown.items() if k not in (
-                "seconds", "total", "background", "choices")}), flush=True)
+COMBINATIONS = [(vacancies, limit, rate) for vacancies in NOTICES for limit in (4, 8)
+                for rate in (1, 2, 4)]
+TIMING = ("seconds", "total", "background")
+
+
+def _show(key: tuple, rows: list) -> None:
+    """`rows` holds (seed, ordered, result)."""
+    vacancies, limit, rate = key
+    by_seed = collections.defaultdict(list)
+    for seed, _, row in rows:
+        by_seed[seed].append({k: v for k, v in row.items() if k not in TIMING})
+    same = all(part[0] == other for part in by_seed.values() for other in part)
+    print(f"## {NOTICES[vacancies]} notices, {limit} weighed, {rate} a look: "
+          f"sorted matches unsorted = {same}")
+    for ordered in (False, True):
+        part = [row for _, way, row in rows if way == ordered]
+        print("sorted  " if ordered else "unsorted", json.dumps(
+            {k: [row["seconds"][k] for row in part] for k in part[0]["seconds"]}
+            | {"total": [row["total"] for row in part],
+               "median": statistics.median(row["total"] for row in part),
+               "background": [row["background"] for row in part]}))
+    for seed, part in by_seed.items():
+        print(seed, json.dumps({k: v for k, v in part[0].items() if k != "choices"}), flush=True)
+
+
+def search(out: pathlib.Path, regions: int = 20, seeds: tuple = SEEDS,
+           combinations: list = COMBINATIONS) -> None:
+    found = collections.defaultdict(list)
+    for seed in seeds:  # every combination once before any is repeated
+        for key in combinations:
+            for ordered in (False, True):
+                vacancies, limit, rate = key
+                found[key].append((seed, ordered, one_year(
+                    out, regions, vacancies, rate, ordered, limit, seed)))
+        print(f"seed {seed} done", json.dumps(m2a_report.power()), flush=True)
+    for key, rows in found.items():
+        _show(key, rows)
+
+
+def search_profile(out: pathlib.Path) -> None:
+    print("## profile: 25 notices, 4 weighed, 1 a look, sorted. Not a timing")
+    profiler = cProfile.Profile()
+    one_year(out, 20, 180, 1, True, 4, SEEDS[0], profiler)
+    ranked = sorted(pstats.Stats(profiler).stats.items(), key=lambda x: x[1][2], reverse=True)
+    for (file, line, name), (_, calls, own, cumulative, _) in ranked[:15]:
+        print(f"{own:8.3f}s own {cumulative:8.3f}s in all {calls:>9} {pathlib.Path(file).name}:{line} {name}")
 
 
 def _outcome(job: tuple) -> tuple:
-    folder, vacancies, rate, ordered = job
-    folder = pathlib.Path(folder) / f"{vacancies}-{rate}-{ordered}"
+    folder, (vacancies, limit, rate), ordered, seed = job
+    folder = pathlib.Path(folder) / f"{vacancies}-{limit}-{rate}-{ordered}-{seed}"
     folder.mkdir(exist_ok=True)
-    return one_year(folder, 20, vacancies, rate, ordered)
+    return seed, ordered, one_year(folder, 20, vacancies, rate, ordered, limit, seed)
 
 
-def outcomes(out: pathlib.Path) -> None:
-    jobs = [(str(out), v, r, o) for v in (300, 600) for r in (1, 2, 4) for o in (False, True)]
+def outcomes(out: pathlib.Path, seeds: tuple = SEEDS) -> None:
+    jobs = [(str(out), key, ordered, seed) for key in COMBINATIONS for seed in seeds
+            for ordered in (False, True)]
     with concurrent.futures.ProcessPoolExecutor(4) as pool:
         found = list(pool.map(_outcome, jobs))
-    for job, plain, ordered in zip(jobs[::2], found[::2], found[1::2]):
-        untimed = [{k: v for k, v in row.items() if k not in ("seconds", "total", "background")}
-                   for row in (plain, ordered)]
-        print(f"## {job[1] * 30 / 365:.0f} notices, {job[2]} a look: same = "
-              f"{untimed[0] == untimed[1]}\n{json.dumps(untimed[1])}")
+    for key in COMBINATIONS:
+        _show(key, [row for job, row in zip(jobs, found) if job[1] == key])
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("timers", "search", "outcomes", "probe"):
+    tasks = ("reference", "timers", "search", "outcomes", "probe")
+    if len(sys.argv) != 3 or sys.argv[1] not in tasks:
         raise SystemExit(__doc__)
     folder = pathlib.Path(sys.argv[2]).resolve()
     folder.mkdir(parents=True, exist_ok=True)
-    if sys.argv[1] == "timers":
-        timers(folder)
-    elif sys.argv[1] == "search":
+    if sys.argv[1] == "search":
+        mains()
         search(folder)
-    elif sys.argv[1] == "outcomes":
-        outcomes(folder)
+        mains()
+        search_profile(folder)
+    elif sys.argv[1] == "probe":
+        search(folder, regions=2, seeds=SEEDS[:1], combinations=[(180, 4, 1), (330, 8, 4)])
     else:
-        search(folder, regions=2, runs=1, rates=(1,), notices=(300,))
+        {"reference": reference, "timers": timers, "outcomes": outcomes}[sys.argv[1]](folder)
