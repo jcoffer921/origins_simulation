@@ -188,9 +188,20 @@ def restore_death(store: Store, *, command_key: str, npc_id: int,
             return rejected("no place is held for restoring this person", "W-006")
         settings = config or default_config()
         death_time, _, _, level = _person(store, npc_id)
+        level_since, updated_at = store.conn.execute(
+            "SELECT n.level_since, needs.updated_at FROM npc n"
+            " JOIN needs ON needs.npc_id = n.id WHERE n.id = ?", (npc_id,)).fetchone()
         if settings.journal_enabled:
-            journal.record(store, "npc", npc_id, {"death_time": death_time})
-        store.conn.execute("UPDATE npc SET death_time = NULL WHERE id = ?", (npc_id,))
+            journal.record(store, "npc", npc_id,
+                           {"death_time": death_time, "level_since": level_since})
+            journal.record(store, "needs", npc_id, {"updated_at": updated_at})
+        # Time spent dead is not time lived: move both clocks past it.
+        dead = store.sim_time - death_time
+        store.conn.execute(
+            "UPDATE npc SET death_time = NULL, level_since = level_since + ? WHERE id = ?",
+            (dead, npc_id))
+        store.conn.execute(
+            "UPDATE needs SET updated_at = updated_at + ? WHERE npc_id = ?", (dead, npc_id))
         store.conn.execute("DELETE FROM restoration_hold WHERE npc_id = ?", (npc_id,))
         scheduler.cancel(store, "hold_expiry", npc_id)
         population.move(store, living=1, restoration=-1)

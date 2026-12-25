@@ -2,7 +2,7 @@
 import dataclasses
 
 from origin.config import load_config
-from origin.engine import levels, routine
+from origin.engine import levels, lifecycle, routine
 from origin.engine.clock import DAY, YEAR
 from origin.engine.scheduler import advance
 from tests.helpers import StoreCase, build_world
@@ -62,3 +62,53 @@ class InTheWorld(StoreCase):
         self.addCleanup(setattr, routine, "chance", real)
         advance(store, config, DAY)
         self.assertEqual(seen[0], DAY)
+
+
+class RestoredPerson(StoreCase):
+    """Time spent dead is not time lived, so no review may count it."""
+
+    def die_and_return(self, store, config, npc_id):
+        """Dies now and is restored exactly one day later."""
+        lifecycle.record_death(store, command_key="die", npc_id=npc_id, reversible=True,
+                               config=config)
+        advance(store, config, store.sim_time + DAY)
+        result = lifecycle.restore_death(store, command_key="back", npc_id=npc_id, config=config)
+        self.assertEqual(result.status, "accepted", result.reason)
+
+    def next_review(self, store, npc_id):
+        return store.conn.execute(
+            "SELECT due_time FROM queue WHERE kind = 'routine' AND subject_id = ?",
+            (npc_id,)).fetchone()[0]
+
+    def test_first_review_after_restoration_counts_only_time_alive(self):
+        store = self.new_store()
+        (npc_id,), _, _ = build_world(store, 1)
+        config = load_config()
+        advance(store, config, 10 * DAY)
+        reviewed_at = store.conn.execute(
+            "SELECT updated_at FROM needs WHERE npc_id = ?", (npc_id,)).fetchone()[0]
+        self.die_and_return(store, config, npc_id)
+        due = self.next_review(store, npc_id)
+        seen = []
+        real = routine.chance
+
+        def spy(p, elapsed, reference):
+            seen.append(elapsed)
+            return real(p, elapsed, reference)
+
+        routine.chance = spy
+        self.addCleanup(setattr, routine, "chance", real)
+        advance(store, config, due)
+        self.assertEqual(seen[0], due - reviewed_at - DAY)
+
+    def test_time_dead_does_not_count_towards_settling_down(self):
+        store = self.new_store()
+        (npc_id,), _, _ = build_world(store, 1)
+        config = dataclasses.replace(load_config(), quiet_decay_seconds=3 * DAY + 1)
+        levels.escalate(store, config, npc_id, "high_impact", "test")
+        advance(store, config, 2 * DAY)
+        self.die_and_return(store, config, npc_id)
+        advance(store, config, self.next_review(store, npc_id))
+        level = store.conn.execute(
+            "SELECT level FROM npc WHERE id = ?", (npc_id,)).fetchone()[0]
+        self.assertEqual(level, "high_impact")
