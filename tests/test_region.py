@@ -34,7 +34,7 @@ class Region(StoreCase):
                          [(1,)])
         policy = read_policy(store)
         self.assertEqual((policy.scheduling, policy.preset, policy.preset_version),
-                         ("event", "three-settlements", 1))
+                         ("event", "three-settlements", 2))
         self.assertEqual(check_invariants(store), [])
 
     def test_households_stay_inside_one_settlement(self):
@@ -107,3 +107,25 @@ class Region(StoreCase):
         self.addCleanup(reader.close)
         reader.execute("SELECT seed FROM world").fetchone()
         self.track(open_save(self.directory / "w.save"))
+
+    def test_biological_parents_are_never_two_of_one_sex(self):
+        for number, seed in enumerate((1, 3, 2026)):
+            store = self.world(seed=seed, name=f"{number}.save")
+            self.assertEqual(self.rows(
+                store, "SELECT e.to_id FROM family_edge e JOIN npc n ON n.id = e.from_id"
+                       " WHERE e.kind = 'biological' GROUP BY e.to_id"
+                       " HAVING COUNT(*) > 2 OR COUNT(*) != COUNT(DISTINCT n.sex)"), [])
+
+    def test_siblings_by_one_parent_are_born_a_pregnancy_apart(self):
+        for number, seed in enumerate((1, 3, 2026)):
+            store = self.world(seed=seed, name=f"{number}.save")
+            born = {}
+            for parent, when in self.rows(
+                    store, "SELECT e.from_id, n.birth_time FROM family_edge e JOIN npc n"
+                           " ON n.id = e.to_id WHERE e.kind = 'biological'"
+                           " ORDER BY e.from_id, n.birth_time"):
+                born.setdefault(parent, []).append(when)
+            gaps = [later - earlier for dates in born.values()
+                    for earlier, later in zip(dates, dates[1:])]
+            self.assertTrue(gaps)
+            self.assertGreaterEqual(min(gaps), 300 * 86_400)

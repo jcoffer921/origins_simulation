@@ -14,13 +14,14 @@ from origin.store.db import RULES_VERSION, SaveError, Store, create_save
 from origin.store.events import record_event
 from origin.store.policy import effective_config
 
-PRESET, PRESET_VERSION = "three-settlements", 1
+PRESET, PRESET_VERSION = "three-settlements", 2
 REGION = "Test Region"
 SETTLEMENTS = (("Millbrook", 1100), ("Harbour", 600), ("Fernhollow", 300))
 CAP = 2600
 _NAMES = pathlib.Path(__file__).with_name("names_v1.json")
 _PSYCHOLOGY = 10
 _NEEDS = 6
+_SIBLING_GAP = 300 * 86_400  # no multiple births in this fixture
 
 
 def _names() -> dict:
@@ -34,6 +35,8 @@ class _Builder:
         self.count = 0
         self.births: dict[int, int] = {}
         self.family: dict[int, str] = {}
+        self.sex: dict[int, str] = {}
+        self.children: dict[int, list[int]] = {}  # biological children's birth times
 
     def roll(self, subject: int, purpose: str, upper: int, occurrence: int = 0) -> int:
         return draw_int(self.store.seed, subject, f"region:{purpose}", occurrence, upper)
@@ -77,8 +80,40 @@ class _Builder:
             f"INSERT INTO needs VALUES ({', '.join('?' * (_NEEDS + 2))})",
             (npc_id, *[0.25 + 0.5 * draw(self.store.seed, number, "region:need", i)
                        for i in range(_NEEDS)], 0))
-        self.births[npc_id], self.family[npc_id] = birth, family
+        self.births[npc_id], self.family[npc_id], self.sex[npc_id] = birth, family, sex
         return npc_id
+
+    def lineage(self, adults) -> tuple[list[int], list[int]]:
+        """(biological, adoptive) parents. A biological pair is one woman and one man, so
+        a partner of the same sex as the first is a parent by adoption."""
+        if len(adults) == 2 and self.sex[adults[0]] == self.sex[adults[1]]:
+            return [adults[0]], [adults[1]]
+        return list(adults), []
+
+    def birth_date(self, key: int, purpose: str, earliest: int, latest: int, parents,
+                   index: int = 0) -> int | None:
+        """A date clear of these parents' other births, or None if the draws find none."""
+        for attempt in range(20):
+            born = earliest + self.roll(key, purpose, (latest - earliest) // 86_400,
+                                        index * 100 + attempt) * 86_400
+            if all(abs(born - other) >= _SIBLING_GAP
+                   for parent in parents for other in self.children.get(parent, [])):
+                return born
+        return None
+
+    def born_into(self, child: int, born: int, adults) -> None:
+        """Family links and records for a child these adults have raised from birth."""
+        biological, adoptive = self.lineage(adults)
+        for parent in biological:
+            people.add_family_edge(self.store, parent, child, "biological", born)
+            self.children.setdefault(parent, []).append(born)
+        self.event("birth", born, [(child, "born")] + [(a, "parent") for a in biological])
+        if adoptive:
+            day_after = born + 86_400
+            for parent in adoptive:
+                people.add_family_edge(self.store, parent, child, "adoptive", day_after)
+            self.event("adoption", day_after,
+                       [(child, "adopted")] + [(a, "carer") for a in adoptive])
 
     def surname(self, key: int) -> str:
         return self.names["family"][self.roll(key, "family", len(self.names["family"]))]
@@ -127,14 +162,14 @@ class _Builder:
             latest = min(calendar.add_years(self.births[p], 45) for p in parents)
             earliest = max(calendar.add_years(self.births[p], 20) for p in parents)
             latest = min(latest, calendar.add_years(0, -19))
+            born = None
             if earliest < latest:
-                born = earliest + self.roll(key, "child_of", (latest - earliest) // 86_400) * 86_400
+                born = self.birth_date(key, "child_of", earliest, latest,
+                                       self.lineage(parents)[0])
+            if born is not None:
                 family = self.family[parents[0]]
                 child = self.person(settlement, household, born, family)
-                for parent in parents:
-                    people.add_family_edge(self.store, parent, child, "biological", born)
-                self.event("birth", born,
-                           [(child, "born")] + [(parent, "parent") for parent in parents])
+                self.born_into(child, born, parents)
                 adults.append(child)
         if not adults:
             adults.append(self.person(settlement, household,
@@ -151,7 +186,9 @@ class _Builder:
         adopted = None
         if wanted > 0 and first < last:
             for index in range(wanted):
-                born = first + self.roll(key, "child", (last - first) // 86_400, index) * 86_400
+                born = self.birth_date(key, "child", first, last, self.lineage(adults)[0], index)
+                if born is None:
+                    continue
                 child = self.person(settlement, household, born, family)
                 children.append((born, child))
                 if self.chance(child, "adopted") < 0.03:
@@ -162,10 +199,7 @@ class _Builder:
                     self.event("adoption", adopted,
                                [(child, "adopted")] + [(a, "carer") for a in adults])
                 else:
-                    for parent in adults:
-                        people.add_family_edge(self.store, parent, child, "biological", born)
-                    self.event("birth", born,
-                               [(child, "born")] + [(a, "parent") for a in adults])
+                    self.born_into(child, born, adults)
         if len(adults) == 2:
             self.partners(adults[0], adults[1], min([born for born, _ in children] or [0]))
 
