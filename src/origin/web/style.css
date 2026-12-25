@@ -1,0 +1,10 @@
+:root { color-scheme: light dark; }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1rem; }
+header { border-bottom: 1px solid; margin-bottom: 1rem; padding-bottom: .5rem; }
+.label { border: 1px solid; padding: 0 .4rem; font-size: .8rem; }
+.developer { background: #7a1f1f; color: #fff; padding: .5rem; font-weight: bold; }
+table { border-collapse: collapse; margin-bottom: 1rem; }
+th, td { text-align: left; padding: .2rem .8rem .2rem 0; vertical-align: top; }
+caption { text-align: left; font-weight: bold; }
+form { display: inline-block; margin: 0 1rem .5rem 0; }
+pre { overflow-x: auto; }

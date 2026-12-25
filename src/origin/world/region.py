@@ -203,9 +203,8 @@ def create_world(path: pathlib.Path, *, seed: int, config: Config | None = None)
                             config=config or default_config())
         try:
             generate_region(store, effective_config(store, config or default_config()))
-            store.conn.execute("PRAGMA journal_mode = DELETE")  # one file, ready to rename
         finally:
-            store.close()
+            store.close()  # the last close folds the log in, leaving one file
         partial.rename(path)
     finally:
         _discard(partial)

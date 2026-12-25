@@ -98,3 +98,12 @@ class Region(StoreCase):
         with self.assertRaises(Exception):
             region.create_world(self.directory / "w.save", seed=1)
         self.assertEqual((self.directory / "w.save").read_bytes(), b"mine")
+
+    def test_a_new_world_can_be_opened_for_writing_while_someone_reads(self):
+        from origin.knowledge.player import open_read
+        from origin.store.db import open_save
+        region.create_world(self.directory / "w.save", seed=1)
+        reader = open_read(self.directory / "w.save")
+        self.addCleanup(reader.close)
+        reader.execute("SELECT seed FROM world").fetchone()
+        self.track(open_save(self.directory / "w.save"))

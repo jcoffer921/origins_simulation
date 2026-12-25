@@ -83,10 +83,14 @@ class Store:
 
 def _connect(path: pathlib.Path) -> sqlite3.Connection:
     conn = sqlite3.connect(path, isolation_level=None)
-    conn.execute("PRAGMA journal_mode = WAL")
-    conn.execute("PRAGMA synchronous = NORMAL")
-    conn.execute("PRAGMA foreign_keys = ON")
-    conn.execute(f"PRAGMA cache_size = {-default_config().cache_mb * 1024}")
+    try:
+        conn.execute("PRAGMA journal_mode = WAL")
+        conn.execute("PRAGMA synchronous = NORMAL")
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute(f"PRAGMA cache_size = {-default_config().cache_mb * 1024}")
+    except BaseException:
+        conn.close()
+        raise
     return conn
 
 
@@ -170,7 +174,6 @@ def upgrade(source: pathlib.Path, dest: pathlib.Path) -> None:
             _migrate(target, version)
             if version < 2:  # schema 1 never stored its settings
                 _record_policy(target, "quarterly", default_config(), assumed=True)
-            target.execute("PRAGMA journal_mode = DELETE")  # one file, no log to carry over
         finally:
             target.close()
             reader.close()

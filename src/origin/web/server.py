@@ -1,0 +1,168 @@
+"""The local observer. Loopback only; it asks the command service and the views."""
+import datetime
+import functools
+import pathlib
+import re
+import secrets
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlsplit
+
+from origin.engine import calendar
+from origin.engine.commands import CommandError, Saves
+from origin.knowledge import developer, player
+from origin.web import pages
+from origin.world.region import SETTLEMENTS
+
+_CSS = pathlib.Path(__file__).with_name("style.css")
+_MOST_BYTES = 10_000
+_SLOT = r"([A-Za-z0-9_-]{1,40})"
+
+
+class _NotFound(Exception):
+    pass
+
+
+class _Forbidden(Exception):
+    pass
+
+
+class Handler(BaseHTTPRequestHandler):
+    def __init__(self, *args, saves: Saves, token: str, developer_mode: bool):
+        self.saves, self.token, self.developer_mode = saves, token, developer_mode
+        super().__init__(*args)
+
+    def log_message(self, *_):
+        pass  # requests name people; they are not kept
+
+    def _send(self, status: int, body: str = "", *, kind: str = "text/html",
+              location: str | None = None) -> None:
+        data = body.encode()
+        self.send_response(status)
+        self.send_header("Content-Type", f"{kind}; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'none'; style-src 'self'; form-action 'self'")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "same-origin")
+        if location:
+            self.send_header("Location", location)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _handle(self, action) -> None:
+        try:
+            port = self.server.server_address[1]
+            if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+                raise _Forbidden
+            action(urlsplit(self.path))
+        except _Forbidden:
+            self._send(403, pages.message("Refused", "This request is not allowed."))
+        except _NotFound:
+            self._send(404, pages.message("Not found", "There is nothing to show here."))
+        except CommandError as error:
+            self._send(400, pages.message("Not done", str(error)))
+        except ValueError:
+            self._send(400, pages.message("Not done", "That input was not understood."))
+        except Exception:
+            self._send(500, pages.message("Failed", "Something went wrong. The last saved "
+                                                    "state is kept."))
+
+    def do_GET(self):
+        self._handle(self._get)
+
+    def do_POST(self):
+        self._handle(self._post)
+
+    def _slot(self, name: str) -> pathlib.Path:
+        path = self.saves.path(name)
+        if not path.is_file():
+            raise _NotFound
+        return path
+
+    def _get(self, url) -> None:
+        query = {key: values[0] for key, values in parse_qs(url.query).items()}
+        if url.path == "/":
+            return self._send(200, pages.home(self.saves.list(), self.token))
+        if url.path == "/style.css":
+            return self._send(200, _CSS.read_text("utf-8"), kind="text/css")
+        match = re.fullmatch(rf"/w/{_SLOT}(/.*)?", url.path)
+        if not match:
+            raise _NotFound
+        slot, rest = match[1], match[2] or ""
+        conn = player.open_read(self._slot(slot))
+        try:
+            self._world_page(conn, slot, rest, query)
+        finally:
+            conn.close()
+
+    def _world_page(self, conn, slot: str, rest: str, query: dict) -> None:
+        as_of = query.get("as_of", "")
+        view = player.PlayerView(
+            conn, calendar.to_time(datetime.date.fromisoformat(as_of)) if as_of else None)
+        if rest == "":
+            marks = [p for p in map(view.profile, self.saves.bookmarks(slot)) if p]
+            return self._send(200, pages.world(
+                slot, view.overview(), marks, self.saves.status(slot), self.token,
+                secrets.token_hex(16), self.developer_mode))
+        if rest == "/people":
+            wanted, place = query.get("q", ""), query.get("settlement", "")
+            found = view.people(wanted, place or None, int(query.get("after", 0)))
+            return self._send(200, pages.people(
+                slot, found, [name for name, _ in SETTLEMENTS], wanted, place))
+        if person := re.fullmatch(r"/p/(\d{1,12})", rest):
+            data = view.profile(int(person[1]))
+            if data is None:
+                raise _NotFound
+            return self._send(200, pages.profile(
+                slot, data, view.timeline(data["id"]), data["id"] in self.saves.bookmarks(slot),
+                self.token, as_of, self.developer_mode))
+        if not self.developer_mode:
+            raise _NotFound
+        if rest == "/dev":
+            return self._send(200, pages.developer(slot, "Diagnostics", developer.overview(conn)))
+        if person := re.fullmatch(r"/dev/p/(\d{1,12})", rest):
+            data = developer.profile(conn, int(person[1]))
+            if data is None:
+                raise _NotFound
+            return self._send(200, pages.developer(slot, f"Record {person[1]}", data))
+        raise _NotFound
+
+    def _post(self, url) -> None:
+        port = self.server.server_address[1]
+        length = int(self.headers.get("Content-Length") or 0)
+        if not 0 <= length <= _MOST_BYTES:
+            raise _Forbidden
+        fields = {key: values[0]
+                  for key, values in parse_qs(self.rfile.read(length).decode()).items()}
+        if (self.headers.get("Origin") not in
+                (f"http://127.0.0.1:{port}", f"http://localhost:{port}")
+                or not secrets.compare_digest(fields.get("token", "").encode(),
+                                              self.token.encode())):
+            raise _Forbidden
+        if url.path == "/new":
+            self.saves.new_world(fields.get("name", ""), seed=int(fields.get("seed", "")))
+            return self._send(303, location=f"/w/{fields['name']}")
+        match = re.fullmatch(rf"/w/{_SLOT}/(advance|copy|bookmark)", url.path)
+        if not match:
+            raise _NotFound
+        slot, what = match[1], match[2]
+        self._slot(slot)
+        if what == "advance":
+            self.saves.advance(slot, fields.get("operation", ""), int(fields.get("revision", "")),
+                               months=int(fields.get("months", "")))
+            return self._send(303, location=f"/w/{slot}")
+        if what == "copy":
+            self.saves.copy(slot, fields.get("dest", ""),
+                            overwrite=fields.get("overwrite") == "yes")
+            return self._send(303, location=f"/w/{slot}")
+        person = int(fields.get("person", ""))
+        self.saves.set_bookmark(slot, person, fields.get("marked") == "yes")
+        return self._send(303, location=f"/w/{slot}/p/{person}")
+
+
+def make_server(folder: pathlib.Path, *, port: int, developer: bool = False) -> HTTPServer:
+    """One request at a time, so there is only ever one writer."""
+    handler = functools.partial(Handler, saves=Saves(folder), token=secrets.token_urlsafe(32),
+                                developer_mode=developer)
+    return HTTPServer(("127.0.0.1", port), handler)
