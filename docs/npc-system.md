@@ -141,7 +141,7 @@ Each aspiration has two independent values from 0 to 100. **Importance** is how 
 | Active, temporarily blocked, or dormant but still desired | Yes |
 | Fulfilled, abandoned, or permanently unattainable | No |
 
-- **Permanently unattainable** applies once the person learns or accepts it. Until then the aspiration keeps its place and may still be pursued.
+- **Permanently unattainable** applies once the person learns or accepts it. Until then the aspiration keeps its place and may still be pursued. The status is final; if the world later changes, the person may form a new, linked aspiration.
 - Setbacks and long inactivity may prompt reconsideration. They never force abandonment.
 - An abandoned aspiration may be rediscovered when circumstances permit and a place is free. It continues its original record as a new period.
 - A fulfilled aspiration stays fulfilled in history. If its result is later lost, the person may form a new, linked one.
@@ -150,7 +150,7 @@ Each aspiration has two independent values from 0 to 100. **Importance** is how 
 ### Formation and influence
 
 - Aspirations can form, conflict, gain or lose strength and change direction throughout life. None is assigned at birth.
-- An aspiration must fit the NPC's era and what the simulation can do. Difficult and unlikely ones are allowed. None is generated impossible at the start.
+- An aspiration must fit the NPC's era and what the simulation can do. Difficult and unlikely ones are allowed. Nobody forms one that is impossible for anyone in that era. If it is impossible only for that person, and they have no way to know, they may form it. None is generated impossible in a starting world.
 - What is objectively possible is distinct from what the person believes is possible. They may underestimate the difficulty or overestimate themselves.
 - An aspiration never bypasses employment, education or qualification requirements. Aptitude does not guarantee success, and lacking it does not prevent trying.
 - **Parents may influence** a child's aspirations: by example, expectation, pressure, a wish for approval, family legacy or their own unfulfilled ambitions. The child may also rebel or follow independent interests. Nothing is inherited automatically, and siblings may respond differently. An aspiration that began as someone else's may become the person's own, and one of their own may fade.
@@ -163,7 +163,7 @@ Each aspiration has two independent values from 0 to 100. **Importance** is how 
 - **PROPOSED:** record one or more origins: independent interest, personal experience, parental inspiration, parental expectation or pressure, family legacy, financial circumstances, educational exposure, professional exposure, social influence, personal adversity.
 - Aspirations do not determine personality, competence, morality or eligibility.
 
-Proposed threshold, youngest age and prototype list: [M2B aspirations](superpowers/specs/2026-12-25-m2b-aspirations.md).
+Prototype values and the proposed list: [M2B aspirations](superpowers/specs/2026-12-25-m2b-aspirations.md).
 
 
 ## N-011 — Careers and skills (CONFIRMED)

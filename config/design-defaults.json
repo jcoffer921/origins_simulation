@@ -64,12 +64,26 @@
     "singularityUniversalNaturalEmergence": true,
     "twoPoweredParentsGuaranteeHereditaryPotential": true
   },
-  "proposedTunables": {
+  "approvedPrototypeValues": {
     "aspirationYoungestAgeYears": 10,
     "aspirationRecordedChangePoints": 10,
     "aspirationReconsiderAfterSetbacks": 3,
     "aspirationReconsiderAfterYearsWithoutProgress": 5,
-    "aspirationStartingMixByNumberHeld": { "0": 0.25, "1": 0.25, "2": 0.20, "3": 0.15, "4": 0.10, "5": 0.05 },
+    "m2bAgeRates": {
+      "0-5": { "initiative": 0.5, "chance": 1 },
+      "6-15": { "initiative": 0.75, "chance": 1 },
+      "16-29": { "initiative": 1.5, "chance": 1.25 },
+      "30-59": { "initiative": 1, "chance": 1 },
+      "60-74": { "initiative": 1, "chance": 1.1 },
+      "75+": { "initiative": 0.75, "chance": 1.25 }
+    }
+  },
+  "proposedTunables": {
+    "aspirationStartingMixByAgeAndNumberHeld": {
+      "10-12": [0.75, 0.20, 0.05, 0, 0, 0],
+      "13-15": [0.50, 0.30, 0.14, 0.05, 0.01, 0],
+      "16+": [0.25, 0.25, 0.20, 0.15, 0.10, 0.05]
+    },
     "guardianApproxRecoveryHours": 24,
     "mentalAttributeBands": { "0": "none", "1-4": "basic", "5-8": "developed", "9-12": "advanced", "13-16": "exceptional", "17-19": "elite", "20": "peak baseline" },
     "npcTemporalMaxMinutes": { "E": 1, "D": 3, "C": 5 },

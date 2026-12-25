@@ -279,6 +279,9 @@ Milestones are those of the [Stage 1A design](../docs/superpowers/specs/2026-12-
 | ASP-13 | Step, skip, save, reopen, interrupt and recover. | One world, including aspirations, collected small changes and their causes. | M2B first step, then every milestone |
 | ASP-14 | Siblings face the same parental expectations. | They can respond differently. Nothing is inherited automatically. | M3 |
 | ASP-15 | Observe or bookmark an NPC during a matched run. | Their aspirations and decisions are unchanged. | M2B first step, then every milestone |
+| ASP-16 | An aspiration is impossible for anyone in the era; another is impossible only for this person, who has no way to know. | The first cannot form. The second may form and be pursued, and no message or reason tells the person it is impossible. | M2B step 2, with prepared cases |
+| ASP-17 | The world changes after an aspiration became permanently unattainable. | It keeps that status. The person may form a new, linked aspiration. | M2B step 2, with a prepared case |
+| ASP-18 | A person completes stages of a course lasting over five years without other progress. | Each stage counts as progress, so inactivity does not prompt reconsideration. | M2B step 2, with a prepared case |
 
 ## Progression, lifespan and investigation scenarios
 

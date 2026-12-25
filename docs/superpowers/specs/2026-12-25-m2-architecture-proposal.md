@@ -74,6 +74,8 @@ So a decision can afford one recorded event or a few reads, not both in quantity
 
 **Status: PROPOSED, revised 2026-12-25 for the owner's review. M2B is not authorized.** Every number here is a prototype value for `config/prototype-values.json`, not canon, unless it is marked CONFIRMED.
 
+**Waiting for the owner's sections on Employment, Memories and Benchmark.** Until they arrive, the parts of this proposal on those subjects are unchanged and may be out of date. One known case: sections 4.13 and 4.14 still use the earlier aspiration mix. The mix by age in [M2B aspirations](2026-12-25-m2b-aspirations.md), section 1, is newer.
+
 ### 4.1 Decided by the owner (CONFIRMED 2026-12-25)
 
 | Subject | Decision |
@@ -83,6 +85,10 @@ So a decision can afford one recorded event or a few reads, not both in quantity
 | Overseer log | Records rule conflicts, suspected exploits and results outside expected limits. The limits are proposed as numbers in 4.11 |
 | Loyalty, fear, attraction and temporary emotions | Not in M2 (4.12) |
 | Aspirations | Zero to five at once, each with an importance and a commitment (N-010). Regret, parental influence and telling contentment from directionlessness come in M3 |
+| Aspiration values | Youngest age, recording threshold, rediscovery and reconsideration are approved as prototype values ([M2B aspirations](2026-12-25-m2b-aspirations.md), section 1) |
+| Age rates | Set B of 4.17, for new M2B worlds |
+| M2A worlds | Refused with an explanation and left unchanged, as with M1 worlds |
+| Limits for the first step | 9.3 s is within plan; over 10.0 s goes to architectural review (4.14). Neither is raised without the owner's agreement |
 | A hard limit on a single wait | None yet |
 | First step | One complete choice, measured at 100,000 people, then a stop for the owner's review (4.14) |
 
@@ -181,12 +187,12 @@ Nobody dies in M2, so old people accumulate and retirement figures late in a cen
 
 **Aspirations (N-010).** Zero to five at once, each with an importance and a commitment. The details, the full list and the open questions are in [M2B aspirations](2026-12-25-m2b-aspirations.md). In short:
 
-- **In use:** 12 of the 96. The aim was about 25, but only these have real actions, obstacles and an achievement test in M2.
+- **In use:** 9 of the 96, proposed and not yet approved. Only these have real actions, obstacles and a measurable achievement in M2.
 - **Held back, not removed:** Supernatural, as already decided, and any aspiration M2 has no way to act on, such as becoming a parent (M3) or leading a nation.
-- **Youngest age:** 10, proposed. Starting adults may have none.
+- **Youngest age:** 10. Starting adults may have none, and children start with fewer.
 - **Effect:** importance weighs on what a person wants, commitment on the effort and cost they accept. Neither forces a choice.
 - **Recorded:** forming, every status change, and a change of 10 points or more in either value. Smaller changes collect with their causes until they reach that.
-- **Reconsidered** after three setbacks, five years without progress, or a wish for a sixth. Keeping it is always possible, and nothing is abandoned or replaced automatically.
+- **Reconsidered** after three setbacks, five years without progress, or a wish for a sixth. Completing a stage of training counts as progress. Keeping it is always possible, and nothing is abandoned or replaced automatically.
 
 **Beliefs (N-013).** Several per person, from age 13, each with a position and a conviction from 0 to 100. Five everyday topics:
 
@@ -372,15 +378,15 @@ Each step needs the owner's approval of the first one:
 - Adding an unrelated vacancy elsewhere does not change who wins a tie.
 - Swapping sex, orientation or ancestry between two applicants does not change the ranking.
 - Every aspiration, belief and means change points to its recorded causes.
-- The aspiration scenarios ASP-01 to ASP-15 in the [acceptance criteria](../../../qa/design-acceptance.md), each at the milestone it names.
+- The aspiration scenarios ASP-01 to ASP-18 in the [acceptance criteria](../../../qa/design-acceptance.md), each at the milestone it names.
 - Each Overseer limit opens one case when crossed and none when met, and the world is the same with the log on or off.
 - Nobody is retired without a recorded choice.
 
-### 4.17 Age rates to choose from
+### 4.17 Age rates
 
-Each multiplier says how often the timer comes, compared with today: initiative about every 180 days and chance about every 365. **Rates stay off until the owner chooses.** These tables hold each age group's initiative and chance multipliers.
+Each multiplier says how often the timer comes, compared with today: initiative about every 180 days and chance about every 365. **The owner chose B on 2026-12-25, for new M2B worlds.** `age_rates` in `prototype-values.json` stays empty until M2B code exists, so current worlds do not change. These tables hold each age group's initiative and chance multipliers.
 
-| Age | A. Even | **B. Life stages (recommended)** | C. Strong contrast |
+| Age | A. Even | **B. Life stages (chosen)** | C. Strong contrast |
 |---|---|---|---|
 | 0–5 | 1, 1 | 0.5, 1 | 0.5, 1 |
 | 6–15 | 1, 1 | 0.75, 1 | 0.6, 1 |
@@ -412,7 +418,7 @@ A is the simplest and hides life stages. C shows them most clearly, but makes ab
 - N-013 requires beliefs, while the design defers ideology. The five everyday topics satisfy the first without starting the second.
 - N-010, the Stage 1A design and this section all required a single primary aspiration. The owner's decisions of 2026-12-25 replace that, and all three now agree.
 - The Stage 1A design allows three reasons for each event, but an aspiration change can build up from more. The event names the strongest three and links to all of them.
-- Beliefs start at 13 and aspirations are proposed from 10. Between those ages, choices are scored without beliefs.
+- Beliefs start at 13 and aspirations at 10. Between those ages, choices are scored without beliefs.
 
 ## 5. M2C: integration and performance acceptance
 
@@ -444,18 +450,16 @@ If the gate is missed, work stops for architectural review before M3, as already
 
 ## 7. Decisions for the owner
 
-Decisions 1 to 3 are recorded in section 3: M2A alone, M1 worlds refused, and a one-year longest average wait. Decisions 4 to 7 were settled on 2026-12-25 and are in section 4.1.
+Decisions 1 to 3 are recorded in section 3: M2A alone, M1 worlds refused, and a one-year longest average wait. Decisions 4 to 7, 9, 11 and the limits in 10 were settled on 2026-12-25 and are in section 4.1.
 
 | # | Decision | Recommendation | Needed before |
 |---|---|---|---|
 | 8 | Which year the gate measures | The second year from a settled start. The first step will measure both | M2C |
-| 9 | Age rates (4.17) | B, life stages | The first step |
-| 10 | Limits for the first measurement (4.14) | 9.3 s within plan; over 10.0 s goes to architectural review; the existing rule for when a timing counts | The first step |
-| 11 | M2A worlds, whose people have no jobs or schooling | Refuse them with an explanation and leave them unchanged, as with M1 worlds | The first step |
-| 12 | The 30 occupations and three grades (4.10) | As listed, with no new catalog entries | The first step |
+| 10 | When a timing of the first step counts (4.14) | The existing rule: the M1 reference within 10% of 12.3 s | The first step |
+| 12 | The 30 occupations and three grades (4.10) | To be settled in the owner's Employment section | The first step |
 | 13 | The five belief topics (4.9) | As proposed | The first step |
 | 14 | Retirement considered from 55 (4.8) | As proposed; it opens the option and forces nothing | Step 2 of 4.15 |
 | 15 | Overseer limits (4.11) | As proposed, then adjusted after the first full runs | Step 3 of 4.15 |
-| 16 | The 12 aspirations, their values and four questions ([M2B aspirations](2026-12-25-m2b-aspirations.md), sections 1, 5 and 8) | As proposed | The list, values and starting mix before the first step; the rest before step 2 of 4.15 |
+| 16 | The 9 aspirations, the starting mix and the meaning of a training stage ([M2B aspirations](2026-12-25-m2b-aspirations.md), section 8) | As proposed | The list and mix before the first step; the training stage before step 1 of 4.15 |
 
 Approving this section does not authorize runtime code. The first step needs its own authorization.

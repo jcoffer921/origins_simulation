@@ -390,7 +390,7 @@ Earlier placeholder runs are useful context only. The reported ten-year growth o
 | A17 | Compare review policies on controlled exposures | Check repeated opportunities, waiting times and reachable need thresholds. Investigate systematic losses before accepting a faster policy. |
 | A18 | Inspect decade-old records while processing a long run | Reports use consistent revisions, pagination has no gaps or duplicates, and time controls remain reachable. |
 | A19 | Run quiet people for a century with no outside prompting | They still take initiatives, form relationships and meet unexpected events at the expected rates. None goes unprocessed because nothing external happened. |
-| A20 | Run the aspiration scenarios ASP-01 to ASP-15 of the [acceptance criteria](../../../qa/design-acceptance.md) | Each passes at the milestone it names. |
+| A20 | Run the aspiration scenarios ASP-01 to ASP-18 of the [acceptance criteria](../../../qa/design-acceptance.md) | Each passes at the milestone it names. |
 
 Use controlled fixtures for rare boundary conditions. Keep forced cases separate from natural seed reviews. Existing Stage 0 and Stage 0.5 regression suites must remain green.
 
@@ -459,7 +459,7 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Decision | Recommendation for the owner | Needed before |
 |---|---|---|
 | A hard limit on any single initiative wait | The owner has ruled none for now. The measured waits are in the [M2A report](../../benchmarks/stage1a-m2a-report.md). | Not set |
-| Aspiration values, youngest age and the M2 list | [M2B aspirations](2026-12-25-m2b-aspirations.md), sections 1, 5 and 8. | M2B |
+| Aspiration starting mix and the M2 list | [M2B aspirations](2026-12-25-m2b-aspirations.md), sections 1, 5 and 8. | M2B |
 | Two-way migration or the departure-only shortcut | Test separately from the closed baseline. | M4 external movement |
 | Deliberate harm | Allow ordinary interpersonal conflict. Defer violence, abuse, theft and justice systems. | M2–M3 |
 | Loyalty, fear, attraction and temporary emotions (N-012) | Not in M2 (decided). Proposed milestones are in the [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.12. | M3 |
