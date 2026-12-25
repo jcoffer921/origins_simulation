@@ -78,7 +78,7 @@ Full text: [first-playable plan](superpowers/specs/2026-12-24-first-playable-pla
 
 | Order | Stage | Gate |
 |---|---|---|
-| 1 | Stage 0.5 performance (under way) | Owner decides Gate B |
+| 1 | Stage 0.5 performance | Gate B: missed target accepted with a temporary exception through M2 ([Phase 1 design, section 16](superpowers/specs/2026-12-24-phase1-technical-design.md)) |
 | 2 | 1A: one region, no powers, no model, developer observer; follow one family for a century | Owner passes checkpoint questions 1, 2, 3, 5 and 6; question 2 uses a player-knowledge view |
 | 3 | Unity work, including mock screens | Starts only after 1A passes |
 | 4 | 1B: living world, geography, population and cap, 2026 power distribution | Lives progress without a model or player |

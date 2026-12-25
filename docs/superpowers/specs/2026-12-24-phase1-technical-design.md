@@ -206,4 +206,16 @@ Table and column details, module names within the layout, mock scripts, test org
 
 Stage 0 is built and measured: [benchmark report](../../benchmarks/stage0-report.md). It recommends keeping Python and SQLite for Phase 1. Routine simulation speed crossed its review trigger, and century skips over large populations will need lazier processing than monthly review. The expected-pressure estimate in section 12 was optimistic: about 39 minutes per year was extrapolated at 1,000,000 with the default database cache.
 
-**Gate B decision: pending the owner.**
+Stage 0.5 optimized and measured again: [Stage 0.5 report](../../benchmarks/stage05-report.md). The 12-second target at 100,000 is still missed.
+
+**Gate B decision (CONFIRMED by the owner): accepted with a temporary exception through M2 of Stage 1A.**
+
+- Python and SQLite stay. No language migration and no new dependencies.
+- The database cache stays at 256 MB. This departs from the Stage 0.5 plan's selection rule; the [report](../../benchmarks/stage05-report.md) records why and the measurements.
+- The 12-second target is unchanged. It is missed and is not declared met.
+- M0 closes after an independent branch review, with every Critical and Important finding resolved and the affected tests and benchmarks rerun.
+- Event-driven processing replaces the quarterly review of quiet NPCs, provided individual autonomy, spontaneous opportunities, progression, deterministic replay and historical continuity are preserved. Stepping and skipping give identical outcomes.
+- The M2 performance gate uses the new life systems at 100,000 living NPCs: three comparable runs, with a median target of 12 seconds per simulated year.
+- The original adaptive benchmark is kept and reported separately as a regression comparison. It does not decide the gate.
+- If the gate is missed, the work returns for architectural review before M3.
+- The architectural direction of the Stage 1A design (version 1.2) is conditionally approved. The design and its open decisions are not. Stage 1A runtime implementation is not authorized.

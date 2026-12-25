@@ -2,9 +2,9 @@
 
 **Stage 1A · Ordinary lives and a browser observer**
 
-**Version 1.1 · December 24, 2026 · Draft for the owner and the coding agent**
+**Version 1.2 · December 25, 2026 · Draft for the owner and the coding agent**
 
-**Status:** draft, not approved. It replaces the earlier text-observer draft of this file. Domain docs win over it.
+**Status:** draft, not approved. The owner has conditionally approved its architectural direction, including event-driven processing (section 5.2). The design and the decisions in section 11 still need approval. It replaces the earlier text-observer draft of this file. Domain docs win over it.
 
 **Decision requested** — Approve the scope of the one-region experiment and the browser as its testing interface. This document grants no permission to implement, install dependencies, commit changes or begin Unity work.
 
@@ -132,14 +132,36 @@ A child must have a valid care arrangement after loss. Use an approved fallback 
 - Use the existing engine clock, event ordering and seeded draws. Persist the policy version, pending work, occurrence counters and last processed time. Browser refreshes, bookmarks and diagnostics consume no simulation randomness.
 - A time control requests a target date. Process due work in the same order whether called once for a century or repeatedly in smaller steps. Review intensity depends only on saved simulation rules and world state. Machine speed controls how long the tester waits.
 - Reuse the scheduler’s stable ordering by time, priority, subject and sequence. Interrupt routine intervals for deaths, births, school deadlines, vacancies and other time-sensitive changes. Invalidate stale future work after moves, deaths or changes in eligibility.
-- Account for time alive and exposed to each condition. Split an interval when its conditions change. The reported Stage 0.5 restoration issue can include time spent dead. Verify this in the current engine and retain a regression test even though restoration is unavailable to the tester in 1A.
-- The reported quarterly need values clustered around 0.17–0.83. Measure the current distribution before setting thresholds. Test that every intended response can actually occur. Avoid hard-coding those observed bounds.
+- Account for time alive and exposed to each condition. Split an interval when its conditions change. Time spent dead is excluded since M0; keep its regression tests even though restoration is unavailable to the tester in 1A.
+- The reported quarterly need values clustered around 0.17–0.83. Measure the current distribution before setting thresholds. Test that every intended response can actually occur, including for quiet people: a processing level sets attention, never what a person can reach. Avoid hard-coding those observed bounds.
 
 **Why quarterly reviews need care** — For an independent monthly event of constant probability *p*, the chance of at least one occurrence over *m* months is **1 − (1 − p)ᵐ**. This says nothing about the date of the first event, repeated events or a later decision that depends on it. A February hiring opportunity that closes in March cannot wait until April. Schedule time-sensitive opportunities at their actual dates or use an equivalent validated event process. Preserve repeated opportunities where they matter.
 
 Require identical world results for stepping and skipping with the same seed, rules, settings and inputs. Across different review policies, compare opportunity rates, waiting times and outcomes. Exact equality between genuinely different policies is a separate design question.
 
-### 5.2 What makes events explainable
+### 5.2 Event-driven processing
+
+**Approved by the owner:** event-driven processing replaces the quarterly review of quiet people, provided individual autonomy, spontaneous opportunities, progression, deterministic replay and historical continuity are preserved ([Phase 1 design, section 16](2026-12-24-phase1-technical-design.md)). The mechanism below is **proposed**.
+
+A quiet person is processed only when something is due for them. A retired person with a stable life costs almost nothing between such dates, yet still acts on their own.
+
+| What makes a person due | Examples |
+|---|---|
+| A date already known | School start and finish, an age threshold, retirement, the end of a recovery or care period |
+| Something others do or the world does | A vacancy they could learn of, a closure, a death, an invitation, a household member's move |
+| Their own initiative | Each person holds their own drawn date for next looking for something: company, a change of work, a reconciliation, a new aim |
+| The unexpected | Each person holds their own drawn date for the next chance event, such as illness, injury or an encounter |
+| A need reaching a threshold | The date is worked out from the saved value and the drift formula |
+
+- **Autonomy.** Initiative dates mean nobody has to prompt a person. No group or cohort stands in for individuals, and each keeps their own record and history.
+- **Needs.** Save a value and its time. Work out the current value when read. Reading writes nothing and draws nothing.
+- **Draws.** Key each draw to the seed, person, kind and occurrence number, never to when the engine happened to look.
+- **Changed circumstances.** When an event changes a rate, such as a move or a new job, replace the affected future dates at that event, in scheduler order. Cancel dates that no longer apply.
+- **Levels.** Active and high-impact people keep periodic reviews as well as due events.
+
+The code still reviews quiet people quarterly until M1 is authorized and built. M1 builds the scheduling; each later milestone adds its own due sources. The Stage 0.5 estimate of 9 to 11 seconds per year is unbuilt and unmeasured.
+
+### 5.3 What makes events explainable
 
 Build the event record in the first milestone. It is needed long before the final family report.
 
@@ -257,14 +279,13 @@ The later Unity client could reuse these operations and data definitions. Whethe
 
 ### M0 · Finish Stage 0.5 and obtain Gate B
 
-Before beginning Stage 1A, verify the current branch, test count, benchmark commands and recorded results. The suite has 90 tests on `phase1/stage05-performance` at the time of writing. Recheck fixes for failed writes, overwrites, restoration deadlines, competing handles and interrupted skips. Verify the elapsed-time and review-frequency findings against the approved implementation. Fix one known fault: a restored person’s first review counts the time they were dead.
-
-Present the owner with the performance evidence in section 9. Gate B requires an explicit decision. If the provisional target is missed, show the measured gap, profile and alternatives. Do not silently reduce the population, change behavior, disable persistence or declare a pass. Obtain design approval, a repository-specific task plan and separate implementation authorization.
+Gate B is accepted with a temporary exception through M2 ([Phase 1 design, section 16](2026-12-24-phase1-technical-design.md)). The measurements are in the [Stage 0.5 report](../../benchmarks/stage05-report.md): the 12-second target is missed. M0 closes after an independent branch review with no unresolved Critical or Important finding. Stage 1A still needs design approval, a repository-specific task plan and separate implementation authorization.
 
 ### M1 · First inspectable world
 
 - Generate the region and coherent people, family links, households, ages and starting history. Validate the cap and dates.
 - Establish the event format, knowledge policies, saved settings, command boundary and deterministic replay checks.
+- Build event-driven scheduling (section 5.2), with checks that stepping and skipping give identical worlds.
 - Deliver plain browser pages for overview, directory, profile, basic timeline, bookmark, advancing by month or year, and saving and reopening. Show a restricted developer page separately.
 - **Demonstration** — Pick one person, step, save, reopen and locate the same person. Compare a headless century with the browser-driven run. Label incomplete life systems and placeholder events clearly.
 
@@ -272,6 +293,7 @@ Present the owner with the performance evidence in section 9. Gate B requires an
 
 - Implement education choices, training, qualifications, vacancies, job competition, job loss and retirement. Add a minimal household means rule and settlement comparisons.
 - Display changes in work and schooling together with their causes. Test one vacancy with multiple applicants and a closing workplace.
+- Build a benchmark that generates 100,000 living people with the M2 life systems. At the end of M2, its median of three comparable runs decides the 12-second gate. Run the original adaptive benchmark too, as a separate regression comparison (section 9.1). If the gate is missed, return for architectural review before M3.
 - **Demonstration** — Follow two people who had different opportunities. Explain the outcome from actual records and verify the public account separately.
 
 ### M3 · Relationships and generations
@@ -293,6 +315,12 @@ Present the owner with the performance evidence in section 9. Gate B requires an
 - Run the planned seed set. Preserve regression cases and measure storage growth over a complete century.
 - **Demonstration** — The owner completes the section 2 session without SQL, logs or terminal commands. Deliver the scorecard, exceptions and recommendation.
 
+**Carried from the Stage 0.5 review**
+
+- Before any M1 or M2 rule uses a need threshold, make sure quiet people can reach it.
+- From reading the code, a scheduled death that falls due while the person is already dead is used up and not rescheduled after restoration. Only tests schedule deaths today. Settle and test this before anything else does.
+- A pregnancy's due date does not move while the gestating parent is dead. Whether it should is an owner decision, needed by M3.
+
 **At each milestone** — Run a small deterministic scenario and a complete century smoke test with the implemented systems. Compare browser and headless results. Keep a readable family report and a short record of missing behavior. An early century run checks integration only. It cannot establish that unfinished lives are interesting.
 
 ## 9. Performance and storage plan
@@ -303,6 +331,8 @@ Present the owner with the performance evidence in section 9. Gate B requires an
 |---|---|---|
 | Stage 0.5 performance review | 100,000 living people, approved saved review policy, headless, no inference, three comparable runs on an idle machine | Gate B and whether the planned review strategy is fast enough |
 | Stage 1A life simulation | About 2,000 initial living people, 100 simulated years, complete life systems and history | Whether a real family story can run, be reconstructed and remain consistent |
+| M2 performance gate | 100,000 living NPCs with the M2 life systems, three comparable runs, median target 12 seconds per simulated year | Whether the Gate B exception can end; if not, architectural review before M3 |
+| M2 regression comparison | The original adaptive benchmark, reported separately | Whether the engine has slowed or sped up; it does not decide the gate |
 | Observer overhead | Matched runs with no browser, browser idle and browser actively inspecting the same family at defined checkpoints | Whether observation slows processing, blocks controls or changes the world |
 
 **Provisional budget** — Twenty minutes for 100 years at 100,000 people equals 12 seconds per simulated year on average. A one-year time is only a screening measurement. Label extrapolations and distinguish them from a measured century. A small-world pass provides no evidence that the larger population meets its target. A Gate B pass measured on today’s placeholder reviews says little about full lives. In Stage 1A, also report processing time per living person per simulated year and compare it with the budget, which is 120 microseconds (12 seconds across 100,000 people).
@@ -338,7 +368,7 @@ Earlier placeholder runs are useful context only. The reported ten-year growth o
 | A08 | Exercise a multiple birth, a reservation mismatch and a gestating parent’s death | Every expected child is accounted for once. A mismatch fails safely. The confirmed rule (section 3.2) resolves the case; nothing stays reserved indefinitely. |
 | A09 | Create a refusal, a unilateral separation, an adoption and a carer’s death | No forced partnership or childbearing. Legal links and care arrangements remain valid. Adoption adds no population. |
 | A10 | Compete for a single vacancy that opens and closes between routine reviews | Eligible people receive the intended opportunity. Only one appointment succeeds. Nobody acts on future knowledge. |
-| A11 | End a life with pending reviews and significant relationships | No dead actor takes an action. History, dependants and permitted grief effects remain. A restored person accrues no needs during death (fails today; fixed in M0). |
+| A11 | End a life with pending reviews and significant relationships | No dead actor takes an action. History, dependants and permitted grief effects remain. A restored person accrues no needs during death (fixed in M0). |
 | A12 | Trigger a major life change and later retire its working memory | Trace a genuine rule cause after reopening. No invented motives. A change in traits preserves the approved count. |
 | A13 | Hide a relationship, an event and one reason for a public event | No leakage in responses, search, counts, exports, trees or cached views. Show “Reason unknown” only for a known event. |
 | A14 | View an event before and after the date it becomes public | Facts appear only from the date they became public. Developer inspection cannot grant knowledge. |
@@ -346,6 +376,7 @@ Earlier placeholder runs are useful context only. The reported ten-year growth o
 | A16 | Run offline with no provider configuration | A full century completes with zero model calls or provider dependencies. Unavailable actions cannot change the world. |
 | A17 | Compare review policies on controlled exposures | Check repeated opportunities, waiting times and reachable need thresholds. Investigate systematic losses before accepting a faster policy. |
 | A18 | Inspect decade-old records while processing a long run | Reports use consistent revisions, pagination has no gaps or duplicates, and time controls remain reachable. |
+| A19 | Run quiet people for a century with no outside prompting | They still take initiatives, form relationships and meet unexpected events at the expected rates. None goes unprocessed because nothing external happened. |
 
 Use controlled fixtures for rare boundary conditions. Keep forced cases separate from natural seed reviews. Existing Stage 0 and Stage 0.5 regression suites must remain green.
 
@@ -384,13 +415,13 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Technology and work | Keep 2026 technology and job categories fixed. Allow workplace changes and changing local prospects. | M2 |
 | Surviving a parent's death | The reservation rule is decided (section 3.2). Settle when a pregnancy can medically survive the parent. | M3 births |
 | Care and estates | Verify N-016 covers the no-carer case and simplified estate handling. Obtain a decision for missing cases. | M3 dependants, M4 estates |
-| Performance | Keep the 20-minute century at 100,000 as a provisional review target. Decide on exceptions using actual measurements. | Gate B |
+| Performance | Decided at Gate B: the 12-second target stands, with an exception through M2. | End of M2 |
 
 ## 12. Handoff to the coding agent
 
 1. Read the repository instructions, current Phase 1 design, Stage 0.5 report, first-playable plan v1.2 and relevant domain sections W-006, N-008 through N-016, SIM-005 and SIM-006. Verify revisions and the current branch. Identify conflicts before changing the rules.
 2. Return a short implementation task list mapped to M0–M5, with affected modules, migration needs, tests, dependencies and a demonstration for each milestone. Reuse existing engine commands and persistence checks. Resolve only the decisions blocking the next milestone.
-3. Wait for Gate B, the owner’s approval of the design and task plan, and explicit runtime authorization. Obtain separate permission for commits if it has not already been granted for this work.
+3. Wait for the owner’s approval of the design and task plan, and explicit runtime authorization. Obtain separate permission for commits if it has not already been granted for this work.
 4. Once authorized, deliver one inspectable milestone at a time. Keep the headless runner operational and the browser optional. Include reproduction instructions and evidence with each review.
 5. At completion, hand over the local launch guide, preset and seeds, compatibility notes for saves, regression results, performance and storage tables, representative player and developer reports, and the owner scorecards. Identify remaining limitations and request a Stage 1A decision.
 
