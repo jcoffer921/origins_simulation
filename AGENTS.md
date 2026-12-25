@@ -8,7 +8,7 @@ Origin is a single-player, 2D civilization simulation set from 2026 to 3026. The
 
 The Simulation Agent and Overseer Agent in [docs/simulation.md](docs/simulation.md) are parts of the game design, not instructions for coding agents.
 
-**Status: prototype.** Alongside the design documents the repository holds a Python engine and a local browser observer, built through Stage 1A M1. Lives do not yet change: no births, deaths, work, school or moves in the test region. M1 awaits the owner's final acceptance and **M2 is not authorized**. Each further milestone needs its own authorization for runtime code.
+**Status: prototype.** Alongside the design documents the repository holds a Python engine and a local browser observer, built through Stage 1A M2A. Lives do not yet change: no births, deaths, work, school or moves in the test region. The owner accepted M1; M2A awaits review and **M2B is not authorized**. Each further milestone needs its own authorization for runtime code.
 
 Python 3.14 and SQLite, standard library only; there is no build step or dependency manifest. Both are provisional: benchmarks decide whether to keep them.
 
@@ -36,7 +36,7 @@ Python 3.14 and SQLite, standard library only; there is no build step or depende
 | `src/origin/web/` | Loopback-only page server |
 | `src/origin/bench/` | Benchmark harness |
 | `tests/` | `unittest` suite |
-| `tools/` | Coverage, M1 measurements and the real-browser acceptance run |
+| `tools/` | Coverage, M1 and M2A measurements and the real-browser acceptance run |
 
 ## Commands
 
@@ -51,6 +51,7 @@ py -3.14 -m origin upgrade OLD NEW                          # current copy of an
 py -3.14 -m origin.web [--developer]                        # http://127.0.0.1:8026/
 py -3.14 tools/browser_acceptance.py <empty folder>         # needs Edge or Chrome
 py -3.14 tools/ownership_stress.py <empty folder>           # processes competing for one world
+py -3.14 tools/m2a_report.py same <empty folder>            # also: timed, activity
 py -3.14 -m origin.bench --size N --workload events --out <folder>
 ```
 

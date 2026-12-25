@@ -19,8 +19,11 @@ def interval(store: Store, config: Config, level: str, demand_scale: int | None 
 
 
 def set_level(store: Store, npc_id: int, level: str, reason: str) -> None:
-    store.conn.execute("UPDATE npc SET level = ?, level_since = ? WHERE id = ?",
-                       (level, store.sim_time, npc_id))
+    if store.page:
+        store.page.set_level(npc_id, level, store.sim_time)
+    else:
+        store.conn.execute("UPDATE npc SET level = ?, level_since = ? WHERE id = ?",
+                           (level, store.sim_time, npc_id))
     record_event(store, sim_time=store.sim_time, kind="level_change",
                  payload={"level": level, "reason": reason}, participants=[(npc_id, "subject")])
 

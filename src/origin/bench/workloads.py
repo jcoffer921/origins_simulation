@@ -3,6 +3,7 @@ import dataclasses
 import json
 import time
 
+from origin.bench import activity
 from origin.config import Config
 from origin.engine import levels, lifecycle
 from origin.engine.clock import DAY, YEAR
@@ -241,7 +242,7 @@ def skip(store: Store, config: Config, days: float) -> dict:
 
 
 def events(store: Store, config: Config, days: float) -> dict:
-    """The M1 scheduler on an event world: every living person's own timers."""
+    """Timers alone on an event-driven world: every living person has their own two."""
     def fired() -> dict:
         return dict(store.conn.execute(
             "SELECT kind, SUM(occurrence - 1) FROM process GROUP BY kind"))
@@ -251,6 +252,7 @@ def events(store: Store, config: Config, days: float) -> dict:
 
     timers, placeholders, changes = (
         fired(), written("kind LIKE 'placeholder%'"), written("kind = 'level_change'"))
+    earlier = activity.counters(store)
     size, processor = database_bytes(store.path), time.process_time()
     metrics = _advance_span(store, config, days)
     metrics["cpu_seconds"] = time.process_time() - processor
@@ -259,6 +261,7 @@ def events(store: Store, config: Config, days: float) -> dict:
         metrics[f"timers_{kind}"] = total - timers[kind]
     metrics["reviews"] = metrics["items"] - sum(
         metrics[f"timers_{kind}"] for kind in timers)
+    metrics |= activity.per_person(store, earlier)
     metrics["placeholder_events"] = written("kind LIKE 'placeholder%'") - placeholders
     metrics["level_changes"] = written("kind = 'level_change'") - changes
     metrics["queue_items"] = store.conn.execute("SELECT COUNT(*) FROM queue").fetchone()[0]
@@ -268,4 +271,5 @@ def events(store: Store, config: Config, days: float) -> dict:
 
 WORKLOADS = {"routine": routine, "adaptive": adaptive, "surge": surge,
              "storage": storage, "queries": queries, "journal": journal, "skip": skip,
-             "events": events}
+             "events": events,
+             "varied": events}  # the same on a world whose rates vary with age

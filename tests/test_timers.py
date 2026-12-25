@@ -79,21 +79,23 @@ class Timers(StoreCase):
             expected = 200 * 10 * YEAR / (mean * DAY)
             self.assertAlmostEqual(found / expected, 1.0, delta=0.05)
 
-    def test_stale_and_duplicate_work_does_nothing(self):
-        control, _ = self.world(name="c.save")
-        advance(control, RULES, 2 * YEAR)
-        store, ids = self.world(name="d.save")
-        due, payload = self.rows(store, "SELECT due_time, payload FROM queue WHERE kind ="
-                                        " 'timer' AND subject_id = ? LIMIT 1", ids[0])[0]
-        for text in (payload, payload.replace('"generation": 1', '"generation": 0')):
-            store.conn.execute(
-                "INSERT INTO queue (due_time, priority, subject_id, kind, payload)"
-                " VALUES (?, ?, ?, 'timer', ?)", (due, scheduler.TIMER, ids[0], text))
-        advance(store, RULES, 2 * YEAR)
-        self.assertEqual(self.timers(store), self.timers(control))
-        for npc_id in ids:
-            self.assertEqual(self.occurrences(store, npc_id), self.occurrences(control, npc_id))
+    def test_a_wait_replaced_on_its_own_page_never_fires_at_the_old_date(self):
+        """A death on the page stops timers the page had already picked up."""
+        calm = dataclasses.replace(RULES, p_chance_escalate=0.0)
+        store, ids = self.world(people=1, config=calm)
+        due = min(row[5] for row in self.timers(store))
+        scheduler.schedule(store, due_time=due - 1, priority=scheduler.DEMOGRAPHIC, kind="death",
+                           subject_id=ids[0], payload={"reversible": False})
+        advance(store, dataclasses.replace(calm, page_span_seconds=5 * YEAR), 5 * YEAR)
+        self.assertEqual(self.occurrences(store, ids[0]), [])
+        self.assertEqual({row[2] for row in self.timers(store)}, {1})
         self.assertEqual(check_invariants(store), [])
+
+    def test_timer_work_in_the_queue_is_reported(self):
+        store, ids = self.world()
+        store.conn.execute("INSERT INTO queue (due_time, priority, subject_id, kind)"
+                           " VALUES (9, 40, ?, 'timer')", (ids[0],))
+        self.assertIn("a timer is stored in the queue as well", check_invariants(store))
 
     def test_level_changes_keep_timer_progress(self):
         store, ids = self.world()
@@ -127,7 +129,9 @@ class Timers(StoreCase):
         for table in CHARACTER:
             self.assertEqual(self.rows(plain, f"SELECT * FROM {table} ORDER BY 1, 2"),
                              self.rows(raised, f"SELECT * FROM {table} ORDER BY 1, 2"), table)
-        self.assertEqual(self.timers(plain), self.timers(raised))
+        # Reviews of raised people take numbers from the same sequence, as queue IDs always did.
+        placeless = "SELECT npc_id, kind, occurrence, mean, next_due FROM process ORDER BY 1, 2"
+        self.assertEqual(self.rows(plain, placeless), self.rows(raised, placeless))
         for npc_id in ids:
             self.assertEqual(self.occurrences(plain, npc_id), self.occurrences(raised, npc_id))
         self.assertEqual(self.rows(raised, "SELECT 1 FROM event WHERE kind = 'milestone'"), [])
@@ -137,24 +141,24 @@ class Timers(StoreCase):
     def test_death_pauses_timers_and_restoration_resumes_them(self):
         calm = dataclasses.replace(RULES, p_chance_escalate=0.0)
         store, ids = self.world(people=1, config=calm)
-        before = {row[1]: row[4] for row in self.timers(store)}
+        before = {row[1]: row[5] for row in self.timers(store)}
         now = min(before.values()) - 100
         advance(store, calm, now)
         lifecycle.record_death(store, command_key="die", npc_id=ids[0], reversible=True)
-        self.assertEqual({row[1]: row[5] for row in self.timers(store)},
+        self.assertEqual({row[1]: row[6] for row in self.timers(store)},
                          {kind: due - now for kind, due in before.items()})
         self.assertEqual(check_invariants(store), [])
         advance(store, calm, now + 3600)
         self.assertEqual(self.occurrences(store, ids[0]), [])
         lifecycle.restore_death(store, command_key="back", npc_id=ids[0])
-        self.assertEqual({row[1]: row[4] for row in self.timers(store)},
+        self.assertEqual({row[1]: row[5] for row in self.timers(store)},
                          {kind: due + 3600 for kind, due in before.items()})
         self.assertEqual(check_invariants(store), [])
 
     def test_a_missing_timer_is_reported(self):
         store, ids = self.world()
-        store.conn.execute("DELETE FROM queue WHERE kind = 'timer' AND subject_id = ?", (ids[0],))
-        self.assertIn("a running timer has no queued work", check_invariants(store))
+        store.conn.execute("DELETE FROM process WHERE npc_id = ? AND kind = 'chance'", (ids[0],))
+        self.assertIn("a living person is missing a timer", check_invariants(store))
 
     def test_waiting_times_are_positive_and_keyed(self):
         self.assertEqual(processes.wait(1, 2, "chance", 3, DAY),
@@ -197,4 +201,4 @@ class Timers(StoreCase):
         lifecycle.record_death(store, command_key="die", npc_id=ids[0], reversible=False)
         self.assertEqual(self.rows(
             store, "SELECT e.kind FROM event e LEFT JOIN event_meta m ON m.event_id = e.id"
-                   " WHERE m.origin IS NOT 'simulation' OR m.rule_version IS NOT 1"), [])
+                   " WHERE m.origin IS NOT 'simulation' OR m.rule_version IS NOT 2"), [])

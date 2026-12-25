@@ -15,6 +15,7 @@ from origin.knowledge.player import open_read
 from origin.store import db
 from origin.store.db import SaveError, create_save, open_save, save_copy, upgrade
 from origin.store.digest import world_digest
+from origin.store.people import add_region
 from tests.helpers import StoreCase, build_world
 
 SOURCE = str(pathlib.Path(__file__).resolve().parents[1] / "src")
@@ -263,3 +264,142 @@ class Digest(StoreCase):
             config=dataclasses.replace(default_config(), quiet_decay_seconds=days * DAY)))
             for days in (30, 60)]
         self.assertNotEqual(*map(world_digest, stores))
+
+
+RUN_ON = """
+import os, sys
+sys.path.insert(0, sys.argv[2])
+from origin.store.db import open_save
+from origin.store.people import add_region
+store = open_save(sys.argv[1])
+if len(sys.argv) > 5:
+    store.conn.execute("PRAGMA wal_autocheckpoint = " + sys.argv[5])
+for number in range(int(sys.argv[3])):
+    with store.transaction():
+        add_region(store, f"{sys.argv[4]} {number}")
+os._exit(1)
+"""
+
+
+class DivergedCopies(StoreCase):
+    """Files copied by hand keep the original's identity, so only their history tells them
+    apart. A log may join a save only where that save is a point in the log's own past."""
+
+    def setUp(self):
+        super().setUp()
+        self.path = self.directory / "a.save"
+        create_save(self.path, seed=1, cap=10).close()
+
+    def log(self, path):
+        return path.with_name(path.name + "-wal")
+
+    def killed(self, path, commits, name, *checkpoint):
+        subprocess.run([sys.executable, "-c", RUN_ON, str(path), SOURCE, str(commits), name,
+                        *checkpoint], check=False)
+        self.assertGreater(self.log(path).stat().st_size, 0)
+
+    def lived(self, path, name):
+        store = open_save(path)
+        with store.transaction():
+            add_region(store, name)
+        store.close()
+        self.assertFalse(self.log(path).exists())
+
+    def regions(self, path):
+        store = self.track(open_save(path))
+        return [row[0] for row in store.conn.execute("SELECT name FROM region ORDER BY id")]
+
+    def assert_refused(self, path):
+        before = path.read_bytes(), self.log(path).read_bytes()
+        for opener in (open_save, open_read):
+            with self.assertRaisesRegex(SaveError, "log"):
+                opener(path)
+        self.assertEqual((path.read_bytes(), self.log(path).read_bytes()), before)
+
+    def test_a_log_is_refused_beside_a_copy_that_went_its_own_way(self):
+        copy = self.directory / "b.save"
+        shutil.copyfile(self.path, copy)
+        self.lived(copy, "copy")
+        self.killed(self.path, 3, "original")
+        shutil.copyfile(self.log(self.path), self.log(copy))
+        self.assert_refused(copy)
+        self.assertEqual(self.regions(self.path), [f"original {n}" for n in range(3)])
+
+    def test_an_old_log_is_refused_beside_the_same_save_grown_older(self):
+        self.killed(self.path, 3, "first")
+        old = self.log(self.path).read_bytes()
+        self.lived(self.path, "later")
+        self.log(self.path).write_bytes(old)
+        self.assert_refused(self.path)
+
+    def test_a_log_is_refused_beside_a_copy_from_before_it_began(self):
+        """The copy is a true ancestor, but changes between it and the log are missing."""
+        copy = self.directory / "b.save"
+        shutil.copyfile(self.path, copy)
+        self.lived(self.path, "between")
+        self.killed(self.path, 3, "after")
+        shutil.copyfile(self.log(self.path), self.log(copy))
+        self.assert_refused(copy)
+
+    def test_a_copy_of_both_files_opens(self):
+        copy = self.directory / "b.save"
+        self.killed(self.path, 3, "original")
+        shutil.copyfile(self.path, copy)
+        shutil.copyfile(self.log(self.path), self.log(copy))
+        self.assertEqual(self.regions(copy), [f"original {n}" for n in range(3)])
+
+    def test_a_killed_run_is_recovered_however_its_log_was_folded_in(self):
+        for number, pages in enumerate(("0", "1", "3", "7", "20")):
+            path = self.directory / f"k{number}.save"
+            create_save(path, seed=1, cap=10).close()
+            self.killed(path, 40, "work", pages)
+            self.assertEqual(self.regions(path), [f"work {n}" for n in range(40)], pages)
+
+    def test_every_commit_leaves_a_mark_of_its_own_and_names_the_one_before(self):
+        store = self.track(open_save(self.path))
+        marks = []
+        for number in range(3):
+            with store.transaction():
+                add_region(store, str(number))
+            marks.append(store.conn.execute(
+                "SELECT previous, mark FROM save_identity").fetchone())
+        self.assertEqual([marks[1][0], marks[2][0]], [marks[0][1], marks[1][1]])
+        self.assertEqual(len({mark for _, mark in marks}), 3)
+
+    def test_a_save_can_be_looked_at_all_through_a_run(self):
+        """Checking the log while someone else writes must never raise a false alarm."""
+        process = subprocess.Popen([sys.executable, "-c", RUN_ON, str(self.path), SOURCE,
+                                    "1500", "work", "4"])
+        looks = 0
+        while process.poll() is None:
+            db.check_current(self.path)
+            looks += 1
+        self.assertGreater(looks, 3)
+        self.assertEqual(len(self.regions(self.path)), 1500)
+
+
+class M1Worlds(StoreCase):
+    def test_an_m1_world_is_refused_with_an_explanation_and_left_alone(self):
+        path = self.directory / "old.save"
+        with mock.patch.object(db, "MIGRATIONS", db.MIGRATIONS[:2]), \
+                mock.patch.object(db, "SCHEMA_VERSION", 3), \
+                mock.patch.object(db, "RULES_VERSION", 1):
+            create_save(path, seed=1, cap=10, scheduling="event").close()
+        before = path.read_bytes()
+        for action in (lambda: open_save(path), lambda: open_read(path),
+                       lambda: upgrade(path, self.directory / "new.save")):
+            with self.assertRaisesRegex(SaveError, "M1.*not changed"):
+                action()
+        with self.assertRaisesRegex(CommandError, "M1"):
+            Saves(self.directory).upgrade("old", "new")
+        self.assertEqual(path.read_bytes(), before)
+        self.assertEqual([file.name for file in self.directory.iterdir()], ["old.save"])
+
+    def test_a_quarterly_save_with_the_first_rules_can_still_be_upgraded(self):
+        path = self.directory / "old.save"
+        with mock.patch.object(db, "MIGRATIONS", db.MIGRATIONS[:2]), \
+                mock.patch.object(db, "SCHEMA_VERSION", 3), \
+                mock.patch.object(db, "RULES_VERSION", 1):
+            create_save(path, seed=1, cap=10).close()
+        upgrade(path, self.directory / "new.save")
+        self.track(open_save(self.directory / "new.save"))

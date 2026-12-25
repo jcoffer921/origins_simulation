@@ -1,3 +1,4 @@
+import dataclasses
 import getpass
 import json
 import pathlib
@@ -6,12 +7,14 @@ import tempfile
 import unittest
 from unittest import mock
 
+from origin.bench import activity
 from origin.bench.__main__ import run
-from origin.bench.report import render
+from origin.bench.report import judge, render
 from origin.bench.workloads import WORKLOADS
 from origin.config import load_config
-from origin.engine.clock import DAY
+from origin.engine.clock import DAY, YEAR
 from origin.engine.population import check_invariants
+from origin.engine.scheduler import advance
 from origin.store.db import create_save
 from origin.store.digest import world_digest
 from origin.world.synthetic import generate
@@ -34,7 +37,8 @@ class Bench(unittest.TestCase):
 
     def test_every_workload_reports_metrics(self):
         self.assertEqual(set(self.results), {"generate", "routine", "adaptive", "surge",
-                                             "storage", "queries", "journal", "skip", "events"})
+                                             "storage", "queries", "journal", "skip", "events",
+                                             "varied"})
         for name, result in self.results.items():
             self.assertTrue(result["metrics"], name)
             for metric, value in result["metrics"].items():
@@ -58,7 +62,7 @@ class Bench(unittest.TestCase):
 
     def test_work_copies_are_removed(self):
         self.assertEqual(sorted(p.name for p in self.out.glob("*.save*")), [f"base-{SIZE}-30d.save", f"base-{SIZE}-90d.save",
-                          f"base-{SIZE}-events.save"])
+                          f"base-{SIZE}-events.save", f"base-{SIZE}-varied.save"])
 
     def test_report_has_no_identifying_text(self):
         text = render(self.out) + "".join(
@@ -76,10 +80,40 @@ class Bench(unittest.TestCase):
         self.assertEqual(metrics["placeholder_events"], 0)
         self.assertGreaterEqual(metrics["cpu_seconds"], 0)  # Windows ticks at 16 ms
 
+    def test_timer_workloads_report_how_activity_is_spread(self):
+        for name in ("events", "varied"):
+            metrics = self.results[name]["metrics"]
+            for kind in ("initiative", "chance"):
+                low, middle, high = (metrics[f"{kind}_per_person_{part}"]
+                                     for part in ("min", "median", "max"))
+                self.assertLessEqual(low, middle)
+                self.assertLess(middle, high)
+                self.assertGreater(metrics[f"{kind}_nobody_yet"], 0)
+        self.assertNotEqual(self.results["events"]["metrics"]["timers_initiative"],
+                            self.results["varied"]["metrics"]["timers_initiative"])
+
+    def test_waits_are_measured_from_the_log_including_unfinished_ones(self):
+        found = activity.waits([(1, 10), (1, 50), (2, 90)], people={1: 0, 2: 0, 3: 0}, end=100)
+        self.assertEqual(sorted(found), [(1, 10), (1, 40), (1, 50), (2, 10), (2, 90), (3, 100)])
+
     def test_database_operations_can_be_counted(self):
         result = run(SIZE, "events", self.out, days=30, count_statements=True)
-        self.assertGreaterEqual(result["statements"]["DELETE"], result["metrics"]["items"])
+        self.assertGreater(result["statements"]["UPDATE"], 0)
         self.assertEqual(self.results["events"]["statements"], {})
+
+
+class Judgement(unittest.TestCase):
+    """The owner's rule of 2026-12-25: seconds count only on a machine as fast as M1's."""
+
+    def test_a_slow_or_fast_reference_decides_nothing(self):
+        for reference in ([14.6, 15.1, 14.7], [10.9, 11.0, 11.05], [13.54, 13.54, 13.54]):
+            found = judge(reference, [4.0, 4.1, 4.2])
+            self.assertEqual((found["counts"], found["target_met"]), (False, None))
+
+    def test_a_matching_reference_lets_the_median_decide(self):
+        self.assertEqual(judge([12.0, 99.0, 13.5], [5.9, 9.0, 6.0])["target_met"], True)
+        self.assertEqual(judge([11.1, 11.1, 11.1], [5.9, 6.1, 6.1])["target_met"], False)
+        self.assertEqual(judge([12.3], [6.0])["six_second_target"], 6.0)
 
 
 class InterruptedGenerate(unittest.TestCase):
@@ -113,7 +147,8 @@ class Workloads(unittest.TestCase):
         generate(store, living=200, dead=50)
         self.assertEqual(check_invariants(store), [])
         self.assertEqual(dict(store.conn.execute("SELECT kind, COUNT(*) FROM queue GROUP BY kind")),
-                         {"timer": 400})
+                         {})
+        self.assertEqual(store.conn.execute("SELECT COUNT(*) FROM process").fetchone()[0], 400)
 
     def test_fixed_workload_ignores_the_configured_background_interval(self):
         config = load_config()
@@ -121,6 +156,21 @@ class Workloads(unittest.TestCase):
         store = self.world("fixed.save")
         # Monthly: 200 people are reviewed about six times in 180 days, quarterly twice.
         self.assertGreater(WORKLOADS["routine"](store, config, 180)["items"], 900)
+
+    def test_the_report_by_age_accounts_for_every_firing_and_every_living_person(self):
+        config = dataclasses.replace(activity.varied(load_config()), timer_event_log=True)
+        store = create_save(pathlib.Path(self.directory.name) / "e.save", seed=5, cap=220,
+                            scheduling="event", config=config)
+        self.addCleanup(store.close)
+        generate(store, living=200, dead=50)
+        advance(store, config, 3 * YEAR)
+        found = activity.by_age(store, 0)
+        for kind, bands in found.items():
+            fired = store.conn.execute(
+                "SELECT SUM(occurrence - 1) FROM process WHERE kind = ?", (kind,)).fetchone()[0]
+            self.assertEqual(sum(row["firings"] for row in bands.values()), fired)
+            self.assertEqual(list(bands), [f"from age {row[0]}" for row in activity.VARIED_RATES])
+            self.assertTrue(all(0 < row["longest_wait_years"] <= 3 for row in bands.values()))
 
     def test_adaptive_workload_is_reproducible(self):
         digests = []

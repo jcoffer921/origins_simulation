@@ -21,7 +21,8 @@ from origin.store.people import add_region
 store = open_save(sys.argv[1])
 store.conn.execute("PRAGMA wal_autocheckpoint = 0")
 for number in range(2000):
-    add_region(store, f"region {number}")
+    with store.transaction():
+        add_region(store, f"region {number}")
 os._exit(1)
 """
 

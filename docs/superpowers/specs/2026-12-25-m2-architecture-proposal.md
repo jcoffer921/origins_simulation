@@ -1,6 +1,6 @@
 # Stage 1A M2 architecture proposal
 
-**Status: M2A is authorized conditionally, once the owner accepts M1. M2B and M2C are PROPOSED and not authorized.** No M2 code exists. It refines M2 in the [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md) (section 8); that document and the domain docs win over this one.
+**Status: M2A is built and awaits the owner's review ([report](../../benchmarks/stage1a-m2a-report.md)). M2B and M2C are PROPOSED and not authorized.** It refines M2 in the [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md) (section 8); that document and the domain docs win over this one.
 
 ## 1. Recommendation
 
@@ -55,6 +55,8 @@ So a decision can afford one recorded event or a few reads, not both in quantity
 **Saves.** This needs a new schema and rules version. M1 worlds are refused with an explanation and left untouched; there is no converter.
 
 **Event order does not change (CONFIRMED).** Today, work due in the same second for the same person runs in the order it was queued. The experiment used the timer's kind instead, so it must be corrected: each timer record will keep its place in that order. Any exception needs the owner's approval.
+
+**When a timing counts (CONFIRMED 2026-12-25).** The M1 reference runs beside every benchmark. A timing counts towards the 6 s only if the reference median is within 10% of 12.3 s. If the machine cannot reach that, both results go to the owner. Timings are never scaled.
 
 **Done when:**
 

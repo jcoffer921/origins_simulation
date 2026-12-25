@@ -5,6 +5,7 @@ import json
 from collections.abc import Callable
 
 from origin.config import Config
+from origin.engine.page import TIMER, Page, last_id, set_last_id
 from origin.engine.rng import draw, draw_int
 from origin.store import journal
 from origin.store.db import Store
@@ -12,12 +13,20 @@ from origin.store.policy import effective_config
 
 DEMOGRAPHIC = 10
 ESCALATION = 20
-TIMER = 40
+CIRCUMSTANCE = 30  # rates change before the timers (40) of the same second run
 ROUTINE = 50
 EXPIRY = 90
 _INSERT_ROWS = 5_000  # four values each, within SQLite's limit per statement
 # Queue rows are tuples: (due_time, priority, subject_id, id, kind, payload).
 _COLUMNS = "due_time, priority, subject_id, id, kind, payload"
+# In an event-driven world each person's timers join them, from their own table:
+# (next_due, priority, npc_id, place, "timer", kind, occurrence, mean).
+_DUE_TIMERS = (f"SELECT next_due, {TIMER}, npc_id, place, 'timer', kind, occurrence, mean"
+               " FROM process WHERE next_due <= ? ORDER BY next_due, npc_id, place LIMIT ?")
+_FIRST_QUEUED = "SELECT min(due_time) FROM queue"
+_FIRST = {False: _FIRST_QUEUED,
+          True: _FIRST_QUEUED + " UNION ALL"
+                " SELECT min(next_due) FROM process WHERE next_due IS NOT NULL"}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -32,6 +41,8 @@ def schedule(store: Store, *, due_time: int, priority: int, kind: str, subject_i
     if due_time <= store.sim_time:
         raise ValueError("work can only be scheduled in the future")
     text = None if payload is None else json.dumps(payload, sort_keys=True)
+    if store.page:
+        return store.page.queue(due_time, priority, subject_id, kind, text)
     item_id = store.conn.execute(
         "INSERT INTO queue (due_time, priority, subject_id, kind, payload) VALUES (?, ?, ?, ?, ?)",
         (due_time, priority, subject_id, kind, text)).lastrowid
@@ -55,7 +66,17 @@ def schedule_many(store: Store, rows: list[tuple[int, int, str, int]]) -> None:
                 store.on_scheduled(row)
 
 
+def next_place(store: Store) -> int:
+    """A place in the order of queued work, from the same numbers as queue IDs."""
+    place = last_id(store, "queue") + 1
+    set_last_id(store, "queue", place)
+    return place
+
+
 def cancel(store: Store, kind: str, subject_id: int) -> None:
+    if store.page:
+        store.page.cancel(kind, subject_id)
+        return
     removed = store.conn.execute(
         "DELETE FROM queue WHERE kind = ? AND subject_id = ? RETURNING id",
         (kind, subject_id)).fetchall()
@@ -81,6 +102,7 @@ def _advance(store: Store, config: Config, to_time: int,
     if to_time < store.sim_time:
         raise ValueError("time only moves forward")
     config = effective_config(store, config)
+    timed = store.scheduling == "event"
     processed = 0
     pages = 0
     while True:
@@ -89,7 +111,8 @@ def _advance(store: Store, config: Config, to_time: int,
         with store.transaction():
             if to_time < store.sim_time:
                 raise ValueError("time only moves forward")
-            first = store.conn.execute("SELECT min(due_time) FROM queue").fetchone()[0]
+            first = min((row[0] for row in store.conn.execute(_FIRST[timed])
+                         if row[0] is not None), default=None)
             if first is None or first > to_time:
                 store.sim_time = to_time
                 return AdvanceResult(to_time, processed, False)
@@ -98,21 +121,23 @@ def _advance(store: Store, config: Config, to_time: int,
                 f"SELECT {_COLUMNS} FROM queue WHERE due_time <= ?"
                 " ORDER BY due_time, priority, subject_id, id LIMIT ?",
                 (limit, config.page_size)).fetchall()
-            processed += _run_page(store, config, rows, limit)
+            if timed:
+                rows = sorted(rows + store.conn.execute(
+                    _DUE_TIMERS, (limit, config.page_size)).fetchall())[:config.page_size]
+            processed += (_run_event_page if timed else _run_page)(store, config, rows, limit)
             store.persist_time()
             journal.prune(store, store.sim_time, config.journal_retention_seconds)
         pages += 1
 
 
 def _run_page(store: Store, config: Config, rows: list[tuple], limit: int) -> int:
+    """Quarterly worlds, exactly as before M1: reviews in batches, written as they happen."""
     from origin.engine import routine  # it schedules work through this module
 
     end = rows[-1][:4] if len(rows) == config.page_size else (limit + 1,)
     heap = list(rows)  # already sorted, so already a heap
     cancelled: set[int] = set()
     shortest = min(config.review_interval_seconds.values())
-    # Event worlds run one item at a time until a batched path is shown to match.
-    serial = store.scheduling == "event"
 
     def joined(row):
         if row[:4] < end:
@@ -129,7 +154,7 @@ def _run_page(store: Store, config: Config, rows: list[tuple], limit: int) -> in
             if item[4] == "routine":
                 batch = [item]
                 # Nothing a batch schedules can be due inside the batch's own span.
-                while (not serial and heap and len(done) + len(batch) < config.page_size
+                while (heap and len(done) + len(batch) < config.page_size
                        and heap[0][4] == "routine" and heap[0][0] < item[0] + shortest):
                     following = heapq.heappop(heap)
                     if following[3] not in cancelled:
@@ -145,16 +170,45 @@ def _run_page(store: Store, config: Config, rows: list[tuple], limit: int) -> in
     return len(done)
 
 
+def _run_event_page(store: Store, config: Config, rows: list[tuple], limit: int) -> int:
+    """One item at a time, in queue order, through page memory (page.py)."""
+    from origin.engine import processes, routine  # they schedule work through this module
+
+    end = rows[-1][:4] if len(rows) == config.page_size else (limit + 1,)
+    store.page = page = Page(store, rows, end)
+    heap, gone, done = page.heap, page.gone, 0
+    try:
+        while heap and done < config.page_size:  # the rest stays queued
+            item = heapq.heappop(heap)
+            if item[3] in gone:
+                continue
+            store.set_item_time(item[0])
+            kind = item[4]
+            done += 1
+            if kind == "timer":
+                processes.fire(store, config, item)
+                continue
+            page.finish(item)
+            if kind == "routine":
+                routine.review_level(store, config, item)
+            elif kind == processes.AGE_RATE:
+                processes.age_rate(store, config, item[2])
+            else:
+                with page.outside():
+                    _handle(store, config, item)
+        page.write()
+    finally:
+        store.page = store.on_scheduled = store.on_cancelled = None
+    return done
+
+
 def _handle(store: Store, config: Config, item: tuple) -> None:
-    from origin.engine import lifecycle, population, processes  # they schedule through here
+    from origin.engine import lifecycle, population  # they schedule through here
 
     _, _, subject_id, item_id, kind, payload = item
     key = f"queue:{item_id}"
     if kind == "hold_expiry":
         population.expire_hold(store, subject_id)
-    elif kind == "timer":
-        data = json.loads(payload)
-        processes.fire(store, config, subject_id, data["process"], data["generation"], item[0])
     elif kind == "death":
         lifecycle.record_death(store, command_key=key, npc_id=subject_id,
                                reversible=json.loads(payload)["reversible"], config=config)

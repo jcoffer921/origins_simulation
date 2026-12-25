@@ -51,7 +51,7 @@ def profile(conn: sqlite3.Connection, npc_id: int, *, events: int = 100) -> dict
             conn, "SELECT trait_id FROM trait WHERE npc_id = ? ORDER BY slot", npc_id)],
         "needs": _rows(conn, "SELECT * FROM needs WHERE npc_id = ?", npc_id),
         "psychology": _rows(conn, "SELECT * FROM psychology WHERE npc_id = ?", npc_id),
-        "timers": _rows(conn, "SELECT kind, generation, occurrence, next_due, remaining"
+        "timers": _rows(conn, "SELECT kind, occurrence, mean, next_due, remaining"
                               " FROM process WHERE npc_id = ? ORDER BY kind", npc_id),
         "events": history,
     }

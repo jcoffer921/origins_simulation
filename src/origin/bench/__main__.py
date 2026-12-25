@@ -9,7 +9,7 @@ import shutil
 import sys
 import time
 
-from origin.bench import measure, report
+from origin.bench import activity, measure, report
 from origin.bench.workloads import FIXED_BACKGROUND, WORKLOADS, Timer
 from origin.config import Config, load_config
 from origin.engine.clock import DAY
@@ -30,17 +30,18 @@ def _interval(config: Config, workload: str) -> int:
     return config.review_interval_seconds["background"]
 
 
-def _base(out: pathlib.Path, size: int, interval: int, event: bool = False) -> pathlib.Path:
-    return out / f"base-{size}-{'events' if event else f'{interval // DAY}d'}.save"
+def _base(out: pathlib.Path, size: int, interval: int, event: str = "") -> pathlib.Path:
+    return out / f"base-{size}-{event or f'{interval // DAY}d'}.save"
 
 
-def _generate(out: pathlib.Path, size: int, interval: int, event: bool = False) -> dict:
+def _generate(out: pathlib.Path, size: int, interval: int, event: str = "") -> dict:
     path = _base(out, size, interval, event)
     partial = out / f"partial-{size}.save"
     discard(path)
     discard(partial)
     store = create_save(partial, seed=SEED, cap=round(1.1 * size),
-                        scheduling="event" if event else "quarterly")
+                        scheduling="event" if event else "quarterly",
+                        config=activity.varied(load_config()) if event == "varied" else None)
     try:
         with Timer() as timer:
             summary = generate(store, living=size, dead=size // 2, review_interval=interval)
@@ -85,7 +86,7 @@ def run(size: int, workload: str, out: pathlib.Path, *, profile: bool = False,
     profiler = cProfile.Profile() if profile else None
     config = load_config()
     interval = _interval(config, workload)
-    event = workload == "events"
+    event = workload if workload in ("events", "varied") else ""
     base = _base(out, size, interval, event)
     statements: collections.Counter = collections.Counter()
     processor: dict = {}

@@ -5,22 +5,26 @@ import json
 import os
 import pathlib
 import sqlite3
+import threading
 
 from origin.config import Config, default_config
+from origin.store import log_check
 from origin.store.ownership import SUFFIX, Ownership
 
 APPLICATION_ID = 0x4F52474E  # "ORGN"
-SCHEMA_VERSION = 3
-RULES_VERSION = 1
+SCHEMA_VERSION = 4
+RULES_VERSION = 2
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
 SUPPORTED_RULES = (RULES_VERSION,)
+QUARTERLY_RULES = (1, RULES_VERSION)  # M2A changed nothing for quarterly worlds
 SUPPORTED_CALENDARS = (CALENDAR,)
+_LOOKS = 10
 _SCHEMA = pathlib.Path(__file__).with_name("schema.sql")
 # MIGRATIONS[i] upgrades version i + 1 to i + 2. Append only.
 MIGRATIONS: list[str] = [
     pathlib.Path(__file__).with_name(f"schema_v{number}.sql").read_text(encoding="utf-8")
-    for number in (2, 3)]
+    for number in (2, 3, 4)]
 
 
 class SaveError(Exception):
@@ -41,11 +45,12 @@ class Store:
         self.conn = conn
         self.on_scheduled = None  # set while advancing, so new items join the page
         self.on_cancelled = None
+        self.page = None  # page memory, while an event-driven world works through a page
         self._depth = 0
         self.ownership = Ownership(path)
         self.seed = conn.execute("SELECT seed FROM world").fetchone()[0]
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        self.versioned, self.identified = version >= 2, version >= 3
+        self.versioned, self.marked = version >= 2, version >= 4
         self.scheduling = (conn.execute("SELECT scheduling FROM world_policy").fetchone()[0]
                            if self.versioned else "quarterly")
         self._reload()
@@ -90,8 +95,9 @@ class Store:
             if self._depth == 1:
                 self._reload()  # another handle may have written since we last looked
             yield
-            if self._depth == 1 and self.identified:  # see schema_v3.sql
-                self.conn.execute("UPDATE save_identity SET commits = commits + 1")
+            if self._depth == 1 and self.marked:  # see log_check.py
+                self.conn.execute("UPDATE save_identity SET commits = commits + 1,"
+                                  " previous = mark, mark = lower(hex(randomblob(16)))")
             self.conn.execute(f"RELEASE {name}" if self._depth > 1 else "COMMIT")
         except BaseException:
             # SQLite rolls back by itself on some errors, such as a full disk.
@@ -153,6 +159,7 @@ def create_save(path: pathlib.Path, *, seed: int, cap: int, birth_margin: int = 
     _migrate(conn, 1)
     if SCHEMA_VERSION >= 2:
         _record_policy(conn, scheduling, config or default_config(), assumed=False)
+    conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")  # so every log starts at a marked commit
     return Store(path, conn)
 
 
@@ -176,30 +183,57 @@ def _peek(path: pathlib.Path, *, without_log: bool = False):
         conn.close()
 
 
+def _look(path: pathlib.Path, read, *, without_log: bool = False):
+    """What `read` finds. While another process starts or ends a session, Windows can
+    refuse a read for a moment, so an operational error gets another look."""
+    for attempt in range(_LOOKS):
+        try:
+            with _peek(path, without_log=without_log) as conn:
+                return read(conn)
+        except sqlite3.OperationalError:
+            if attempt == _LOOKS - 1:
+                raise
+            threading.Event().wait(0.01)
+
+
 def _identity(path: pathlib.Path, *, without_log: bool) -> str | None:
     try:
-        with _peek(path, without_log=without_log) as conn:
-            return conn.execute("SELECT save_id FROM save_identity").fetchone()[0]
+        return _look(path, lambda conn: conn.execute(
+            "SELECT save_id FROM save_identity").fetchone()[0], without_log=without_log)
     except (sqlite3.DatabaseError, TypeError):
         return None  # an older save, or one whose log holds the only good copy
 
 
+def _continues(path: pathlib.Path) -> bool:
+    """Whether the log belongs to this very file at this point in its history, not merely
+    to one with the same identity. Saves from before schema 4 carry nothing to tell by."""
+    try:
+        version, root = _look(path, lambda conn: (
+            conn.execute("PRAGMA user_version").fetchone()[0],
+            conn.execute("SELECT max(rootpage) FROM sqlite_master"
+                         " WHERE name = 'save_identity'").fetchone()[0]))
+    except sqlite3.DatabaseError:
+        return False
+    return version < 4 or (root is not None and log_check.continues(path, _log(path), root))
+
+
 def _check_log(path: pathlib.Path) -> None:
     """A killed session leaves committed work in a log, which SQLite replays. A log from
-    some other file would be replayed too and ruin this one, so look before the first
-    write. Only a save with a log is examined."""
+    some other file, or from another copy of this one, would be replayed too and ruin it,
+    so look before the first write. Only a save with a log is examined."""
     if not _has_content(_log(path)):
         return
     try:
-        with _peek(path) as conn:
-            sound = conn.execute("PRAGMA quick_check(1)").fetchone()[0] == "ok"
+        sound = _look(path, lambda conn: conn.execute(
+            "PRAGMA quick_check(1)").fetchone()[0]) == "ok"
     except sqlite3.DatabaseError:
         sound = False
     alone, together = (_identity(path, without_log=flag) for flag in (True, False))
-    if not sound or (alone and together and alone != together):
+    if (not sound or (alone and together and alone != together)
+            or not _continues(path)):
         raise SaveError(f"{path.name} does not match the log beside it ({_log(path).name})."
-                        " Neither file was changed. The log may belong to a deleted save:"
-                        " move it elsewhere, keep it, and open this save again")
+                        " Neither file was changed. The log may belong to a deleted save"
+                        " or to another copy of this one: move it elsewhere, keep it, and open this save again")
 
 
 def set_aside(path: pathlib.Path) -> None:
@@ -227,10 +261,16 @@ def discard(path: pathlib.Path) -> None:
 
 
 def _check_policy(conn: sqlite3.Connection, name: str) -> None:
-    row = conn.execute("SELECT rules_version, calendar FROM world_policy").fetchone()
+    row = conn.execute("SELECT rules_version, calendar, scheduling FROM world_policy").fetchone()
     if row is None:
         raise SaveError(f"{name} does not say which rules it uses, so it cannot be opened safely")
-    for what, found, known in (("rules version", row[0], SUPPORTED_RULES),
+    if row[0] == 1 and row[2] == "event":
+        raise SaveError(
+            f"{name} was made by Stage 1A M1, whose worlds this version cannot continue: "
+            "timers are now stored differently, and there is no converter. The file was not "
+            "changed; open it with the M1 version")
+    rules = QUARTERLY_RULES if row[2] == "quarterly" else SUPPORTED_RULES
+    for what, found, known in (("rules version", row[0], rules),
                                ("calendar", row[1], SUPPORTED_CALENDARS)):
         if found not in known:
             raise SaveError(
@@ -244,19 +284,22 @@ def _check(path: pathlib.Path) -> int:
     if not path.is_file():
         raise SaveError(f"{path.name} does not exist")
     _check_log(path)
+
+    def read(conn: sqlite3.Connection) -> int:
+        application = conn.execute("PRAGMA application_id").fetchone()[0]
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
+        if application != APPLICATION_ID:
+            raise SaveError(f"{path.name} is not an Origin save")
+        if version > SCHEMA_VERSION:
+            raise SaveError(f"{path.name} is from a newer version of the game")
+        if version >= 2:
+            _check_policy(conn, path.name)
+        return version
+
     try:
-        with _peek(path) as conn:
-            application = conn.execute("PRAGMA application_id").fetchone()[0]
-            version = conn.execute("PRAGMA user_version").fetchone()[0]
-            if application != APPLICATION_ID:
-                raise SaveError(f"{path.name} is not an Origin save")
-            if version > SCHEMA_VERSION:
-                raise SaveError(f"{path.name} is from a newer version of the game")
-            if version >= 2:
-                _check_policy(conn, path.name)
+        return _look(path, read)
     except sqlite3.DatabaseError as error:
         raise SaveError(f"{path.name} is not an Origin save") from error
-    return version
 
 
 def save_version(path: pathlib.Path) -> int:
@@ -317,7 +360,8 @@ def save_copy(store: Store, dest: pathlib.Path) -> None:
         target = sqlite3.connect(temporary, isolation_level=None)
         try:
             store.conn.backup(target)
-            target.execute("UPDATE save_identity SET save_id = lower(hex(randomblob(16)))")
+            target.execute("UPDATE save_identity SET save_id = lower(hex(randomblob(16))),"
+                           " previous = mark, mark = lower(hex(randomblob(16)))")
         finally:
             target.close()
         owner = Ownership(dest)

@@ -94,11 +94,13 @@ _EVENT_DRIVEN = {
     "a living person is missing a timer": """
         SELECT 1 FROM npc WHERE death_time IS NULL AND
             (SELECT COUNT(*) FROM process WHERE npc_id = npc.id AND next_due IS NOT NULL) != 2""",
-    "a running timer has no queued work": """
-        SELECT 1 FROM process p WHERE p.next_due IS NOT NULL AND NOT EXISTS
-            (SELECT 1 FROM queue q WHERE q.kind = 'timer' AND q.subject_id = p.npc_id
-             AND q.due_time = p.next_due AND json_extract(q.payload, '$.process') = p.kind
-             AND json_extract(q.payload, '$.generation') = p.generation)""",
+    "a timer is overdue": """
+        SELECT 1 FROM process JOIN world WHERE next_due < sim_time""",
+    "a timer is stored in the queue as well": """
+        SELECT 1 FROM queue WHERE kind = 'timer'""",
+    "two timers hold one place in the order of work": """
+        SELECT 1 FROM process WHERE next_due IS NOT NULL
+        GROUP BY next_due, npc_id, place HAVING COUNT(*) > 1""",
     "a dead person has a running timer": """
         SELECT 1 FROM process p JOIN npc ON npc.id = p.npc_id
         WHERE p.next_due IS NOT NULL AND npc.death_time IS NOT NULL""",

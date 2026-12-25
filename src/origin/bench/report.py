@@ -29,3 +29,17 @@ def render(directory: pathlib.Path) -> str:
 
 def _show(value: float) -> str:
     return f"{value:,.0f}" if abs(value) >= 100 else f"{value:.3g}"
+
+
+# The owner's rule for M2A (2026-12-25). Never scale a timing to fit it.
+REFERENCE_SECONDS, TOLERANCE, TARGET_SECONDS = 12.3, 0.10, 6.0
+
+
+def judge(reference: list[float], measured: list[float]) -> dict:
+    """Whether these timings count towards the target, and if so whether they meet it."""
+    beside, median = statistics.median(reference), statistics.median(measured)
+    counts = abs(beside - REFERENCE_SECONDS) <= TOLERANCE * REFERENCE_SECONDS
+    return {"reference_median": beside, "reference_required":
+            [round(REFERENCE_SECONDS * (1 + sign * TOLERANCE), 2) for sign in (-1, 1)],
+            "median": median, "worst": max(measured), "six_second_target": TARGET_SECONDS,
+            "counts": counts, "target_met": median <= TARGET_SECONDS if counts else None}

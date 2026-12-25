@@ -21,6 +21,7 @@ class Knowledge(StoreCase):
             self.store.conn.execute("INSERT INTO person_name VALUES (?, ?, ?, 'Yarrow')",
                                     (npc_id, -30 * 365 * DAY, ["Ansa", "Brisa", "Calla"][number]))
         self.store.sim_time = NOW
+        self.store.conn.execute("UPDATE process SET next_due = next_due + ?", (NOW,))
         self.a, self.b, self.c = self.ids
 
     def event(self, kind, day, who=None, payload=None, cause=None):

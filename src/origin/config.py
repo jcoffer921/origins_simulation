@@ -21,6 +21,11 @@ class Config:
     reference_period_seconds: int
     initiative_mean_seconds: int = 15_552_000
     chance_mean_seconds: int = 31_536_000
+    # [from_age, initiative, chance] in rising age: how many times as often each timer runs
+    # from that age on. Empty means everyone runs at the averages above.
+    age_rates: list | tuple = ()
+    # No circumstance makes anyone's average wait for their own initiative longer than this.
+    initiative_longest_mean_seconds: int = 31_536_000
     p_chance_escalate: float = 0.02
     p_same_sex_partnership: float = 0.02  # fixture value: generated starting couples only
     timer_event_log: bool = False  # keep a diagnostic record of every timer firing
@@ -29,7 +34,7 @@ class Config:
 # Settings that change outcomes. Paging, caching and the two log switches do not.
 RULE_FIELDS = ("review_interval_seconds", "quiet_decay_seconds", "p_milestone", "p_escalate",
                "reference_period_seconds", "initiative_mean_seconds", "chance_mean_seconds",
-               "p_chance_escalate")
+               "p_chance_escalate", "age_rates", "initiative_longest_mean_seconds")
 # Settings that only shape a newly generated world.
 GENERATION_FIELDS = ("p_same_sex_partnership",)
 

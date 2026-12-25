@@ -54,10 +54,24 @@ class Headless(StoreCase):
 
     def test_upgrade_writes_a_second_save(self):
         with mock.patch.object(db, "MIGRATIONS", db.MIGRATIONS[:1]), \
-                mock.patch.object(db, "SCHEMA_VERSION", 2):
-            self.run_cli("new", "old")
+                mock.patch.object(db, "SCHEMA_VERSION", 2), \
+                mock.patch.object(db, "RULES_VERSION", 1):
+            db.create_save(self.directory / "old.save", seed=1, cap=10).close()
         code, text = self.run_cli("status", "old")
         self.assertEqual(code, 1)
         self.assertIn("upgrade", text)
         self.assertEqual(self.run_cli("upgrade", "old", "new")[0], 0)
-        self.assertIn("living 2000", self.run_cli("status", "new")[1])
+        self.assertIn("living 0", self.run_cli("status", "new")[1])
+
+    def test_an_m1_world_is_refused_with_the_reason(self):
+        with mock.patch.object(db, "MIGRATIONS", db.MIGRATIONS[:2]), \
+                mock.patch.object(db, "SCHEMA_VERSION", 3), \
+                mock.patch.object(db, "RULES_VERSION", 1):
+            db.create_save(self.directory / "old.save", seed=1, cap=10,
+                           scheduling="event").close()
+        for command in (("status", "old"), ("advance", "old", "--months", "1"),
+                        ("upgrade", "old", "new")):
+            code, text = self.run_cli(*command)
+            self.assertEqual(code, 1)
+            self.assertIn("no converter", text)
+            self.assertNotIn("Traceback", text)

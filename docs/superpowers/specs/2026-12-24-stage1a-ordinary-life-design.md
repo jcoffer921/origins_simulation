@@ -440,7 +440,8 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Death disclosure | Unchanged: a death names an illness only if it was already public, even if the illness is disclosed later (section 6.2). |
 | Older saves | They open only after an upgraded copy is written to a new file. The old file is never changed. |
 | One process at a time | While one process moves a world, advance, resume and cancel from any other are refused, including between commits. |
-| M2A | Authorized once the owner accepts M1, for M2A only, with a review before M2B. Conditions: [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 3. |
+| M1 | Accepted on 2026-12-25, at `31105eb` with documents at `b021925`. |
+| M2A | Authorized on 2026-12-25, for M2A only, with a review before M2B. Conditions: [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 3. |
 | M1 worlds after M1 | Refused with an explanation, files preserved, no converter. The schema 3 upgrade stays. Save compatibility becomes a higher priority once generations are simulated. |
 | Longest average initiative wait | One year for prototype tests: a configurable balancing value, not canon and not a limit on any single wait. |
 | Second-parent adoption | In generated same-sex couples, one biological and one adoptive parent is a temporary fixture shortcut. Automatic adoption is not simulation canon. |
@@ -452,7 +453,7 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 
 | Decision | Recommendation for the owner | Needed before |
 |---|---|---|
-| A hard limit on any single initiative wait | None yet. Review the measured waits first. | After M2A |
+| A hard limit on any single initiative wait | None yet. The measured waits are in the [M2A report](../../benchmarks/stage1a-m2a-report.md). | M2B |
 | Two-way migration or the departure-only shortcut | Test separately from the closed baseline. | M4 external movement |
 | Deliberate harm | Allow ordinary interpersonal conflict. Defer violence, abuse, theft and justice systems. | M2–M3 |
 | Technology and work | Keep 2026 technology and job categories fixed. Allow workplace changes and changing local prospects. | M2 |

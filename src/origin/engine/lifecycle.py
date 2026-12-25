@@ -214,7 +214,7 @@ def restore_death(store: Store, *, command_key: str, npc_id: int,
         population.move(store, living=1, restoration=-1)
         _queue_review(store, effective_config(store, settings), npc_id, level)
         if store.scheduling == "event":
-            processes.resume(store, npc_id)
+            processes.resume(store, effective_config(store, settings), npc_id)
         for pregnancy_id, due_time in store.conn.execute(
                 "SELECT id, due_time FROM pregnancy"
                 " WHERE gestating_id = ? AND status = 'parent_dead'", (npc_id,)).fetchall():

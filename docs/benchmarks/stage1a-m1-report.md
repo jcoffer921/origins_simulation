@@ -1,6 +1,6 @@
 # Stage 1A M1 completion report
 
-Revised on 2026-12-25 after the owner's corrective pass, on branch `phase1/stage1a-m1`. **M1 is pending the owner's final acceptance. M2 implementation is not authorized.**
+Revised on 2026-12-25 after the owner's corrective pass, on branch `phase1/stage1a-m1`. **The owner accepted M1 on 2026-12-25, at `31105eb` with documents at `b021925`.** M2A is reported [separately](stage1a-m2a-report.md).
 
 **Revision tested:** `31105ebb1104338eba12a54264bdc46cc22c63b8`, with a clean working tree, for the test suite, real browser, process tests and the comparison under "Latest timings". The other measurements are from `82b372993750b0406e98e062b0f9aee6f6c4581e`, before the concurrency correction.
 
@@ -209,7 +209,7 @@ The old file is only read. I tested this on a copy of `saves/jay.save`; the orig
 - Lives do not change after 2026. Profiles, lists and counts at a past date give no settlement or household.
 - Upgrading is headless only.
 - Kept logs are not listed on any page and are never cleaned up. A log is only useful beside the save it came from.
-- A save file copied by hand, outside the program, keeps the original's identity, so a log from one could be accepted beside the other. To be resolved in M2A.
+- A save file copied by hand, outside the program, keeps the original's identity, so a log from one could be accepted beside the other. Resolved in M2A.
 - A log beside a save from before schema 3 can only be checked for structural damage.
 - The soundness check after a killed run reads the whole save. Its cost at 100,000 people was not measured.
 - Some damaged saves and oversized numbers give a generic error page.
