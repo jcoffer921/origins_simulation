@@ -47,6 +47,9 @@ class Advance(StoreCase):
         advance(paged, dataclasses.replace(BUSY, page_size=7), YEAR)
         self.assertEqual(world_digest(paged), expected)
         self.assertEqual(check_invariants(paged), [])
+        spanned, _ = self.world(name="spanned.save")
+        advance(spanned, dataclasses.replace(BUSY, page_span_seconds=DAY), YEAR)
+        self.assertEqual(world_digest(spanned), expected)
 
     def test_same_seed_same_world(self):
         digests = []

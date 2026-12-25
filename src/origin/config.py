@@ -12,6 +12,7 @@ class Config:
     review_interval_seconds: dict[str, int]
     quiet_decay_seconds: int
     page_size: int
+    page_span_seconds: int
     journal_enabled: bool
     journal_retention_seconds: int
     p_milestone: float

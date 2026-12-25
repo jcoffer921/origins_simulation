@@ -10,6 +10,7 @@ from origin.engine.clock import DAY, YEAR
 from origin.engine.scheduler import advance
 from origin.store.db import SaveError, open_save, save_copy
 from origin.store.digest import world_digest
+from origin.world.synthetic import generate
 from tests.helpers import StoreCase, build_world
 
 CRASH = """
@@ -64,6 +65,16 @@ class SmallWorldSkip(StoreCase):
         self.assertTrue(result.stopped)
         self.assertLessEqual(result.processed, 50)
         self.assertLess(result.reached, YEAR)
+
+    def test_stop_at_the_shipped_page_size_does_not_overshoot_by_years(self):
+        config = load_config()
+        store = self.new_store(cap=3_000)
+        generate(store, living=2_000, dead=0,
+                 review_interval=config.review_interval_seconds["background"])
+        first_due = store.conn.execute("SELECT min(due_time) FROM queue").fetchone()[0]
+        result = advance(store, config, store.sim_time + 10 * YEAR, should_stop=lambda: True)
+        self.assertTrue(result.stopped)
+        self.assertLessEqual(result.reached, first_due + 30 * DAY)
 
 
 class RestorationBoundary(StoreCase):

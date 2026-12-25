@@ -65,8 +65,9 @@ def advance(store: Store, config: Config, to_time: int, *,
             should_stop: Callable[[], bool] = lambda: False) -> AdvanceResult:
     """Process everything due up to to_time, one committed page at a time.
 
-    The order of work is the queue key alone, so page size, stepping and stopping
-    never change the result.
+    A page ends at page_size items or page_span_seconds of simulated time, so a
+    stop never overshoots far. The order of work is the queue key alone, so page
+    bounds, stepping and stopping never change the result.
     """
     if to_time < store.sim_time:
         raise ValueError("time only moves forward")
@@ -78,23 +79,25 @@ def advance(store: Store, config: Config, to_time: int, *,
         with store.transaction():
             if to_time < store.sim_time:
                 raise ValueError("time only moves forward")
+            first = store.conn.execute("SELECT min(due_time) FROM queue").fetchone()[0]
+            if first is None or first > to_time:
+                store.sim_time = to_time
+                return AdvanceResult(to_time, processed, False)
+            limit = min(to_time, first + config.page_span_seconds)
             rows = store.conn.execute(
                 f"SELECT {_COLUMNS} FROM queue WHERE due_time <= ?"
                 " ORDER BY due_time, priority, subject_id, id LIMIT ?",
-                (to_time, config.page_size)).fetchall()
-            if not rows:
-                store.sim_time = to_time
-                return AdvanceResult(to_time, processed, False)
-            processed += _run_page(store, config, rows, to_time)
+                (limit, config.page_size)).fetchall()
+            processed += _run_page(store, config, rows, limit)
             store.persist_time()
             journal.prune(store, store.sim_time, config.journal_retention_seconds)
         pages += 1
 
 
-def _run_page(store: Store, config: Config, rows: list[tuple], to_time: int) -> int:
+def _run_page(store: Store, config: Config, rows: list[tuple], limit: int) -> int:
     from origin.engine import routine  # it schedules work through this module
 
-    end = rows[-1][:4] if len(rows) == config.page_size else (to_time + 1,)
+    end = rows[-1][:4] if len(rows) == config.page_size else (limit + 1,)
     heap = list(rows)  # already sorted, so already a heap
     cancelled: set[int] = set()
     shortest = min(config.review_interval_seconds.values())
