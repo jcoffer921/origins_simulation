@@ -129,3 +129,16 @@ class Region(StoreCase):
                     for earlier, later in zip(dates, dates[1:])]
             self.assertTrue(gaps)
             self.assertGreaterEqual(min(gaps), 300 * 86_400)
+
+    def test_nobody_adopts_a_partners_child_before_the_partnership(self):
+        for number, seed in enumerate((1, 3, 2026)):
+            store = self.world(seed=seed, name=f"{number}.save")
+            found = self.rows(
+                store, "SELECT a.since, p.since FROM family_edge a"
+                       " JOIN family_edge b ON b.to_id = a.to_id AND b.kind = 'biological'"
+                       " JOIN family_edge p ON p.kind = 'partner' AND"
+                       " ((p.from_id = a.from_id AND p.to_id = b.from_id) OR"
+                       "  (p.to_id = a.from_id AND p.from_id = b.from_id))"
+                       " WHERE a.kind = 'adoptive'")
+            self.assertTrue(found)
+            self.assertEqual([pair for pair in found if pair[0] < pair[1]], [])

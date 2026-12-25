@@ -194,6 +194,8 @@ class Web(StoreCase):
         with mock.patch("sys.argv", ["origin.web", "--saves", str(self.directory),
                                      "--port", port]), \
                 mock.patch("sys.stderr", new_callable=io.StringIO) as errors, \
+                mock.patch("http.server.ThreadingHTTPServer.serve_forever",
+                           side_effect=AssertionError("the port was shared")), \
                 self.assertRaises(SystemExit) as stop:
             launcher.main()
         self.assertEqual(stop.exception.code, 1)

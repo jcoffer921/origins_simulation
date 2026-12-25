@@ -37,6 +37,7 @@ class _Builder:
         self.family: dict[int, str] = {}
         self.sex: dict[int, str] = {}
         self.children: dict[int, list[int]] = {}  # biological children's birth times
+        self.first_shared: dict[tuple, int] = {}  # a couple's earliest child
 
     def roll(self, subject: int, purpose: str, upper: int, occurrence: int = 0) -> int:
         return draw_int(self.store.seed, subject, f"region:{purpose}", occurrence, upper)
@@ -102,6 +103,8 @@ class _Builder:
     def born_into(self, child: int, born: int, adults) -> None:
         """Family links and records for a child these adults have raised from birth."""
         biological, adoptive = self.lineage(adults)
+        couple = tuple(adults)
+        self.first_shared[couple] = min(born, self.first_shared.get(couple, born))
         for parent in biological:
             people.add_family_edge(self.store, parent, child, "biological", born)
             self.children.setdefault(parent, []).append(born)
@@ -128,6 +131,7 @@ class _Builder:
     def settlement(self, settlement: int, size: int) -> None:
         end = self.count + size
         grown: list[int] = []  # children of elders, not yet in a household of their own
+        couples: list[tuple] = []  # elders, whose partnerships are dated once their children are
         number = 0
         while self.count < end:
             number += 1
@@ -136,18 +140,21 @@ class _Builder:
             room = end - self.count
             # The first fifth of households are elders, so later adults can be their children.
             if self.count < end - size + size // 5:
-                self.elders(settlement, household, key, room, grown)
+                self.elders(settlement, household, key, room, grown, couples)
             else:
                 self.younger(settlement, household, key, room, grown)
+        for couple in couples:
+            self.partners(*couple, self.first_shared.get(couple, 0))
 
-    def elders(self, settlement: int, household: int, key: int, room: int, grown) -> None:
+    def elders(self, settlement: int, household: int, key: int, room: int, grown,
+               couples) -> None:
         family = self.surname(key)
         adults = [self.person(settlement, household,
                               self.born(self.count + 1, 55, 88), family)]
         if room > 1 and self.chance(key, "pair") < 0.6:
             born = self.born(self.count + 1, 55, 88)
             adults.append(self.person(settlement, household, born, family))
-            self.partners(adults[0], adults[1], 0)
+            couples.append(tuple(adults))
         for _ in range(self.roll(key, "grown", 3)):
             grown.append(adults[0] if len(adults) == 1 else tuple(adults))
 
