@@ -1,5 +1,6 @@
 import sqlite3
 
+from origin.config import default_config
 from origin.store.db import SaveError, open_save, save_copy
 from origin.store.digest import world_digest
 from origin.store.events import record_event
@@ -20,6 +21,14 @@ class Saves(StoreCase):
         reopened = self.track(open_save(store.path))
         self.assertEqual(world_digest(reopened), before)
         self.assertEqual((reopened.seed, reopened.sim_time), (9, 5))
+
+    def test_cache_setting_applies_to_new_and_reopened_saves(self):
+        wanted = -default_config().cache_mb * 1024
+        store = self.new_store()
+        self.assertEqual(store.conn.execute("PRAGMA cache_size").fetchone()[0], wanted)
+        store.close()
+        reopened = self.track(open_save(store.path))
+        self.assertEqual(reopened.conn.execute("PRAGMA cache_size").fetchone()[0], wanted)
 
     def test_history_is_append_only(self):
         store = self.new_store()

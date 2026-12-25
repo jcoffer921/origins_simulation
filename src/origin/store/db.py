@@ -4,6 +4,8 @@ import os
 import pathlib
 import sqlite3
 
+from origin.config import default_config
+
 APPLICATION_ID = 0x4F52474E  # "ORGN"
 SCHEMA_VERSION = 1
 # MIGRATIONS[i] upgrades version i + 1 to i + 2. Append only.
@@ -76,6 +78,7 @@ def _connect(path: pathlib.Path) -> sqlite3.Connection:
     conn.execute("PRAGMA journal_mode = WAL")
     conn.execute("PRAGMA synchronous = NORMAL")
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute(f"PRAGMA cache_size = {-default_config().cache_mb * 1024}")
     return conn
 
 

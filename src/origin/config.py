@@ -16,6 +16,7 @@ class Config:
     journal_retention_seconds: int
     p_milestone: float
     p_escalate: float
+    cache_mb: int
 
 
 def load_config(path: pathlib.Path | None = None) -> Config:
