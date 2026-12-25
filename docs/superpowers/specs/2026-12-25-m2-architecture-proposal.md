@@ -1,6 +1,6 @@
 # Stage 1A M2 architecture proposal
 
-**Status: PROPOSED, for owner review.** Planning only. No M2 code exists and none is authorized. It refines M2 in the [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md) (section 8); that document and the domain docs win over this one.
+**Status: M2A is authorized conditionally, once the owner accepts M1. M2B and M2C are PROPOSED and not authorized.** No M2 code exists. It refines M2 in the [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md) (section 8); that document and the domain docs win over this one.
 
 ## 1. Recommendation
 
@@ -8,7 +8,7 @@ Build M2 in three parts, each with its own review:
 
 | Part | Delivers | Ends when |
 |---|---|---|
-| **M2A** Scheduler and database | Faster timers with identical outcomes; timers that respond to circumstances | Timers alone take 6–8 s per simulated year at 100,000 people |
+| **M2A** Scheduler and database | Faster timers with identical outcomes; timers that respond to circumstances | Timers alone take a median of 6 s or less per simulated year at 100,000 people, and the owner has reviewed it |
 | **M2B** Education, employment, household resources | Real choices, competition and consequences | Two lives can be explained from the record |
 | **M2C** Integration and performance | The 12-second gate, measured with everything on | You accept the gate result, or it goes to architectural review |
 
@@ -28,7 +28,7 @@ I tested two designs in a throwaway script outside the repository, on the 100,00
 
 - Each timer is stored both in its own record and as a queue item. Design B keeps only the record.
 - Longer pages are cheaper, because more of a person's activity shares one write. They also use more memory and take longer to stop. 30 days is today's setting.
-- The 6–8 s target looks reachable. **These are one or two runs of a simplified script**, with no crash testing. They are evidence for the direction, not a result.
+- The owner has since set the target at 6 s. Design B reached it on the day it was measured, but the same machine later ran about 40% slower ([M1 report](../../benchmarks/stage1a-m1-report.md)), so the margin is thin. **These are one or two runs of a simplified script**, with no crash testing, and the script is not in the repository. They are evidence for the direction, not a result.
 
 **What is left for life systems.** With timers at 4.3 s, 7.7 s remains, or about 25 microseconds for each of the 304,000 firings. For scale, on this machine:
 
@@ -50,17 +50,27 @@ So a decision can afford one recorded event or a few reads, not both in quantity
 
 **Circumstance-dependent timers.** Rates should vary with age, work and need without losing replay. Each wait is drawn once, as an amount of exposure, keyed to the person and occurrence. When circumstances change, only the unused part is rescaled to the new rate. The draw never depends on when the engine looked, so stepping and skipping still agree.
 
-**Spontaneous initiative is protected** by a configured longest average wait. No circumstance can push anyone's initiative beyond it, so nobody waits for an outside prompt.
+**Spontaneous initiative is protected** by a configured longest average wait of one year, a provisional balancing value. It limits the average, not any single wait: some waits will still be longer.
 
-**Saves.** This needs a new schema and rules version. If two of one person's timers fall in the same second, their order would now come from the timer's kind rather than its queue number. M1 worlds can be converted to a new file or refused with an explanation. I recommend refusing: you ruled M1 saves disposable, and the version check exists.
+**Saves.** This needs a new schema and rules version. M1 worlds are refused with an explanation and left untouched; there is no converter.
+
+**Event order does not change (CONFIRMED).** Today, work due in the same second for the same person runs in the order it was queued. The experiment used the timer's kind instead, so it must be corrected: each timer record will keep its place in that order. Any exception needs the owner's approval.
 
 **Done when:**
 
-- Outcomes match the M1 scheduler exactly on fixed-rate worlds, at 2,000 people for a century and 100,000 for a year.
+- The median of three comparable runs is 6 s or less for timers alone. If not, work stops and the profile goes to architectural review.
+- Outcomes and event order match the serial reference exactly on fixed-rate worlds, at 2,000 people for a century and 100,000 for a year.
 - Three page lengths, stepping, skipping and a kill at any commit give one world.
-- The median of three runs is 8 s or less. If it is not, the profile comes back to you before M2B.
+- Tests cover rate changes in the middle of a wait and of a page, simultaneous events, interruption and recovery.
+- Every benchmark reports timer firings, activity distributions, the longest waits and prolonged inactivity in different circumstances, beside a reference run from the same session.
+- The performance experiments can be repeated from the repository.
+- Saves whose histories have diverged, including files copied by hand, can never silently combine through a leftover log.
+
+**Not included:** M2B, M2C, pushes, new dependencies, Unity and external AI.
 
 ## 4. M2B: education, employment and household resources
+
+**Required before M2B:** revise this section to cover retirement, aspirations, beliefs, employment offers with acceptance and rejection, and a deterministic tie-break specific to each vacancy.
 
 ### Records
 
@@ -132,11 +142,10 @@ If the gate is missed, work stops for architectural review before M3, as already
 
 ## 7. Decisions for the owner
 
+Decisions 1 to 3 are settled and recorded above: M2A alone, M1 worlds refused, and a one-year longest average wait.
+
 | # | Decision | Recommendation | Needed before |
 |---|---|---|---|
-| 1 | Authorize M2A on its own | Yes, with a review before M2B | M2A |
-| 2 | What happens to M1 test worlds | Refuse them with an explanation | M2A |
-| 3 | Longest average wait for anyone's initiative | One year, as a prototype value | M2A |
 | 4 | Occupations in the test region | About 30 from the confirmed catalog (C-003), fixed at 2026 technology | M2B |
 | 5 | What raises or lowers household means | Work, job loss and household splits only; no prices | M2B |
 | 6 | What qualifies a case for the Overseer log | Rule conflicts, suspected exploits and results outside expected limits | M2B |

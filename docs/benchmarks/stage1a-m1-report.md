@@ -2,11 +2,11 @@
 
 Revised on 2026-12-25 after the owner's corrective pass, on branch `phase1/stage1a-m1`. **M1 is pending the owner's final acceptance. M2 implementation is not authorized.**
 
-**Revision tested:** `82b372993750b0406e98e062b0f9aee6f6c4581e`. Every test, browser run and benchmark below ran on that commit with a clean working tree, unless marked otherwise. Later commits change documents and one code comment only.
+**Revision tested:** `31105ebb1104338eba12a54264bdc46cc22c63b8`, with a clean working tree, for the test suite, real browser, process tests and the comparison under "Latest timings". The other measurements are from `82b372993750b0406e98e062b0f9aee6f6c4581e`, before the concurrency correction.
 
 ## Summary
 
-All 18 items of the corrective pass are done: 245 tests pass, and a real browser, a headless run and a run killed part way all give the same century.
+All 18 items of the corrective pass and the later concurrency correction are done: 258 tests pass, and a real browser, a headless run and a run killed part way all give the same century.
 
 **Accepted by the owner on 2026-12-25:** the 2% same-sex couple rate as a configurable fixture value, the temporary second-parent adoption shortcut, the inspect, resume and cancel behaviour, keeping the exact date after a cancel, the existing rule for deaths, and upgrading older saves by copy. The rulings are in the [Stage 1A design](../superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 11.1.
 
@@ -63,7 +63,31 @@ The old code finished any interrupted run first, whatever the next request said.
 In the real browser, one month after cancelling moved one month. A killed and resumed century matched an uninterrupted one.
 
 - After a cancel, the clock keeps the exact date reached, so later months count from there, for example the 28th. Moving to the first of the month would mean simulating time you did not ask for.
-- Cancel does not stop a run that is still active in another program. Pause and stop remain M5.
+- While a run is still active, every other process is refused (next section). Pause and stop remain M5.
+
+## One process at a time
+
+**The gap.** The database's own lock ends at every commit, and a long run commits many times. Between commits, another program could advance, resume or cancel the same world.
+
+**Now** each command holds an operating-system lock on `NAME.save.lock`, beside the save, from start to finish.
+
+| Situation | Result |
+|---|---|
+| Advance, resume or cancel while another process runs | Refused: "another window or program is advancing this world now" |
+| Any other write between two commits, or a copy over the running world | Refused |
+| Status or page during a run | Says a run is in progress and offers no controls. It is not called interrupted |
+| Copying a running world to another name | Allowed. The copy is an interrupted world of its own |
+| The running process is killed | The system drops the lock. The world can be resumed or cancelled at once |
+
+The lock file means nothing by itself and stays in place. A command waits about half a second for a very short operation to finish before it is refused.
+
+**Tested with real processes:**
+
+- A run is paused exactly between two commits while separate processes try each command. All are refused and the world is unchanged.
+- A killed run is resumed from another process, killed again and resumed again. It matches an uninterrupted run.
+- `tools/ownership_stress.py` starts 125 commands in groups of five and kills some at random. The final world is sound and equal to one advanced to the same second undisturbed. It has passed four times, once on the final revision.
+
+The full suite also exposed an older fault in the page server: a refusal could be lost because the form had not been read first. That is fixed, and a stalled form no longer holds up other requests.
 
 ## Families
 
@@ -90,15 +114,15 @@ For M3: 300 days is a fixture value and may be too strict after a premature birt
 
 | Check | Result |
 |---|---|
-| Automated suite | 245 tests pass, up from 192. Line coverage 96% (branches not measured) |
-| Real browser, headless Edge 159 | 29 checks pass, including 100 yearly clicks and the killed run |
+| Automated suite | 258 tests pass, up from 192. Line coverage 96% (branches not measured) |
+| Real browser, headless Edge 159 | 30 checks pass, including 100 yearly clicks, a run in another program and the killed run |
 | Browser century against headless century | Same world |
 | Killed and resumed century against headless century | Same world |
 | One skip, ten decades, 100 yearly commands | Same world |
 | Save, copy, server restart, reopen | Same person, bookmark and date |
 | World soundness checks at 100,000 | No failures |
 
-The suite was run as one process per test file, six at a time. The browser run clicks and types for real, but drop-down choices and the date field are set from script. Chrome and narrow screens were not tried. The only browser message was the expected refusal of an unconfirmed overwrite.
+The browser run clicks and types for real, but drop-down choices and the date field are set from script. Chrome and narrow screens were not tried. The only browser message was the expected refusal of an unconfirmed overwrite.
 
 | Acceptance check | State |
 |---|---|
@@ -133,6 +157,17 @@ The previous report gave a median of 11.5 s. To see whether this pass slowed the
 | `82b3729`, now | 12.6, 12.4, 12.3 s | 12.4 s |
 
 The difference is about 1%, within normal variation. The machine was slower than during the earlier session.
+
+### Latest timings
+
+After the concurrency correction the same benchmark was much slower, so I alternated the old and new code again:
+
+| Commit | Three runs | Median |
+|---|---|---|
+| `82b3729`, before the lock | 16.8, 17.7, 17.9 s | 17.7 s |
+| `31105eb`, now | 16.8, 16.6, 14.9 s | 16.6 s |
+
+The lock did not slow the engine: the old code was just as slow. **The machine itself ran about 40% slower than earlier the same day, and I did not find out why.** The browser century also took longer, 37.4 s against 26.2 s. Benchmarks in seconds should therefore always include the reference code from the same session.
 
 **Where the time goes:** about 1.3 million database statements a year, four for each item. In a profiled run of 19.7 s, firing timers took 9.7 s of which queueing the next one took 4.6 s; SQLite calls took 8.0 s. These overlap.
 
@@ -174,10 +209,9 @@ The old file is only read. I tested this on a copy of `saves/jay.save`; the orig
 - Lives do not change after 2026. Profiles, lists and counts at a past date give no settlement or household.
 - Upgrading is headless only.
 - Kept logs are not listed on any page and are never cleaned up. A log is only useful beside the save it came from.
-- A save file copied by hand, outside the program, keeps the original's identity.
+- A save file copied by hand, outside the program, keeps the original's identity, so a log from one could be accepted beside the other. To be resolved in M2A.
 - A log beside a save from before schema 3 can only be checked for structural damage.
 - The soundness check after a killed run reads the whole save. Its cost at 100,000 people was not measured.
-- A stalled form post blocks other requests for about 30 s.
 - Some damaged saves and oversized numbers give a generic error page.
 - Pages do not forbid framing.
 - Some queries scan whole tables and will slow at scale.
@@ -198,6 +232,7 @@ py -3.14 -m origin new test --seed 2026
 py -3.14 -m origin advance test --months 12                       # also: status, resume, cancel
 py -3.14 -m unittest discover -s tests -t .
 py -3.14 tools/browser_acceptance.py <empty folder>               # about 70 s
+py -3.14 tools/ownership_stress.py <empty folder>                 # about 45 s
 py -3.14 tools/m1_report.py <folder> timed                        # then: logged
 py -3.14 -m origin.bench --size 100000 --workload events --out <folder> --disk NVMe      # three times
 py -3.14 -m origin.bench --size 100000 --workload adaptive --out <folder> --disk NVMe    # three times

@@ -50,6 +50,7 @@ py -3.14 -m origin new NAME --seed 1                        # headless: new, adv
 py -3.14 -m origin upgrade OLD NEW                          # current copy of an older save
 py -3.14 -m origin.web [--developer]                        # http://127.0.0.1:8026/
 py -3.14 tools/browser_acceptance.py <empty folder>         # needs Edge or Chrome
+py -3.14 tools/ownership_stress.py <empty folder>           # processes competing for one world
 py -3.14 -m origin.bench --size N --workload events --out <folder>
 ```
 
