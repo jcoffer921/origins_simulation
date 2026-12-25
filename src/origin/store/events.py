@@ -1,12 +1,12 @@
 """Append-only history."""
 import json
 
-from origin.store.db import Store
+from origin.store.db import RULES_VERSION, Store
 
 
 def record_event(store: Store, *, sim_time: int, kind: str, payload: dict,
                  participants: list[tuple[int, str]] = (),
-                 cause_event_id: int | None = None) -> int:
+                 cause_event_id: int | None = None, origin: str = "simulation") -> int:
     with store.transaction():
         event_id = store.conn.execute(
             "INSERT INTO event (sim_time, kind, payload, cause_event_id) VALUES (?, ?, ?, ?)",
@@ -14,6 +14,9 @@ def record_event(store: Store, *, sim_time: int, kind: str, payload: dict,
         store.conn.executemany(
             "INSERT INTO event_participant (event_id, npc_id, role) VALUES (?, ?, ?)",
             [(event_id, npc_id, role) for npc_id, role in participants])
+        if store.versioned:  # a schema-1 world has nowhere to say this
+            store.conn.execute("INSERT INTO event_meta VALUES (?, ?, ?)",
+                               (event_id, RULES_VERSION, origin))
     return event_id
 
 

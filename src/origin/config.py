@@ -22,9 +22,10 @@ class Config:
     initiative_mean_seconds: int = 15_552_000
     chance_mean_seconds: int = 31_536_000
     p_chance_escalate: float = 0.02
+    timer_event_log: bool = False  # keep a diagnostic record of every timer firing
 
 
-# Settings that change outcomes. Paging, caching and the journal switch do not.
+# Settings that change outcomes. Paging, caching and the two log switches do not.
 RULE_FIELDS = ("review_interval_seconds", "quiet_decay_seconds", "p_milestone", "p_escalate",
                "reference_period_seconds", "initiative_mean_seconds", "chance_mean_seconds",
                "p_chance_escalate")

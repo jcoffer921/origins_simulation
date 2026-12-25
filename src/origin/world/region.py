@@ -10,7 +10,7 @@ from origin.config import Config, default_config
 from origin.engine import calendar, population, processes
 from origin.engine.rng import draw, draw_int
 from origin.store import people
-from origin.store.db import RULES_VERSION, SaveError, Store, create_save
+from origin.store.db import SaveError, Store, create_save
 from origin.store.events import record_event
 from origin.store.policy import effective_config
 
@@ -52,10 +52,8 @@ class _Builder:
         return oldest + (1 + self.roll(subject, "birth", days)) * 86_400
 
     def event(self, kind: str, when: int, participants) -> None:
-        event_id = record_event(self.store, sim_time=when, kind=kind, payload={},
-                                participants=participants)
-        self.store.conn.execute("INSERT INTO event_meta VALUES (?, ?, 'initialization')",
-                                (event_id, RULES_VERSION))
+        record_event(self.store, sim_time=when, kind=kind, payload={},
+                     participants=participants, origin="initialization")
 
     def person(self, settlement: int, household: int, birth: int, family: str) -> int:
         number = self.count = self.count + 1

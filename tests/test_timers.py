@@ -11,7 +11,8 @@ from origin.store.digest import world_digest
 from tests.helpers import StoreCase, build_world
 
 RULES = dataclasses.replace(default_config(), initiative_mean_seconds=60 * DAY,
-                            chance_mean_seconds=120 * DAY, p_chance_escalate=0.2)
+                            chance_mean_seconds=120 * DAY, p_chance_escalate=0.2,
+                            timer_event_log=True)
 CHARACTER = ("trait", "psychology", "needs", "relationship", "knowledge",
              "family_edge", "person_name")
 
@@ -159,3 +160,41 @@ class Timers(StoreCase):
         self.assertEqual(processes.wait(1, 2, "chance", 3, DAY),
                          processes.wait(1, 2, "chance", 3, DAY))
         self.assertGreaterEqual(processes.wait(1, 2, "chance", 3, 1), 1)
+
+    def test_by_default_a_timer_leaves_a_counter_and_no_history(self):
+        quiet = dataclasses.replace(RULES, timer_event_log=False)
+        store, ids = self.world(config=quiet)
+        advance(store, quiet, 5 * YEAR)
+        self.assertEqual(self.rows(store, "SELECT 1 FROM event WHERE kind LIKE 'placeholder%'"), [])
+        self.assertEqual(self.rows(store, "SELECT 1 FROM process WHERE occurrence < 2"), [])
+        self.assertEqual(check_invariants(store), [])
+
+    def test_the_diagnostic_log_changes_nothing_but_the_log(self):
+        self.assertFalse(default_config().timer_event_log)
+        quiet = dataclasses.replace(RULES, timer_event_log=False)
+        logged, ids = self.world(name="on.save")
+        silent, _ = self.world(name="off.save", config=quiet)
+        advance(logged, RULES, 5 * YEAR)
+        advance(silent, quiet, 5 * YEAR)
+        for table in CHARACTER + ("npc", "process"):
+            self.assertEqual(self.rows(logged, f"SELECT * FROM {table} ORDER BY 1, 2"),
+                             self.rows(silent, f"SELECT * FROM {table} ORDER BY 1, 2"), table)
+        for sql in ("SELECT due_time, priority, subject_id, kind, payload FROM queue"
+                    " ORDER BY 1, 2, 3, 4, 5",
+                    "SELECT sim_time, payload FROM event WHERE kind = 'level_change'"
+                    " ORDER BY sim_time, payload"):
+            self.assertEqual(self.rows(logged, sql), self.rows(silent, sql))
+        # The counters agree with the log they replace.
+        self.assertEqual(
+            self.rows(silent, "SELECT npc_id, kind, occurrence - 1 FROM process ORDER BY 1, 2"),
+            self.rows(logged, "SELECT p.npc_id, substr(e.kind, 13), COUNT(*) FROM event e"
+                              " JOIN event_participant p ON p.event_id = e.id"
+                              " WHERE e.kind LIKE 'placeholder_%' GROUP BY 1, 2 ORDER BY 1, 2"))
+
+    def test_every_event_records_its_rule_version_and_origin(self):
+        store, ids = self.world()
+        advance(store, RULES, 2 * YEAR)
+        lifecycle.record_death(store, command_key="die", npc_id=ids[0], reversible=False)
+        self.assertEqual(self.rows(
+            store, "SELECT e.kind FROM event e LEFT JOIN event_meta m ON m.event_id = e.id"
+                   " WHERE m.origin IS NOT 'simulation' OR m.rule_version IS NOT 1"), [])

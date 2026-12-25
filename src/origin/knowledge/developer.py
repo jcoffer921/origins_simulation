@@ -24,6 +24,9 @@ def overview(conn: sqlite3.Connection) -> dict:
         "policy": _rows(conn, "SELECT * FROM world_policy")[0],
         "queue": _rows(conn, "SELECT kind, COUNT(*) AS items, MIN(due_time) AS next_due"
                              " FROM queue GROUP BY kind ORDER BY kind"),
+        "timers": _rows(conn, "SELECT kind, SUM(occurrence - 1) AS fired,"
+                              " COUNT(next_due) AS running FROM process"
+                              " GROUP BY kind ORDER BY kind"),
         "levels": _rows(conn, "SELECT level, COUNT(*) AS people FROM npc"
                               " WHERE death_time IS NULL GROUP BY level ORDER BY level"),
         "events": _rows(conn, "SELECT kind, COUNT(*) AS events FROM event GROUP BY kind"

@@ -1,7 +1,8 @@
 """Each living person's own timers in an event-driven world.
 
-M1 timers only mark that their time came. The events they write are placeholders:
-developer diagnostics, never a character's history.
+M1 timers only mark that their time came, and each one's occurrence number counts how
+often. With the diagnostic log on, every firing also writes a placeholder event:
+developer evidence, never a character's history.
 """
 import math
 
@@ -64,8 +65,9 @@ def fire(store: Store, config: Config, npc_id: int, kind: str, generation: int, 
     if row is None:
         return
     occurrence = row[0]
-    record_event(store, sim_time=due, kind=PLACEHOLDER + kind,
-                 payload={"occurrence": occurrence}, participants=[(npc_id, "subject")])
+    if config.timer_event_log:
+        record_event(store, sim_time=due, kind=PLACEHOLDER + kind,
+                     payload={"occurrence": occurrence}, participants=[(npc_id, "subject")])
     following = due + wait(store.seed, npc_id, kind, occurrence + 1, _mean(config, kind))
     store.conn.execute(
         "UPDATE process SET occurrence = ?, next_due = ? WHERE npc_id = ? AND kind = ?",

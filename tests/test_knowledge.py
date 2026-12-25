@@ -231,3 +231,11 @@ class Knowledge(StoreCase):
         self.publish(illness, 300)
         death = next(i for i in self.view().timeline(self.a) if i["kind"] == "death")
         self.assertEqual((death["reason"], death["cause"]), ("Cause: illness", None))
+
+    def test_developer_overview_counts_timer_firings_from_the_counters(self):
+        self.store.conn.execute("UPDATE process SET occurrence = 4 WHERE kind = 'chance'")
+        conn = player.open_read(self.store.path)
+        self.addCleanup(conn.close)
+        self.assertEqual(developer.overview(conn)["timers"], [
+            {"kind": "chance", "fired": 9, "running": 3},
+            {"kind": "initiative", "fired": 0, "running": 3}])

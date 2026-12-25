@@ -30,9 +30,9 @@ class Store:
         self.on_cancelled = None
         self._depth = 0
         self.seed = conn.execute("SELECT seed FROM world").fetchone()[0]
-        versioned = conn.execute("PRAGMA user_version").fetchone()[0] >= 2
+        self.versioned = conn.execute("PRAGMA user_version").fetchone()[0] >= 2
         self.scheduling = (conn.execute("SELECT scheduling FROM world_policy").fetchone()[0]
-                           if versioned else "quarterly")
+                           if self.versioned else "quarterly")
         self._reload()
 
     def _reload(self) -> None:
