@@ -1,4 +1,5 @@
 """Measurements for the M1 completion report. Usage: py -3.14 tools/m1_report.py OUT_DIR"""
+import dataclasses
 import json
 import pathlib
 import statistics
@@ -20,6 +21,20 @@ from origin.store.digest import world_digest  # noqa: E402
 SEED = 2026
 
 
+def by_decade(path, config) -> tuple[float, list[int], str]:
+    """A century a decade at a time: seconds, save size after each decade and the digest."""
+    store = open_save(path)
+    try:
+        sizes, total = [], 0.0
+        for decade in range(1, 11):
+            total += timed(lambda: advance(store, config, calendar.add_years(0, 10 * decade)))
+            store.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            sizes.append(measure.database_bytes(path))
+        return total, sizes, world_digest(store)
+    finally:
+        store.close()
+
+
 def timed(action) -> float:
     start = time.perf_counter()
     action()
@@ -34,6 +49,15 @@ def run_to(saves: Saves, name: str, years) -> tuple[float, str]:
                     for year in years)
         assert check_invariants(store) == [], check_invariants(store)
         return total, world_digest(store)
+    finally:
+        store.close()
+
+
+def counters(path) -> list[tuple]:
+    store = open_save(path)
+    try:
+        return store.conn.execute(
+            "SELECT npc_id, kind, occurrence, next_due FROM process ORDER BY 1, 2").fetchall()
     finally:
         store.close()
 
@@ -90,17 +114,7 @@ def main(out: pathlib.Path) -> None:
     report["century_end_bytes"] = measure.database_bytes(saves.path("skip"))
 
     saves.new_world("decades", seed=SEED)
-    store = open_save(saves.path("decades"))
-    sizes, total = [], 0.0
-    try:
-        for decade in range(1, 11):
-            total += timed(lambda: advance(store, default_config(),
-                                           calendar.add_years(0, 10 * decade)))
-            store.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-            sizes.append(measure.database_bytes(saves.path("decades")))
-        stepped = world_digest(store)
-    finally:
-        store.close()
+    total, sizes, stepped = by_decade(saves.path("decades"), default_config())
     report["century_by_decade_seconds"] = total
     report["bytes_after_each_decade"] = sizes
 
@@ -118,7 +132,14 @@ def main(out: pathlib.Path) -> None:
         store.close()
     report["replay"] = {"skip_equals_decades": skipped == stepped,
                         "skip_equals_yearly_commands": skipped == commanded}
-    report["timers"] = timers(saves.path("skip"))
+    # The same century with the diagnostic log on: the gaps between firings come from it.
+    saves.new_world("logged", seed=SEED)
+    seconds, sizes, _ = by_decade(
+        saves.path("logged"), dataclasses.replace(default_config(), timer_event_log=True))
+    report["logged_century_seconds"] = seconds
+    report["logged_bytes_after_each_decade"] = sizes
+    report["timers"] = timers(saves.path("logged"))
+    report["counters_match_log"] = counters(saves.path("skip")) == counters(saves.path("logged"))
     report["peak_memory_bytes"] = measure.peak_memory_bytes()
     print(json.dumps(report, indent=2))
 
