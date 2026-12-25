@@ -29,7 +29,7 @@ Python 3.14 and SQLite, standard library only; there is no build step or depende
 | `config/design-defaults.json` | Proposed numeric tuning |
 | `config/prototype-values.json` | Invented values the code runs on. None is canon |
 | `qa/design-acceptance.md` | Acceptance criteria in prose, not executable tests |
-| `src/origin/engine/` | Time, scheduler, timers, lifecycle, commands. The only writer of world state |
+| `src/origin/engine/` | Time, scheduler, timers, lifecycle, commands. The only writer of world state after generation |
 | `src/origin/store/` | Save files, schema and migrations, history, digests |
 | `src/origin/world/` | Test region and benchmark population generators |
 | `src/origin/knowledge/` | Read-only player and developer views |
@@ -58,7 +58,7 @@ Saves go to `saves/` and benchmark output to `bench-results/`; neither is commit
 
 - Write the failing test first.
 - A save is never silently deleted or overwritten. Append new migrations; never edit a released schema.
-- Player pages are built from allow-lists in `knowledge/`. No internal event ID, or anything derived from one, reaches the player.
+- Player pages are built from allow-lists in `knowledge/`. No internal event ID, or anything computed from one, reaches the player. The one exception to ordering: identical public events are numbered among themselves in creation order.
 - The same seed and rules give the same world, however it is stepped. Key random draws to the person and occurrence, never to when the engine looked.
 - Keep the interface separate from the engine.
 

@@ -4,7 +4,7 @@ Measured on 2026-12-25 on branch `phase1/stage1a-m1`. **M1 is pending the owner'
 
 ## Summary
 
-A browser and a headless runner generate the three-settlement region, advance it, save and reopen it, and give the same world. A real browser clicked through a full century. The independent review found two Critical and six Important problems; all are fixed, with a failing test written first.
+A browser and a headless runner generate the three-settlement region, advance it, save and reopen it, and give the same world. A real browser clicked through a full century. The independent review found two Critical and six Important problems, and its verification pass found two more Important ones in the generated families. The code problems are fixed, each with a test that fails without the fix. **One needs your decision:** about half of the generated couples are same-sex.
 
 **M2 speed is still open.** At 100,000 people the M1 scheduler takes a median 11.5 s per simulated year, running timers only. The 12-second gate applies at the end of M2, with real life systems that do not exist yet. This figure leaves almost no room for them.
 
@@ -19,10 +19,16 @@ An independent reviewer examined `b4ff2b1..fd42abf` before any correction.
 | I1. A reason link could date an illness before it was public | A cause is used only if it was public on the effect's date |
 | I2. A second server could share the port | The port is now exclusive |
 | I3. Unexpected errors left no trace | The error type and stack go to stderr, without the message |
-| I4. Simulation events had no rule version | Every event records its version and origin |
+| I4. Simulation events had no rule version | Every event from the engine and the region generator records its version and origin; the benchmark population's do not |
 | I5. No headless runner a person could run | `python -m origin new`, `advance`, `status` |
 | I6. Browser figures came from an uncommitted HTTP client | Replaced by a committed real-browser run |
 | Sibling births days apart (raised from Minor) | At least 300 days between a parent's children |
+| N2, found on verification. The C2 fix dated some adoptions years before the couple were partners | Elder partnerships are now dated before their first child |
+| N1, found on verification. The report did not say how many couples are same-sex | Stated below; the rate is your decision |
+
+### Same-sex couples in the fixture
+
+Each partner's sex is drawn independently, so 49–51% of partnerships are same-sex on seeds 1, 3 and 2026. In those households the first partner is the children's biological parent and the other adopts the day after the birth, so 295–343 children per world have one biological and one adoptive parent. The rate is an accident of the generator, not a design choice.
 
 ### Privacy statement, corrected
 
@@ -51,9 +57,9 @@ The folder receives `result.json`, four screenshots and the saves. It needs an i
 
 | Century in the browser | Result |
 |---|---|
-| 100 clicks of "Advance one year" | 26.3 s, slowest year 0.30 s |
-| People page, profile page afterwards | 0.03 s, 0.04 s |
-| Requests leaving the machine | None |
+| 100 clicks of "Advance one year" | 27.6 s, slowest year 0.30 s |
+| People page, profile page afterwards | 0.04 s, 0.04 s |
+| Page requests to other hosts | None (the browser's own background traffic was not watched) |
 
 **Not covered:** drop-down choices and the date field are set from script, the window is headless, and Chrome and narrow screens were not tried. The one browser console message is the expected refusal of the unconfirmed overwrite.
 
@@ -68,16 +74,34 @@ Processor load was not sampled for these runs, so treat the times as indicative.
 | Measure | Before | After |
 |---|---|---|
 | Century in one skip | 48.7 s | 18.8 s |
-| Century decade by decade | 48.9 s | 18.8 s |
-| Century in 100 yearly commands | 54.1 s | 20.3 s |
+| Century decade by decade | 48.9 s | 19.1 s |
+| Century in 100 yearly commands | 54.1 s | 21.1 s |
 | Save size at the start | 1.67 MB | 1.68 MB |
-| Save size after a century | 55.97 MB | 2.98 MB |
-| Generation, three runs | 0.30–0.32 s | 0.34–0.40 s |
-| First simulated year, three runs | 0.29–0.32 s | 0.19–0.23 s |
+| Save size after a century | 55.97 MB | 2.97 MB |
+| Generation, three runs | 0.30–0.32 s | 0.32–0.34 s |
+| First simulated year, three runs | 0.29–0.32 s | 0.18–0.19 s |
+| Peak memory of the measuring process | 126 MiB | 128 MiB |
 
-With the diagnostic log on (`timer_event_log` in `config/prototype-values.json`), the century takes 52.2 s and the save reaches 68.5 MB. That is larger than before because every event now also records its rule version.
+Save size in MB by decade:
 
-Timer behaviour is unchanged: 406,231 initiative firings (405,822 expected, mean gap 178.9 days) and 200,384 chance firings (200,132 expected, 361.0 days). Nobody had none. The counters match the log firing for firing, and skipping, stepping by decade and yearly commands give one digest.
+| Year | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Counters (default) | 2.04 | 2.12 | 2.22 | 2.31 | 2.42 | 2.52 | 2.67 | 2.77 | 2.86 | 2.97 |
+| Diagnostic log on | 8.36 | 14.91 | 21.44 | 28.05 | 34.69 | 41.33 | 47.97 | 54.74 | 61.63 | 68.40 |
+
+With the diagnostic log on (`timer_event_log` in `config/prototype-values.json`), the century takes 55.2 s and the save reaches 68.4 MB. That is larger than before because every event now also records its rule version.
+
+Timer behaviour is unchanged over the century:
+
+| Measure | Initiative | Chance |
+|---|---|---|
+| Firings, and expected | 406,231 / 405,822 | 200,384 / 200,132 |
+| Per person, minimum, median, maximum | 156, 203, 250 | 65, 100, 144 |
+| People with none | 0 | 0 |
+| Days between, 10th, 50th, 90th percentile | 19, 124, 411 | 38, 252, 831 |
+| Mean days between, and configured | 178.9 / 180 | 361.0 / 365 |
+
+There were 7,927 processing-level changes. The counters match the log firing for firing, and skipping, stepping by decade and yearly commands give one digest.
 
 ### 100,000 people
 
@@ -138,7 +162,7 @@ The earlier estimate of 9 to 11 seconds per year is **withdrawn**. It was never 
 | A19 quiet people over a century | **Partial.** Every person's timers fire at the expected rates. No autonomous behaviour or relationships exist yet |
 | FP-27 Overseer case log | Deferred to M2 |
 
-191 tests pass. Line coverage is 96% (branches not measured).
+192 tests pass. Line coverage is 96% (branches not measured).
 
 ## Accepted limits and deferrals
 
@@ -166,7 +190,7 @@ None was authorized for correction. The first three are worth fixing early in M2
 - Pages do not forbid framing.
 - Past-date views use current settlements in the list and overview, and some links drop the date.
 - Saved rule and calendar versions are not checked on open, and paging settings affect the world digest.
-- Some queries scan whole tables and will slow at scale.
+- Some queries scan whole tables and will slow at scale. Profile pages search event participants without an index on the event; the reviewer measured 0.83 s for one timeline at 1.52 million rows.
 
 ## Decisions made during the build
 
@@ -186,7 +210,7 @@ None was authorized for correction. The first three are worth fixing early in M2
 ## Questions for the owner
 
 1. Should person IDs in page addresses be made non-sequential? Recommendation: decide in M3, when births make creation order informative.
-2. Is the same-sex family modelling above acceptable for the fixture?
+2. What share of fixture couples should be same-sex, and is the biological-plus-adoptive recording of their children acceptable? The current half is not a choice anyone made.
 
 ## Run it
 
