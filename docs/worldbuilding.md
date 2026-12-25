@@ -105,4 +105,8 @@ The limit on conception at a full cap is biological. It involves no forced steri
 
 A reservation keeps restoration possible; it does not guarantee it. Temporal ability limits (guardian.md, G-006; powers.md, P-008) still apply.
 
+### Pregnancy when the gestating parent dies (CONFIRMED)
+
+Survival of the pregnancy depends on gestational development and the medical or supernatural capabilities available. Reservations are kept while restoration of the parent or a viable pregnancy outcome remains possible. Surviving children take their reserved places. Reservations are released when the pregnancy is irreversibly lost. No reservation is held indefinitely. If no viable outcome is under way when the parent's restoration window ends (above), the pregnancy is lost and its places are released. The Simulation Engine alone decides that a pregnancy is irreversibly lost, from validated medical circumstances, available capabilities and temporal limits; neither AI agent can declare the outcome or release a reservation.
+
 The multiple-birth margin is configurable before a simulation is initialized. **OPEN:** its size, to be set by demographic and performance testing; whether deferred emergence opportunities accumulate; what happens to a clone awaiting a slot if Origin dies; other worlds.

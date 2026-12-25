@@ -207,6 +207,9 @@ These tests describe intended rules, not source code. They are a future QA basel
 | A133 / W-006 | Every slot is occupied or reserved and a couple could otherwise conceive. | No conception; no sterilization or reproductive law; desires and relationships unchanged; existing pregnancies continue. |
 | A134 / W-006 | A clone would become independent with no free slot, then a slot opens. | It stays an extension of Origin until a slot is available; an already independent clone is never removed. |
 | A135 / W-006, S-002 | At the cap, one emergence opportunity concerns a living NPC and another needs a birth. | The living NPC may manifest; the birth opportunity is deferred and reevaluated later, with no guarantee. |
+| A136 / W-006 | The gestating parent dies and can still be restored, or a viable pregnancy outcome is under way. | The places stay reserved; surviving children take them. |
+| A137 / W-006 | The restoration window ends with no viable outcome under way. | The pregnancy is lost and its places are released; nothing stays reserved indefinitely. |
+| A138 / W-006, SIM-003 | An AI agent declares a pregnancy lost or tries to release its reservation. | The engine rejects it; only the engine decides, from validated circumstances. |
  
 When the owner confirms exact numerical mechanics, add boundary-value and property tests, seeded sampling and statistical sanity checks, save/reload idempotence, and relationship/slot consistency checks. Never treat illustrative outcomes as scripted requirements.
 
