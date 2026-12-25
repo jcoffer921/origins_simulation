@@ -204,3 +204,25 @@ class Quarterly(StoreCase):
             (ids[30],)).fetchone()[0], first + 90 * DAY)
         self.assertEqual(check_invariants(store), [])
 
+
+class ScheduleMany(StoreCase):
+    def test_schedule_many_beyond_one_statement(self):
+        store = self.new_store()
+        seen = []
+        store.on_scheduled = seen.append
+        rows = [(number + 1, scheduler.ROUTINE, "routine", number) for number in range(12_001)]
+        with store.transaction():
+            scheduler.schedule_many(store, rows)
+        stored = store.conn.execute(
+            "SELECT due_time, priority, subject_id, id, kind, payload FROM queue").fetchall()
+        self.assertEqual(len(stored), 12_001)
+        self.assertEqual(sorted(seen), sorted(stored))
+
+    def test_schedule_many_refuses_the_past(self):
+        store = self.new_store()
+        store.sim_time = 10
+        with self.assertRaises(ValueError):
+            scheduler.schedule_many(store, [(11, scheduler.ROUTINE, "routine", 1),
+                                            (10, scheduler.ROUTINE, "routine", 2)])
+        self.assertEqual(store.conn.execute("SELECT COUNT(*) FROM queue").fetchone()[0], 0)
+

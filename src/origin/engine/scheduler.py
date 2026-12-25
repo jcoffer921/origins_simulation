@@ -13,6 +13,7 @@ DEMOGRAPHIC = 10
 ESCALATION = 20
 ROUTINE = 50
 EXPIRY = 90
+_INSERT_ROWS = 5_000  # four values each, within SQLite's limit per statement
 # Queue rows are tuples: (due_time, priority, subject_id, id, kind, payload).
 _COLUMNS = "due_time, priority, subject_id, id, kind, payload"
 
@@ -35,6 +36,21 @@ def schedule(store: Store, *, due_time: int, priority: int, kind: str, subject_i
     if store.on_scheduled:
         store.on_scheduled((due_time, priority, subject_id, item_id, kind, text))
     return item_id
+
+
+def schedule_many(store: Store, rows: list[tuple[int, int, str, int]]) -> None:
+    """rows of (due_time, priority, kind, subject_id), without payloads."""
+    if any(due <= store.sim_time for due, _, _, _ in rows):
+        raise ValueError("work can only be scheduled in the future")
+    for start in range(0, len(rows), _INSERT_ROWS):
+        chunk = rows[start:start + _INSERT_ROWS]
+        added = store.conn.execute(
+            "INSERT INTO queue (due_time, priority, kind, subject_id) VALUES "
+            + ", ".join(["(?, ?, ?, ?)"] * len(chunk)) + f" RETURNING {_COLUMNS}",
+            [value for row in chunk for value in row]).fetchall()
+        if store.on_scheduled:
+            for row in added:
+                store.on_scheduled(row)
 
 
 def cancel(store: Store, kind: str, subject_id: int) -> None:

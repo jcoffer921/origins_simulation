@@ -32,7 +32,7 @@ def review_batch(store: Store, config: Config, items: list[tuple]) -> None:
         f"SELECT npc_id, {', '.join(NEEDS)}, updated_at FROM needs"
         f" WHERE npc_id IN ({marks})", ids)}
     demand_scale = store.conn.execute("SELECT demand_scale FROM world").fetchone()[0]
-    updates, changes = [], []
+    updates, changes, following = [], [], []
     reference = config.reference_period_seconds
     for item in items:
         due, npc_id = item[0], item[2]
@@ -56,9 +56,9 @@ def review_batch(store: Store, config: Config, items: list[tuple]) -> None:
         elif level != "background" and due - level_since >= config.quiet_decay_seconds:
             level = _LOWER[level]
             levels.set_level(store, npc_id, level, "quiet")
-        scheduler.schedule(
-            store, due_time=due + levels.interval(store, config, level, demand_scale),
-            priority=scheduler.ROUTINE, kind="routine", subject_id=npc_id)
+        following.append((due + levels.interval(store, config, level, demand_scale),
+                          scheduler.ROUTINE, "routine", npc_id))
+    scheduler.schedule_many(store, following)
     store.conn.executemany(
         f"UPDATE needs SET {', '.join(name + ' = ?' for name in NEEDS)}, updated_at = ?"
         " WHERE npc_id = ?", updates)
