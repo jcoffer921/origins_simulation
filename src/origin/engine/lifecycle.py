@@ -2,13 +2,14 @@
 import dataclasses
 
 from origin.config import Config, default_config
-from origin.engine import population, scheduler
+from origin.engine import population, processes, scheduler
 from origin.engine.population import RestorationPolicy
 from origin.engine.results import Result, accepted, once, rejected
 from origin.engine.rng import draw_int
 from origin.store import journal, people
 from origin.store.db import Store
 from origin.store.events import record_event
+from origin.store.policy import effective_config
 
 
 @dataclasses.dataclass(frozen=True)
@@ -34,6 +35,8 @@ def _alive(store: Store, npc_id: int) -> bool:
 
 
 def _queue_review(store: Store, config: Config, npc_id: int, level: str) -> None:
+    if store.scheduling == "event" and level == "background":
+        return
     interval = config.review_interval_seconds[level]
     offset = draw_int(store.seed, npc_id, "first_review", store.sim_time, interval)
     scheduler.schedule(store, due_time=store.sim_time + 1 + offset, priority=scheduler.ROUTINE,
@@ -47,6 +50,8 @@ def _add_child_or_adult(store: Store, config: Config, *, birth_time: int, sex: s
     store.conn.execute(
         "INSERT INTO needs VALUES (?, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, ?)", (npc_id, store.sim_time))
     _queue_review(store, config, npc_id, "background")
+    if store.scheduling == "event":
+        processes.start(store, effective_config(store, config), npc_id)
     return npc_id
 
 
@@ -132,6 +137,8 @@ def record_death(store: Store, *, command_key: str, npc_id: int, reversible: boo
             journal.record(store, "npc", npc_id, {"death_time": None})
         store.conn.execute("UPDATE npc SET death_time = ? WHERE id = ?", (now, npc_id))
         scheduler.cancel(store, "routine", npc_id)
+        if store.scheduling == "event":
+            processes.pause(store, npc_id)
         event = _event(store, "death", {"reversible": reversible}, [(npc_id, "died")],
                        cause_event_id)
         catastrophe = store.conn.execute(
@@ -205,7 +212,9 @@ def restore_death(store: Store, *, command_key: str, npc_id: int,
         store.conn.execute("DELETE FROM restoration_hold WHERE npc_id = ?", (npc_id,))
         scheduler.cancel(store, "hold_expiry", npc_id)
         population.move(store, living=1, restoration=-1)
-        _queue_review(store, settings, npc_id, level)
+        _queue_review(store, effective_config(store, settings), npc_id, level)
+        if store.scheduling == "event":
+            processes.resume(store, npc_id)
         for pregnancy_id, due_time in store.conn.execute(
                 "SELECT id, due_time FROM pregnancy"
                 " WHERE gestating_id = ? AND status = 'parent_dead'", (npc_id,)).fetchall():

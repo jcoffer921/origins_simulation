@@ -8,9 +8,11 @@ from origin.config import Config
 from origin.engine.rng import draw, draw_int
 from origin.store import journal
 from origin.store.db import Store
+from origin.store.policy import effective_config
 
 DEMOGRAPHIC = 10
 ESCALATION = 20
+TIMER = 40
 ROUTINE = 50
 EXPIRY = 90
 _INSERT_ROWS = 5_000  # four values each, within SQLite's limit per statement
@@ -71,6 +73,7 @@ def advance(store: Store, config: Config, to_time: int, *,
     """
     if to_time < store.sim_time:
         raise ValueError("time only moves forward")
+    config = effective_config(store, config)
     processed = 0
     pages = 0
     while True:
@@ -101,6 +104,8 @@ def _run_page(store: Store, config: Config, rows: list[tuple], limit: int) -> in
     heap = list(rows)  # already sorted, so already a heap
     cancelled: set[int] = set()
     shortest = min(config.review_interval_seconds.values())
+    # Event worlds run one item at a time until a batched path is shown to match.
+    serial = store.scheduling == "event"
 
     def joined(row):
         if row[:4] < end:
@@ -117,7 +122,7 @@ def _run_page(store: Store, config: Config, rows: list[tuple], limit: int) -> in
             if item[4] == "routine":
                 batch = [item]
                 # Nothing a batch schedules can be due inside the batch's own span.
-                while (heap and len(done) + len(batch) < config.page_size
+                while (not serial and heap and len(done) + len(batch) < config.page_size
                        and heap[0][4] == "routine" and heap[0][0] < item[0] + shortest):
                     following = heapq.heappop(heap)
                     if following[3] not in cancelled:
@@ -134,12 +139,15 @@ def _run_page(store: Store, config: Config, rows: list[tuple], limit: int) -> in
 
 
 def _handle(store: Store, config: Config, item: tuple) -> None:
-    from origin.engine import lifecycle, population  # they schedule work through this module
+    from origin.engine import lifecycle, population, processes  # they schedule through here
 
     _, _, subject_id, item_id, kind, payload = item
     key = f"queue:{item_id}"
     if kind == "hold_expiry":
         population.expire_hold(store, subject_id)
+    elif kind == "timer":
+        data = json.loads(payload)
+        processes.fire(store, config, subject_id, data["process"], data["generation"], item[0])
     elif kind == "death":
         lifecycle.record_death(store, command_key=key, npc_id=subject_id,
                                reversible=json.loads(payload)["reversible"], config=config)

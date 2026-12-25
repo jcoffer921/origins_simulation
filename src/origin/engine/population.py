@@ -65,9 +65,6 @@ _CHECKS = {
     "the cap is exceeded": """
         SELECT 1 FROM world
         WHERE living + pregnancy_reserved + restoration_reserved > cap""",
-    "a living person has no routine review": """
-        SELECT 1 FROM npc WHERE death_time IS NULL AND NOT EXISTS
-            (SELECT 1 FROM queue WHERE kind = 'routine' AND subject_id = npc.id)""",
     "a person has more than one routine review": """
         SELECT 1 FROM queue WHERE kind = 'routine' GROUP BY subject_id HAVING COUNT(*) > 1""",
     "a dead person still has a routine review": """
@@ -88,7 +85,34 @@ _CHECKS = {
 }
 
 
+_QUARTERLY = {
+    "a living person has no routine review": """
+        SELECT 1 FROM npc WHERE death_time IS NULL AND NOT EXISTS
+            (SELECT 1 FROM queue WHERE kind = 'routine' AND subject_id = npc.id)""",
+}
+_EVENT_DRIVEN = {
+    "a living person is missing a timer": """
+        SELECT 1 FROM npc WHERE death_time IS NULL AND
+            (SELECT COUNT(*) FROM process WHERE npc_id = npc.id AND next_due IS NOT NULL) != 2""",
+    "a running timer has no queued work": """
+        SELECT 1 FROM process p WHERE p.next_due IS NOT NULL AND NOT EXISTS
+            (SELECT 1 FROM queue q WHERE q.kind = 'timer' AND q.subject_id = p.npc_id
+             AND q.due_time = p.next_due AND json_extract(q.payload, '$.process') = p.kind
+             AND json_extract(q.payload, '$.generation') = p.generation)""",
+    "a dead person has a running timer": """
+        SELECT 1 FROM process p JOIN npc ON npc.id = p.npc_id
+        WHERE p.next_due IS NOT NULL AND npc.death_time IS NOT NULL""",
+    "a raised person has no periodic review": """
+        SELECT 1 FROM npc WHERE death_time IS NULL AND level != 'background' AND NOT EXISTS
+            (SELECT 1 FROM queue WHERE kind = 'routine' AND subject_id = npc.id)""",
+    "a quiet person has a periodic review": """
+        SELECT 1 FROM queue JOIN npc ON npc.id = queue.subject_id
+        WHERE queue.kind = 'routine' AND npc.level = 'background'""",
+}
+
+
 def check_invariants(store: Store) -> list[str]:
     """Empty when the world is sound."""
-    return [problem for problem, query in _CHECKS.items()
+    checks = _CHECKS | (_EVENT_DRIVEN if store.scheduling == "event" else _QUARTERLY)
+    return [problem for problem, query in checks.items()
             if store.conn.execute(query + " LIMIT 1").fetchone()]

@@ -23,7 +23,25 @@ def drift(value: float, roll: float, elapsed: int, reference: int) -> float:
     return min(1.0, max(0.0, moved))
 
 
+def _review_levels(store: Store, config: Config, items: list[tuple]) -> None:
+    """An event world's periodic review settles attention and touches nothing else."""
+    for item in items:
+        due, npc_id = item[0], item[2]
+        store.set_item_time(due)
+        level, level_since = store.conn.execute(
+            "SELECT level, level_since FROM npc WHERE id = ?", (npc_id,)).fetchone()
+        if level != "background" and due - level_since >= config.quiet_decay_seconds:
+            level = _LOWER[level]
+            levels.set_level(store, npc_id, level, "quiet")
+        if level != "background":
+            scheduler.schedule(store, due_time=due + config.review_interval_seconds[level],
+                               priority=scheduler.ROUTINE, kind="routine", subject_id=npc_id)
+
+
 def review_batch(store: Store, config: Config, items: list[tuple]) -> None:
+    if store.scheduling == "event":
+        _review_levels(store, config, items)
+        return
     ids = [item[2] for item in items]
     marks = ", ".join("?" * len(ids))
     people = {row[0]: row[1:] for row in store.conn.execute(

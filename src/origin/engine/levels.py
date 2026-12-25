@@ -4,6 +4,7 @@ from origin.engine import scheduler
 from origin.engine.results import Result, accepted, once, rejected
 from origin.store.db import Store
 from origin.store.events import record_event
+from origin.store.policy import effective_config
 
 LEVELS = ("background", "active", "high_impact")
 
@@ -34,6 +35,10 @@ def escalate(store: Store, config: Config, npc_id: int, level: str, reason: str)
             raise ValueError("only a living person has a processing level")
         set_level(store, npc_id, level, reason)
         scheduler.cancel(store, "routine", npc_id)
+        if store.scheduling == "event":
+            config = effective_config(store, config)
+            if level == "background":
+                return  # quiet people have only their own timers
         scheduler.schedule(store, due_time=store.sim_time + interval(store, config, level),
                            priority=scheduler.ROUTINE, kind="routine", subject_id=npc_id)
 
