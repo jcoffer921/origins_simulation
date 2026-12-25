@@ -55,6 +55,9 @@ def world(slot: str, data: dict, marks: list[dict], status: dict, token: str,
              f"births since the start {e(data['births'])} · deaths {e(data['deaths'])}</p>"
              "<p>Births, deaths, work and school are not yet modelled, so these lives do not "
              "change in this version.</p>")
+    if status["unfinished"]:
+        facts += (f"<p><strong>A run was interrupted.</strong> Advancing now finishes it, up to "
+                  f"{e(status['unfinished'])}.</p>")
     run = form(f"/w/{slot}/advance",
                {"token": token, "operation": operation, "revision": status["revision"]},
                '<button name="months" value="1">Advance one month</button> '

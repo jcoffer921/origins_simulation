@@ -58,6 +58,8 @@ class Saves:
             return _status(store)
 
     def new_world(self, name: str, *, seed: int) -> None:
+        if not 0 <= seed < 2**63:
+            raise CommandError("the seed must be a whole number from 0 to 9223372036854775807")
         try:
             region.create_world(self.path(name), seed=seed)
         except SaveError as error:
@@ -92,7 +94,8 @@ class Saves:
                 return json.loads(row[1])["target"]
             if _status(store)["revision"] != expected:
                 raise CommandError("the world changed since this page was loaded; reload it")
-            target = calendar.add_months(store.sim_time, months)
+            # An interrupted run is finished first, so dates never drift off the calendar.
+            target = _unfinished(store) or calendar.add_months(store.sim_time, months)
             store.conn.execute("INSERT INTO command_record VALUES (?, ?, ?)",
                                (operation_id, payload, json.dumps({"target": target})))
             store.conn.execute("UPDATE world_revision SET revision = revision + 1")
@@ -133,6 +136,15 @@ class Saves:
         self._write_marks(name, sorted(marks))
 
 
+def _unfinished(store: Store) -> int | None:
+    """The target of a run that was accepted and never reached."""
+    target = store.conn.execute(
+        "SELECT MAX(json_extract(result, '$.target')) FROM command_record").fetchone()[0]
+    return target if target is not None and target > store.sim_time else None
+
+
 def _status(store: Store) -> dict:
-    return {"date": calendar.to_date(store.sim_time).isoformat(),
+    target = _unfinished(store)
+    return {"unfinished": None if target is None else calendar.to_date(target).isoformat(),
+            "date": calendar.to_date(store.sim_time).isoformat(),
             "revision": store.conn.execute("SELECT revision FROM world_revision").fetchone()[0]}

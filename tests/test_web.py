@@ -2,6 +2,7 @@ import http.client
 import pathlib
 import re
 import shutil
+import socket
 import tempfile
 import threading
 import urllib.parse
@@ -161,3 +162,12 @@ class Web(StoreCase):
         self.assertEqual(self.request("POST", "/w/home/bookmark", mark)[0], 303)
         self.assertEqual(self.saves.bookmarks("home"), [5])
         self.assertIn('href="/w/home/p/5"', self.get("/w/home")[1])
+
+    def test_an_idle_connection_does_not_stall_others(self):
+        self.serve()
+        idle = socket.create_connection(self.server.server_address)
+        self.addCleanup(idle.close)
+        conn = http.client.HTTPConnection(*self.server.server_address, timeout=4)
+        self.addCleanup(conn.close)
+        conn.request("GET", "/", headers={"Host": self.host})
+        self.assertEqual(conn.getresponse().status, 200)

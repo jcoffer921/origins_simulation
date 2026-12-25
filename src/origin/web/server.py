@@ -4,7 +4,8 @@ import functools
 import pathlib
 import re
 import secrets
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 from origin.engine import calendar
@@ -16,6 +17,9 @@ from origin.world.region import SETTLEMENTS
 _CSS = pathlib.Path(__file__).with_name("style.css")
 _MOST_BYTES = 10_000
 _SLOT = r"([A-Za-z0-9_-]{1,40})"
+# Connections wait on their own threads, but requests are answered one at a time, so
+# there is only ever one writer.
+_TURN = threading.Lock()
 
 
 class _NotFound(Exception):
@@ -27,6 +31,8 @@ class _Forbidden(Exception):
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 30  # an idle or stalled connection is dropped
+
     def __init__(self, *args, saves: Saves, token: str, developer_mode: bool):
         self.saves, self.token, self.developer_mode = saves, token, developer_mode
         super().__init__(*args)
@@ -55,7 +61,8 @@ class Handler(BaseHTTPRequestHandler):
             port = self.server.server_address[1]
             if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
                 raise _Forbidden
-            action(urlsplit(self.path))
+            with _TURN:
+                action(urlsplit(self.path))
         except _Forbidden:
             self._send(403, pages.message("Refused", "This request is not allowed."))
         except _NotFound:
@@ -161,8 +168,11 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(303, location=f"/w/{slot}/p/{person}")
 
 
-def make_server(folder: pathlib.Path, *, port: int, developer: bool = False) -> HTTPServer:
-    """One request at a time, so there is only ever one writer."""
+def make_server(folder: pathlib.Path, *, port: int,
+                developer: bool = False) -> ThreadingHTTPServer:
+    """Loopback only. A run in progress finishes before the server closes."""
     handler = functools.partial(Handler, saves=Saves(folder), token=secrets.token_urlsafe(32),
                                 developer_mode=developer)
-    return HTTPServer(("127.0.0.1", port), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", port), handler)
+    server.daemon_threads = False
+    return server

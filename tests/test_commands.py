@@ -105,3 +105,25 @@ class Commands(StoreCase):
         self.saves.new_world("home", seed=99)
         self.assertEqual(self.saves.bookmarks("home"), [])
         self.assertEqual([s["name"] for s in self.saves.list()], ["home", "other"])
+
+    def test_a_new_request_first_finishes_an_interrupted_run(self):
+        def failing(*arguments):
+            calls.append(1)
+            if len(calls) == 500:
+                raise RuntimeError("power cut")
+            real(*arguments)
+
+        real, calls = processes.fire, []
+        with mock.patch.object(processes, "fire", failing), \
+                mock.patch.object(commands, "PAGE_SIZE", 100):
+            with self.assertRaises(RuntimeError):
+                self.saves.advance("home", "lost", 0, months=12)
+        self.assertEqual(self.saves.status("home")["unfinished"], "2027-01-01")
+        self.assertEqual(self.saves.advance("home", "next", 1, months=1)["date"], "2027-01-01")
+        self.assertIsNone(self.saves.status("home")["unfinished"])
+
+    def test_an_unusable_seed_is_refused_cleanly(self):
+        for seed in (10**30, -1):
+            with self.assertRaises(CommandError):
+                self.saves.new_world("big", seed=seed)
+        self.assertEqual(list(self.directory.glob("big*")), [])
