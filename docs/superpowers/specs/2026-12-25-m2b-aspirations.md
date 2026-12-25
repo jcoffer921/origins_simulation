@@ -1,6 +1,6 @@
 # M2B aspirations: proposed details
 
-**Status: 2026-12-25. Some values are approved as prototype values (section 1); the starting mix and the list are PROPOSED. Nothing here is authorized for code.** The confirmed rules are in [N-010](../../npc-system.md) and win over this file. It supports section 4.9 of the [M2 proposal](2026-12-25-m2-architecture-proposal.md).
+**Status: 2026-12-25. The values and the 12 aspirations are approved for the prototype. The details in sections 2 to 4 are PROPOSED. Nothing here is authorized for code.** The confirmed rules are in [N-010](../../npc-system.md) and win over this file. It supports section 4.9 of the [M2 proposal](2026-12-25-m2-architecture-proposal.md).
 
 ## 1. Values
 
@@ -13,7 +13,7 @@
 | Reconsideration | After 3 setbacks, or 5 years without progress. Completing a stage of training counts as progress | Keeping the aspiration is always an option |
 | Progress after rediscovery | **Whatever is still true counts in full; anything measured as an unbroken period starts again** | Section 4 |
 
-**Proposed: the starting mix, by age.** Share of people holding each number of aspirations:
+**Also approved as a prototype value: the starting mix, by age.** Share of people holding each number of aspirations:
 
 | Age | None | 1 | 2 | 3 | 4 | 5 | Average |
 |---|---|---|---|---|---|---|---|
@@ -62,7 +62,7 @@ These values are in [design-defaults.json](../../../config/design-defaults.json)
 
 **Smaller changes** take effect at once and collect under the aspiration, grouped by cause. Each group keeps its total, its first and last dates and its first and last events. When the value is 10 points from the last recorded one, or the status changes, one event is written with all the groups. Changes that cancel out stay in the groups, so no cause is lost.
 
-**Progress** needs no event of its own. A step is something already recorded, such as a qualification or a new post, and is linked to the aspiration. **Proposed:** a stage of training is a completed course, or a completed year of a longer one. It is kept in the education history, not as a permanent event, so long training never looks like five years of inactivity.
+**Progress** needs no event of its own. A step is something already recorded, such as a qualification or a new post, and is linked to the aspiration. A stage of training is a completed course, or a completed year of a longer one. It is kept in the education history, not as a permanent event, so long training never looks like five years of inactivity.
 
 **Reasons.** The strongest three are named on the event, as in the Stage 1A design (section 5.3). Every contributing group stays linked.
 
@@ -76,6 +76,8 @@ These values are in [design-defaults.json](../../../config/design-defaults.json)
 - **Rediscovery** opens a new period in the same record and needs a free place. Skills, qualifications, experience and household means count as they stand on that day. Periods such as "three years in post" start again, and so does the setback count. Importance and commitment are set afresh from the reasons for returning. The earlier setbacks stay in history and affect the person's estimate of their chances.
 - **A new, linked aspiration** is allowed after a fulfilled one whose result was lost, or after a permanently unattainable one if the world has changed. The old record keeps its status.
 - **Fulfilment** changes needs by an amount that may be less than the person expected. No replacement is generated.
+- **Tests start at formation.** Time and counts in every achievement test begin on the day the aspiration forms. None is generated, or forms, while its result already stands.
+- **After rediscovery,** counts and total years since the first formation still stand. Only unbroken periods restart.
 - **Having none** changes no need and lowers nobody's initiative.
 
 **What M2 stores for M3,** where regret and the difference between contentment and directionlessness arrive:
@@ -85,23 +87,24 @@ These values are in [design-defaults.json](../../../config/design-defaults.json)
 - offers, pay and training given up for an aspiration, linked to the choice;
 - the dates since when a person has had no aspiration, and why the last one ended.
 
-## 5. Proposed M2 list: 9 aspirations
+## 5. M2 list: 12 aspirations
 
-**Not approved yet.** The first draft had 12. Three of the four measured by ten years of service are dropped, because M2 has no result that fits them; "Improve education" stays with a measurable one. Grades and posts depend on the owner's Employment section, so this list needs another look when that arrives.
-
-"Master a profession" takes any of the 30 occupations as its target, so there is more variety than the count suggests.
+**Approved by the owner on 2026-12-25 as a prototype list.** "Master a profession" takes any of the 35 occupations as its target. Grades are explained in [M2B employment](2026-12-25-m2b-employment.md), section 6: "qualified" here means the experienced grade, and a trainee is anyone in the initial grade.
 
 | Aspiration | Meaning | What the person can do in M2 | Achieved when |
 |---|---|---|---|
-| **Master a profession** | Become highly skilled in one chosen occupation | Train, take posts in it, seek the senior grade | High proficiency and 3 years in a senior post in it |
-| **Achieve professional recognition** | Be chosen for responsibility over others | Gain experience, apply for senior posts | Hired to a senior post against at least 2 other qualified applicants |
+| **Master a profession** | Become highly skilled in one chosen occupation | Train, take posts in it, seek the senior grade | High proficiency, with either 3 years in a senior post in it or 10 years in the occupation |
+| **Achieve professional recognition** | Be chosen for responsibility over others | Gain experience, apply for senior posts | Hired to a senior post against at least 2 other qualified applicants. The employer tells the person hired how many there were |
 | **Lead an organization** | Run a workplace | Take senior posts, apply for the leading post | 3 years in the leading post of a workplace |
 | **Mentor others** | Help people start in an occupation | Reach a senior or teaching post, stay where trainees work | 3 trainees become qualified while the person is senior or teaching there |
 | **Become financially successful** | Live well by one's own work | Choose better-paid work, train for it, change jobs | Household means at 5 for 2 years while the person works |
 | **Provide financial security** | Keep the household safe from hardship | Take or keep steady work, return to work, avoid risky changes | Household means at 3 or more for 5 years, with at least one other member |
 | **Achieve financial independence** | No longer need a wage | Build up means, then retire | Means at 3 or more for 2 years after retiring |
 | **Overcome personal adversity** | Recover from a recorded hardship | Look for work, retrain | After a job loss or means at 1: in work, with means at 3 or more, for 2 years |
-| **Improve education** | Help more people finish their education | Train for education posts, seek the senior grade, stay where people are taught | Reaches a senior education post, and 10 people then finish a course there while the person is senior |
+| **Improve education** | Help more people finish their education | Train for education posts, seek the senior grade, stay where people are taught | 3 years in a senior education post, and 10 people finish a course there while the person is senior |
+| **Expand healthcare** | Give a working life to care | Train for and hold healthcare posts | 10 years in qualified or senior healthcare posts |
+| **Protect vulnerable populations** | Work for people at risk | Train for and hold social work, police, fire or paramedic posts | 10 years in those posts, qualified or senior |
+| **Improve agriculture** | Give a working life to better farming | Train for and hold agriculture posts | 10 years in qualified or senior agriculture posts |
 
 | Aspiration | Progress comes from | Blocked or delayed by | Also reconsidered when | Trade-offs |
 |---|---|---|---|---|
@@ -114,8 +117,12 @@ These values are in [design-defaults.json](../../../config/design-defaults.json)
 | **Achieve financial independence** | Means rising; retirement becoming possible | Retirement opens at 55 and pays less than a wage | Each birthday from 55; means fall after retiring | Stopping work that still matters, or working longer than wished |
 | **Overcome personal adversity** | A new job, retraining, means recovering | Few vacancies, low means | Another job loss | Accepting a post below the person's skill |
 | **Improve education** | Qualification, senior grade; each person who finishes a course there | Few schools and senior posts; few students choosing to go on | The school or college closes; students keep leaving early | Lower means than other work would bring |
+| **Expand healthcare** | Qualification, years in post | Long training; few places | A training place is refused | Years of low income while training |
+| **Protect vulnerable populations** | Qualification, years in post | Few posts outside the larger settlements | A post is cut | Lower means than other work would bring |
+| **Improve agriculture** | Experience, grade, years in post | Posts mostly in Fernhollow, and few of them | A farm closes | Fewer openings and a narrower choice of work |
 
-- **Reasons are recorded the same way for all 9** (section 3): each formation, step, setback and ending points to the event behind it.
+- **Reasons are recorded the same way for all 12** (section 3): each formation, step, setback and ending points to the event behind it.
+- **The last three describe a personal contribution,** not a change in society. Their 10 years, like those of "Master a profession", are a total, so a break in between does not cancel them.
 - **"Improve education" counts courses people choose to take,** such as training or study after 16. Leaving school at 16 does not count, because it happens to everyone by date. The count shows the person was there, not that they caused each success.
 - **Three need a small addition.** "Improve education" needs a record of who was senior where a course was finished. "Lead an organization" needs one post in each workplace marked as the leading one. "Mentor others" needs a record of when a trainee qualifies and who was senior there.
 - **"Achieve financial independence" cannot be fulfilled until retirement is built** (section 4.15 of the M2 proposal, step 2).
@@ -124,9 +131,6 @@ These values are in [design-defaults.json](../../../config/design-defaults.json)
 
 | Aspirations | What is missing |
 |---|---|
-| Expand healthcare | Patients and care, which arrive in M4. A senior grade alone would only repeat "Master a profession" |
-| Protect vulnerable populations | People at risk whom the work could help |
-| Improve agriculture | Farm output or methods that could improve |
 | Become a community leader; create a social organization; reform government | Civic roles and institutions. The earlier draft named the first of these as an example |
 | Become a respected expert; gain public recognition | Reputation |
 | Establish a business | Business creation |
@@ -134,13 +138,13 @@ These values are in [design-defaults.json](../../../config/design-defaults.json)
 | Family aspirations other than financial security | Relationships, births and care (M3) |
 | Fight discrimination; defend civil rights; eliminate poverty | Effects on society, beyond holding a post |
 | Preserve history; inspire younger generations | Each would only repeat an occupation, or "Mentor others" |
-| Creative aspirations | No creative occupation among the 30 |
+| Creative aspirations | No creative occupation among the 35 |
 | Accumulate extreme wealth | Means stop at 5, so it would copy "Become financially successful" |
 | Supernatural and impossible aspirations | Deferred for all of Stage 1A |
 
 ## 6. Cost
 
-**Volumes at 100,000 people.** Ages in the benchmark world run evenly from 0 to 90, so about 89,000 people are 10 or over. The first column uses the proposed mix by age, so it replaces the 156,000 in the M2 proposal once the owner's Benchmark section arrives.
+**Volumes at 100,000 people.** Ages in the benchmark world run evenly from 0 to 90, so about 89,000 people are 10 or over. The first column uses the approved mix by age, so it replaces the 156,000 in the M2 proposal once the owner's Benchmark section arrives.
 
 | | Stated mix | Everyone 10 and over at five |
 |---|---|---|
@@ -162,14 +166,10 @@ The budget and the benchmark runs, both waiting for the owner's Benchmark sectio
 
 ## 7. Tests
 
-The 15 required tests are ASP-01 to ASP-15, and ASP-16 to ASP-18 cover the later rulings. All are in the [acceptance criteria](../../../qa/design-acceptance.md), each with its milestone.
+The 15 required tests are ASP-01 to ASP-15, and ASP-16 to ASP-21 cover the later rulings. All are in the [acceptance criteria](../../../qa/design-acceptance.md), each with its milestone.
 
-## 8. Questions for the owner
+## 8. Open questions
 
-| # | Question | Recommendation |
-|---|---|---|
-| 1 | Is the starting mix by age right? | Yes, then tune it after the first full runs |
-| 2 | Are the 9 aspirations right, including the new test for "Improve education"? | Yes, subject to the Employment section |
-| 3 | What is a stage of training? | A completed course, or each completed year of a longer one |
+None at present.
 
-**A limit to know about.** Nobody dies or falls ill in M2 and technology is fixed, so none of the 9 is likely to become truly impossible. M2 can test "permanently unattainable" only with a prepared case.
+**A limit to know about.** Nobody dies or falls ill in M2 and technology is fixed, so none of the 12 is likely to become truly impossible. M2 can test "permanently unattainable" only with a prepared case.

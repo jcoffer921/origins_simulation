@@ -74,18 +74,19 @@ So a decision can afford one recorded event or a few reads, not both in quantity
 
 **Status: PROPOSED, revised 2026-12-25 for the owner's review. M2B is not authorized.** Every number here is a prototype value for `config/prototype-values.json`, not canon, unless it is marked CONFIRMED.
 
-**Waiting for the owner's sections on Employment, Memories and Benchmark.** Until they arrive, the parts of this proposal on those subjects are unchanged and may be out of date. One known case: sections 4.13 and 4.14 still use the earlier aspiration mix. The mix by age in [M2B aspirations](2026-12-25-m2b-aspirations.md), section 1, is newer.
+**Waiting for the owner's sections on Memories and Benchmark.** Until they arrive, the parts of this proposal on those subjects may be out of date. One known case: sections 4.13 and 4.14 still use the earlier aspiration mix. The approved mix by age is in [M2B aspirations](2026-12-25-m2b-aspirations.md), section 1.
 
 ### 4.1 Decided by the owner (CONFIRMED 2026-12-25)
 
 | Subject | Decision |
 |---|---|
-| Occupations | About 30 from the confirmed catalog (C-003), fixed at 2026 technology |
+| Occupations | 35 from the confirmed catalog (C-003), fixed at 2026 technology |
+| Employment | Autonomy at every stage, four vacancies weighed at each look, public notices and household word of mouth, and withdrawal after accepting. Choosing how to leave a job comes in step 1 of 4.15 ([M2B employment](2026-12-25-m2b-employment.md), section 1) |
 | Household means | Changed by work, job loss and retirement. No prices and no household splits in M2 |
 | Overseer log | Records rule conflicts, suspected exploits and results outside expected limits. The limits are proposed as numbers in 4.11 |
 | Loyalty, fear, attraction and temporary emotions | Not in M2 (4.12) |
 | Aspirations | Zero to five at once, each with an importance and a commitment (N-010). Regret, parental influence and telling contentment from directionlessness come in M3 |
-| Aspiration values | Youngest age, recording threshold, rediscovery and reconsideration are approved as prototype values ([M2B aspirations](2026-12-25-m2b-aspirations.md), section 1) |
+| Aspiration values | Youngest age, recording threshold, rediscovery, reconsideration, the starting mix and the 12 aspirations are approved for the prototype ([M2B aspirations](2026-12-25-m2b-aspirations.md), section 1) |
 | Age rates | Set B of 4.17, for new M2B worlds |
 | M2A worlds | Refused with an explanation and left unchanged, as with M1 worlds |
 | Limits for the first step | 9.3 s is within plan; over 10.0 s goes to architectural review (4.14). Neither is raised without the owner's agreement |
@@ -101,9 +102,9 @@ So a decision can afford one recorded event or a few reads, not both in quantity
 | Aptitude and proficiency | Kept apart (N-011). Aptitude is what comes easily; proficiency is earned by training and work |
 | Workplace and post | Sector, settlement, occupation, grade, requirements, holder |
 | Employment history | Post, start, end and reason |
-| Vacancy | Post, its opening number for that post, opening and closing dates, state |
-| Knowledge of a vacancy | Who learned of it, when and from what source. Kept only for people who weighed it |
-| Application and offer | Score, reasons, offer date, reply date, answer |
+| Vacancy | Post, its opening number for that post, opening and closing dates, state, and separately its public notice |
+| Application and offer | Score, reasons, source of knowledge, offer date, reply date, answer, start date, and any withdrawal with its reasons |
+| Notice of resignation (step 1 of 4.15) | Post, date given, date the job ends, reasons, and whether it was withdrawn |
 | Household means | A level from 1 to 5, with the cause of each change |
 | Aspiration | Zero to five held, and every past one: catalog entry, target, status, importance, commitment, origins, periods, links, and the events behind each change |
 | Belief | Topic, position, conviction, and the event behind each change |
@@ -126,27 +127,28 @@ Relationships join the scoring in M3. Sex, orientation, ancestry and other ident
 | Moment | What happens |
 |---|---|
 | **Opens** | A post becomes empty. The vacancy stays open for 30 days |
-| **Becomes known** | People see public notices in places they can travel to when they next look. Members of a worker's household may hear of it sooner. The source is recorded |
+| **Becomes known** | People see public notices in places they can travel to when they next look. They also know of vacancies at the workplace of anyone in their household. This is worked out from reach and dates, not saved; an application records its source |
 | **Looking** | Someone without a job who wants one looks every 28 days, so an active seeker sees every notice within reach. Everyone else looks when their own initiative fires |
-| **Weighed** | The person applies, waits or ignores it, and the reasons are kept |
+| **Weighed** | The person fully weighs up to four, rebuilt at each look. For each they apply, wait or drop it. Only applications are saved, with their reasons |
 | **Closes** | Applicants who meet the requirements are ranked once, on the closing date. The best gets an offer with 7 days to reply |
 | **Answered** | The person accepts or declines (4.5) |
 | **Passed on** | After a refusal, the next in rank gets an offer the following day, again with 7 days |
-| **Filled** | The post is reserved at acceptance and work starts 14 days later. Everyone else still waiting is told they were refused |
-| **Unfilled** | If nobody suitable is left, the post reopens after 30 days as a new vacancy |
+| **Filled** | The post is reserved at acceptance and work starts 14 days later. Everyone else still waiting is told they were not chosen, but the ranking is kept until work starts and the employer may contact them |
+| **Withdrawn** | Before the first day the person may withdraw. The next in rank gets an offer the following day |
+| **Unfilled** | If nobody suitable is left, the post reopens as a new vacancy at the next 30-day mark after its first deadline |
 
 Ranking uses proficiency, relevant experience and aptitude, never identity. Requirements are checked again when the offer is made and when it is accepted. If something has changed, the offer lapses and passes on.
 
-Accepting an offer means leaving any present job on the day the new one starts. That opens another vacancy, so one hiring can set off several.
+Someone with a job keeps it until the new one starts. Other ways of leaving come in step 1 of 4.15. Leaving opens another vacancy, so one hiring can set off several. Withdrawal, leaving and cancelled posts are covered in [M2B employment](2026-12-25-m2b-employment.md), sections 2 to 5.
 
 ### 4.5 Someone holding two offers
 
 - **One decision covers every offer held.** It falls on the earliest reply date. The options are each offer, or declining them all and staying as they are.
-- **Accepting one declines the others** and withdraws every open application. The declined offers pass to the next applicants the following day.
+- **Accepting one declines the others.** Applications already sent stay open, unless the person withdraws them. A later offer must be answered before the first job starts. The declined offers pass to the next applicants the following day.
 - **Declining all is allowed**, including to wait for an application that has not closed. The person knows it is pending but not how it will end.
 - **No reply cannot happen.** The reply date is itself the moment of decision, so no offer is lost because someone was not looked at.
 
-**Order within one second.** New jobs and departures come first, then closings and passed-on offers, then answers, then ordinary timers. An answer therefore sees every offer made by that second. Because refused offers pass on the next day, two people answering in the same second cannot affect each other.
+**Order within one second.** Cancelled posts come first, then departures, new jobs, closings and passed-on offers, answers and withdrawals, and last ordinary timers. An answer therefore sees every offer made by that second. Because refused offers pass on the next day, two people answering in the same second cannot affect each other.
 
 ### 4.6 Tie-break for each vacancy
 
@@ -167,7 +169,7 @@ The draw belongs to one vacancy, so losing a tie says nothing about the next. It
 
 ### 4.8 Work, job loss and retirement
 
-**Job loss** comes from a workplace closing or cutting posts. A yearly draw for each workplace decides, with 60 days' notice. Everyone affected gets their own decision date. Dismissal for poor performance is left out of M2.
+**Job loss** comes from a workplace closing or cutting posts. A yearly draw for each workplace decides, with 60 days' notice. Everyone affected gets their own decision date. Hirings that have not started are cancelled on the day it is announced, and a workplace that has announced its closure opens no vacancies. Dismissal for poor performance is left out of M2.
 
 **Retirement is a choice and is never forced (N-014).**
 
@@ -187,7 +189,7 @@ Nobody dies in M2, so old people accumulate and retirement figures late in a cen
 
 **Aspirations (N-010).** Zero to five at once, each with an importance and a commitment. The details, the full list and the open questions are in [M2B aspirations](2026-12-25-m2b-aspirations.md). In short:
 
-- **In use:** 9 of the 96, proposed and not yet approved. Only these have real actions, obstacles and a measurable achievement in M2.
+- **In use:** 12 of the 96, approved as a prototype list. Time and counts in every test start on the day the aspiration forms.
 - **Held back, not removed:** Supernatural, as already decided, and any aspiration M2 has no way to act on, such as becoming a parent (M3) or leading a nation.
 - **Youngest age:** 10. Starting adults may have none, and children start with fewer.
 - **Effect:** importance weighs on what a person wants, commitment on the effort and cost they accept. Neither forces a choice.
@@ -213,7 +215,7 @@ Aspirations and beliefs are private and never shown to the player.
 
 ### 4.10 Occupations and places
 
-Thirty occupations by C-003 sector:
+Thirty-five occupations by C-003 sector:
 
 | Sector | Occupations |
 |---|---|
@@ -221,14 +223,15 @@ Thirty occupations by C-003 sector:
 | Education | Teacher, School administrator, Vocational instructor, Librarian |
 | Government; Law | Civil servant; Attorney |
 | Public safety | Police officer, Firefighter |
-| Business | Accountant, Project manager |
+| Business | Accountant, Project manager, Retail worker, Office clerk |
 | Skilled trades | Electrician, Plumber, Carpenter, Mechanic, Construction worker |
 | Agriculture | Farmer, Livestock specialist |
-| Transportation | Truck driver, Transit operator, Logistics coordinator |
-| Hospitality | Chef, Baker, Bartender, Restaurant manager |
+| Transportation | Truck driver, Transit operator, Logistics coordinator, Warehouse worker |
+| Hospitality | Chef, Baker, Bartender, Restaurant manager, Food service worker |
+| Facilities | Cleaner |
 | Social services; Technology | Social worker; Software engineer |
 
-**A gap in the catalog.** C-003 has no shop worker, cleaner or office clerk, so few of these jobs suit someone without training. I recommend three grades for each post: trainee, qualified and senior. Trainee posts, where the occupation allows them, then give people a way in without changing the catalog.
+**Entry-level work.** The owner added five occupations that need no training: retail worker, cleaner, warehouse worker, office clerk and food service worker. They are found in all three settlements. Every occupation has three grades. Titles, progress and sector placement are in [M2B employment](2026-12-25-m2b-employment.md), section 6.
 
 **Places.** People aged 18 to 64 at the start, with seed 2026:
 
@@ -244,7 +247,7 @@ During a rule-only run, qualifying cases are recorded with date, criterion, rule
 
 **Rule conflicts: one is enough to open a case.**
 
-- A post with two holders, or a person holding two full-time posts.
+- A post with two holders, or a person holding two full-time posts or two commitments to start work.
 - A hiring without the requirements, or an application with no recorded source of knowledge.
 - Two offers open at once for one vacancy.
 - A change of aspiration, belief or means with no recorded cause.
@@ -257,6 +260,7 @@ During a rule-only run, qualifying cases are recorded with date, criterion, rule
 | One person hired | 4 times in 12 months |
 | One post vacated and refilled | 4 times in 12 months |
 | One person accepting a job and leaving within 30 days | 3 times in 24 months |
+| One person withdrawing after accepting | 3 times in 12 months |
 | One household's means rising | 3 levels in 12 months |
 
 **Results outside expected limits**, checked every three months over the previous 12 for the whole region:
@@ -284,6 +288,7 @@ A share needs at least 50 people or items behind it. A case stays open until the
 | Fear of a person | Avoiding someone, staying silent, leaving a job or household | M3 design |
 | Attraction | Courtship and partnership, between adults only | M3 design, before partnerships |
 | Temporary emotions: happiness, anger, grief, jealousy and others in N-012 | Short-lived changes to choices, conflict, recovery after a loss | M3 for conflict, M4 for grief |
+| Professional reputation, employer resentment and private recruitment | What it costs to withdraw or leave without notice. Until then, staying until the last day is the safest choice | A later milestone, not set |
 | Regret, and telling contentment from directionlessness | How people look back on a fulfilled or missing aspiration. M2 stores what this will need | M3, with memories |
 | Parental and other relationship influence on aspirations | Where a child's aspirations come from. M2 has the record of origins but never fills in these ones | M3 |
 | Relationship and health costs of very high commitment | What obsession damages beyond work, training, needs and means | M3 for relationships, M4 for health |
@@ -311,7 +316,17 @@ This is tight. One database read costs 4.4 microseconds, which is more than the 
 
 **Several aspirations for each person.** Scoring each one separately at every firing took 0.87 s in that script, most of the 1.3 s allowed for considering options. So each person keeps one combined weight for each kind of option, worked out again only when an aspiration changes. If that does not work, the 1.3 s will not hold.
 
-**Events, by estimate:**
+**The employment decisions use up the reserve.** They are not in the table above. By estimate they add 0.7 s, or 1.0 s in the cautious case, against 0.7 s in reserve:
+
+| | Expected | Cautious |
+|---|---|---|
+| Table above without the reserve | 11.3 | 11.3 |
+| Employment decisions | 0.7 | 1.0 |
+| **Total, limit 12.0** | **12.0** | **12.3** |
+
+The breakdown is in [M2B employment](2026-12-25-m2b-employment.md), section 8. The first two tasks in 4.14 replace the largest estimates with measurements.
+
+**Events, by estimate, before about 3,500 more for the employment decisions:**
 
 | Kind | A year |
 |---|---|
@@ -326,16 +341,20 @@ With everyone aged 10 and over at five aspirations, theirs would be about 67,000
 
 ### 4.14 First step: one complete choice, then stop
 
-**Scope:** from learning of a vacancy to being hired or refused, including declined offers, two offers, passing on and ties.
+**Scope:** from learning of a vacancy to being hired or refused, including weighing up to four, declined offers, two offers, passing on, ties and withdrawal. Everyone keeps the old job until the new one starts.
+
+**Tasks 1 and 2 come first and decide whether the rest is built.** If the updated estimate for the first step is over 10.0 s, work stops and returns to the owner.
 
 | # | Task | Checked by |
 |---|---|---|
-| 1 | Add a `silence` mode to `tools/m2a_report.py`: the longest time with neither timer firing, by age, for fixed and chosen rates | It reproduces the table in the M2A report, silences add up to the whole period, and firings match the timers' counters |
-| 2 | New schema and rules version; a starting world with workplaces, posts, workers, proficiency, means, aspirations and beliefs | Same seed gives the same world; no identity trait affects any of them |
-| 3 | A simple one-at-a-time version of the choice, kept as the reference | Tests for each row of 4.4 and each rule in 4.5 and 4.6 |
-| 4 | The fast version, in page memory | Same world as the reference, at any page length, stepped, skipped or killed at any commit |
-| 5 | Privacy: hiring is public; applications, offers and refusals are not | Player pages show none of them, nor anything computed from them |
-| 6 | Measure at 100,000 people | Below |
+| 1 | Measure M2A with age rates B, by adding them to `tools/m2a_report.py timed` | Three runs beside the M1 reference, under the existing rule for when a timing counts. World rules are unchanged |
+| 2 | Measure the job search with notices sorted once by settlement, occupation and grade, on invented data and outside the engine | Three runs at 25 and 50 notices for each person, for four and eight; the same choices as an unsorted search. Then the updated estimate |
+| 3 | Add a `silence` mode to `tools/m2a_report.py`: the longest time with neither timer firing, by age, for fixed and chosen rates | It reproduces the table in the M2A report, silences add up to the whole period, and firings match the timers' counters |
+| 4 | New schema and rules version; a starting world with workplaces, posts, workers, proficiency, means, aspirations and beliefs | Same seed gives the same world; no identity trait affects any of them |
+| 5 | A simple one-at-a-time version of the choice, kept as the reference | Tests for each row of 4.4, each rule in 4.5 and 4.6, and the EMP scenarios marked for the first step |
+| 6 | The fast version, in page memory | Same world as the reference, at any page length, stepped, skipped or killed at any commit |
+| 7 | Privacy: vacancy notices and hirings are public; applications, offers, refusals and withdrawals are not | Player pages show none of them, nor anything computed from them |
+| 8 | Measure at 100,000 people, and four against eight separately ([M2B employment](2026-12-25-m2b-employment.md), section 8) | Below |
 
 Aspirations, beliefs and means are present and scored from the start, so their reading cost is included. They do not change yet, so the cost of recording their changes is not measured here. Other causes of vacancies do not exist yet either, so the benchmark opens 6,000 a year on a fixed schedule. That schedule is used for measuring only.
 
@@ -356,13 +375,15 @@ Children under 10 hold none in either. Importance and commitment vary independen
 | Over 9.3 s and up to 10.0 s | The reserve is being used up. I return with the profile and options |
 | Over 10.0 s | The remaining systems cannot fit: they need 0.8 s, and 1.2 s for their events. This goes to architectural review |
 
-The report also gives applications, offers, refusals and hirings, and database growth. If there are fewer than 30,000 applications, the timing is reported as under-loaded and does not count. **Work stops here for the owner's review, whatever the result.**
+**The new employment work is expected to bring the first step to about 9.8 s, or 10.1 s in the cautious case.** The limits stay as they are. Comparing four with eight does not decide the result.
+
+The report also gives applications, the most anyone has open, offers, refusals, withdrawals and hirings, and database growth. If there are fewer than 30,000 applications, the timing is reported as under-loaded and does not count. **Work stops here for the owner's review, whatever the result.**
 
 ### 4.15 After that review
 
 Each step needs the owner's approval of the first one:
 
-1. School, training, job loss and household means.
+1. School, training, job loss, cancelled posts, rising a grade and household means. Also choosing how to leave a job, measured with and without the choice.
 2. Retirement, and aspirations and beliefs that form, change and end.
 3. The Overseer log, occupation filter, settlement comparison and expanded performance diagnostics.
 
@@ -378,7 +399,7 @@ Each step needs the owner's approval of the first one:
 - Adding an unrelated vacancy elsewhere does not change who wins a tie.
 - Swapping sex, orientation or ancestry between two applicants does not change the ranking.
 - Every aspiration, belief and means change points to its recorded causes.
-- The aspiration scenarios ASP-01 to ASP-18 in the [acceptance criteria](../../../qa/design-acceptance.md), each at the milestone it names.
+- The aspiration scenarios ASP-01 to ASP-21 and the employment scenarios EMP-01 to EMP-24 in the [acceptance criteria](../../../qa/design-acceptance.md), each at the milestone it names.
 - Each Overseer limit opens one case when crossed and none when met, and the world is the same with the log on or off.
 - Nobody is retired without a recorded choice.
 
@@ -418,6 +439,7 @@ A is the simplest and hides life stages. C shows them most clearly, but makes ab
 - N-013 requires beliefs, while the design defers ideology. The five everyday topics satisfy the first without starting the second.
 - N-010, the Stage 1A design and this section all required a single primary aspiration. The owner's decisions of 2026-12-25 replace that, and all three now agree.
 - The Stage 1A design allows three reasons for each event, but an aspiration change can build up from more. The event names the strongest three and links to all of them.
+- Conflicts between the employment decisions and earlier rules are listed in [M2B employment](2026-12-25-m2b-employment.md), section 10.
 - Beliefs start at 13 and aspirations at 10. Between those ages, choices are scored without beliefs.
 
 ## 5. M2C: integration and performance acceptance
@@ -445,7 +467,7 @@ If the gate is missed, work stops for architectural review before M3, as already
 | Real choices touch other people, workplaces and households, so pages hold more than timers did | Measure the first complete choice before building the rest (4.14) |
 | A mistake in page memory loses or reorders a change | Keep the simple one-at-a-time path as a reference and compare worlds in tests |
 | History grows faster than expected | Set a growth budget at the first M2B review |
-| The budget leaves only 0.7 s in reserve | Stop after the first step, with limits set in advance (4.14) |
+| The employment decisions use the whole 0.7 s reserve, or more | Measure first, in tasks 1 and 2, and stop if the estimate passes 10.0 s (4.14) |
 | Many people react to one closure at once | Include a closure surge in the M2C runs |
 
 ## 7. Decisions for the owner
@@ -456,10 +478,9 @@ Decisions 1 to 3 are recorded in section 3: M2A alone, M1 worlds refused, and a 
 |---|---|---|---|
 | 8 | Which year the gate measures | The second year from a settled start. The first step will measure both | M2C |
 | 10 | When a timing of the first step counts (4.14) | The existing rule: the M1 reference within 10% of 12.3 s | The first step |
-| 12 | The 30 occupations and three grades (4.10) | To be settled in the owner's Employment section | The first step |
+| 12 | Whether household word of mouth reaches beyond a person's own area ([M2B employment](2026-12-25-m2b-employment.md), section 9) | Yes | The first step |
 | 13 | The five belief topics (4.9) | As proposed | The first step |
 | 14 | Retirement considered from 55 (4.8) | As proposed; it opens the option and forces nothing | Step 2 of 4.15 |
 | 15 | Overseer limits (4.11) | As proposed, then adjusted after the first full runs | Step 3 of 4.15 |
-| 16 | The 9 aspirations, the starting mix and the meaning of a training stage ([M2B aspirations](2026-12-25-m2b-aspirations.md), section 8) | As proposed | The list and mix before the first step; the training stage before step 1 of 4.15 |
 
 Approving this section does not authorize runtime code. The first step needs its own authorization.

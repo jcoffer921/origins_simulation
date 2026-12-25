@@ -43,7 +43,7 @@ Examples of possible combinations (illustrative, not scripted careers): Curious 
 This is an expandable catalog, not an obligation to instantiate every aspiration at game start. An aspiration alone is not an offense, achieved outcome, or automatic eligibility determination. Use established moral/eligibility rules and evaluated conduct or qualifying beliefs, not simplistic aspiration labels. An aspiration should influence behavior without granting permission to bypass world rules.
 
 
-## C-003 — Conventional professions, 160 sector entries (CONFIRMED)
+## C-003 — Conventional professions, 165 sector entries (CONFIRMED)
 
 
 | Sector | Professions |
@@ -57,19 +57,20 @@ This is an expandable catalog, not an obligation to instantiate every aspiration
 | Law | Attorney, Judge, Prosecutor, Public defender, Legal researcher, Mediator, Human rights advocate, Legal consultant |
 | Public safety | Police officer, Firefighter, Detective, Emergency dispatcher, Rescue specialist, Forensic analyst, Crisis coordinator, Disaster response worker |
 | Military | Officer, Pilot, Combat medic, Intelligence analyst, Military engineer, Logistics specialist, Peacekeeper, Strategist |
-| Business | Entrepreneur, Executive, Accountant, Economist, Financial analyst, Marketing specialist, Project manager, Business consultant |
+| Business | Entrepreneur, Executive, Accountant, Economist, Financial analyst, Marketing specialist, Project manager, Business consultant, Retail worker, Office clerk |
 | Skilled trades | Electrician, Plumber, Carpenter, Welder, Mechanic, Machinist, Construction worker, HVAC technician |
 | Agriculture | Farmer, Agricultural scientist, Horticulturist, Livestock specialist, Soil scientist, Food scientist, Forester, Aquaculture specialist |
 | Arts and entertainment | Actor, Musician, Filmmaker, Writer, Painter, Photographer, Animator, Fashion designer |
 | Media | Journalist, Broadcaster, Editor, Producer, Content creator, Investigative reporter, Communications specialist, Publisher |
 | Sports | Basketball player, Football player, Runner, Swimmer, Coach, Athletic trainer, Sports analyst, Referee |
 | Social services | Social worker, Counselor, Community organizer, Nonprofit director, Youth mentor, Humanitarian worker, Housing specialist, Rehabilitation specialist |
-| Transportation | Pilot, Truck driver, Train operator, Ship captain, Logistics coordinator, Transit operator, Air traffic controller, Vehicle technician |
-| Hospitality | Chef, Restaurant manager, Hotel manager, Baker, Event planner, Bartender, Tour guide, Catering specialist |
+| Transportation | Pilot, Truck driver, Train operator, Ship captain, Logistics coordinator, Transit operator, Air traffic controller, Vehicle technician, Warehouse worker |
+| Hospitality | Chef, Restaurant manager, Hotel manager, Baker, Event planner, Bartender, Tour guide, Catering specialist, Food service worker |
 | Architecture | Architect, Urban planner, Landscape architect, Interior designer, Surveyor, Housing planner, Infrastructure designer, Architectural engineer |
 | Environmental services | Conservationist, Ecologist, Wildlife specialist, Climate researcher, Renewable energy specialist, Park ranger, Environmental consultant, Restoration specialist |
+| Facilities | Cleaner |
 
-The initial catalog has 160 sector-specific entries, including repeated labels in different occupational contexts (e.g., military pilot versus transportation pilot). Use stable sector-qualified identifiers, not globally unique display names. Entries are a baseline; government and occupation availability depend on the relevant institutions and jurisdictions.
+The owner added Retail worker, Office clerk, Warehouse worker, Food service worker and Cleaner on 2026-12-25. Facilities is a new sector, because Environmental services covers conservation. The catalog has 165 sector-specific entries, including repeated labels in different occupational contexts (e.g., military pilot versus transportation pilot). Use stable sector-qualified identifiers, not globally unique display names. Entries are a baseline; government and occupation availability depend on the relevant institutions and jurisdictions.
 
 
 ## C-004 — Specialized supernatural occupations, 24 examples (CONFIRMED)

@@ -1,0 +1,180 @@
+# M2B employment: decisions and proposed details
+
+**Status: 2026-12-25, for the owner's review. Nothing here is authorized for code.** Each section says what is confirmed, proposed, conditional or open. Lasting rules are in [N-011](../../npc-system.md). The basic path from vacancy to hiring is in sections 4.4 to 4.6 of the [M2 proposal](2026-12-25-m2-architecture-proposal.md); this file covers what the owner's employment decisions add to it.
+
+## 1. Status of each part
+
+| Part | Status | Built in |
+|---|---|---|
+| Autonomy at every stage of work, including leaving, refusing promotion and returning after retirement | CONFIRMED | As each part arrives |
+| Four vacancies fully weighed at each look, configurable, and at most four new applications | CONFIRMED prototype value | First step |
+| Comparing four with eight | CONFIRMED, reported separately; does not decide the result. Moving to eight needs the owner | First step |
+| Public vacancy notices, and word of mouth within a household | CONFIRMED | First step |
+| Withdrawing after accepting | CONFIRMED | First step |
+| Keeping the old job until the new one starts | CONFIRMED for the first step | First step |
+| Choosing how to leave the old job, and withdrawing a notice | CONFIRMED direction, CONDITIONAL on measured cost | Step 1 of 4.15 |
+| 35 occupations, the Facilities sector, and progression | CONFIRMED | Occupations in the first step; rising a grade in step 1 |
+| Grade titles, the 14 days between acceptance and start, and 14 days' notice | PROPOSED | |
+| Private recruitment, reputation, employer resentment, damaged relationships | DEFERRED | |
+
+"First step" is section 4.14 of the M2 proposal and "step 1" is in section 4.15.
+
+## 2. Considering vacancies
+
+1. **Known.** On the day they look, a person knows every public notice within reach. They also know of vacancies at the workplace of anyone in their household. There is no limit, and nothing is saved: both are worked out from reach, dates and employment history.
+2. **The best four.** They compare the known ones on advertised facts and what they know of themselves: requirements, own proficiency and aptitude, pay, travel, household, aspirations, beliefs and present job. Ties are settled by a draw keyed to the person, the post and its opening number, never by processing order.
+3. **Weighed.** For each of the four they apply, wait or drop it. They can apply only for a vacancy they have fully weighed, so at most four new applications come from one look. There is no limit on the total yet; the report gives the most anyone has open at once.
+4. **Next time.** The four are rebuilt at each look, so a better vacancy takes the place of a weaker one. The random part of a judgement is keyed to the person and the opening, so looking again does not change their mind by chance.
+
+**Only applications, offers and answers are saved.** An application keeps its reasons and how the person learned of the vacancy. Rebuilding the four never touches it.
+
+**What this gives up:** history can explain why someone applied, but not why they passed over a vacancy. That can only be seen while a diagnostic run is watching.
+
+Nobody knows who else has applied, how they rank or how a hiring will end.
+
+## 3. After accepting an offer
+
+- **The old job continues** until the new one starts, 14 days after acceptance.
+- **Other offers held are declined.** Applications already sent stay open unless the person withdraws them.
+- **They stop looking every 28 days.** They may still apply elsewhere, but only on their own initiative.
+- **A later offer must be answered before the first job starts.** The decision falls on its reply date or the day before the start, whichever comes first. It covers every offer held and the job already accepted. An offer made once work has started is an ordinary chance to change jobs.
+- **One commitment at a time.** Taking another job means withdrawing from the first in the same decision.
+
+**Withdrawing.** Until the day before the start, something new can make the person think again: another offer, a better vacancy found on their own initiative, a change in the household's means or jobs, or a changed aspiration. Nothing checks them daily.
+
+| Step | What happens |
+|---|---|
+| Someone accepts | The other applicants are told they were not chosen. The employer keeps the ranking until the start date and may still contact them |
+| The person withdraws | The reasons are recorded privately and the post is released |
+| Next day | The next applicant on the ranking gets an offer, after a fresh check of the requirements |
+| Nobody suitable is left | The post is advertised again at the next 30-day mark |
+
+Someone who withdrew is not offered that opening again. They may apply if it is advertised later.
+
+## 4. Leaving the old job (step 1 of 4.15)
+
+**CONDITIONAL.** In the first step everyone keeps the old job until the new one starts. In step 1, together with job loss and household means, an employed person who accepts a job also decides how to leave the present one:
+
+| Choice | Old job ends | If the new job disappears |
+|---|---|---|
+| **A. Leave at once** | The next day | They have neither job |
+| **B. Give notice** | After 14 days, the day the new job starts | They may withdraw the notice until the job ends |
+| **C. Stay until the new job starts** | The day the new job starts | They keep the old job |
+
+- What weighs: means, personality and risk tolerance, beliefs about work, confidence in the new job, satisfaction with the old one, and aspirations.
+- **A notice can be withdrawn until the job ends.** The employer refuses only if the post is being cut.
+- The old job always ends before the new one begins, so nobody holds two full-time posts.
+- The old post is advertised only once it is empty, so a notice never gives away someone's plan to leave.
+- A person may also leave without another job, on their own initiative, by A or B.
+
+**A weakness to know about.** Until reputation exists, C costs the person nothing and is the safest choice on paper. People will choose A or B for other reasons, such as relief at leaving a job they dislike or a belief in fair dealing.
+
+**Both versions are measured in step 1:** the free choice, and everyone using C. The report gives time, memory, storage, extra scheduled events, how often each choice is made and how it ends. If the choice costs too much, C is the fallback, but only after the owner has seen the measurements.
+
+## 5. If the new job disappears
+
+A post can be cut, or its workplace can close, before work starts. The hiring is cancelled on the day this is announced, and the person is told. **A workplace that has announced its closure opens no vacancies,** and its open ones close that day.
+
+| Their situation | Result |
+|---|---|
+| Still in the old job | Stay in it |
+| Notice given, not yet left | They may withdraw the notice |
+| Already left | Unemployed. The old employer owes them nothing, but they may apply if a post is open |
+| Had no job | Still without one |
+
+## 6. Occupations and progress
+
+The five additions are in [C-003](../../npc-catalogs.md), which now has 165 entries. All 35 occupations have three grades: **initial, experienced and senior**. In the first 30, the titles of the first two are trainee and qualified.
+
+| Occupation | Sector | Initial | Experienced | Senior |
+|---|---|---|---|---|
+| Retail worker | Business | Associate | Senior associate | Supervisor |
+| Cleaner | Facilities (new) | Cleaner | Senior cleaner | Cleaning supervisor |
+| Warehouse worker | Transportation | Associate | Equipment specialist | Warehouse supervisor |
+| Office clerk | Business | Clerk | Senior clerk | Office coordinator |
+| Food service worker | Hospitality | Crew member | Senior crew member | Shift supervisor |
+
+**Why a new Facilities sector:** Environmental services in C-003 means conservation, ecology and climate work, so a cleaner does not belong there.
+
+- The initial grade of these five needs no training. All five are found in all three settlements.
+- **Initial to experienced** happens in the same post, once proficiency and experience meet the requirements and the person agrees.
+- **Senior** needs an open senior post, and the person can decline it. Pay can rise with grade.
+- Staying in one grade for life is an ordinary outcome. It lowers no need, aspiration or measure of competence by itself.
+- Proficiency keeps growing whether or not the grade changes.
+
+## 7. What the player sees
+
+The full table is in the [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md) (section 6.2). For vacancies:
+
+- **A notice shows** the workplace, settlement, occupation, grade, advertised requirements, pay band when disclosed, opening date and deadline. In M2 every vacancy is public and advertised with its pay band (the band is PROPOSED).
+- **Its status is only "open" or "closed".** It closes at its deadline, or earlier if the post is cut. It never says that an offer was made, accepted, withdrawn or refused, or how many applied. A repeat notice appears only at a fixed 30-day mark after the first deadline.
+- **A hiring becomes public** on the day work starts.
+- **Notices are numbered** by post and public notice only, so a private event cannot leave a gap.
+- **Past dates** show only what was public on that day.
+
+**One hint remains, and the owner accepts it.** The time between a deadline and a first day at work is public. A long gap suggests that someone refused first. It names nobody and does not say why.
+
+## 8. Cost against the 0.7 s reserve
+
+At 100,000 people, in seconds for each simulated year. The two columns differ in how many notices each person can see: 25 is what 6,000 vacancies a year give in the benchmark world, and 50 is the cautious case.
+
+| Added work | 25 notices | 50 notices | Basis |
+|---|---|---|---|
+| Job seekers choosing their four, 34,000 looks | 0.2 | 0.4 | Script, notices not sorted in advance |
+| Employed people looking, 11,000 looks | 0.2 | 0.2 | Script; assumes one in ten of their own initiatives is about work |
+| Saving the four choices | 0 | 0 | No longer saved; was 0.1 |
+| Withdrawing | under 0.05 | under 0.05 | Estimate: about 300 a year |
+| More applications, because more jobs need no training | 0.1 | 0.2 | Estimate: 10,000 more |
+| **Added to the first step** | **0.5** | **0.8** | |
+| Choosing how to leave (step 1) | 0.1 | 0.1 | Script, for about 3,000 decisions |
+| Rising a grade (step 1) | 0.1 | 0.1 | Estimate: 2,000 a year |
+| **Added in all** | **0.7** | **1.0** | |
+| **Left of the 0.7 s reserve** | **0** | **0.3 short** | |
+| Full M2, limit 12.0 | 12.0 | 12.3 | |
+| First step, limits 9.3 and 10.0 | 9.8 | 10.1 | |
+
+**The reserve is still used up, and the cautious case still passes both limits.** The limits do not move. The figures come from small throwaway scripts with invented data, medians of three to seven runs, so they show the scale and are not a result.
+
+**Two tasks replace these estimates before anything else is built** (section 4.14 of the M2 proposal):
+
+| Task | Replaces |
+|---|---|
+| Measure M2A with age rates B | The 6.1 s for timers. B gives about 308,000 firings instead of 325,000, so it may be lower |
+| Measure the job search with notices sorted once by settlement, occupation and grade | The first two rows above, for 25 and 50 notices |
+
+If the updated estimate for the first step is over 10.0 s in either column, work stops and returns to the owner.
+
+**Other effects:**
+
+- **Applications are the main risk.** The plan assumes about one for each look. If every seeker applied to all four, there would be about 136,000 a year, costing roughly 1.5 s more.
+- **Eight instead of four** would add roughly 0.4 to 0.5 s.
+- **Events** rise by about 3,500 a year to 75,500, still under the 90,000 planned.
+- **Storage:** 40,000 applications a year is roughly 2.4 MB a year. Nothing is stored for vacancies people only looked at.
+
+**Four against eight** is run with the same seed, workload and starting world. The report gives time, peak memory, database growth, vacancies known, weighed and applied for, the most applications anyone has open, offers received, accepted and declined, hirings, how evenly chances are spread, and effects on quiet people nobody watches. The owner's Benchmark section may change this.
+
+## 9. Still open
+
+The owner settled the nine earlier questions on 2026-12-25; the answers are in the sections above.
+
+| # | Question | Recommendation |
+|---|---|---|
+| 1 | Does household word of mouth reach vacancies outside the person's own area? I have written it that way, because otherwise it adds nothing: they would already see the public notice | Yes. Travel still counts against the job, and an impossible journey still rules it out |
+
+## 10. Conflicts found and how I resolved them
+
+| Conflict | Resolution |
+|---|---|
+| Accepting an offer withdrew every other application, so no better offer could follow | Other offers are still declined, but applications stay open |
+| Accepting meant leaving the old job on the new start date | Unchanged in the first step. One of three choices from step 1 |
+| A better vacancy was to replace a weaker one on a kept list, but the four are no longer saved | Rebuilding the four at each look gives the same result |
+| Other applicants are refused at acceptance, yet the next one must be available after a withdrawal | The ranking is kept until work starts |
+| A post could reopen 30 days after the last refusal, which reveals how many refused | Fixed 30-day marks |
+| Promotions "must depend on available positions", but the experienced grade is reached in the same post | Only a move to a senior post counts as promotion |
+| A workplace closes with 60 days' notice, but a hiring may be due to start before then | The hiring is cancelled at the announcement |
+| The person hired learns how many qualified applicants there were, while rankings are private | They are told the number alone, on their first day. It never reaches the player |
+| The Overseer flags a world where over 10% of adults have no recorded change in 10 years, yet a stable working life is valid | Kept. It flags the world for review and judges nobody |
+
+## 11. Tests
+
+The 20 required tests are EMP-01 to EMP-20, and EMP-21 to EMP-24 cover the later rulings. All are in the [acceptance criteria](../../../qa/design-acceptance.md), each with its milestone.

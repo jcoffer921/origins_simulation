@@ -60,7 +60,7 @@ Existing engine protections continue to apply. Omitted actions have no execution
 | Calendar | 2026 through the same calendar date in 2126 | Age transitions, anniversaries and leap dates follow one engine calendar. |
 | Population | About 2,000 living individuals and a cap around 2,600 | One record per person. Starting households, dependants, occupied places and reservations reconcile. |
 | Settlements | Three with different sizes, prosperity, schools and job availability | People have real reasons to stay or move. No settlement guarantees success. |
-| Work | Roughly 30 occupations in a few sectors | A fixed 2026 catalog can support changing vacancies, openings and closures. |
+| Work | 35 occupations in a few sectors | A fixed 2026 catalog can support changing vacancies, openings and closures. |
 | Starting history | Mixed ages, existing families and relationships, education, jobs and a short recorded past | Starting facts agree with dates, family links and qualifications. Mark generated history as initialization. |
 | Configuration | Save a versioned preset, world seed and review policy | A repeat run can be reproduced without relying on the browser’s settings. |
 
@@ -114,7 +114,7 @@ Use the draft’s opportunity-based approach. A vacancy, an illness, a new acqua
 |---|---|---|
 | Childhood and school | Attachment, schooling, early friends, changes in care | Loss of a carer, new household, interrupted schooling |
 | Education | Continue, train, switch paths or stop | A capable student lacks means or chooses another goal |
-| Work | Apply, compete, stay, change jobs, retire, lose work | A closure affects multiple households. Business creation uses a limited workplace rule if included. |
+| Work | Look, apply, compete, accept, withdraw, stay, seek or decline promotion, resign, change jobs, retire, lose work, return | A closure affects multiple households. Business creation uses a limited workplace rule if included. |
 | Friendship | Meet through proximity, school or work. Grow closer, drift or quarrel. | One person remains attached while the other withdraws |
 | Partnership | Familiar adults can court, commit, separate or reconcile | Formation and reconciliation require mutual agreement. Either person may leave. |
 | Parenthood | Try, wait, decline or pursue adoption. Use approved pregnancy rules. | No forced parenthood or automatic marriage. Scarce capacity never dictates a person’s desire for children. |
@@ -187,7 +187,7 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 | Surface | What the owner can do | Earliest milestone |
 |---|---|---|
 | World overview | See the date, population and changes over time. Inspect births, deaths, household counts and appropriate demographic trends. | M1; meaningful trends M3 |
-| Settlements | Compare three settlements by population, education, employment, available work and moves. Select a settlement to filter the directory. | M2 |
+| Settlements | Compare three settlements by population, education, employment, advertised vacancies and moves. Select a settlement to filter the directory. | M2 |
 | People | Search known people, filter by settlement, age group or occupation, open a profile and bookmark it. | M1; occupation M2 |
 | Family | Follow parents, children, guardians, partners and siblings through a tree or list. Expand one branch at a time. | M3 |
 | Life and family timelines | Read events in order, follow causes and participants, filter by decade or person and return to the prior selection. | M1, expanded in M4 |
@@ -221,7 +221,12 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 | Move | Public | Only a public earlier event, such as a closure, new job, death or partnership |
 | Illness or injury | Public from the day it stops work or school, dated that day. The onset date stays private | The illness or injury itself |
 | Conception and pregnancy, including after the birth | Private | No |
-| Job application, offer, refusal or rejection | Private | No |
+| Advertised vacancy: workplace, settlement, occupation, grade, requirements, pay band when disclosed, opening date, deadline | Public; shown only as open or closed | No |
+| Workplace closure | Public | No |
+| Job application, applicant, ranking, score or number of applicants | Private | No |
+| Job offer, acceptance before work starts, refusal, rejection or withdrawal | Private | No |
+| Notice of resignation, until the job ends | Private | No |
+| Private recruitment | Private | No |
 | Training | As school | Only a public earlier event |
 | Restoration (test fixtures only) | Public | No |
 | Processing levels, placeholders, settings, catastrophe marks | Developer only | No |
@@ -233,7 +238,7 @@ An event type without a row is hidden from the player view. Profiles show name, 
 
 A public reason is a link to a public earlier event that actually contributed. It never reveals a private factor, and otherwise the view says **Reason unknown**. Household events are visible to the people in that household and to developer mode, not to the player view. Where an event becomes public later, keep the date it did. A cause published after its effect is linked only once the connection itself has also been made public, because the link shows that the cause already existed; a death still names only an illness that was already public. Publishing an event never changes the public key of another. Reopening a historical view must not reveal facts before then.
 
-Enforce these rules in the engine-facing read service before sending data. Filter search results, family links, tooltips, counts, charts, exports, error details and event links as well as profile fields. Never send hidden values to player mode for the browser to conceal. A public career change never hints at a private aspiration behind it. Use separate caches per world, snapshot and view. Discard developer data on a view change. For the formal assessment, start a fresh player-only session with developer routes unavailable. Assess question 2 before unlocking diagnostics.
+Enforce these rules in the engine-facing read service before sending data. Filter search results, family links, tooltips, counts, charts, exports, error details and event links as well as profile fields. Never send hidden values to player mode for the browser to conceal. A public career change never hints at a private aspiration behind it. A vacancy notice never reveals recruitment activity through its status, number, dates or counts, apart from the one limit named in [M2B employment](2026-12-25-m2b-employment.md), section 7. Seeing a notice gives no NPC knowledge of it. Use separate caches per world, snapshot and view. Discard developer data on a view change. For the formal assessment, start a fresh player-only session with developer routes unavailable. Assess question 2 before unlocking diagnostics.
 
 ## 7. Engine and browser integration
 
@@ -390,7 +395,7 @@ Earlier placeholder runs are useful context only. The reported ten-year growth o
 | A17 | Compare review policies on controlled exposures | Check repeated opportunities, waiting times and reachable need thresholds. Investigate systematic losses before accepting a faster policy. |
 | A18 | Inspect decade-old records while processing a long run | Reports use consistent revisions, pagination has no gaps or duplicates, and time controls remain reachable. |
 | A19 | Run quiet people for a century with no outside prompting | They still take initiatives, form relationships and meet unexpected events at the expected rates. None goes unprocessed because nothing external happened. |
-| A20 | Run the aspiration scenarios ASP-01 to ASP-18 of the [acceptance criteria](../../../qa/design-acceptance.md) | Each passes at the milestone it names. |
+| A20 | Run the aspiration scenarios ASP-01 to ASP-21 and the employment scenarios EMP-01 to EMP-24 of the [acceptance criteria](../../../qa/design-acceptance.md) | Each passes at the milestone it names. |
 
 Use controlled fixtures for rare boundary conditions. Keep forced cases separate from natural seed reviews. Existing Stage 0 and Stage 0.5 regression suites must remain green.
 
@@ -447,6 +452,7 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | M2A | Accepted on 2026-12-25, at `860ea96`, with the results in the [M2A report](../../benchmarks/stage1a-m2a-report.md). M2B is not authorized. |
 | M2B scope | Occupations, household means, the Overseer log, what is left out and the first step: [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.1. |
 | Aspirations | Zero to five at once, with importance and commitment, replacing the single primary aspiration (N-010). Parental influence, regret and telling contentment from directionlessness come in M3. |
+| Employment | Autonomy at every stage, 35 occupations, four vacancies considered at once, public notices ([N-011](../../npc-system.md)). Choosing how to leave a job comes after the first step and depends on its measured cost ([M2B employment](2026-12-25-m2b-employment.md)). |
 | M1 worlds after M1 | Refused with an explanation, files preserved, no converter. The schema 3 upgrade stays. Save compatibility becomes a higher priority once generations are simulated. |
 | Longest average initiative wait | One year for prototype tests: a configurable balancing value, not canon and not a limit on any single wait. |
 | Second-parent adoption | In generated same-sex couples, one biological and one adoptive parent is a temporary fixture shortcut. Automatic adoption is not simulation canon. |
@@ -459,7 +465,7 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Decision | Recommendation for the owner | Needed before |
 |---|---|---|
 | A hard limit on any single initiative wait | The owner has ruled none for now. The measured waits are in the [M2A report](../../benchmarks/stage1a-m2a-report.md). | Not set |
-| Aspiration starting mix and the M2 list | [M2B aspirations](2026-12-25-m2b-aspirations.md), sections 1, 5 and 8. | M2B |
+| Whether the employment work fits the budget | Measured by the first two tasks of the [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.14. | M2B first step |
 | Two-way migration or the departure-only shortcut | Test separately from the closed baseline. | M4 external movement |
 | Deliberate harm | Allow ordinary interpersonal conflict. Defer violence, abuse, theft and justice systems. | M2–M3 |
 | Loyalty, fear, attraction and temporary emotions (N-012) | Not in M2 (decided). Proposed milestones are in the [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.12. | M3 |

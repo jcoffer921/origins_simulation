@@ -152,6 +152,7 @@ Each aspiration has two independent values from 0 to 100. **Importance** is how 
 - Aspirations can form, conflict, gain or lose strength and change direction throughout life. None is assigned at birth.
 - An aspiration must fit the NPC's era and what the simulation can do. Difficult and unlikely ones are allowed. Nobody forms one that is impossible for anyone in that era. If it is impossible only for that person, and they have no way to know, they may form it. None is generated impossible in a starting world.
 - What is objectively possible is distinct from what the person believes is possible. They may underestimate the difficulty or overestimate themselves.
+- Time and counts towards achieving an aspiration start on the day it forms. None is generated, or forms, while its result already stands.
 - An aspiration never bypasses employment, education or qualification requirements. Aptitude does not guarantee success, and lacking it does not prevent trying.
 - **Parents may influence** a child's aspirations: by example, expectation, pressure, a wish for approval, family legacy or their own unfulfilled ambitions. The child may also rebel or follow independent interests. Nothing is inherited automatically, and siblings may respond differently. An aspiration that began as someone else's may become the person's own, and one of their own may fade.
 
@@ -172,6 +173,18 @@ Catalogs: C-003 and C-004.
 
 
 An NPC's occupation develops through autonomous choices, interests, any aspirations (N-010), aptitude, education, training, qualifications and available employment or economic conditions. Careers may change across life. Do not assign career outcomes solely from three traits or supernatural class. Opportunity, inequality, institutions, technological advances, and historic events affect access.
+
+### Working life (CONFIRMED 2026-12-25)
+
+- NPCs decide for themselves whether to look for work, apply, accept, decline, stay, seek promotion, change career, resign, retire and return after retiring. Work, promotion and advancement are neither guaranteed nor a universal measure of success.
+- An NPC judges only the vacancies they could plausibly know of. They know nothing of other applicants, rankings or how a hiring will end.
+- Accepting a new job and leaving the old one are separate decisions where performance allows: leave at once, give notice, or stay until the new job starts. None is always best. A former employer need not take anyone back.
+- An NPC never holds two incompatible full-time posts or two conflicting commitments to start work.
+- Every occupation can be a legitimate lifelong career. Entry-level work allows proficiency, experience, advancement and higher pay. Staying in it does not by itself reduce satisfaction, ambition, competence or worth, and proficiency can grow without promotion.
+- Promotion depends on available positions, qualifications, experience, proficiency and the person's own decision. Experience alone does not guarantee it, and it may be declined.
+- Demographic identity never decides competence, eligibility, ranking or success in work.
+
+Prototype values and details: [M2B employment](superpowers/specs/2026-12-25-m2b-employment.md).
 
 ### Emergent occupations
 
