@@ -159,7 +159,7 @@ A quiet person is processed only when something is due for them. A retired perso
 - **Changed circumstances.** When an event changes a rate, such as a move or a new job, replace the affected future dates at that event, in scheduler order. Cancel dates that no longer apply.
 - **Levels.** Active and high-impact people keep periodic reviews as well as due events.
 
-The code still reviews quiet people quarterly until M1 is authorized and built. M1 builds the scheduling; each later milestone adds its own due sources. The Stage 0.5 estimate of 9 to 11 seconds per year is unbuilt and unmeasured.
+The code still reviews quiet people quarterly until M1 is authorized and built. M1 builds the scheduling; each later milestone adds its own due sources. The Stage 0.5 estimate of 9 to 11 seconds per year is withdrawn: it was never built or measured. Measurements of the M1 scheduler are in the [M1 report](../../benchmarks/stage1a-m1-report.md).
 
 ### 5.3 What makes events explainable
 
@@ -186,13 +186,13 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 
 | Surface | What the owner can do | Earliest milestone |
 |---|---|---|
-| World overview | See the date, population and changes over time. Inspect births, deaths, household counts and appropriate demographic trends. | M1 |
+| World overview | See the date, population and changes over time. Inspect births, deaths, household counts and appropriate demographic trends. | M1; meaningful trends M3 |
 | Settlements | Compare three settlements by population, education, employment, available work and moves. Select a settlement to filter the directory. | M2 |
-| People | Search known people, filter by settlement, age group or occupation, open a profile and bookmark it. | M1 |
+| People | Search known people, filter by settlement, age group or occupation, open a profile and bookmark it. | M1; occupation M2 |
 | Family | Follow parents, children, guardians, partners and siblings through a tree or list. Expand one branch at a time. | M3 |
 | Life and family timelines | Read events in order, follow causes and participants, filter by decade or person and return to the prior selection. | M1, expanded in M4 |
 | Clock and saves | M1: advance by month or year, save and reopen one world. M5: pause, resume, stop, decade, century and target date, save copies. | M1, completed in M5 |
-| Developer diagnostics | Inspect reservations, queue length, processed events, rate, memory, CPU, database growth, rule traces and failed checks. | M1, expanded in M5 |
+| Developer diagnostics | Inspect reservations, queue length, processed events, rate, memory, CPU, database growth, rule traces and failed checks. | M1, performance measures M2, expanded in M5 |
 | Player knowledge | Read only supported facts, known connections and public explanations. Run the formal review without developer access. | M1 |
 
 **Family report** — Anchor a report to the bookmarked people and their family links, independent of household IDs and surnames. Define the included branches and let the tester expand partners, adopted children or guardians. Combine births, partnerships, education, work, moves, illness, loss and deaths chronologically. Show a shared event once with links to each participant. Keep childless branches visible. Distinguish a known end to a branch from an unknown outcome.
@@ -425,8 +425,12 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Saves | M1 saves may be disposable for compatibility, but a save is never silently deleted or overwritten. Overwriting needs explicit confirmation; a failed save keeps the existing one. |
 | Calendar | Whole seconds from 2026-01-01 00:00 UTC, Gregorian calendar, age by completed birthdays. A missing anniversary date uses the last valid day of the month and keeps the original date for later years. Restoration windows, cooldowns and other durations stay exact elapsed time. The legacy benchmark keeps its labelled 365.25-day year. Verify across 2026 to 3026. |
 | Scheduling | M1 builds the event-driven core (section 5.2). New worlds have no quarterly review of quiet people. Active and high-impact people keep periodic reviews, which in M1 manage processing levels only. Processing serially comes before batching. Existing saves and benchmarks keep the quarterly policy. |
-| Placeholders | Labelled, developer-only, never character history, never an influence on personality, skills, relationships, memories or aspirations. |
+| Placeholders | Written only when the diagnostic log is on. Labelled, developer-only, never character history, never an influence on personality, skills, relationships, memories or aspirations. |
 | Overseer case log | Deferred to M2 together with FP-27 of the first-playable plan. |
+| M1 interface | The thinner interface is accepted. Occupation filters move to M2, meaningful demographic trends to M3 and expanded performance diagnostics to M2. |
+| Timer averages | The configurable prototype values stay for baseline comparisons. They are not permanent gameplay rules. M2 investigates circumstance-dependent scheduling without sacrificing spontaneous NPC initiative. |
+| Player identifiers | They must not reveal that a hidden event exists, or internal sequencing. |
+| Timer history | Compact counters replace permanent placeholder events; a detailed diagnostic log is optional. |
 | A19 | Partly tested in M1 with timers. It stays open until real autonomous behaviour and relationships can be verified. |
 | M2 direction | Meaningful needs progression and consequences, circumstance-dependent rates, education, employment, competition and performance. The owner proposes distinct urban, suburban and rural opportunity structures, numbers configurable and tested. |
 

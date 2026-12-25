@@ -51,8 +51,8 @@ not directly control its inhabitants.
 
 The design baseline is at v0.5.2. There is no
 playable game yet. Stage 1A M1 adds a
-prototype test world with a local browser
-observer: run `py -3.14 -m origin.web` with
+prototype test world with a headless runner
+and a local browser observer: run `py -3.14 -m origin.web` with
 `PYTHONPATH` set to `src`. See the
 [M1 report](docs/benchmarks/stage1a-m1-report.md).
 
@@ -74,6 +74,8 @@ the [acceptance criteria](qa/design-acceptance.md).
 - `docs/superpowers/specs/` - drafts awaiting approval
 - `config/` - proposed tuning values
 - `qa/` - design acceptance criteria
+- `src/origin/` - prototype engine and observer
+- `tests/` and `tools/` - test suite and measurement scripts
 
 ## Working With Coding Agents
 

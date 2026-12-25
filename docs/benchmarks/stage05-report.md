@@ -157,13 +157,15 @@ The gains below are **estimates** worked out from the split above. None has been
 
 | Option | What it does | Estimated adaptive year | Cost and risk |
 |---|---|---|---|
-| A. Event-driven quiet people | Draw each quiet person's next milestone or escalation date and visit them only then; work out needs when read | 9 to 11 s | Changes random draws and mechanics. Needs a formula giving the same values when stepping and skipping. Needs approval as a behaviour change. |
+| A. Event-driven quiet people | Draw each quiet person's next milestone or escalation date and visit them only then; work out needs when read | ~~9 to 11 s~~ withdrawn, never measured | Changes random draws and mechanics. Needs a formula giving the same values when stepping and skipping. Needs approval as a behaviour change. |
 | B. Lazy needs only | Stop writing needs and their journal rows on routine reviews | 16 to 18 s | Smaller change, but misses the target |
 | C. Routine state and queue in memory | Write at page ends or checkpoints | about 16 s at best | Harder crash and save guarantees; misses the target |
 | D. C# or another compiled language | Port the engine | Not measured. SQLite time (about 15 s of 25) would largely remain for the same access pattern | A rewrite. Unlikely to meet 12 s on its own |
 | E. Turn the journal off | Drop reversal support | about 1.5 to 3 s saved | Removes a required capability. Not recommended |
 
 Parallel processing was not assessed.
+
+**Withdrawn on 2026-12-25:** the 9 to 11 second estimate for option A is unsupported and must not be used. The [M1 report](stage1a-m1-report.md) has measurements of the scheduler as built.
 
 **Recommendation made before Gate B**
 

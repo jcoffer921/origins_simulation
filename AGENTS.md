@@ -8,7 +8,9 @@ Origin is a single-player, 2D civilization simulation set from 2026 to 3026. The
 
 The Simulation Agent and Overseer Agent in [docs/simulation.md](docs/simulation.md) are parts of the game design, not instructions for coding agents.
 
-**Status: pre-production.** The repository holds design documents only. There is no application code, build, test suite or dependency manifest. Python and SQLite are the provisional foundation; benchmarks decide whether to keep them. Runtime code needs a separate authorization.
+**Status: prototype.** Alongside the design documents the repository holds a Python engine and a local browser observer, built through Stage 1A M1. Lives do not yet change: no births, deaths, work, school or moves in the test region. M1 awaits the owner's final acceptance and **M2 is not authorized**. Each further milestone needs its own authorization for runtime code.
+
+Python 3.14 and SQLite, standard library only; there is no build step or dependency manifest. Both are provisional: benchmarks decide whether to keep them.
 
 ## Read first
 
@@ -22,8 +24,43 @@ The Simulation Agent and Overseer Agent in [docs/simulation.md](docs/simulation.
 |---|---|
 | `docs/*.md` | Canonical design, one subject per file |
 | `docs/superpowers/specs/` | Draft specs. Not authoritative until the owner approves them |
+| `docs/superpowers/plans/` | Task plans |
+| `docs/benchmarks/` | Measurement and milestone reports |
 | `config/design-defaults.json` | Proposed numeric tuning |
+| `config/prototype-values.json` | Invented values the code runs on. None is canon |
 | `qa/design-acceptance.md` | Acceptance criteria in prose, not executable tests |
+| `src/origin/engine/` | Time, scheduler, timers, lifecycle, commands. The only writer of world state |
+| `src/origin/store/` | Save files, schema and migrations, history, digests |
+| `src/origin/world/` | Test region and benchmark population generators |
+| `src/origin/knowledge/` | Read-only player and developer views |
+| `src/origin/web/` | Loopback-only page server |
+| `src/origin/bench/` | Benchmark harness |
+| `tests/` | `unittest` suite |
+| `tools/` | Coverage, M1 measurements and the real-browser acceptance run |
+
+## Commands
+
+PowerShell, from the repository root:
+
+```powershell
+$env:PYTHONPATH = 'src'
+py -3.14 -m unittest discover -s tests -t .                 # all tests
+py -3.14 tools/coverage.py                                  # line coverage
+py -3.14 -m origin new NAME --seed 1                        # headless: new, advance, status
+py -3.14 -m origin.web [--developer]                        # http://127.0.0.1:8026/
+py -3.14 tools/browser_acceptance.py <empty folder>         # needs Edge or Chrome
+py -3.14 -m origin.bench --size N --workload events --out <folder>
+```
+
+Saves go to `saves/` and benchmark output to `bench-results/`; neither is committed.
+
+## Code rules
+
+- Write the failing test first.
+- A save is never silently deleted or overwritten. Append new migrations; never edit a released schema.
+- Player pages are built from allow-lists in `knowledge/`. No internal event ID, or anything derived from one, reaches the player.
+- The same seed and rules give the same world, however it is stepped. Key random draws to the person and occurrence, never to when the engine looked.
+- Keep the interface separate from the engine.
 
 ## Rule status
 
@@ -44,7 +81,7 @@ The Simulation Agent and Overseer Agent in [docs/simulation.md](docs/simulation.
 
 ## Not authorized without a separate request
 
-Writing application code, installing dependencies, deploying, publishing, changing repository visibility or pushing commits.
+Writing application code beyond the authorized milestone, installing dependencies, deploying, publishing, changing repository visibility or pushing commits.
 
 ## Git
 
