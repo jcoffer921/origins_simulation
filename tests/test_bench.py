@@ -9,6 +9,11 @@ from unittest import mock
 from origin.bench.__main__ import run
 from origin.bench.report import render
 from origin.bench.workloads import WORKLOADS
+from origin.config import load_config
+from origin.engine.clock import DAY
+from origin.store.db import create_save
+from origin.store.digest import world_digest
+from origin.world.synthetic import generate
 
 SIZE = 200
 
@@ -27,7 +32,7 @@ class Bench(unittest.TestCase):
         cls.directory.cleanup()
 
     def test_every_workload_reports_metrics(self):
-        self.assertEqual(set(self.results), {"generate", "routine", "routine_quarterly", "surge",
+        self.assertEqual(set(self.results), {"generate", "routine", "adaptive", "surge",
                                              "storage", "queries", "journal", "skip"})
         for name, result in self.results.items():
             self.assertTrue(result["metrics"], name)
@@ -51,7 +56,7 @@ class Bench(unittest.TestCase):
         self.assertEqual(self.results["routine"]["metrics"]["extrapolated"], 1)
 
     def test_work_copies_are_removed(self):
-        self.assertEqual(sorted(p.name for p in self.out.glob("*.save*")), [f"base-{SIZE}.save"])
+        self.assertEqual(sorted(p.name for p in self.out.glob("*.save*")), [f"base-{SIZE}-30d.save", f"base-{SIZE}-90d.save"])
 
     def test_report_has_no_identifying_text(self):
         text = render(self.out) + "".join(
@@ -73,3 +78,33 @@ class InterruptedGenerate(unittest.TestCase):
                 with self.assertRaises(KeyboardInterrupt):
                     run(SIZE, "generate", out)
             self.assertFalse((out / f"base-{SIZE}.save").exists())
+
+
+class Workloads(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+
+    def world(self, name):
+        store = create_save(pathlib.Path(self.directory.name) / name, seed=5, cap=220)
+        self.addCleanup(store.close)
+        generate(store, living=200)
+        return store
+
+    def test_fixed_workload_ignores_the_configured_background_interval(self):
+        config = load_config()
+        self.assertEqual(config.review_interval_seconds["background"], 90 * DAY)
+        store = self.world("fixed.save")
+        # Monthly: 200 people are reviewed about six times in 180 days, quarterly twice.
+        self.assertGreater(WORKLOADS["routine"](store, config, 180)["items"], 900)
+
+    def test_adaptive_workload_is_reproducible(self):
+        digests = []
+        for name in ("a.save", "b.save"):
+            store = self.world(name)
+            metrics = WORKLOADS["adaptive"](store, load_config(), 360)
+            digests.append(world_digest(store))
+        self.assertEqual(digests[0], digests[1])
+        for part in (1, 2, 3, 4):
+            self.assertEqual(sum(metrics[f"part{part}_{level}"] for level in
+                                 ("background", "active", "high_impact")), 200)

@@ -42,11 +42,12 @@ def _next_id(store: Store, table: str) -> int:
 
 
 def generate(store: Store, *, living: int, dead: int = 0,
+             review_interval: int | None = None,
              progress: Callable[[int], None] | None = None) -> Summary:
     if living > counts(store).free:
         raise ValueError("the living population would exceed the cap")
     seed, total = store.seed, living + dead
-    interval = default_config().review_interval_seconds["background"]
+    interval = review_interval or default_config().review_interval_seconds["background"]
     conn = store.conn
     with store.transaction():
         regions = [conn.execute("INSERT INTO region (name) VALUES (?)",

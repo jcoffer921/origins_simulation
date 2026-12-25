@@ -1,7 +1,7 @@
 {
   "status": "PROTOTYPE",
   "note": "Invented test values. None is canon.",
-  "review_interval_seconds": { "background": 2592000, "active": 604800, "high_impact": 86400 },
+  "review_interval_seconds": { "background": 7776000, "active": 604800, "high_impact": 86400 },
   "quiet_decay_seconds": 7776000,
   "page_size": 5000,
   "journal_enabled": true,

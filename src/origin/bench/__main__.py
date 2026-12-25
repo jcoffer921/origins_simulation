@@ -8,8 +8,9 @@ import shutil
 import sys
 
 from origin.bench import measure, report
-from origin.bench.workloads import WORKLOADS, Timer
-from origin.config import load_config
+from origin.bench.workloads import FIXED_BACKGROUND, WORKLOADS, Timer
+from origin.config import Config, load_config
+from origin.engine.clock import DAY
 from origin.engine.population import check_invariants
 from origin.store.db import create_save, open_save
 from origin.world.synthetic import generate
@@ -19,8 +20,15 @@ LARGE = 1_000_000
 LARGE_FREE_BYTES = 20 * 1024**3
 
 
-def _base(out: pathlib.Path, size: int) -> pathlib.Path:
-    return out / f"base-{size}.save"
+def _interval(config: Config, workload: str) -> int:
+    """How widely a base save spreads first reviews: fixed and adaptive runs differ."""
+    if workload == "routine":
+        return FIXED_BACKGROUND
+    return config.review_interval_seconds["background"]
+
+
+def _base(out: pathlib.Path, size: int, interval: int) -> pathlib.Path:
+    return out / f"base-{size}-{interval // DAY}d.save"
 
 
 def _remove(path: pathlib.Path) -> None:
@@ -28,15 +36,15 @@ def _remove(path: pathlib.Path) -> None:
         path.with_name(path.name + suffix).unlink(missing_ok=True)
 
 
-def _generate(out: pathlib.Path, size: int) -> dict:
-    path = _base(out, size)
+def _generate(out: pathlib.Path, size: int, interval: int) -> dict:
+    path = _base(out, size, interval)
     partial = out / f"partial-{size}.save"
     _remove(path)
     _remove(partial)
     store = create_save(partial, seed=SEED, cap=round(1.1 * size))
     try:
         with Timer() as timer:
-            summary = generate(store, living=size, dead=size // 2)
+            summary = generate(store, living=size, dead=size // 2, review_interval=interval)
     finally:
         store.close()
     partial.replace(path)  # only a finished save ever carries the base name
@@ -62,18 +70,20 @@ def run(size: int, workload: str, out: pathlib.Path, *, profile: bool = False,
         raise SystemExit("need 20 GB of free disk for this size")
     profiler = cProfile.Profile() if profile else None
     config = load_config()
+    interval = _interval(config, workload)
+    base = _base(out, size, interval)
     if workload == "generate":
         if profiler:
             profiler.enable()
-        metrics = _generate(out, size)
-        path = _base(out, size)
+        metrics = _generate(out, size, interval)
+        path = base
         work = None
     else:
-        if not _base(out, size).exists():
-            _generate(out, size)
+        if not base.exists():
+            _generate(out, size, interval)
         work = path = out / f"work-{size}-{workload}.save"
         _remove(work)
-        shutil.copyfile(_base(out, size), work)
+        shutil.copyfile(base, work)
     store = open_save(path)
     try:
         if work:

@@ -6,7 +6,7 @@ from origin.config import Config
 from origin.engine import levels, lifecycle
 from origin.engine.clock import DAY, YEAR
 from origin.engine.population import check_invariants, counts
-from origin.engine.rng import draw_int
+from origin.engine.rng import draw, draw_int
 from origin.engine.scheduler import advance
 from origin.store import lineage
 from origin.store.db import Store, open_save, save_copy
@@ -14,6 +14,10 @@ from origin.store.events import record_event
 from origin.bench.measure import database_bytes
 
 BATCH = 5_000
+FIXED_BACKGROUND = 30 * DAY
+# The owner's approved test population: the rest stay in the background.
+HIGH_SHARE, ACTIVE_SHARE, BURST_SHARE = 0.001, 0.008, 0.01
+PARTS = 4
 
 
 class Timer:
@@ -50,14 +54,45 @@ def _advance_span(store: Store, config: Config, days: float) -> dict:
 
 
 def routine(store: Store, config: Config, days: float) -> dict:
-    metrics = _advance_span(store, config, days)
+    """Everyone quiet is reviewed monthly, whatever the configuration says."""
+    intervals = {**config.review_interval_seconds, "background": FIXED_BACKGROUND}
+    metrics = _advance_span(
+        store, dataclasses.replace(config, review_interval_seconds=intervals), days)
     metrics["extrapolated"] = int(days < 365)
     return metrics
 
 
-def routine_quarterly(store: Store, config: Config, days: float) -> dict:
-    intervals = {**config.review_interval_seconds, "background": 90 * DAY}
-    return routine(store, dataclasses.replace(config, review_interval_seconds=intervals), days)
+def _seed_mix(store: Store, config: Config, part: int) -> None:
+    """Raise this part's share of the living; part 1 (the second) also has the burst."""
+    chosen = []
+    for npc_id, level in store.conn.execute(
+            "SELECT id, level FROM npc WHERE death_time IS NULL ORDER BY id").fetchall():
+        if part == 1 and draw(store.seed, npc_id, "burst", part) < BURST_SHARE:
+            chosen.append((npc_id, "high_impact"))
+            continue
+        roll = draw(store.seed, npc_id, "mix", part)
+        if roll < HIGH_SHARE:
+            chosen.append((npc_id, "high_impact"))
+        elif roll < HIGH_SHARE + ACTIVE_SHARE and level != "high_impact":
+            chosen.append((npc_id, "active"))
+    _batched(store, chosen, lambda pick: levels.escalate(store, config, *pick, "bench_mix"))
+
+
+def adaptive(store: Store, config: Config, days: float) -> dict:
+    """A year by configured levels, with the approved mix and one burst. All timed."""
+    start, items, shares = store.sim_time, 0, {}
+    with Timer() as timer:
+        for part in range(PARTS):
+            _seed_mix(store, config, part)
+            end = start + int(days * DAY) * (part + 1) // PARTS
+            items += advance(store, config, end).processed
+            found = dict(store.conn.execute(
+                "SELECT level, COUNT(*) FROM npc WHERE death_time IS NULL GROUP BY level"))
+            shares |= {f"part{part + 1}_{level}": found.get(level, 0) for level in levels.LEVELS}
+    return {"items": items, "seconds": timer.seconds, "items_per_second": items / timer.seconds,
+            "simulated_days": days, "seconds_per_simulated_day": timer.seconds / days,
+            "seconds_per_year": timer.seconds * (YEAR / DAY) / days,
+            "extrapolated": int(days < 365), **shares}
 
 
 def surge(store: Store, config: Config, days: float) -> dict:
@@ -178,5 +213,5 @@ def _remove(path) -> None:
         path.with_name(path.name + suffix).unlink(missing_ok=True)
 
 
-WORKLOADS = {"routine": routine, "routine_quarterly": routine_quarterly, "surge": surge,
+WORKLOADS = {"routine": routine, "adaptive": adaptive, "surge": surge,
              "storage": storage, "queries": queries, "journal": journal, "skip": skip}

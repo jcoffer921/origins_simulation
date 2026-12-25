@@ -147,12 +147,60 @@ class Advance(StoreCase):
                          "accepted")
         self.assertEqual(levels.set_demand_scale(store, command_key="e", scale=0).status,
                          "rejected")
-        advance(store, calm, 31 * DAY)
+        advance(store, calm, 91 * DAY)
         due = self.column(store, "SELECT due_time FROM queue")[0]
-        self.assertGreater(due, 90 * DAY)
+        self.assertGreater(due, 270 * DAY)
         self.assertIn("demand_scale", self.column(store, "SELECT kind FROM event"))
 
     def test_every_living_person_keeps_one_review(self):
         store, _ = self.world()
         advance(store, BUSY, 2 * YEAR)
         self.assertEqual(check_invariants(store), [])
+
+
+QUARTERLY = dataclasses.replace(BUSY, review_interval_seconds={
+    **BUSY.review_interval_seconds, "background": 90 * DAY})
+
+
+class Quarterly(StoreCase):
+    world = Advance.world
+
+    def quarterly_world(self, name):
+        store, ids = self.world(name=name)
+        for npc_id in ids[20:30]:
+            levels.escalate(store, QUARTERLY, npc_id, "high_impact", "burst")
+        return store
+
+    def test_quarterly_step_equals_skip(self):
+        skipped = self.quarterly_world("skip.save")
+        advance(skipped, QUARTERLY, YEAR)
+        stepped = self.quarterly_world("step.save")
+        for day in range(9, 365, 9):
+            advance(stepped, QUARTERLY, day * DAY)
+        advance(stepped, QUARTERLY, YEAR)
+        self.assertEqual(world_digest(stepped), world_digest(skipped))
+
+    def test_cancelled_burst_resumes_to_same_digest(self):
+        small = dataclasses.replace(QUARTERLY, page_size=7)
+        whole = self.quarterly_world("whole.save")
+        advance(whole, small, YEAR)
+        store = self.quarterly_world("broken.save")
+        pages = iter([False, True])
+        self.assertTrue(advance(store, small, YEAR, should_stop=lambda: next(pages)).stopped)
+        store.close()
+        reopened = self.track(open_save(store.path))
+        advance(reopened, small, YEAR)
+        self.assertEqual(world_digest(reopened), world_digest(whole))
+
+    def test_monthly_save_advances_under_quarterly_config(self):
+        store, ids = self.world(name="monthly.save")  # queued under monthly reviews
+        first = store.conn.execute(
+            "SELECT due_time FROM queue WHERE kind = 'routine' AND subject_id = ?",
+            (ids[30],)).fetchone()[0]
+        calm = dataclasses.replace(QUARTERLY, p_escalate=0.0)
+        advance(store, calm, first)
+        self.assertEqual(store.conn.execute(
+            "SELECT due_time FROM queue WHERE kind = 'routine' AND subject_id = ?",
+            (ids[30],)).fetchone()[0], first + 90 * DAY)
+        self.assertEqual(check_invariants(store), [])
+

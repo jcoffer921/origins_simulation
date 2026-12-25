@@ -40,7 +40,7 @@ class Basics(unittest.TestCase):
 
     def test_prototype_config_is_labelled(self):
         self.assertEqual(json.loads(CONFIG_PATH.read_text(encoding="utf-8"))["status"], "PROTOTYPE")
-        self.assertEqual(load_config().review_interval_seconds["background"], 2_592_000)
+        self.assertEqual(load_config().review_interval_seconds["background"], 7_776_000)
 
     def test_no_nondeterministic_imports(self):
         self.assertEqual(files_importing({"random", "secrets", "time"}), [])

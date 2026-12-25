@@ -41,5 +41,5 @@ class Synthetic(StoreCase):
 
     def test_generated_world_can_advance(self):
         store, _ = self.build(living=200, dead=0, cap=200)
-        self.assertGreater(advance(store, load_config(), 40 * DAY).processed, 200)
+        self.assertGreater(advance(store, load_config(), 100 * DAY).processed, 200)
         self.assertEqual(check_invariants(store), [])
