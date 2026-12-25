@@ -114,9 +114,11 @@ class Handler(BaseHTTPRequestHandler):
                 secrets.token_hex(16), self.developer_mode))
         if rest == "/people":
             wanted, place = query.get("q", ""), query.get("settlement", "")
-            found = view.people(wanted, place or None, int(query.get("after", 0)))
+            ages = query.get("ages", "")
+            found = view.people(wanted, place or None, int(query.get("after", 0)),
+                                ages=ages or None)
             return self._send(200, pages.people(
-                slot, found, [name for name, _ in SETTLEMENTS], wanted, place))
+                slot, found, [name for name, _ in SETTLEMENTS], wanted, place, ages))
         if person := re.fullmatch(r"/p/(\d{1,12})", rest):
             data = view.profile(int(person[1]))
             if data is None:

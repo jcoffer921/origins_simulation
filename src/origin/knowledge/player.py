@@ -14,6 +14,7 @@ from origin.engine import calendar
 
 UNKNOWN = "Reason unknown"
 NOT_MODELLED = "Not yet modelled"
+AGE_GROUPS = {"child": (0, 17), "adult": (18, 64), "older": (65, 200)}
 DEATH_CAUSES = ("old age", "illness", "injury", "unknown")
 # kind -> what may explain it: None (never), "public" (any public earlier event),
 # "death" (only a death), "itself" (the illness or injury), "cause" (broad death cause).
@@ -163,8 +164,9 @@ class PlayerView:
                 "school": NOT_MODELLED, "job": NOT_MODELLED}
 
     def people(self, query: str = "", settlement: str | None = None, after: int = 0,
-               limit: int = 50) -> dict:
+               limit: int = 50, ages: str | None = None) -> dict:
         found, wanted = [], query.strip().lower()
+        youngest, oldest = AGE_GROUPS.get(ages, (0, 10_000))
         rows = self.conn.execute(
             "SELECT n.id, n.birth_time, n.death_time, r.name FROM npc n"
             " JOIN region r ON r.id = n.region_id WHERE n.id > ? AND n.birth_time <= ?"
@@ -174,9 +176,12 @@ class PlayerView:
                 continue
             if wanted and wanted not in self._name(npc_id).lower():
                 continue
+            person = self._summary(npc_id, born, died, place)
+            if not youngest <= person["age"] <= oldest:
+                continue
             if len(found) == limit:
                 return {"people": found, "next": found[-1]["id"]}
-            found.append(self._summary(npc_id, born, died, place))
+            found.append(person)
         return {"people": found, "next": None}
 
     def overview(self) -> dict:

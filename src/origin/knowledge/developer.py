@@ -3,6 +3,7 @@ import json
 import sqlite3
 
 from origin.engine import calendar
+from origin.engine.population import failed_checks
 
 
 def _rows(conn: sqlite3.Connection, sql: str, *values) -> list[dict]:
@@ -12,7 +13,12 @@ def _rows(conn: sqlite3.Connection, sql: str, *values) -> list[dict]:
 
 
 def overview(conn: sqlite3.Connection) -> dict:
+    scheduling = conn.execute("SELECT scheduling FROM world_policy").fetchone()[0]
+    pages, page_size = (conn.execute(f"PRAGMA {name}").fetchone()[0]
+                        for name in ("page_count", "page_size"))
     return {
+        "save_bytes": pages * page_size,
+        "failed_checks": failed_checks(conn, scheduling),
         "world": _rows(conn, "SELECT seed, sim_time, living, pregnancy_reserved,"
                              " restoration_reserved, cap FROM world")[0],
         "policy": _rows(conn, "SELECT * FROM world_policy")[0],

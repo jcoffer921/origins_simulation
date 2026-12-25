@@ -76,19 +76,25 @@ def world(slot: str, data: dict, marks: list[dict], status: dict, token: str,
     return layout(f"World {slot}", facts + run + save + links + "</p>" + settlements + bookmarks)
 
 
-def people(slot: str, found: dict, names: list[str], query: str, settlement: str) -> str:
+def people(slot: str, found: dict, names: list[str], query: str, settlement: str,
+           ages: str = "") -> str:
     options = "".join(
         f'<option value="{e(n)}"{" selected" if n == settlement else ""}>{e(n)}</option>'
         for n in names)
     search = (f'<form method="get" action="/w/{e(slot)}/people">'
               f'<label>Name <input name="q" value="{e(query)}"></label> '
               f'<label>Settlement <select name="settlement"><option value="">All</option>{options}'
-              "</select></label> <button>Search</button></form>")
+              '</select></label> <label>Age <select name="ages"><option value="">All</option>'
+              + "".join(f'<option value="{k}"{" selected" if k == ages else ""}>{v}</option>'
+                        for k, v in (("child", "Under 18"), ("adult", "18 to 64"),
+                                     ("older", "65 and over")))
+              + "</select></label> <button>Search</button></form>")
     rows = [[person_link(slot, p), e(p["age"]), e(p["settlement"]),
              "Living" if p["alive"] else "Died"] for p in found["people"]]
     more = ""
     if found["next"]:
-        after = urlencode({"q": query, "settlement": settlement, "after": found["next"]})
+        after = urlencode({"q": query, "settlement": settlement, "ages": ages,
+                           "after": found["next"]})
         more = f'<p><a href="/w/{e(slot)}/people?{e(after)}">More people</a></p>'
     return layout("People", f'<p><a href="/w/{e(slot)}">Overview</a></p>' + search
                   + table("Results", ["Name", "Age", "Settlement", "Status"], rows,

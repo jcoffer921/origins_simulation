@@ -175,3 +175,23 @@ class Knowledge(StoreCase):
         self.event("hiring", 12)
         self.assertEqual([row[2] for row in character_history(self.store.conn, self.a)],
                          ["birth", "hiring"])
+
+    def test_people_can_be_filtered_by_age_group(self):
+        self.store.conn.execute("UPDATE npc SET birth_time = ? WHERE id = ?",
+                                (-8 * 366 * DAY, self.b))
+        children = self.view().people(ages="child")
+        self.assertEqual([p["id"] for p in children["people"]], [self.b])
+        adults = self.view().people(ages="adult")
+        self.assertEqual([p["id"] for p in adults["people"]], [self.a, self.c])
+
+    def test_developer_overview_reports_size_and_failed_checks(self):
+        conn = player.open_read(self.store.path)
+        self.addCleanup(conn.close)
+        found = developer.overview(conn)
+        self.assertGreater(found["save_bytes"], 0)
+        self.assertEqual(found["failed_checks"], [])
+        self.store.conn.execute("UPDATE world SET living = living + 1")
+        later = player.open_read(self.store.path)
+        self.addCleanup(later.close)
+        self.assertIn("living count differs from the living people",
+                      developer.overview(later)["failed_checks"])

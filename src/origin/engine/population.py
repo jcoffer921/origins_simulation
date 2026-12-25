@@ -111,8 +111,12 @@ _EVENT_DRIVEN = {
 }
 
 
+def failed_checks(conn, scheduling: str) -> list[str]:
+    checks = _CHECKS | (_EVENT_DRIVEN if scheduling == "event" else _QUARTERLY)
+    return [problem for problem, query in checks.items()
+            if conn.execute(query + " LIMIT 1").fetchone()]
+
+
 def check_invariants(store: Store) -> list[str]:
     """Empty when the world is sound."""
-    checks = _CHECKS | (_EVENT_DRIVEN if store.scheduling == "event" else _QUARTERLY)
-    return [problem for problem, query in checks.items()
-            if store.conn.execute(query + " LIMIT 1").fetchone()]
+    return failed_checks(store.conn, store.scheduling)
