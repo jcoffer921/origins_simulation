@@ -73,5 +73,22 @@ Sequence is proposed; it describes development dependencies, not priority of mor
 
 Technical draft: [first-playable proposal](superpowers/specs/2026-12-24-first-playable-technical-proposal.md). Foundation: [Phase 1 design](superpowers/specs/2026-12-24-phase1-technical-design.md).
 
+## First playable plan v1.2 (approved 2026-12-24)
+Full text: [first-playable plan](superpowers/specs/2026-12-24-first-playable-plan.md). Approval covers documentation and planning; runtime stages need their own authorization. Where the sequence table above differs, this order applies.
+
+| Order | Stage | Gate |
+|---|---|---|
+| 1 | Stage 0.5 performance (under way) | Owner decides Gate B |
+| 2 | 1A: one region, no powers, no model, developer observer; follow one family for a century | Owner passes checkpoint questions 1, 2, 3, 5 and 6; question 2 uses a player-knowledge view |
+| 3 | Unity work, including mock screens | Starts only after 1A passes |
+| 4 | 1B: living world, geography, population and cap, 2026 power distribution | Lives progress without a model or player |
+| 5 | 2A: Origin slice with a few approved abilities, warnings, third-warning death and observer-only play | Unsupported actions are refused |
+| 6 | 3A: budgeted intelligence | Rule-only and mock runs replay |
+| 7 | First playable with a 2D client | Six-question release review |
+| Later | 2B: mimicry and extraction, sealing and restoration, temporal actions, synergy, councils | Separate approval; not removed from canon |
+
+- **Inference:** rule-only and model-assisted are saved, explicit modes. Budgets follow simulated time; switching or reloading never refills them.
+- **Target:** 12 seconds of runtime per simulated year at 100,000 living, rule-only (20 minutes a century); 6 is a stretch.
+
 ## Suggested next phase after owner approval
 Build small reproducible subsets first (core time/state, autonomous sample NPCs, power eligibility and training, then emergence and succession), with explicit tests for each invariant; then add dashboards and more systems. This is a recommendation, not active work. No web app/site was built as part of the documentation freeze.

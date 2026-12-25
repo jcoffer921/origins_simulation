@@ -1,0 +1,397 @@
+# Origin — Millennium Simulator
+
+**Stage 1A · Ordinary lives and a browser observer**
+
+**Version 1.1 · December 24, 2026 · Draft for the owner and the coding agent**
+
+**Status:** draft, not approved. It replaces the earlier text-observer draft of this file. Domain docs win over it.
+
+**Decision requested** — Approve the scope of the one-region experiment and the browser as its testing interface. This document grants no permission to implement, install dependencies, commit changes or begin Unity work.
+
+## 1. What this stage must prove
+
+**Is an ordinary family’s century worth following?** Pick a household in 2026, bookmark its members and advance to 2126. Can you explain the turning points in their lives from evidence a player could see? Do the children’s choices reflect their circumstances while leaving room for surprise? Would you choose another household and run it again?
+
+The engine runs the same experiment with the browser open, closed or never started. The observer lets one local tester control time and inspect records. Nobody needs to intervene to keep the world moving. A family can split up, leave the region under an approved migration policy, or die out. Each is a valid result.
+
+**Deliverable** — A repeatable one-region simulation, a local browser observer, automated regression checks, a reproducible performance report and a short owner review across at least three seeds. Unity and Stage 1B both wait for a successful checkpoint and a separate decision from the owner.
+
+### 1.1 Authority and decisions
+
+The approved domain documents and explicit owner decisions govern the project. This plan uses the supplied Stage 1A draft and the first-playable and budgeted AI plan v1.2. The coding agent must check the repository versions before implementation. Record a conflict for the owner if the documents disagree.
+
+| Status | Meaning for Stage 1A |
+|---|---|
+| **Confirmed** | The engine validates and writes world state. Individuals retain their own records. NPCs act from their knowledge. The living cap, reservations, autonomy and applicable NPC rules remain in force. |
+| **Proposed** | All implementation choices, example values, test fixtures and scope limits below unless explicitly marked otherwise. |
+| **Open** | Decisions in section 11. A suggested answer does not approve a rule. |
+| **Superseded** | No canon changes in this draft. Approval would replace the Stage 1A text-only observer requirement with the local browser observer. The headless engine and text exports remain available. |
+
+### 1.2 Scope boundaries
+
+| Include in 1A | Defer |
+|---|---|
+| Three fictional settlements, households, school, work, friendships, partnerships, care, illness, loss, migration policy and family history | Real geography, changing technologies, full career catalog, prices, markets and political institutions |
+| Rule-driven choices, saved causes and a view limited to what a player can know | Simulation Agent calls, Overseer inference, budgets and provider integration |
+| Local browser controls, family trees, timelines, comparisons and diagnostics | Unity scenes, character art, animated maps, character controls, multiplayer and public hosting |
+| Ordinary disagreements, competition, broken promises and separations | Deliberate violence, abuse, theft, justice systems, ideology and detailed memory distortion |
+| Ordinary lives with the supernatural need neutral | Origin, starting power distribution, powers, eligibility, grants, warnings, succession and Singularities |
+
+Existing engine protections continue to apply. Omitted actions have no execution path in this experiment. Power distribution belongs to the Stage 1B discussion. Keep the wider first-playable rules intact.
+
+## 2. The first session the owner should be able to run
+
+1. Launch the local observer and choose **New test world**. Enter a seed or accept a generated one. Save the seed, configuration and rules version with the world.
+2. Start in **Player knowledge**. Pick a settlement and a household before seeing the future. Bookmark a person and the family. Note what each adult does and what the children know about their circumstances.
+3. Advance a month, then a year. Open a change in the family timeline. Follow links to the people, workplace or earlier events that help explain it.
+4. Advance a decade. Compare two relatives’ schooling, relationships, work and moves. Pause a longer run, save, reopen it and continue to the original target.
+5. Advance to **2126**. Read the combined family report, including branches outside the original household. Identify a turning point, its consequences and anything the player cannot know.
+6. Record the player-view assessment before opening **Developer**. Inspect the same events and compare actual causes with the explanation the player saw. Distinguish plausible uncertainty from missing evidence or a broken rule.
+7. Repeat with at least two other seeds using the same selection method. Keep uneventful runs and extinct families in the review.
+
+**Example of a useful finding** — A teacher loses her job in Millbrook and later relocates to Harbour. The public timeline shows the school closure and the move. Her sister’s offer of a room is a private reason, so the player view never shows it. The developer view shows whether that offer actually affected the decision. If the teacher had no way to know about the room, the choice is a simulation bug. If only the player view omits it, the missing explanation is appropriate. This example is a test case, never a required storyline.
+
+## 3. World and population
+
+### 3.1 Reproducible starting world
+
+| Setting | Proposed fixture | What to verify |
+|---|---|---|
+| Calendar | 2026 through the same calendar date in 2126 | Age transitions, anniversaries and leap dates follow one engine calendar. |
+| Population | About 2,000 living individuals and a cap around 2,600 | One record per person. Starting households, dependants, occupied places and reservations reconcile. |
+| Settlements | Three with different sizes, prosperity, schools and job availability | People have real reasons to stay or move. No settlement guarantees success. |
+| Work | Roughly 30 occupations in a few sectors | A fixed 2026 catalog can support changing vacancies, openings and closures. |
+| Starting history | Mixed ages, existing families and relationships, education, jobs and a short recorded past | Starting facts agree with dates, family links and qualifications. Mark generated history as initialization. |
+| Configuration | Save a versioned preset, world seed and review policy | A repeat run can be reproduced without relying on the browser’s settings. |
+
+These values describe a synthetic test. They establish neither Earth’s population nor the production cap. Record unmet staffing and housing assumptions explicitly. Avoid generating ideal households just to fill every vacancy.
+
+### 3.2 Population accounting and migration
+
+**Confirmed under W-006** — Count living people individually. Track capacity reserved for expected children and eligible restorations separately. Use the existing engine policy for reservation windows. Moving between locations never frees a global living place.
+
+At every committed change, reconcile living people plus all distinct reserved places against the applicable cap. A successful birth or restoration converts its own reservation to living occupancy once. A household move cannot duplicate reservations. Adoption links an existing child to carers and does not create a person. In development diagnostics, show living, reserved by reason, available and total as separate numbers.
+
+**Proposed first run** — Allow moves among the three settlements. Keep the outer boundary closed for the baseline. This isolates births and deaths and makes population decline easier to diagnose. The supplied draft instead allows departures, retires emigrants and frees a slot. That shortcut needs an explicit regional exception.
+
+**Proposed second experiment, subject to approval** — Test limited arrivals and departures in a separate preset. Define regional residency separately from global living status. Preserve identities, kinship, obligations, pregnancies and history across moves. Count returning people once. Validate capacity before admitting new people. Show out-of-region status separately from death and family extinction. Never create arrivals to rescue a declining story. If the test freezes emigrants, document the loss of information and prohibit unsupported returns until a continuation policy exists.
+
+**Gestating parent dies (CONFIRMED)** — The rule is in [worldbuilding.md](../../worldbuilding.md) (W-006, *Pregnancy when the gestating parent dies*): reservations are kept while restoration of the parent or a viable outcome remains possible, surviving children take their places, the pregnancy is lost and its places released if no viable outcome is under way when the restoration window ends, and only the engine decides. The code does not follow it yet: it marks these cases `needs_canon_review`. M3 implements the rule before births are enabled. **Open:** when a pregnancy can medically survive the parent, especially after an irreversible death, which has no restoration window. A browser command cannot decide any of this.
+
+## 4. Building an individual life
+
+### 4.1 Records and boundaries
+
+| Record | Stage 1A representation |
+|---|---|
+| Identity and continuity | Stable person ID, dates, life status, household and settlement history. Preserve deceased people for lineage and timelines. |
+| Personality | Exactly three traits from the approved set of 72 under N-009. Keep temperament hidden. A supported trait replacement records the old trait, new trait and cause. |
+| Needs | Physical, safety, social, psychological and developmental needs. Keep the supernatural component neutral. |
+| Ambition | One primary aspiration from adolescence or later, capable of changing with experience under N-010. Omit supernatural goals. |
+| Learning and work | Distinguish aptitude from earned proficiency. Track school, training, applications, employment and retirement under N-011. |
+| Connections | Track affection, trust, respect, resentment and familiarity in each direction under N-012. Keep biological, adoptive, guardian, partner and household links distinct. |
+| Resources | A proposed household means level from 1 to 5 with documented changes for work, loss and household splits. No price economy. |
+| Health and care | Good, ill or chronic as prototype states. Record injuries, recovery, care requirements and support separately where needed. |
+| Experience | Up to 20 salient memories as an initial tuning value. Record why an experience remains influential. Retiring a memory leaves the historical event intact. |
+| Knowledge | Track facts the individual has learned, their source and when they became known. Keep NPC knowledge, player knowledge and engine truth separate. |
+
+Children begin with their own histories. They may inherit tendencies and experience consequences of family circumstances. They never inherit guilt, eligibility penalties or a copied personality. Identity characteristics cannot stand in for ability, competence or morality.
+
+### 4.2 Opportunities and choices
+
+Use the draft’s opportunity-based approach. A vacancy, an illness, a new acquaintance or an approaching graduation presents a situation. Each NPC considers feasible actions from their own information. This keeps the reasons inspectable without requiring a long-range planner for every person.
+
+1. Establish the trigger, time, participants and facts each actor could know.
+2. Generate feasible actions, including waiting, declining or staying where applicable. Validate age, consent, capacity, qualifications and existing obligations.
+3. Score the options using relevant needs, personality, aspiration, skills, relationships and memories. Keep the contributions that actually influenced the result. Use seeded variation where the rule allows it.
+4. Resolve competing claims in a stable order. Recheck constraints at commitment. A vacancy cannot go to two successful applicants. An unsuccessful applicant can reconsider later.
+5. Commit the outcome, changes, reasons and follow-up work together. Notify affected people when the information can plausibly reach them. Schedule immediate reviews for consequential changes.
+6. Preserve the distinction between an external event, a response and a consequence. An accident may have no choosing actor. A refusal is a legitimate outcome.
+
+### 4.3 Life systems
+
+| System | Minimum playable behavior | Cases to exercise |
+|---|---|---|
+| Childhood and school | Attachment, schooling, early friends, changes in care | Loss of a carer, new household, interrupted schooling |
+| Education | Continue, train, switch paths or stop | A capable student lacks means or chooses another goal |
+| Work | Apply, compete, stay, change jobs, retire, lose work | A closure affects multiple households. Business creation uses a limited workplace rule if included. |
+| Friendship | Meet through proximity, school or work. Grow closer, drift or quarrel. | One person remains attached while the other withdraws |
+| Partnership | Familiar adults can court, commit, separate or reconcile | Formation and reconciliation require mutual agreement. Either person may leave. |
+| Parenthood | Try, wait, decline or pursue adoption. Use approved pregnancy rules. | No forced parenthood or automatic marriage. Scarce capacity never dictates a person’s desire for children. |
+| Mobility | Weigh a move against work, ties, care and means | Individual wishes conflict with a household move. Dependants retain valid carers. |
+| Health and grief | Illness or injury, care choices, help from others, recovery and prolonged grief | A loss affects people differently and can change future choices |
+| Personality | Permit an approved change after repeated or severe experience | Exactly three traits remain. The recorded cause predates the change. |
+| Death and succession of care | End active obligations, archive facts, handle dependants and apply N-016 | No living relative, simultaneous deaths, outstanding pregnancy or estate |
+
+A child must have a valid care arrangement after loss. Use an approved fallback when relatives are unavailable. If the fallback or a simplified estate rule is missing, seek a domain decision before that path goes live. A simplified means level cannot silently determine legal inheritance.
+
+## 5. Time, evidence and reproducibility
+
+### 5.1 How the clock advances
+
+- Use the existing engine clock, event ordering and seeded draws. Persist the policy version, pending work, occurrence counters and last processed time. Browser refreshes, bookmarks and diagnostics consume no simulation randomness.
+- A time control requests a target date. Process due work in the same order whether called once for a century or repeatedly in smaller steps. Review intensity depends only on saved simulation rules and world state. Machine speed controls how long the tester waits.
+- Reuse the scheduler’s stable ordering by time, priority, subject and sequence. Interrupt routine intervals for deaths, births, school deadlines, vacancies and other time-sensitive changes. Invalidate stale future work after moves, deaths or changes in eligibility.
+- Account for time alive and exposed to each condition. Split an interval when its conditions change. The reported Stage 0.5 restoration issue can include time spent dead. Verify this in the current engine and retain a regression test even though restoration is unavailable to the tester in 1A.
+- The reported quarterly need values clustered around 0.17–0.83. Measure the current distribution before setting thresholds. Test that every intended response can actually occur. Avoid hard-coding those observed bounds.
+
+**Why quarterly reviews need care** — For an independent monthly event of constant probability *p*, the chance of at least one occurrence over *m* months is **1 − (1 − p)ᵐ**. This says nothing about the date of the first event, repeated events or a later decision that depends on it. A February hiring opportunity that closes in March cannot wait until April. Schedule time-sensitive opportunities at their actual dates or use an equivalent validated event process. Preserve repeated opportunities where they matter.
+
+Require identical world results for stepping and skipping with the same seed, rules, settings and inputs. Across different review policies, compare opportunity rates, waiting times and outcomes. Exact equality between genuinely different policies is a separate design question.
+
+### 5.2 What makes events explainable
+
+Build the event record in the first milestone. It is needed long before the final family report.
+
+| Field group | Required information |
+|---|---|
+| Event identity | Stable event ID, simulation date and ordering key, type, rule version |
+| Participants | People and relevant household, workplace or location IDs with roles |
+| Causal evidence | Trigger, links to relevant earlier events, chosen action where applicable and up to three contributing reasons |
+| Consequences | Committed changes and resulting opportunities or obligations |
+| Visibility | Which facts or reasons can be revealed, on what evidence and from which date |
+| Developer detail | Rule identifier, constraints, relevant scores and seeded outcome where needed for diagnosis |
+
+A significant event must have a recorded cause or rule explanation. The public explanation may say **Reason unknown**. Use factual templates from saved evidence. Never invent motives after the fact. Keep high-volume scoring traces optional and separate from the durable history. Record sufficient evidence to understand a choice after working memories expire.
+
+**Example audit** — A person applies for teaching work. The reasons recorded at application can include training, a stated aspiration and knowing about the opening. The later hiring decision has its own causes. A family timeline should never claim the applicant chose to be hired.
+
+## 6. Browser observer
+
+### 6.1 Design for one local tester
+
+Use a desktop browser with a persistent top bar for world, simulation date, current view, run status and time controls. Keep the selected person or family visible while navigating. Show a clear **PROTOTYPE** label and an unmistakable developer-mode banner. Provide readable lists as an alternative to charts and trees. Use keyboard-accessible controls, legible status text and explicit empty, loading, blocked and error states.
+
+| Surface | What the owner can do | Earliest milestone |
+|---|---|---|
+| World overview | See the date, population and changes over time. Inspect births, deaths, household counts and appropriate demographic trends. | M1 |
+| Settlements | Compare three settlements by population, education, employment, available work and moves. Select a settlement to filter the directory. | M2 |
+| People | Search known people, filter by settlement, age group or occupation, open a profile and bookmark it. | M1 |
+| Family | Follow parents, children, guardians, partners and siblings through a tree or list. Expand one branch at a time. | M3 |
+| Life and family timelines | Read events in order, follow causes and participants, filter by decade or person and return to the prior selection. | M1, expanded in M4 |
+| Clock and saves | M1: advance by month or year, save and reopen one world. M5: pause, resume, stop, decade, century and target date, save copies. | M1, completed in M5 |
+| Developer diagnostics | Inspect reservations, queue length, processed events, rate, memory, CPU, database growth, rule traces and failed checks. | M1, expanded in M5 |
+| Player knowledge | Read only supported facts, known connections and public explanations. Run the formal review without developer access. | M1 |
+
+**Family report** — Anchor a report to the bookmarked people and their family links, independent of household IDs and surnames. Define the included branches and let the tester expand partners, adopted children or guardians. Combine births, partnerships, education, work, moves, illness, loss and deaths chronologically. Show a shared event once with links to each participant. Keep childless branches visible. Distinguish a known end to a branch from an unknown outcome.
+
+**Illustrative interaction** — Select a household in Millbrook, bookmark a child, advance ten years and click the child’s first job. Open the earlier training decision and then the family’s move. Return to the timeline without losing the selected decade. This is the first usability test for navigation.
+
+### 6.2 Two knowledge views
+
+| Question | Player knowledge | Developer |
+|---|---|---|
+| What is visible? | Public facts, as listed by event type below | Full committed truth, hidden attributes and rule evidence |
+| Why did someone act? | Only public reasons, as listed below | Recorded triggers, alternatives and contributing factors |
+| How does search work? | Search permitted records and fields only | Search all appropriate world records |
+| What if an event is private? | Omit it entirely if its existence is private. Show uncertainty only when the event itself is known. | Display its actual visibility rule and source. |
+
+**Proposed viewpoint** — A well-informed neighbour who is not a person in the world. It sees public facts, including names, kinship and who shares a household. It witnesses nothing private and nobody tells it anything, so what it sees is fixed by the event type. A bookmark grants no special knowledge and changes no NPC behavior.
+
+| Event | Player sees the event | Player sees a reason |
+|---|---|---|
+| Birth, death | Public | Cause of death is public |
+| Partnership formed or ended | Public | No |
+| Friendship, courtship, quarrel, trying for a child | Private | No |
+| School start, finish, leaving | Public | Only a public earlier event |
+| Hiring, job change, retirement, job loss | Public | Only a public earlier event, such as a closure |
+| Move | Public | Only a public earlier event, such as a closure, new job, death or partnership |
+| Illness or injury | Household; public once it stops work or school | The illness or injury itself |
+| Adoption or change of carer | Public | Only a death |
+| Aspiration or trait change | Private | No |
+
+A public reason is a link to a public earlier event that actually contributed. It never reveals a private factor, and otherwise the view says **Reason unknown**. Household events are visible to the people in that household and to developer mode, not to the player view. Where an event becomes public later, keep the date it did. Reopening a historical view must not reveal facts before then.
+
+Enforce these rules in the engine-facing read service before sending data. Filter search results, family links, tooltips, counts, charts, exports, error details and event links as well as profile fields. Never send hidden values to player mode for the browser to conceal. Use separate caches per world, snapshot and view. Discard developer data on a view change. For the formal assessment, start a fresh player-only session with developer routes unavailable. Assess question 2 before unlocking diagnostics.
+
+## 7. Engine and browser integration
+
+### 7.1 Proposed implementation
+
+| Component | Responsibility |
+|---|---|
+| Existing Python engine | Own clock, commands, NPC decisions, rules, persistence, validation and deterministic scheduling |
+| SQLite save | Preserve one authoritative world with current state, durable history, reservations and pending work. Reuse existing save and migration conventions. |
+| Local page server | Serve plain HTML pages and form controls from Python’s standard library (`http.server`). No new dependencies. |
+| Browser | An ordinary desktop browser. No separate client program in the first version. React, TypeScript, FastAPI and a JSON API wait until something needs them. |
+| Test harness | Run automated centuries, compare canonical state, produce reports and measure performance independently of the browser |
+
+The simulation and the observer use the existing standard-library setup. Avoid a second simulation implementation in the browser.
+
+The page server binds only to loopback, accepts only its own origin and requires a session token on anything that changes state. It uses controlled save identifiers and exposes no filesystem paths, SQL or general-purpose commands.
+
+### 7.2 Proposed interface contract
+
+These describe capabilities for planning, written as routes relative to `/api/v1`. The first version serves the same capabilities as HTML pages and forms. A versioned JSON interface comes when a second client needs it.
+
+| Request | Purpose and constraints |
+|---|---|
+| `POST /worlds` | Start a named test world from a seed and approved preset. Return its ID, initial date and configuration version. |
+| `GET /worlds/{id}/summary` | Return a committed, view-filtered snapshot with settlement summaries, date and revision. |
+| `GET /worlds/{id}/people` | Return a filtered page of people using a stable cursor. |
+| `GET /worlds/{id}/people/{person}` | Return the permitted profile with links to related resources. |
+| `GET /worlds/{id}/families/{anchor}` | Return permitted relationships for bounded branches, with an expansion cursor. |
+| `GET /worlds/{id}/events` | Page through a permitted person or family history by date and type, including visible reasons. |
+| `POST /worlds/{id}/runs` | Request advance to a target date. Return an operation ID immediately. |
+| `GET /runs/{run}` | Report committed date, target, progress, status and any safe error. Polling never advances time. |
+| `POST /runs/{run}/controls` | Request pause, resume or stop. Acknowledge after a safe boundary. |
+| `POST /saves` and `POST /saves/{id}/open` | Save a consistent copy or open a validated slot while the world is quiescent. |
+| `GET /worlds/{id}/diagnostics` | Return developer-only performance, queue and validation details. |
+
+Store bookmarks, display settings and review notes outside the simulated world, keyed by save identity. A bookmark follows the original person even if a household changes. An unrelated save must never inherit the selection just because it reuses a numerical ID.
+
+### 7.3 Reliability and responsiveness
+
+One writer and safe saves apply from M1. Command IDs, pause and stop, reconnection, paginated revisions and extra save slots are added at M5, or earlier if a long run makes one necessary.
+
+- **One writer.** Route mutations through one engine owner per live save. Reject conflicting handles and concurrent advance requests. Record command IDs so retries cannot duplicate a new world, a time skip or a save operation. Reject stale commands against the wrong world or revision.
+- **Responsive controls.** Let a worker advance time while the adapter answers status queries. Pause at committed work boundaries. Resume retains the target. Stop clears the outstanding target and preserves committed progress. Report the actual date and pending work accurately, including unfinished events at the same timestamp.
+- **Reconnect.** A dropped browser connection does not repeat a command. Reattach using the operation ID. Show whether the run is active, paused, finished, stopped, blocked or failed. After a worker failure, report only durable progress and require an explicit resume.
+- **Consistent reads.** Present a stable committed revision per report. If a revision expires during pagination, refresh explicitly. Never hold a database read open for an entire century skip.
+- **Safe saves.** Default to a new slot. Require explicit overwrite intent for an existing slot. Validate replacements before discarding the prior save. Failed writes leave the last valid world usable. Opening an older save is a deliberate load with its own run identity.
+- **Bounded data.** Request only visible rows, a chosen branch and a time window. Refresh status separately from the family report. A century run must not stream every NPC review into the browser.
+
+The later Unity client could reuse these operations and data definitions. Whether Unity uses the same local transport, a different process bridge or a revised engine remains open. This stage commits to a clear boundary and a tested contract.
+
+## 8. Build order and review points
+
+### M0 · Finish Stage 0.5 and obtain Gate B
+
+Before beginning Stage 1A, verify the current branch, test count, benchmark commands and recorded results. The suite has 90 tests on `phase1/stage05-performance` at the time of writing. Recheck fixes for failed writes, overwrites, restoration deadlines, competing handles and interrupted skips. Verify the elapsed-time and review-frequency findings against the approved implementation. Fix one known fault: a restored person’s first review counts the time they were dead.
+
+Present the owner with the performance evidence in section 9. Gate B requires an explicit decision. If the provisional target is missed, show the measured gap, profile and alternatives. Do not silently reduce the population, change behavior, disable persistence or declare a pass. Obtain design approval, a repository-specific task plan and separate implementation authorization.
+
+### M1 · First inspectable world
+
+- Generate the region and coherent people, family links, households, ages and starting history. Validate the cap and dates.
+- Establish the event format, knowledge policies, saved settings, command boundary and deterministic replay checks.
+- Deliver plain browser pages for overview, directory, profile, basic timeline, bookmark, advancing by month or year, and saving and reopening. Show a restricted developer page separately.
+- **Demonstration** — Pick one person, step, save, reopen and locate the same person. Compare a headless century with the browser-driven run. Label incomplete life systems and placeholder events clearly.
+
+### M2 · School, work and household resources
+
+- Implement education choices, training, qualifications, vacancies, job competition, job loss and retirement. Add a minimal household means rule and settlement comparisons.
+- Display changes in work and schooling together with their causes. Test one vacancy with multiple applicants and a closing workplace.
+- **Demonstration** — Follow two people who had different opportunities. Explain the outcome from actual records and verify the public account separately.
+
+### M3 · Relationships and generations
+
+- Implement encounters, directed relationships, mutual commitments, separation, households, parenting decisions, care, adoption and approved pregnancy outcomes.
+- Implement the confirmed gestating-parent rule (section 3.2) and settle when a pregnancy can medically survive before enabling births. Establish safe handling of existing deaths and guardianship before creating new dependants.
+- Add the family tree, direct links between profiles and family histories that survive household changes.
+- **Demonstration** — Follow a child into adult life. Inspect both sides of a relationship, an adoption or change of care, and one capacity-constrained case using controlled fixtures when necessary.
+
+### M4 · Health, movement and consequences
+
+- Complete illness, injury, care, recovery, loss, grief, death, estate handling, relocation and supported trait changes. Exercise approved migration rules separately from the closed baseline.
+- Complete the combined report with causal links, date filters, archived relatives and known versus unknown outcomes.
+- **Demonstration** — Trace how a loss or move affected later choices. Verify the same event in each view. Demonstrate an ended family branch without creating a replacement heir.
+
+### M5 · Century review and reliability
+
+- Harden interrupted runs, repeated requests, view switching, save handling, report pagination and diagnostics. Complete all automated, performance and manual checks.
+- Run the planned seed set. Preserve regression cases and measure storage growth over a complete century.
+- **Demonstration** — The owner completes the section 2 session without SQL, logs or terminal commands. Deliver the scorecard, exceptions and recommendation.
+
+**At each milestone** — Run a small deterministic scenario and a complete century smoke test with the implemented systems. Compare browser and headless results. Keep a readable family report and a short record of missing behavior. An early century run checks integration only. It cannot establish that unfinished lives are interesting.
+
+## 9. Performance and storage plan
+
+### 9.1 Keep three measurements separate
+
+| Experiment | Method | Decision supported |
+|---|---|---|
+| Stage 0.5 performance review | 100,000 living people, approved saved review policy, headless, no inference, three comparable runs on an idle machine | Gate B and whether the planned review strategy is fast enough |
+| Stage 1A life simulation | About 2,000 initial living people, 100 simulated years, complete life systems and history | Whether a real family story can run, be reconstructed and remain consistent |
+| Observer overhead | Matched runs with no browser, browser idle and browser actively inspecting the same family at defined checkpoints | Whether observation slows processing, blocks controls or changes the world |
+
+**Provisional budget** — Twenty minutes for 100 years at 100,000 people equals 12 seconds per simulated year on average. A one-year time is only a screening measurement. Label extrapolations and distinguish them from a measured century. A small-world pass provides no evidence that the larger population meets its target. A Gate B pass measured on today’s placeholder reviews says little about full lives. In Stage 1A, also report processing time per living person per simulated year and compare it with the budget, which is 120 microseconds (12 seconds across 100,000 people).
+
+For each experiment, record hardware, software versions, commit, seed, policy, starting and ending population, date range, cache settings, journal mode, logging level and observer activity. Use equivalent starting saves. Keep profiling runs separate from timing runs. Report each result, the median and the slowest run. Preserve correctness results alongside the timings.
+
+### 9.2 Evidence to collect
+
+| Area | Measurements |
+|---|---|
+| Throughput | Wall time, simulated years per minute, queued items, significant events, work and processing time per living person-year |
+| Responsiveness | Time to acknowledge pause and stop, profile and family-report latency, time to first usable page and failed requests |
+| Resources | Engine and browser memory separately, CPU use, save size, journal and temporary file peaks |
+| Growth | Baseline and each decade through year 100. Count births, deaths, residents, reserved places, archived people, links, events and stored reasons. |
+| Persistence | Save copy, reopen and recovery time. Check old profiles, causal links and family queries after reopening. |
+| Correctness | Canonical state and history comparison, invariant results, duplicate or missing events, and any skipped work |
+
+Earlier placeholder runs are useful context only. The reported ten-year growth of about 23 MB at 100,000 people cannot predict a century of family histories. Measure real growth before choosing compression, retention or new storage technology. Preserve required individual and family history. If a run becomes slow, first separate engine work, database operations, browser queries and rendering.
+
+## 10. Acceptance and regression tests
+
+### 10.1 Automated checks
+
+| ID | Scenario | Pass condition |
+|---|---|---|
+| A01 | Regenerate the same preset twice | Same initial people, links, jobs, dates and canonical state. No impossible ages, ancestry cycles or overfilled jobs. |
+| A02 | Advance to the same date by stepping, skipping, pausing and reopening | Identical canonical state, significant history, pending work, reservations and random occurrence counters. Ignore wall-clock metadata and observer preferences. |
+| A03 | Observe, search, switch views and bookmark during a matched run | Same world as the headless control. No observer-caused NPC updates or extra random draws. |
+| A04 | Submit duplicate advance requests from two tabs and retry after disconnect | One operation advances the clock. A stale handle cannot move time backward or overwrite newer work. |
+| A05 | Stop in a busy interval, restart the worker and continue | Resume from a committed boundary. No dropped or repeated events, including ties at the same date. |
+| A06 | Simulate a failed save, an existing destination and an invalid load | Last valid slot and current world survive. No accidental overwrite or partially built save opens. |
+| A07 | Fill capacity with births, reservations, expiries and eligible restorations | No double counting or unreserved overflow. Verify the exact approved one-day and seven-day deadlines and adjacent instants using engine fixtures. |
+| A08 | Exercise a multiple birth, a reservation mismatch and a gestating parent’s death | Every expected child is accounted for once. A mismatch fails safely. The confirmed rule (section 3.2) resolves the case; nothing stays reserved indefinitely. |
+| A09 | Create a refusal, a unilateral separation, an adoption and a carer’s death | No forced partnership or childbearing. Legal links and care arrangements remain valid. Adoption adds no population. |
+| A10 | Compete for a single vacancy that opens and closes between routine reviews | Eligible people receive the intended opportunity. Only one appointment succeeds. Nobody acts on future knowledge. |
+| A11 | End a life with pending reviews and significant relationships | No dead actor takes an action. History, dependants and permitted grief effects remain. A restored person accrues no needs during death (fails today; fixed in M0). |
+| A12 | Trigger a major life change and later retire its working memory | Trace a genuine rule cause after reopening. No invented motives. A change in traits preserves the approved count. |
+| A13 | Hide a relationship, an event and one reason for a public event | No leakage in responses, search, counts, exports, trees or cached views. Show “Reason unknown” only for a known event. |
+| A14 | View an event before and after the date it becomes public | Facts appear only from the date they became public. Developer inspection cannot grant knowledge. |
+| A15 | Move a household, split it and follow a branching family | Stable identities, valid carers and reservations, no duplicate events. Migration never masquerades as a death. |
+| A16 | Run offline with no provider configuration | A full century completes with zero model calls or provider dependencies. Unavailable actions cannot change the world. |
+| A17 | Compare review policies on controlled exposures | Check repeated opportunities, waiting times and reachable need thresholds. Investigate systematic losses before accepting a faster policy. |
+| A18 | Inspect decade-old records while processing a long run | Reports use consistent revisions, pagination has no gaps or duplicates, and time controls remain reachable. |
+
+Use controlled fixtures for rare boundary conditions. Keep forced cases separate from natural seed reviews. Existing Stage 0 and Stage 0.5 regression suites must remain green.
+
+### 10.2 Population sanity review
+
+Use ten declared seeds. At each decade record population, births, deaths, household sizes, age distribution, employment among working-age adults available for work, partnership and parenthood histories, moves, vacancy duration and time at capacity. Check whether employment is common, some completed adult lives remain unpartnered or childless, and whether the region repeatedly empties or stays full.
+
+Treat extreme patterns as prompts to investigate. Inspect whether missing opportunities, invalid constraints or distribution errors explain them. Publish the observed range before picking numeric bands. Never force employment, births, partners, migration or survival to make the report look better.
+
+### 10.3 Owner scorecard
+
+Choose at least three of the declared seeds before reading their outcomes. Copy this scorecard once per seed. Use **Pass**, **Needs work** or **Accepted limitation**, with the event or interaction that supports the result. Record question 2 in a player-only session before consulting developer evidence.
+
+| First-playable question | What to assess in Stage 1A | Result and evidence |
+|---|---|---|
+| 1 | Did a person feel like an individual whose decisions I wanted to follow? | |
+| 2 | Could I explain meaningful turning points from player knowledge alone and recognize what remained unknown? | |
+| 3 | Did different seeds produce distinct, surprising and plausible family histories? | |
+| 4 | How did powers change a life? | Deferred to the powered checkpoint |
+| 5 | Did the world continue independently and leave a meaningful record, even if my chosen family ended? | |
+| 6 | Could I navigate, follow relatives, control time and read a century comfortably without terminal commands, SQL or logs? | |
+
+For each seed retain the starting family, bookmarked IDs, observed turning points, one confusing event if any, and a brief explanation of what the developer evidence revealed. Score variation across seeds once all reviews are complete.
+
+**Exit rule** — Resolve every failing invariant, hidden-data leak, save failure or replay mismatch. No scorecard exception can waive these. Return any missed performance target to the owner with evidence. Each applicable owner question needs a pass or an explicitly accepted limitation. A **Needs work** result leads to a targeted revision and a repeat review. The owner decides whether Stage 1A passes.
+
+## 11. Decisions to settle
+
+| Decision | Recommendation for the owner | Needed before |
+|---|---|---|
+| Browser versus text-only observer | Approve the browser as the primary testing surface and keep headless reporting. | M1 |
+| Dependencies | None new for the first version. Decide again if plain pages cannot support a review. | M1 |
+| Player viewpoint | Approve the neighbour viewpoint and the visibility table in section 6.2. | M1 |
+| Test world and migration | Start around 2,000 living with about 2,600 places. Use internal moves for the baseline. Decide separately whether to test two-way migration or the draft’s departure-only shortcut. | M1 preset, M4 external movement |
+| Deliberate harm | Allow ordinary interpersonal conflict. Defer violence, abuse, theft and justice systems. | M2–M3 |
+| Technology and work | Keep 2026 technology and job categories fixed. Allow workplace changes and changing local prospects. | M2 |
+| Surviving a parent's death | The reservation rule is decided (section 3.2). Settle when a pregnancy can medically survive the parent. | M3 births |
+| Care and estates | Verify N-016 covers the no-carer case and simplified estate handling. Obtain a decision for missing cases. | M3 dependants, M4 estates |
+| Performance | Keep the 20-minute century at 100,000 as a provisional review target. Decide on exceptions using actual measurements. | Gate B |
+
+## 12. Handoff to the coding agent
+
+1. Read the repository instructions, current Phase 1 design, Stage 0.5 report, first-playable plan v1.2 and relevant domain sections W-006, N-008 through N-016, SIM-005 and SIM-006. Verify revisions and the current branch. Identify conflicts before changing the rules.
+2. Return a short implementation task list mapped to M0–M5, with affected modules, migration needs, tests, dependencies and a demonstration for each milestone. Reuse existing engine commands and persistence checks. Resolve only the decisions blocking the next milestone.
+3. Wait for Gate B, the owner’s approval of the design and task plan, and explicit runtime authorization. Obtain separate permission for commits if it has not already been granted for this work.
+4. Once authorized, deliver one inspectable milestone at a time. Keep the headless runner operational and the browser optional. Include reproduction instructions and evidence with each review.
+5. At completion, hand over the local launch guide, preset and seeds, compatibility notes for saves, regression results, performance and storage tables, representative player and developer reports, and the owner scorecards. Identify remaining limitations and request a Stage 1A decision.
+
+**Stop at the checkpoint.** If an ordinary family’s history is difficult to understand, first investigate opportunities, causality, visibility and navigation. Bring the evidence back to the owner before adding powers, AI or Unity.
