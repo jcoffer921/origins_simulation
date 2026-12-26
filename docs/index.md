@@ -36,7 +36,7 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [M2B measurements](benchmarks/stage1a-m2b-measurements.md) | the first step measured on the real system; before it, timers and the job search on invented data |
 | [Stage 1A M2A report](benchmarks/stage1a-m2a-report.md) | scheduler and database results, accepted |
 | [Phase 1 technical design](superpowers/specs/2026-12-24-phase1-technical-design.md) | foundation architecture, awaiting approval |
-| [Character references](design/characters/README.md) | provisional character and animation art: purpose, decisions, open points and how to restore the packages |
+| [Character references](design/characters/README.md) | provisional character and animation art: purpose, decisions and open points |
 | [Draft settings](../config/design-defaults.json) | configurable numerical proposals only |
 | [Acceptance criteria](../qa/design-acceptance.md) | expected behavior and edge cases |
 
