@@ -11,7 +11,7 @@ never draws again, and nothing depends on when the engine looked.
 import math
 
 from origin.config import Config
-from origin.engine import calendar, hiring, levels, scheduler
+from origin.engine import beliefs, calendar, hiring, levels, scheduler
 from origin.engine.rng import draw
 from origin.store.db import Store
 from origin.store.events import record_event
@@ -110,6 +110,7 @@ def resume(store: Store, config: Config, npc_id: int) -> None:
             " WHERE npc_id = ? AND kind = ?", (average, place, due, npc_id, kind))
         _announce(store, npc_id, kind, occurrence, average, place, due)
     _queue_birthday(store, config, npc_id, birth_time)
+    beliefs.catch_up(store, npc_id, birth_time)
 
 
 def reconsider(store: Store, config: Config, npc_id: int) -> None:

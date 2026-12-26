@@ -3,10 +3,9 @@
 The test region and the benchmark population use the same code, so a timing is never of
 simpler lives than a real world has. Everything is keyed to the person or the place.
 """
-import hashlib
 
 from origin.config import Config
-from origin.engine import aspirations, calendar, scheduler
+from origin.engine import aspirations, beliefs, calendar, scheduler
 from origin.engine.clock import DAY, YEAR
 from origin.engine.hiring import CLOSING, SEEKING
 from origin.engine.job_rules import held_grade
@@ -26,7 +25,6 @@ _KIND = {"Healthcare": "Clinic", "Education": "School", "Government": "Office",
 _PEOPLE_EACH = 15       # people working at an average workplace
 _ENTRY_SHARE = 0.11     # of all jobs, for each occupation that needs no training
 _EMPLOYED = 0.38        # of everyone living
-_YOUNGEST_BELIEF = 13
 
 
 class Economy:
@@ -64,13 +62,16 @@ class Economy:
         rows: dict[str, list] = {name: [] for name in (
             "job", "education", "retirement", "search", "worker", "proficiency", "belief",
             "aspiration", "post")}
-        seeking = []
+        queued = []
         for npc_id, birth, home in people:
             life = lives.live(self.seed, npc_id, birth // DAY, home, self.places, self.rules)
-            self._record(npc_id, life, rows, seeking)
+            self._record(npc_id, life, rows, queued)
             age = -birth / YEAR
-            if age >= _YOUNGEST_BELIEF:
+            thirteenth = calendar.add_years(birth, beliefs.FROM_AGE)
+            if thirteenth <= 0:
                 rows["belief"].append((npc_id, *self._beliefs(npc_id, life)))
+            else:
+                queued.append((thirteenth, scheduler.CIRCUMSTANCE, beliefs.FORM, npc_id))
             if age >= self.rules["aspiration_mix"][0][0]:
                 rows["aspiration"] += self._aspirations(npc_id, birth, life)
         many = self.store.conn.executemany
@@ -78,11 +79,11 @@ class Economy:
         for table in ("job", "retirement", "search", "worker", "proficiency"):
             many(PUT[table], sorted(rows[table]))
         many("INSERT INTO education VALUES (?, ?, ?, ?, ?)", rows["education"])
-        many(f"INSERT INTO belief VALUES ({', '.join('?' * 11)})", rows["belief"])
+        many(beliefs.PUT, rows["belief"])
         many(f"INSERT INTO aspiration VALUES ({', '.join('?' * 9)})", rows["aspiration"])
-        scheduler.schedule_many(self.store, seeking)
+        scheduler.schedule_many(self.store, queued)
 
-    def _record(self, npc_id: int, life: lives.Life, rows: dict, seeking: list) -> None:
+    def _record(self, npc_id: int, life: lives.Life, rows: dict, queued: list) -> None:
         def at(day):
             return None if day is None else day * DAY
 
@@ -123,13 +124,12 @@ class Economy:
             rows["worker"].append((npc_id, _STATE[life.state], at(life.since), None, None))
         if life.state == "looking":
             first = 1 + draw_int(self.seed, npc_id, "first look", 0, self.rules["look_days"] * DAY)
-            seeking.append((first, SEEKING, "seek", npc_id))
+            queued.append((first, SEEKING, "seek", npc_id))
 
     def _beliefs(self, npc_id: int, life: lives.Life) -> list[int]:
         """Drawn for the individual and moved a little by what they lived through. Never
         inferred from identity or settlement."""
-        values = [value * 101 // 256 for value in hashlib.shake_128(
-            f"{self.seed}:{npc_id}:beliefs".encode()).digest(10)]
+        values = beliefs.drawn(self.seed, npc_id)
 
         def move(topic: int, by: int) -> None:
             values[2 * topic] = max(0, min(100, values[2 * topic] + by))

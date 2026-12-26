@@ -8,16 +8,19 @@ balance   Do people leaving, looking, being hired and giving up balance? Years o
           finishing school. Side by side; not for timing. Look at it before timing anything.
 same      One world at every page limit, stepped, and simple against fast. Side by side.
 killed    The running program is killed five times at 100,000 people and resumed.
-timed     Three rounds, each with an M1 reference and one run each, one at a time: 11,000, 19,000 and 30,000 looks a year, eight
-          vacancies weighed, the cautious load, and the same world without hiring.
+decade    Ten years with each year's load at 2,000, 10,000 and 100,000 people. Not for timing.
+timed     Three rounds of one run each, one at a time: 11,000, 19,000 and 30,000 looks a year,
+          eight vacancies weighed, the cautious load, and the same world without hiring. An M1
+          reference runs before every round and after the last.
 deciding  The same rounds with the deciding case alone: a short session, when the computer does
           not stay steady for a long one.
+century   2,000 people for a century with each year's load, between two M1 references.
 existing  Three runs each of a world without working lives: the revision before this step and
           this code, alternating.
 profile   Where a year goes. Not a timing.
 
-timed, deciding and existing need mains power and a computer left alone, and count only in a session whose
-M1 references are valid.
+timed, deciding, century and existing need mains power and a computer left alone. A session counts
+only if every M1 reference in it is valid, so also the ones before and after the runs.
 """
 import collections
 import concurrent.futures
@@ -166,7 +169,7 @@ def together(out: pathlib.Path, rows: dict[str, dict], workers: int = 4) -> dict
 def bases(out: pathlib.Path) -> None:
     with concurrent.futures.ProcessPoolExecutor(4) as pool:
         for line in pool.map(make_base, [(str(out), seed, SIZE) for seed in SEEDS]
-                             + [(str(out), 2026, 10_000)]):
+                             + [(str(out), 2026, 10_000), (str(out), 2026, 2_000)]):
             print(line, flush=True)
 
 
@@ -220,14 +223,39 @@ def same(out: pathlib.Path) -> None:
              "small simple, short pages": {"hiring_reference": True, "page_size": 777},
              "small stepped": {"step": 11 * DAY + 7}}
     found = together(out, large | {"stepped": {"step": 45 * DAY + 13}}
-                     | {name: options | {"size": 10_000} for name, options in small.items()})
-    for size, names in (("100,000", [*large, "stepped"]), ("10,000", small)):
+                     | {name: options | {"size": 10_000, "years": 5} for name, options in small.items()})
+    # Five years, so that people who were children at the start leave school in some of them.
+    for size, names in (("100,000 people, two years", [*large, "stepped"]),
+                        ("10,000 people, five years", small)):
         digests = {found[name]["digest"] for name in names}
         sound = not any(found[name]["failed_checks"] for name in names)
-        print(size, "people, two years:", {name: found[name]["digest"][:12] for name in names},
+        print(size, {name: found[name]["digest"][:12] for name in names},
               "ONE SOUND WORLD" if len(digests) == 1 and sound else "DIFFERENT OR UNSOUND",
               {"accepted offers": sum(year["tally"]["accepted"] for year in found[names[0] if isinstance(
                   names, list) else "small fast"]["years"])}, flush=True)
+
+
+def _long(row: dict, size: int, every: int = 1) -> None:
+    for number, year in enumerate(row["years"], 1):
+        if number % every == 0:
+            print(size, "| year", number, json.dumps(
+                {"seconds": year["seconds"], "growth_mb": year["growth_mb"],
+                 "departures": sum(year["departures"].values()),
+                 "finished_education": year["finished_education"],
+                 "neither": year["after"]["neither"], "seekers_percent_now":
+                 year["after"]["seekers_percent"]} | {key: value for key, value in _flow(
+                     year).items() if key in (
+                         "direct_percent", "hired_from_no_job", "gave_up", "seekers_after",
+                         "unexplained", "working", "empty_posts", "applications")}), flush=True)
+    print(size, "memory MB", row["peak_memory_mb"], "digest", row["digest"][:12],
+          "UNSOUND" if row["failed_checks"] else "SOUND", row["failed_checks"], flush=True)
+
+
+def decade(out: pathlib.Path) -> None:
+    sizes = (2_000, 10_000, SIZE)
+    for size, row in zip(sizes, together(out, {
+            f"decade {size}": {"size": size, "years": 10} for size in sizes}).values()):
+        _long(row, size)
 
 
 KILLED = """
@@ -291,13 +319,36 @@ def speed() -> float:
     return round(time.perf_counter() - start, 2)
 
 
+def comparable(references: list[float]) -> str:
+    low, high = m2b_measure.REFERENCE_WINDOW
+    good = all(low <= seconds <= high for seconds in references)
+    return f"REFERENCES {references} " + ("COMPARABLE" if good else "NOT COMPARABLE")
+
+
+def _reference(out: pathlib.Path) -> float:
+    time.sleep(PAUSE)
+    return m2b_measure._bench(out, "m1", SIZE)["seconds"]
+
+
+def century(out: pathlib.Path) -> None:
+    m2b_measure.mains()
+    references = [_reference(out)]
+    time.sleep(PAUSE)
+    row = alone(out, "century", size=2_000, years=100)
+    references.append(_reference(out))
+    m2b_measure.mains()
+    _long(row, 2_000, 10)
+    print("CENTURY", round(sum(year["seconds"] for year in row["years"]), 1), "s; slowest year",
+          max(year["seconds"] for year in row["years"]), "s;", comparable(references), flush=True)
+
+
 def timed(out: pathlib.Path, cases: tuple = tuple(CASES), save: str = "timed") -> None:
-    """Every round has an M1 reference of its own, since a computer can change within a session."""
+    """An M1 reference before every round and after the last, since a computer can change within
+    a session."""
     m2b_measure.mains()
     rows, references = collections.defaultdict(list), []
     for number in range(RUNS):
-        time.sleep(PAUSE)
-        references.append(m2b_measure._bench(out, "m1", SIZE)["seconds"])
+        references.append(_reference(out))
         order = cases if number % 2 == 0 else cases[::-1]  # none is always first
         for name in order:
             time.sleep(PAUSE)
@@ -312,10 +363,9 @@ def timed(out: pathlib.Path, cases: tuple = tuple(CASES), save: str = "timed") -
                 "direct_percent": [y["direct_percent"] for y in row["years"]],
                 "applications": [_flow(y)["applications"] for y in row["years"]],
                 "failed": row["failed_checks"], "digest": row["digest"][:8]}), flush=True)
+    references.append(_reference(out))
     m2b_measure.mains()
-    low, high = m2b_measure.REFERENCE_WINDOW
-    print("REFERENCES", references, "median", statistics.median(references), "COMPARABLE"
-          if low <= statistics.median(references) <= high else "NOT COMPARABLE", flush=True)
+    print(comparable(references), flush=True)
     for name in cases:
         medians = [statistics.median(r["years"][y]["seconds"] for r in rows[name])
                    for y in (0, 1)]
@@ -381,7 +431,8 @@ def profile(out: pathlib.Path) -> None:
     print(alone(out, "profile", years=1, profile=True)["profile"])
 
 
-TASKS = {task.__name__: task for task in (bases, balance, same, killed, timed, deciding, existing, profile)}
+TASKS = {task.__name__: task for task in (
+    bases, balance, same, killed, decade, timed, deciding, century, existing, profile)}
 
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in TASKS:

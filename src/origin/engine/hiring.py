@@ -9,7 +9,7 @@ Everything here runs on a desk (desk.py), fast or plain, with the same result.
 """
 import json
 
-from origin.engine import aspirations, job_rules, scheduler
+from origin.engine import aspirations, beliefs, job_rules, scheduler
 from origin.engine.clock import DAY
 from origin.engine.desk import Application, Desk, PlainDesk, Vacancy
 from origin.engine.job_rules import Person
@@ -432,6 +432,7 @@ class Hiring:
         rows = [("education", (npc_id, *row)) for row in told["education"]]
         if told["skill"]:
             rows.append(("proficiency", (npc_id, *told["skill"])))
+        beliefs.form(self.store, npc_id)  # only a save older than the rule at 13 needs this
         self.desk.admit(npc_id, OUT, rows)
         self._count("entered")
         if draw(self.seed, npc_id, "look at once", self.now) < (

@@ -12,7 +12,7 @@
 | Direct job changes | About 5% of employed people a year. The simulation should land between 4 and 6% |
 | By age | The earlier pattern, scaled: 8.0% at 18–29, 5.6% at 30–44, 2.5% at 45–64 |
 | Involuntary job loss in generated histories | 3% of employed people a year |
-| Seekers | 4 to 6% of people working or looking |
+| Seekers | 4 to 6% of people working or looking. Above 6% is accepted for the first step only, because jobs are fixed until step A, where the range is checked again |
 | Who looks at once | 80% of people who lose a job and 35% of those who leave. Everyone else starts only on their own initiative. The benchmark follows the same rule |
 | Leaving, as the player sees it | "Left job. Reason unknown", with the same wording whether or not another job follows. Never that there was no new job |
 | School dates | One shared calendar. Training may start later than the day school ends |
@@ -20,7 +20,7 @@
 
 - **One rate for generated history and the simulation.** Nobody is made to change jobs: people look, and changes follow. If the real system lands outside 4 to 6%, work stops for the owner, and neither rate is quietly adjusted.
 - **Looking is not leaving.** Most looks end with no application, or with one that is refused.
-- **What was adjusted.** Looks follow age: 0.90 a year below 30, 0.63 from 30 and 0.28 from 45. At 19,000 looks, direct changes first came out at 6.6% in year one and 9.1% in year two. A new job must now be worth 12 points more than the present one, instead of 4, which gives 4.6 to 5.8%. That number has no source of its own.
+- **What was adjusted.** Looks follow age: 0.90 a year below 30, 0.63 from 30 and 0.28 from 45. At 19,000 looks, direct changes first came out at 6.6% in year one and 9.1% in year two. A new job must now be worth 12 points more than the present one, instead of 4, which gives 4.6 to 5.8%. That number has no source of its own. The owner accepted it as a prototype, to be rechecked in step A.
 
 **Why 7.4% changed employer when direct moves and re-employment add to 7.1%.** Two reasons, which pull in opposite directions:
 

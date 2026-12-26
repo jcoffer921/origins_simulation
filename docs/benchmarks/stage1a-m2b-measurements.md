@@ -1,6 +1,6 @@
 # M2B measurements: timers with age rates B, and the job search
 
-2026-12-25, tasks 1 and 2 of the [M2B plan](../superpowers/specs/2026-12-25-m2b-plan.md), under the owner's performance revision v1.1. The engine was unchanged since M2A when they ran. **Both tasks are complete, and their timings count.** The owner has accepted both and authorized the first step. **The estimates below are out of date: the first step now exists and has been measured. Start with [The first step, measured](#the-first-step-measured).** Earlier work is under [Preparing the first step](#preparing-the-first-step) and [Engine work for the first step](#engine-work-for-the-first-step).
+2026-12-25, tasks 1 and 2 of the [M2B plan](../superpowers/specs/2026-12-25-m2b-plan.md), under the owner's performance revision v1.1. The engine was unchanged since M2A when they ran. **Both tasks are complete, and their timings count.** The owner has accepted both and authorized the first step. **The estimates below are out of date: the first step now exists and has been measured. Start with [The first step after the owner's review](#the-first-step-after-the-owners-review).** Earlier work is under [Preparing the first step](#preparing-the-first-step) and [Engine work for the first step](#engine-work-for-the-first-step).
 
 ## Result
 
@@ -378,6 +378,66 @@ The last two rows use the shares proposed in [M2B job mobility](../superpowers/s
 
 The first step's own measurement on the real system replaces these.
 
+## The first step after the owner's review
+
+2026-12-25, working tree on `0691c56`, not committed. The owner approved the behaviour in direction, and the step is not accepted yet. **This section replaces the times in the next one.**
+
+### Time
+
+A session now counts only if the M1 reference is valid before and after the runs, so sessions 1 to 3 below do not count. This one does. On mains power, 100,000 people, 19,000 looks, in the order run:
+
+| | Seconds |
+|---|---|
+| M1 reference: before, between rounds, after (window 11.07 to 13.53) | 13.40, 12.99, 12.10, 13.21. **All valid** |
+| Year one | 14.14, 12.86, 12.52. Median **12.86** |
+| Year two | 14.15, 12.63, 14.12. Median **14.12** |
+
+- **The deciding time is 14.1 s, against the 10.0 s limit.** The fastest single year took 12.5 s. The 19.8 s of session 1 came from an unsteady computer.
+- Full M2 would be about 16 s, against 12.0. That is an estimate: this time plus the 2.2 s projected earlier for the rest of M2.
+- The other cases and the cost to existing work were not timed again.
+
+**A century at 2,000 people takes 33.0 s,** without the browser and without generating the world. That is in the acceptable band of 30 to 60 s. The slowest year took 0.46 s, and the references around it were 12.02 and 12.75 s, both valid. The load is light in the later decades: nobody is born or dies in this step, so the last children leave school before year 30 and the people grow very old.
+
+### The crash in year four
+
+Children under 13 at the start had no beliefs, so the engine could not load them when they left school. They now get them on their thirteenth birthday, by a draw keyed to the person alone. A save made before this fix gives them on leaving school instead, with the same values.
+
+**Other records later school leavers may lack:**
+
+| Record | Found |
+|---|---|
+| Personality, needs, household means, school dates | Everyone living at the start has them |
+| Aspirations | Children under 10 at the start never form any, because forming them is step B. Such a person can look for work, but no aspiration weighs in the choice |
+| Effect of training on beliefs | Generated people carry it. Someone who finishes training during the simulation does not, until step B |
+| **People born during the simulation** | **No personality and no beliefs, so they would fail in the same way at the end of school.** Nobody is born yet unless a test or command asks for it. Step A must add both, before births and school run together |
+
+### Ten years with each year's load
+
+Seed 2026. All three finish, with every check sound. Run beside other work, so the seconds are not timings.
+
+| Year ten | 2,000 | 10,000 | 100,000 |
+|---|---|---|---|
+| Seekers at the end of the year | **19.2%** | **13.1%** | **7.7%** |
+| Direct job changes | 1.0% | 1.0% | 5.3% |
+| People in work, year one to ten | 826 to 597 | 4,120 to 3,661 | 41,895 to 41,021 |
+| Empty posts, year one to ten | 21 to 250 | 124 to 583 | 1,257 to 2,131 |
+| Left work | 93 | 456 | 4,674 |
+| Finished school or training | 29 | 115 | 1,167 |
+| Hired from no job | 79 | 437 | 4,622 |
+| Stopped looking | 54 | 170 | 885 |
+| Applications | 139 | 1,994 | 75,001 |
+| Growth of the save, MB | 0.1 | 0.5 | 6.3 |
+| Seconds, not a timing | 0.4 | 1.3 | 17.3, from 14.8 in year one |
+
+- **Seekers and empty posts rise together, because they do not fit each other.** At 10,000 people in year ten, about three quarters of the empty posts had no seeker within reach who met the requirements. Most need training or an experienced or senior grade, and a post never lowers what it asks for.
+- **Small benchmark worlds exaggerate it.** The benchmark splits its people over 20 separate areas, so 2,000 people means 100 in each. In the test region, where 2,000 people share one labour market, employment fell only from 758 to 736 under the same load. Seekers still rose to 16.8%.
+- **Years get heavier at 100,000.** More notices stay open, so applications rise by 42% in ten years.
+- **For step A:** jobs opening and closing may not be enough by themselves. A post that nobody nearby can fill probably has to change what it asks for, or train someone. That is a decision for the owner.
+
+### One world
+
+Repeated with the fix: 100,000 people for two years at four page limits and in steps, 10,000 people for **five years** in the simple and fast versions, and five kills at 100,000. One sound world each time.
+
 ## The first step, measured
 
 2026-12-25, working tree on `aa5afa4`, not committed. The starting world, the simple version and the fast one are built. **The first step misses the 10.0 s limit in every run, so it goes to architectural review.** Work has stopped for the owner.
@@ -404,9 +464,9 @@ The first step's own measurement on the real system replaces these.
 | 2, a reference in each round | 19.72, 19.22, 25.93. **Not comparable** | 21.34, 24.36, 24.78 | 23.88, 23.49, 20.03 |
 | 3, this case alone | 15.31, 23.82, 23.03. **Not comparable** | 20.92, 24.96, 22.60 | 25.36, 24.71, 25.57 |
 
-- **By the letter of the rule, session 1 counts,** and its deciding time is 19.8 s. I do not trust that size: the same run, with identical results, went from 13.6 to 18.4 s within the session. M1 slowed as much in sessions 2 and 3, so the cause is the computer and not this code. I did not find out why it slowed.
+- **None of these sessions counts** under the owner's later rule. Session 1 counted by the rule of that day, with a deciding time of 19.8 s. I did not trust that size: the same run, with identical results, went from 13.6 to 18.4 s within the session. M1 slowed as much in sessions 2 and 3, so the cause is the computer and not this code. I did not find out why it slowed.
 - **The conclusion does not depend on it.** The fastest of nine runs is 3.6 s above the limit.
-- A quiet, cool session is needed for a final figure. `deciding` takes about eight minutes.
+- The final figure is in [the section above](#the-first-step-after-the-owners-review).
 
 **The other cases,** first round of session 1, the only one next to a valid reference. One run each, so differences below about 1 s mean little:
 
@@ -518,7 +578,8 @@ It was 261 MB before histories. **Proposed smaller records:** relationships as w
 ```powershell
 py -3.14 tools/m2b_first_step.py bases <empty folder>       # first
 py -3.14 tools/m2b_first_step.py balance <same folder>      # also: same, killed, profile
-py -3.14 tools/m2b_first_step.py deciding <same folder>     # timing; also: timed, existing
+py -3.14 tools/m2b_first_step.py decade <same folder>       # ten years at three sizes
+py -3.14 tools/m2b_first_step.py deciding <same folder>     # timing; also: century, timed, existing
 py -3.14 tools/m2b_lives.py rates                           # also: total, samples
 ```
 

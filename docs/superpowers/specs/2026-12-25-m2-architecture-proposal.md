@@ -208,6 +208,7 @@ Nobody dies in M2, so old people accumulate and retirement figures late in a cen
 - **Effect:** a small, limited weight on related options.
 - **Change:** only through recorded experience, such as a layoff or a job that followed training. Open-mindedness sets the size of the step.
 - **Start:** drawn for the individual and adjusted by their own history, never inferred from identity or settlement.
+- **At 13 (CONFIRMED, owner, 2026-12-25):** someone younger when the world begins gets theirs on their thirteenth birthday, by a draw keyed to the person alone. It never depends on their household, on when the engine looked or on what else happened that day.
 - **Left out:** politics, religion and views on Origin. Persuasion between people waits for M3, when relationships exist.
 
 Aspirations and beliefs are private and never shown to the player.

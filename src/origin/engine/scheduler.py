@@ -177,7 +177,8 @@ def _run_page(store: Store, config: Config, rows: list[tuple], limit: int) -> in
 
 def _run_event_page(store: Store, config: Config, rows: list[tuple], limit: int) -> int:
     """One item at a time, in queue order, through page memory (page.py)."""
-    from origin.engine import hiring, processes, routine  # they schedule through this module
+    from origin.engine import (  # they schedule through this module
+        beliefs, hiring, processes, routine)
 
     end = rows[-1][:4] if len(rows) == config.page_size else (limit + 1,)
     store.page = page = Page(store, rows, end)
@@ -204,6 +205,8 @@ def _run_event_page(store: Store, config: Config, rows: list[tuple], limit: int)
                 hiring.handle(store, config, item)
             elif kind == processes.AGE_RATE:
                 processes.age_rate(store, config, item[2])
+            elif kind == beliefs.FORM:
+                beliefs.form(store, item[2])
             else:
                 with page.outside():
                     _handle(store, config, item)

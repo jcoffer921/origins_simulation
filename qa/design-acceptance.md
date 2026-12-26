@@ -344,6 +344,7 @@ Rules are in [M2B history](../docs/superpowers/specs/2026-12-25-m2b-history.md).
 | HIST-17 | Someone joins a household after its hardship. | They are not exposed to it. Exposure stays private for everyone. | M2B step A |
 | HIST-18 | A person has a qualification and no aspirations. Later, end an aspiration in the simulation. | No ambition, motive or ended aspiration is invented. The simulated ending stays traceable. | M2B first step; step B for the ending |
 | HIST-19 | Generate twice from one seed, then reopen, resume and view people repeatedly, on past dates too. | Identical records and dates. Nothing private or later than the date appears, and viewing changes nothing. | M2B first step |
+| HIST-20 | A child who was under 13 when the world began turns 13, and later leaves school and looks for work. | They get beliefs on that birthday, the same however the world is stepped, and can look for work like anyone else. Nobody dead gets any. | M2B first step |
 
 ## Progression, lifespan and investigation scenarios
 
