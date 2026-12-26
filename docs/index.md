@@ -34,8 +34,9 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [M2B aspirations](superpowers/specs/2026-12-25-m2b-aspirations.md) | approved prototype values and list for N-010, proposed details and costs |
 | [M2B employment](superpowers/specs/2026-12-25-m2b-employment.md) | withdrawal, leaving a job, vacancies, progression and costs for N-011; decisions recorded |
 | [Births and deaths without reloading](superpowers/specs/2026-12-26-births-deaths-memory.md) | approved plan: keep the job market in memory through a birth or death; the first task of M3 |
-| [M2B step A plan](superpowers/specs/2026-12-26-m2b-step-a-plan.md) | proposed plan: school, training, leaving and losing jobs, new posts, closures, grades, household means and posts nobody can fill; retirement at 60; targets for M3 |
+| [M2B step A plan](superpowers/specs/2026-12-26-m2b-step-a-plan.md) | approved plan, only part 1 authorized: school, training, leaving and losing jobs, new posts, closures, grades, household means and posts nobody can fill; retirement at 60; targets for M3 |
 | [Stage 1A M1 report](benchmarks/stage1a-m1-report.md) | M1 results, limits and measurements |
+| [Step A results](benchmarks/stage1a-m2b-step-a.md) | part 1 in ordinary worlds: quiet lives, children, seekers and posts over ten years, three lives |
 | [M2B measurements](benchmarks/stage1a-m2b-measurements.md) | the first step measured on the real system; before it, timers and the job search on invented data |
 | [Stage 1A M2A report](benchmarks/stage1a-m2a-report.md) | scheduler and database results, accepted |
 | [Phase 1 technical design](superpowers/specs/2026-12-24-phase1-technical-design.md) | foundation architecture, awaiting approval |

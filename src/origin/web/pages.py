@@ -9,7 +9,11 @@ from origin.engine import versions
 NOT_BUILT = "Not built yet"
 OLD_WORLD = ("This world was made before working lives existed, so nobody in it goes to school or "
              "works, and none of that can be added now.")
+FIRST_STEP = ("This world was made before school, training, leaving work and retiring were built. "
+              "Nobody in it has a date for any of them, so it cannot be continued.")
 NEW_WORLD = "To see working lives, make a new test world from the list of saved worlds."
+_MADE_BEFORE = {"work": "Made before working lives existed",
+                "school": "Made before school and retiring were built"}
 # (from this age, name). CONFIRMED, and only for reading: the names are those of N-014, which
 # sets no ages, and nothing in the world depends on these.
 STAGES = ((65, "Elderhood"), (45, "Later adulthood"), (30, "Adulthood"), (18, "Early adulthood"),
@@ -123,7 +127,7 @@ def _run_controls(slot: str, status: dict, token: str, operation: str) -> str:
 
 def home(saves: list[dict], token: str) -> str:
     rows = [[f'<a href="/w/{e(s["name"])}">{e(s["name"])}</a>',
-             "Made before working lives existed" if s.get("predates_work") else ""]
+             _MADE_BEFORE.get(s.get("before"), "")]
             for s in saves]
     create = form("/new", {"token": token},
                   '<label>Name <input name="name" required maxlength="40"></label> '
@@ -131,13 +135,14 @@ def home(saves: list[dict], token: str) -> str:
                   "<button>New test world</button>")
     return layout("Saved worlds", table("Worlds", ["Name", "Note"], rows, "No saved worlds yet")
                   + (f"<p>{e('To see working lives, make a new test world below.')}</p>"
-                     if any(s.get("predates_work") for s in saves) else "") + create)
+                     if any(s.get("before") for s in saves) else "") + create)
 
 
-def old_world(text: str) -> str:
-    """A world from before working lives that this version cannot open, with the reason."""
-    return layout("Made before working lives existed",
-                  f'<p class="note">{e(OLD_WORLD)}</p><p>{e(NEW_WORLD)} '
+def old_world(before: str, text: str) -> str:
+    """An older world that this version cannot open, with the reason."""
+    note = OLD_WORLD if before == "work" else FIRST_STEP
+    return layout(_MADE_BEFORE[before],
+                  f'<p class="note">{e(note)}</p><p>{e(NEW_WORLD)} '
                   f'<a href="/">Saved worlds</a></p><p>{e(text)}.</p>')
 
 
@@ -150,9 +155,10 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
     facts = (f'<p class="facts">Date <strong>{e(data["date"])}</strong> · '
              f"living {e(data['living'])} · births since the start: {built(data['births'])} · "
              f"deaths: {built(data['deaths'])}</p>")
-    facts += (("<p>People look for work and change jobs. Births, deaths, school, and losing or "
-               "leaving a job with no other are not built yet, so in this version they happen "
-               "only in the past.</p>") if data["working_lives"] else
+    facts += (("<p>Children go to school, and some train for a job. People look for work, change "
+               "jobs, stop working and retire. Not built yet, so they happen only in the past: "
+               "births, deaths, moving home, promotions at work and losing a job. No workplace "
+               "opens or closes yet.</p>") if data["working_lives"] else
               f'<p class="note">{e(OLD_WORLD)} {e(NEW_WORLD)}</p>')
     controls = _run_controls(slot, status, token, operation)
     save = form(f"/w/{slot}/copy", {"token": token},
@@ -238,21 +244,10 @@ def _work_or_school(person: dict) -> str:
     """Public facts only. A job that is not public is never said to be missing."""
     if not person["alive"]:
         return ""
-    school = _school(person)
+    school = person["school"]
     if school == "Not started":
         return "Not yet at school"
     return person["job"] if school.startswith(("Finished", "Completed", "Left")) else school
-
-
-def _school(person: dict) -> str:
-    """Generated lives start school at about 6 and end it by 18. After the start nobody does
-    either yet, so someone too old for what is recorded is not shown as still doing it."""
-    for school, age, words in (("Not started", 8, "Starting school"),
-                               ("At school", 20, "Finishing school"),
-                               ("In training", 30, "Finishing training")):
-        if person["school"].startswith(school) and person["age"] >= age:
-            return f"{words} is not built yet"
-    return person["school"]
 
 
 def _life(slot: str, timeline: list[dict], person: int, as_of: str) -> str:
@@ -285,7 +280,7 @@ def profile(slot: str, data: dict, timeline: list[dict], marked: bool, token: st
                  ", ".join(person_link(slot, p, as_of) for p in household) or "Lives alone")
     facts = [("Age", e(data["age"]) + ("" if data["alive"] else " (died)")),
              ("Settlement", e(data["settlement"])), ("Job", e(data["job"])),
-             ("School", e(_school(data))), ("Household", household)]
+             ("School", e(data["school"])), ("Household", household)]
     if timeline:
         last = timeline[-1]
         facts.append(("Latest event", f"{happened(slot, last, as_of, data['id'])}, "

@@ -4,7 +4,7 @@
 
 **Weakly supported,** by the owner's instruction: how long gaps last (section 3) and the share who never worked (section 2). I found no direct source for either.
 
-**Retirement changed on 2026-12-26 (CONFIRMED):** it opens at 60, not 55 ([N-011](../../npc-system.md)). The rates and figures below still use 55, because the generator does. What changes, and when, is in the [step A plan](2026-12-26-m2b-step-a-plan.md), section 7.
+**Retirement changed on 2026-12-26 (CONFIRMED):** it opens at 60, not 55 ([N-011](../../npc-system.md)). The tables in sections 2 and 3 were printed again that day with the new rates. The balance table is from the first step.
 
 ## 1. Decided by the owner (CONFIRMED)
 
@@ -51,12 +51,12 @@ I could not open the Bureau's own pages, which returned errors. The definition i
 
 | Age | Generated lives | United States, 2025 | Looking | Never worked |
 |---|---|---|---|---|
-| 18–24 | 33% | 35% | 10.1% | 35% |
+| 18–24 | 34% | 35% | 9.6% | 35% |
 | 25–34 | 16% | 16% | 4.1% | 8% |
 | 35–44 | 16% | 16% | 3.4% | 6% |
 | 45–54 | 18% | 18% | 2.7% | 6% |
-| 55–59 | 25% | 25% | 2.4% | 5% |
-| 60–64 | 42% | 41% | 2.1% | 5% |
+| 55–59 | 23% | 25% | 2.8% | 5% |
+| 60–64 | 39% | 41% | 2.3% | 5% |
 | **18–64** | **22%** | 23% | **4.1%** | |
 
 - The United Kingdom has 21% for ages 16 to 64, and 26% for 50 to 64.
@@ -83,13 +83,13 @@ I could not open the Bureau's own pages, which returned errors. The definition i
 
 | | All | 18–29 | 30–44 | 45–64 |
 |---|---|---|---|---|
-| Move directly (decided) | 4.8 | 8.0 | 5.6 | 2.4 |
+| Move directly (decided) | 4.7 | 8.0 | 5.6 | 2.4 |
 | Lose the job (decided) | 3.0 | 2.9 | 2.9 | 3.1 |
 | of whom start the next job at once | 0.7 | | | |
-| **Leave without a new job** | **5.7** | 9.4 | 5.4 | 4.1 |
-| **Retire before 65** | **0.7** | 0 | 0 | 1.7 |
+| **Leave without a new job** | **5.9** | 9.3 | 5.4 | 4.5 |
+| **Retire before 65** | **0.6** | 0 | 0 | 1.3 |
 
-- The set rates for leaving are 13% below age 25, 6% from 25, 4.5% from 35 and 4% from 45. Retiring is 2% from 55, 7% from 60, 25% from 65 and 22% from 70.
+- The set rates for leaving are 13% below age 25, 6% from 25, 4.5% from 35, 4% from 45, 6% from 55 and 4% from 60. Retiring is 7% from 60, 25% from 65 and 22% from 70.
 - **Evidence:** in the United Kingdom, over the last four quarters, 4.1% of employed people moved to looking for work and 6.7% to neither, 10.8% in all. The generated lives have 8.7% for loss with a gap, leaving and retiring. It is lower because the British figure adds up quarters, so it counts one person several times, and it includes students' short jobs.
 - About 0.7% a year in the United Kingdom move to a new job after a dismissal or redundancy, with at most a short gap. That is the basis for losses without a gap.
 
@@ -98,14 +98,14 @@ I could not open the Bureau's own pages, which returned errors. The definition i
 | After | 3 months | 6 months | 1 year | 2 years | 5 years |
 |---|---|---|---|---|---|
 | Losing a job | 27% | 44% | 66% | 83% | 92% |
-| Leaving | 14% | 30% | 53% | 76% | 90% |
+| Leaving | 14% | 29% | 52% | 76% | 89% |
 
 - **Weakly supported.** I found no direct source for how long gaps last, so the lengths were set to give the shares in section 2. Two checks:
 
 | Check | Generated | Published |
 |---|---|---|
 | Lost a job, now working | 66% after one year | 68%, up to three years after, United States |
-| Out of work at 50–64: last job under 1 year ago, 1 to 2, over 5 | 16%, 12%, 49% | 10%, 10%, 50%, United Kingdom |
+| Out of work at 50–64: last job under 1 year ago, 1 to 2, over 5 | 18%, 12%, 49% | 10%, 10%, 50%, United Kingdom |
 
 **Starting to look again.** Nobody is sent to look.
 
@@ -116,9 +116,9 @@ I could not open the Bureau's own pages, which returned errors. The definition i
 5. 4% of adults never start looking in their generated past. **That describes the past only.** In the simulation they have the same chances as anyone else away that long.
 6. A retired person may look again, at about 1.5% a year.
 
-In the generated lives, 22% of those outside start looking on their own initiative within a year. The average search lasts 5.8 months.
+In the generated lives, 23% of those outside start looking on their own initiative within a year. The average search lasts 5.8 months.
 
-**Retirement.** From 65, everyone who has worked and has stopped gets a retirement date: the day the last job ended if they were at least 55, otherwise a later date of its own between 60 and 65. Between 55 and 64 only those generated as retiring get one, 30% of those out of work. The British figure for 50 to 64 is 29%.
+**Retirement.** From 65, everyone who has worked and has stopped gets a retirement date: the day the last job ended if they were at least 60, otherwise a later date of its own between 60 and 65. Between 60 and 64 only those generated as retiring get one, 28% of those out of work. The British figure for 50 to 64 is 29%.
 
 **School dates.** Everyone shares one calendar: school and training begin on the first weekday from 1 September and end on the last weekday by 30 June. Children start in the year they turn 6 by the end of August. They leave after 10, 11 or 12 years, in the shares 25, 15 and 60%. Of the 62% who train, 80% start the same September and 20% a year later. Someone who leaves training early does so on an ordinary day. The number of weeks, holidays and separate calendars for each school are not modelled.
 
@@ -131,7 +131,7 @@ In the generated lives, 22% of those outside start looking on their own initiati
 | Direct moves | 1,830 | 1,910 |
 
 - The proposal's 3,570 departures counted ages 18 to 64, and included losses with no gap, which put nobody out of work.
-- **In the first step nobody loses a job, leaves or retires during the simulation, and nobody finishes school.** Only hirings and direct moves can be compared with the last generated year. The benchmark adds the rest as labelled loads.
+- **In the first step nobody loses a job, leaves or retires during the simulation, and nobody finishes school.** Only hirings and direct moves could be compared with the last generated year, and the benchmark added the rest as labelled loads. Since step A, part 1, only job losses are missing ([comparison](../../benchmarks/stage1a-m2b-step-a.md#the-first-year-beside-the-last-generated-one)).
 
 ## 4. Five sample people
 

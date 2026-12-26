@@ -245,7 +245,7 @@ class WorkViews(StoreCase):
         from origin.engine.scheduler import advance
         create_world(self.directory / "w.save", seed=6)
         store, config = self.track(open_save(self.directory / "w.save")), default_config()
-        jobs.schedule_departures(store, config.work, 72)
+        jobs.schedule_losses(store, 40)
         store.conn.execute("INSERT INTO command_record VALUES ('run', 'x', ?)",
                            (json.dumps({"from": 0, "target": YEAR // 2}),))
         advance(store, config, YEAR // 2)

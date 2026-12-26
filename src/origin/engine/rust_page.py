@@ -6,7 +6,8 @@ an error on either side leaves the save as it was before the page.
 """
 import json
 
-from origin.engine import aspirations, beliefs, calendar, job_rules, processes, versions
+from origin.engine import (
+    aspirations, beliefs, calendar, education, job_rules, processes, versions)
 from origin.engine.desk import _PERSON, _VACANCY
 from origin.engine.occupations import GRADE_YEARS, OCCUPATIONS
 from origin.engine.page import last_id, set_last_id
@@ -25,6 +26,8 @@ class Settings:
         w = config.work
         pairs = lambda rows: [tuple(row) for row in rows]  # noqa: E731
         self.look, self.back, self.older = pairs(w["look"]), pairs(w["return"]), pairs(w["older"])
+        self.leave, self.retire = pairs(w["leave"]), pairs(w["retire"])
+        self.leave_usual, self.retire_usual = w["leave_usual"], w["retire_usual"]
         self.stop_looking, self.return_retired = w["stop_looking"], w["return_retired"]
         self.reconsider = w["reconsider"]
         self.lost_at_once, self.left_at_once, self.education_at_once = (
@@ -105,8 +108,16 @@ class Helper:
         return work.household_of(self.conn, npc_id)
 
     @staticmethod
-    def old_enough(born, now):
-        return job_rules.old_enough(born, now)
+    def old_enough(born, now, years):
+        return job_rules.old_enough(born, now, years)
+
+    @staticmethod
+    def age(born, now):
+        return calendar.age(born, now)
+
+    @staticmethod
+    def following_birthday(born, now):
+        return job_rules.next_thought_of_retiring(born, now)
 
     @staticmethod
     def told(payload):
@@ -118,11 +129,10 @@ class Helper:
         saved = dict((row[0], row[1:]) for row in self.conn.execute(
             "SELECT kind, occurrence, mean, place, next_due FROM process WHERE npc_id = ?",
             (npc_id,)))
-        age = calendar.age(born, now)
-        following = next((row[0] for row in self.config.age_rates if row[0] > age), None)
         return ([processes.mean(self.config, kind, born, now) for kind in _KINDS],
                 [saved.get(kind) for kind in _KINDS],
-                None if following is None else calendar.add_years(born, following))
+                processes.next_birthday(self.config, born, now),
+                processes.turns_sixty(self.config, born, now))
 
     # Writing
 
@@ -133,17 +143,17 @@ class Helper:
     def form(self, npc_id):
         beliefs.form(self.store, npc_id)
 
-    def enter(self, npc_id, payload, now):
+    def study(self, kind, subject, now):
+        found = education.step(self.conn, self.store.seed, self.config.work, now, kind, subject)
+        return found.events, found.later, found.entering
+
+    def enter(self, npc_id, now):
         """(whether they join those who could work today, when to come back instead)."""
-        told, execute = json.loads(payload) if payload else {}, self.conn.execute
+        execute = self.conn.execute
         found = execute("SELECT birth_time FROM npc WHERE id = ? AND death_time IS NULL",
                         (npc_id,)).fetchone()
         if not found:
             return False, None
-        for row in told.get("education", ()):
-            execute(work.PUT["education"], (npc_id, *row))
-        if told.get("skill"):
-            execute(work.PUT["proficiency"], (npc_id, *told["skill"]))
         if not job_rules.old_enough(found[0], now):
             return False, job_rules.first_working_time(found[0])
         beliefs.form(self.store, npc_id)

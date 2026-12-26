@@ -316,11 +316,15 @@ Milestones as above. Details are in [M2B employment](../docs/superpowers/specs/2
 | EMP-20 | Swap demographic identity between applicants. | Competence, eligibility, ranking and outcome are unchanged. | M2B first step |
 | EMP-21 | An offer arrives for someone who has accepted another job. | It is answered before the first job starts, and they end with one commitment at most. | M2B first step |
 | EMP-22 | A workplace announces its closure. | It opens no vacancies, and its open ones close that day. | First step with a prepared case; step A for real closures |
-| EMP-23 | A person who gave notice asks to withdraw it. | Allowed until the job ends. Refused only if the post is being cut. | M2B step A |
+| EMP-23 | A person who gave notice asks to withdraw it. | Allowed until the job ends. Refused only if the post is being cut. | M2B step A, part 4, after M3 |
 | EMP-24 | A person looks when many vacancies suit them. | They send at most four new applications, each for a vacancy they fully weighed. | M2B first step |
 | EMP-25 | Someone leaves school at 15. Look on the day before and the day of their 16th birthday, in generated and simulated lives. | Before it: no job, search, application or offer, and no period counted as without work. From its first second they are treated like anyone else. | M2B first step |
-| EMP-26 / N-011 | People aged 59 and 60 stop working, in generated and simulated lives. One who retired later looks for work. | Before 60 it reads as leaving a job, never as retirement. From 60 they may retire, keep working or return, and every retirement has a recorded choice. | M2B step A or B, with the retirement choice |
+| EMP-26 / N-011 | People aged 59 and 60 stop working, in generated and simulated lives. One who retired later looks for work. | Before 60 it reads as leaving a job, never as retirement. From 60 they may retire, keep working or return, and every retirement has a recorded choice. | M2B step A, part 1 |
 | EMP-27 | Someone leaves a post and starts another at the same workplace on the same day. Another person does so at a different workplace. | The first is one public event, such as "Moved to a senior post at Fernhollow Farm 1", with no reason, and counts as one change. The second still reads "Left job. Reason unknown" and a hiring. | M2B first step |
+| EMP-28 | More people apply for a course than it has places. Swap their sexes and repeat. | The best prepared get the places, the same people both times. A refusal is dated and private, and they may choose again. | M2B step A, part 1 |
+| EMP-29 | Follow everyone who is a child when the world begins until they are 25, with no added load. | All finish school. Their training, searches and hirings are reported beside generated people of 25. | M2B step A, part 1 |
+| EMP-30 | Someone starts a job at midnight on a birthday from the 60th on. | They do not give it up in that same second. They may think of retiring on the next birthday. | M2B step A, part 1 |
+| EMP-31 | A post is cut, a workplace announces its closure, and a new one opens. | The cut is private and the lost job reads "Reason unknown". The closure is public from that day, and so is the new workplace. | M2B step A, part 2 |
 
 ## History scenarios (M2B)
 

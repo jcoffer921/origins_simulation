@@ -1,22 +1,21 @@
-"""The first step of M2B, measured on the real system.
+"""The engine measured at 100,000 people, in ordinary worlds with no added load.
 
 Usage: py -3.14 tools/m2b_first_step.py TASK OUT_DIR
 
 bases     Starting worlds of 100,000 people with working lives, three seeds. Run it first.
 balance   Do people leaving, looking, being hired and giving up balance? Years one and two at
-          three seeds, at exactly the approved rates, at the cautious load, and without anybody
-          finishing school. Side by side; not for timing. Look at it before timing anything.
+          three seeds. Side by side; not for timing. Look at it before timing anything.
 same      One world at every page limit, stepped, and simple against fast, and Python
           only against the Rust part. Side by side.
 killed    The running program is killed five times at 100,000 people and resumed, by the Rust
           part and by Python in turn.
-decade    Ten years with each year's load at 2,000, 10,000 and 100,000 people. Not for timing.
+decade    Ten years at 2,000, 10,000 and 100,000 people. Not for timing.
 tenth     Ten years at 100,000 people, alone and between two M1 references, for year ten.
 timed     Three rounds of one run each, one at a time: 11,000, 19,000 and 30,000 looks a year,
-          eight vacancies weighed, the cautious load, and the same world without hiring. An M1
-          reference runs before every round and after the last.
+          eight vacancies weighed, and the same world without hiring. An M1 reference runs
+          before every round and after the last.
 deciding  The same rounds with the deciding case alone, at three seeds.
-century   2,000 people for a century with each year's load, between two M1 references.
+century   2,000 people for a century, between two M1 references.
 existing  Three runs each of a world without working lives: the revision before this step, this
           code, and this code in Python only, in turn.
 lives     A quarter of a year at 100,000 people with none, 125 or 250 deaths and 250 births, in
@@ -64,14 +63,14 @@ from origin.store.digest import world_digest  # noqa: E402
 from origin.world.synthetic import generate  # noqa: E402
 
 MIDDLE = 12.3  # the usual M1 reference, for a computer that runs faster than the window
-LIMITS = 9.3, 10.0  # the plan, and the owner's review
+LIMITS = 12.0,  # the most any year may take, year ten included
 PAUSE = 30  # seconds before each timed run, so that heat from the last one has gone
 BEFORE = "aa5afa4"  # the last revision before this step's engine work
 SIZE, SEEDS, RUNS, LOOKS = 100_000, (2026, 2027, 2028), 3, 19_000
 CASES = {
     "19000 looks": {}, "seed 2027": {"seed": 2027}, "seed 2028": {"seed": 2028}, "11000 looks": {"looks": 11_000}, "30000 looks": {"looks": 30_000},
     "19000 looks, eight weighed": {"weighed": 8},
-    "19000 looks, cautious load": {"departures": 6_000}, "no hiring": {"hiring": False}}
+    "no hiring": {"hiring": False}}
 
 
 def base(out: pathlib.Path, seed: int, size: int = SIZE) -> pathlib.Path:
@@ -95,11 +94,9 @@ def make_base(job: tuple) -> str:
 
 
 def run(out: str, name: str, *, seed: int = 2026, size: int = SIZE, looks: int = LOOKS,
-        weighed: int = 4, departures: int = 3_600, entries: bool = True, hiring: bool = True,
-        years: int = 2, step: int = YEAR, profile: bool = False, end: int | None = None,
+        weighed: int = 4, hiring: bool = True, years: int = 2, step: int = YEAR, profile: bool = False, end: int | None = None,
         **config) -> dict:
-    """One copy of a base moved forward, with the load of each year added before it. Only the
-    engine's own work is timed: moving forward, and closing the save after the last year."""
+    """One copy of a base moved forward, with no load added. Only the engine's own work is timed: moving forward, and closing the save after the last year."""
     path = pathlib.Path(out) / f"run-{name.replace(' ', '-').replace(',', '')}.save"
     discard(path)
     shutil.copyfile(base(pathlib.Path(out), seed, size), path)
@@ -108,16 +105,14 @@ def run(out: str, name: str, *, seed: int = 2026, size: int = SIZE, looks: int =
     with store.transaction():
         jobs.change_rules(store, **changes)
         if not hiring:  # the same people and timers, with nobody able to work
-            store.conn.execute("DELETE FROM queue WHERE kind IN ('seek', 'vacancy_close')")
+            store.conn.execute("DELETE FROM queue WHERE kind IN ('seek', 'vacancy_close', 'retire',"
+                               " 'work_entry', 'school_start', 'school_year', 'intake',"
+                               " 'training_start', 'training_doubt', 'training_end')")
             store.conn.execute("DELETE FROM worker")
     rules, found = rules | changes, {"case": name, "years": []}
     settings = dataclasses.replace(default_config(), **config)
     for year in range(years):
         size_before, before = path.stat().st_size, jobs.standing(store)
-        causes, entered = {}, 0
-        if hiring:
-            causes = dict(jobs.schedule_departures(store, rules, round(departures * size / SIZE)))
-            entered = jobs.schedule_entries(store, rules) if entries else 0
         store.tally = collections.Counter()
         seekers, seconds, cpu = [], 0.0, 0.0
         profiler = cProfile.Profile() if profile else None
@@ -149,7 +144,7 @@ def run(out: str, name: str, *, seed: int = 2026, size: int = SIZE, looks: int =
             "growth_mb": round((path.stat().st_size - size_before) / 1e6, 1),
             "direct_percent": round(100 * tally.get("changed_employer", 0) / max(1, employed), 2),
             "seekers_percent": [min(seekers), round(statistics.mean(seekers), 2), max(seekers)],
-            "departures": causes, "finished_education": entered, "before": before, "after": after,
+            "before": before, "after": after,
             "tally": tally})
         if profiler:
             text = io.StringIO()
@@ -193,7 +188,8 @@ def _flow(year: dict) -> dict:
     started = t["searches_started"]
     ended = t["searches_ended"]
     return {"direct_percent": year["direct_percent"],
-            "left_a_job": sum(year["departures"].values()),
+            "left": t["departed_left"], "retired": t["departed_retired"]
+            + t["retired_out_of_work"], "finished_education": t["entered"],
             "started_looking": started, "of_them_on_their_own": t["searches_on_initiative"],
             "of_them_at_once": t["searches_at_once"],
             "of_them_after_education": t["searches_after_education"],
@@ -219,10 +215,6 @@ def _flow(year: dict) -> dict:
 def balance(out: pathlib.Path) -> None:
     month = {"step": YEAR // 12}
     found = together(out, {f"seed {seed}": month | {"seed": seed} for seed in SEEDS} | {
-        # 3,294 is 8.6% of 38,300: lost with a gap, left, or retired before 65.
-        "exactly the approved rates": month | {"departures": 3_294},
-        "cautious load": month | {"departures": 6_000},
-        "nobody finishes school": month | {"entries": False},
         "11000 looks": month | {"looks": 11_000}, "30000 looks": month | {"looks": 30_000},
         "eight weighed": month | {"weighed": 8}})
     for name, row in found.items():
@@ -256,12 +248,11 @@ def _long(row: dict, size: int, every: int = 1) -> None:
         if number % every == 0:
             print(size, "| year", number, json.dumps(
                 {"seconds": year["seconds"], "growth_mb": year["growth_mb"],
-                 "departures": sum(year["departures"].values()),
-                 "finished_education": year["finished_education"],
                  "neither": year["after"]["neither"], "seekers_percent_now":
                  year["after"]["seekers_percent"]} | {key: value for key, value in _flow(
                      year).items() if key in (
-                         "direct_percent", "hired_from_no_job", "gave_up", "seekers_after",
+                         "direct_percent", "left", "retired", "finished_education",
+                         "hired_from_no_job", "gave_up", "seekers_after",
                          "unexplained", "working", "empty_posts", "applications")}), flush=True)
     print(size, "memory MB", row["peak_memory_mb"], "digest", row["digest"][:12],
           "UNSOUND" if row["failed_checks"] else "SOUND", row["failed_checks"], flush=True)
@@ -294,10 +285,6 @@ def killed(out: pathlib.Path) -> None:
     path = out / "killed.save"
     discard(path)
     shutil.copyfile(base(out, 2026), path)
-    store, rules = open_save(path), default_config().work
-    jobs.schedule_departures(store, rules, 3_600)
-    jobs.schedule_entries(store, rules)
-    store.close()
     control = out / "control.save"
     shutil.copyfile(path, control)
     reached = []

@@ -24,6 +24,7 @@ const DAY: i64 = 86_400;
 const YEAR: i64 = 31_557_600;
 const MARK: i64 = 30 * DAY;
 const MOST: f64 = 1.6;
+const RETIRES_FROM: i64 = 60;
 const ASPIRATIONS_LIMIT: i64 = 20;
 // worker.state, job.why, search.result, vacancy.state, application.state: store/work.py
 const WORKING: i64 = 1;
@@ -49,6 +50,7 @@ const ACCEPTED: i64 = 3;
 const WITHDREW: i64 = 4;
 const LAPSED: i64 = 5;
 // Order within one second: hiring.py and scheduler.py
+const ENDING: i64 = 12;
 const STARTING: i64 = 13;
 const NOTICE: i64 = 14;
 const CLOSING: i64 = 15;
@@ -73,7 +75,7 @@ const EXPOSURE: usize = 11;
 const TABLES: usize = 12;
 
 type Kind = Cow<'static, str>;
-const KINDS: [&str; 12] = [
+const KINDS: [&str; 19] = [
     "seek",
     "vacancy_close",
     "offer_next",
@@ -86,7 +88,22 @@ const KINDS: [&str; 12] = [
     "routine",
     "age_rate",
     "beliefs",
+    "retire",
+    "school_start",
+    "school_year",
+    "intake",
+    "training_start",
+    "training_doubt",
+    "training_end",
 ];
+/// What education.py records. Its rules, dates and choices exist only there.
+const LEARNING: [&str; 5] =
+    ["school_start", "school_finish", "training_start", "training_finish", "training_leave"];
+
+fn listed(names: &[&'static str], name: &str) -> PyResult<&'static str> {
+    let found = names.iter().find(|known| **known == name);
+    found.copied().ok_or_else(|| PyValueError::new_err(format!("{name} is not known here")))
+}
 
 fn kind_of(name: &str) -> Kind {
     match KINDS.iter().find(|k| **k == name) {
@@ -284,6 +301,10 @@ struct Post {
 #[derive(FromPyObject)]
 struct Rules {
     look: Vec<(f64, f64)>,
+    leave: Vec<(f64, f64)>,
+    retire: Vec<(f64, f64)>,
+    leave_usual: i64,
+    retire_usual: i64,
     back: Vec<(f64, f64)>,
     older: Vec<(f64, f64)>,
     stop_looking: f64,
@@ -556,7 +577,10 @@ impl World {
                 "reply" => self.reply(py, subject)?,
                 "job_start" => self.start(py, subject)?,
                 "job_end" => self.depart(py, subject, payload)?,
-                "work_entry" => self.enter(py, subject, payload)?,
+                "work_entry" => self.enter(py, subject)?,
+                "retire" => self.birthday(py, subject)?,
+                "school_start" | "school_year" | "intake" | "training_start" | "training_doubt"
+                | "training_end" => self.study(py, &kind, subject)?,
                 "post_cut" => self.cut(py, subject)?,
                 "routine" => self.review(py, subject)?,
                 "age_rate" => self.age_rate(py, subject)?,

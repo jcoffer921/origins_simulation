@@ -1,6 +1,6 @@
 # Births and deaths without reloading the job market
 
-**CONFIRMED by the owner, 2026-12-26, as the first task of M3, with its limit of 1 s a quarter. No code is authorized yet.** It covers speed. What a death does to someone's job is a separate rule, under [Found on the way](#found-on-the-way).
+**CONFIRMED by the owner, 2026-12-26, as the first task of M3, with an aim of 0.5 s a quarter. Above 1 s, work stops. No code is authorized yet.** It covers speed. What a death does to someone's job is a separate rule, under [Found on the way](#found-on-the-way).
 
 ## The problem
 
@@ -65,7 +65,7 @@ Keeping the memory is already known to equal reading it again: advances that are
 1. The comparison check, run on the present code.
 2. Python, then its worlds against the present ones.
 3. Rust, then whole worlds again. The timings above are the recorded benchmark for moving it.
-4. `tools/m2b_first_step.py lives` before and after. **Limit (CONFIRMED):** 250 births and 250 deaths add no more than 1 s to the quarter.
+4. `tools/m2b_first_step.py lives` before and after. **CONFIRMED:** 250 births and 250 deaths should add about 0.5 s to the quarter. Above 1 s, work stops.
 
 ## Found on the way
 
@@ -78,7 +78,7 @@ If they are restored after that date was dropped, they would be looking for work
 - **This changes the table above.** A death then touches the person, their vacancies and their post, so the command must name all three as changed.
 - **OPEN:** what a restored person gets back.
 
-**The limit and the yearly budget do not fit yet.** 1 s a quarter is up to 4 s a year. Full M2 is expected at about 9.0 s, so M2 with births and deaths could take 13.0 s. How to set the M3 targets is in the [step A plan](2026-12-26-m2b-step-a-plan.md), section 9.
+**The limit and the yearly budget do not fit yet.** 1 s a quarter is up to 4 s a year. Full M2 is expected at about 9.0 s, so M2 with births and deaths could take 13.0 s. Whether 12.0 s covers M3 is decided after the speed check ([step A plan](2026-12-26-m2b-step-a-plan.md), section 9).
 
 ## Reproduce
 

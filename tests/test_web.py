@@ -10,8 +10,10 @@ import threading
 import urllib.parse
 from unittest import mock
 
+from origin.config import default_config
 from origin.engine.clock import DAY
 from origin.engine.commands import Saves
+from origin.engine.scheduler import advance
 from origin.store.db import open_save
 from origin.store.digest import world_digest
 from origin.store.events import record_event
@@ -405,21 +407,45 @@ class Web(StoreCase):
         self.assertIn("Born", page)
         self.assertIn("Finished school", page)
 
-    def test_school_that_cannot_happen_yet_is_said_to_be_unbuilt(self):
-        store = open_save(self.directory / "home.save")
-        small, = store.conn.execute("SELECT id FROM npc WHERE id NOT IN (SELECT npc_id FROM"
-                                    " education) AND birth_time > -100000000 LIMIT 1").fetchone()
+    def test_a_child_grows_up_on_their_page(self):
+        path = self.directory / "home.save"
+        store = open_save(path)
+        child, = store.conn.execute(
+            "SELECT id FROM npc WHERE death_time IS NULL AND birth_time BETWEEN ? AND ? LIMIT 1",
+            (-5 * 365 * DAY, -4 * 365 * DAY)).fetchone()
         parent, = store.conn.execute("SELECT from_id FROM family_edge WHERE to_id = ? AND"
-                                     " kind != 'partner' LIMIT 1", (small,)).fetchone()
-        store.sim_time = 40 * 365 * DAY
+                                     " kind != 'partner' LIMIT 1", (child,)).fetchone()
         store.close()
         self.serve()
-        for person in (small, parent):
-            page = self.get(f"/w/home/p/{person}")[1]
-            self.assertIn("Starting school is not built yet", page)
-            self.assertNotIn("Not yet at school", page)
-        early = self.get(f"/w/home/p/{small}?as_of=2026-01-01")[1]
-        self.assertNotIn("Starting school is not built yet", early)
+        self.assertIn("Not yet at school", self.get(f"/w/home/p/{parent}")[1])
+        store = open_save(path)
+        advance(store, default_config(), 3 * 365 * DAY)
+        store.close()
+        page = self.get(f"/w/home/p/{child}")[1]
+        self.assertIn("Started school", page)
+        self.assertIn("At school", page)
+        self.assertNotIn("not built yet", page)
+
+    def test_the_overview_says_what_is_built_now(self):
+        self.serve()
+        page = self.get("/w/home")[1]
+        for words in ("Children go to school", "stop working and retire", "births, deaths",
+                      "No workplace opens or closes yet"):
+            self.assertIn(words, page)
+
+    def test_a_world_from_the_first_step_is_refused_with_a_reason_and_left_alone(self):
+        path = self.directory / "home.save"
+        store = open_save(path)
+        store.conn.execute("UPDATE world_policy SET rules_version = 3")
+        store.close()
+        before = path.read_bytes()
+        self.serve()
+        self.assertIn("Made before school and retiring were built", self.get("/")[1])
+        status, page = self.get("/w/home")
+        self.assertEqual(status, 400)
+        for words in ("made before school, training", "new test world", "was not changed"):
+            self.assertIn(words, page)
+        self.assertEqual(path.read_bytes(), before)
 
     def test_a_birth_names_the_child_once_on_the_page_of_a_parent(self):
         store = open_save(self.directory / "home.save")

@@ -18,8 +18,9 @@ def varied(config: Config) -> Config:
 
 
 def fixed(config: Config) -> Config:
-    """Everyone at the average rates, as in worlds before M2B, so timings stay comparable."""
-    return dataclasses.replace(config, age_rates=())
+    """Average rates for everyone and no work, as in worlds before M2B, so timings stay
+    comparable."""
+    return dataclasses.replace(config, age_rates=(), work={})
 
 
 def per_person(store: Store, before: dict[tuple[int, str], int]) -> dict:

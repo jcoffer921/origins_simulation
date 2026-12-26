@@ -59,10 +59,10 @@ class Engine(StoreCase):
         for town in self.towns():
             who = town.person(born=born_for(AFTER))
             town.post(closes=60 * DAY)
-            jobs.schedule_entry(town.store, who, 5 * DAY,
-                                education=[[-9 * YEAR, 0, 5 * DAY, 1]], skill=None)
+            town.put("education", who, -9 * YEAR, 0, 0, 1)
+            town.queue(5 * DAY, LEAVING, "work_entry", who)
             town.advance(AFTER - 1)  # the first second of the day before
-            self.assertEqual(town.rows("SELECT ended, completed FROM education"), [(5 * DAY, 1)])
+            self.assertEqual(town.rows("SELECT ended, completed FROM education"), [(0, 1)])
             for moment in (town.store.sim_time, AFTER * DAY - 1):  # and its last second
                 advance(town.store, town.config, moment)
                 for table in ("worker", "search", "application"):
@@ -76,8 +76,8 @@ class Engine(StoreCase):
     def test_a_gap_starts_at_the_birthday_and_not_on_leaving_school(self):
         for town in self.towns():
             who = town.person(born=born_for(AFTER))
-            jobs.schedule_entry(town.store, who, 5 * DAY,
-                                education=[[-9 * YEAR, 0, 5 * DAY, 1]], skill=None)
+            town.put("education", who, -9 * YEAR, 0, 0, 1)
+            town.queue(5 * DAY, LEAVING, "work_entry", who)
             town.advance(AFTER + 30)
             gap, = developer.work(town.store.conn, who)["gaps"]
             self.assertEqual(gap["from"], calendar.to_date(AFTER * DAY).isoformat())
@@ -183,15 +183,14 @@ class Worlds(StoreCase):
         advance(store, default_config(), YEAR)
         self.assertEqual(self.early(store), self.NOBODY)
 
-    def test_the_benchmark_load_for_three_years(self):
+    def test_three_years_with_job_losses(self):
         store = self.track(create_save(self.directory / "b.save", seed=4, cap=4400,
                                        scheduling="event"))
         generate(store, living=4000, dead=10, work=True)
         self.assertEqual(self.early(store), self.NOBODY)
         config = default_config()
         for year in range(3):
-            jobs.schedule_departures(store, config.work, 144)
-            jobs.schedule_entries(store, config.work)
+            jobs.schedule_losses(store, 80)
             advance(store, config, (year + 1) * YEAR)
         self.assertEqual(self.early(store), self.NOBODY)
         self.assertEqual(check_invariants(store), [])

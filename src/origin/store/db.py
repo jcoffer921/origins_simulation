@@ -12,19 +12,19 @@ from origin.store import log_check
 from origin.store.ownership import SUFFIX, Ownership
 
 APPLICATION_ID = 0x4F52474E  # "ORGN"
-SCHEMA_VERSION = 6
-RULES_VERSION = 3
+SCHEMA_VERSION = 7
+RULES_VERSION = 4
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
 SUPPORTED_RULES = (RULES_VERSION,)
-QUARTERLY_RULES = (1, 2, RULES_VERSION)  # M2 changed nothing for quarterly worlds
+QUARTERLY_RULES = (1, 2, 3, RULES_VERSION)  # M2 changed nothing for quarterly worlds
 SUPPORTED_CALENDARS = (CALENDAR,)
 _LOOKS = 10
 _SCHEMA = pathlib.Path(__file__).with_name("schema.sql")
 # MIGRATIONS[i] upgrades version i + 1 to i + 2. Append only.
 MIGRATIONS: list[str] = [
     pathlib.Path(__file__).with_name(f"schema_v{number}.sql").read_text(encoding="utf-8")
-    for number in (2, 3, 4, 5, 6)]
+    for number in (2, 3, 4, 5, 6, 7)]
 
 
 class SaveError(Exception):
@@ -279,6 +279,12 @@ def _check_policy(conn: sqlite3.Connection, name: str) -> None:
             f"{name} was made by Stage 1A M2A, whose worlds this version cannot continue: "
             "their people have no school or working lives, and none can be invented for a world "
             "that is already running. The file was not changed; open it with the M2A version")
+    if row[0] == 3 and row[2] == "event":
+        raise SaveError(
+            f"{name} was made by the first step of M2B, whose worlds this version cannot "
+            "continue: nobody in them has a date for starting or leaving school, and people "
+            "could retire before 60. The file was not changed; open it with the version that "
+            "made it, or make a new world")
     rules = QUARTERLY_RULES if row[2] == "quarterly" else SUPPORTED_RULES
     for what, found, known in (("rules version", row[0], rules),
                                ("calendar", row[1], SUPPORTED_CALENDARS)):

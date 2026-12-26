@@ -54,9 +54,8 @@ class RustPart(StoreCase):
         cls.addClassCleanup(folder.cleanup)
         cls.start = pathlib.Path(folder.name) / "start"
         create_world(cls.start, seed=11)
-        store, rules = open_save(cls.start), default_config().work
-        jobs.schedule_departures(store, rules, 72)
-        jobs.schedule_entries(store, rules)
+        store = open_save(cls.start)
+        jobs.schedule_losses(store, 40)
         store.close()
         control = pathlib.Path(folder.name) / "control.save"
         shutil.copyfile(cls.start, control)
@@ -161,7 +160,7 @@ class RustPart(StoreCase):
     def test_a_missing_timer_is_an_error_and_not_a_guess(self):
         store = self.world()
         with mock.patch.object(rust_page.Helper, "age_rate",
-                               lambda *_: ([1, 1], [None, None], None)):
+                               lambda *_: ([1, 1], [None, None], None, False)):
             self.fails(store, RuntimeError)
         self.finish(store)
 
@@ -183,7 +182,8 @@ class RustPart(StoreCase):
 
     def test_births_deaths_and_commands_inside_a_page(self):
         from tests import m1_scenario
-        config = dataclasses.replace(m1_scenario.RULES, timer_event_log=False)
+        config = dataclasses.replace(m1_scenario.RULES, timer_event_log=False,
+                                     work=default_config().work)
         found = []
         for version in ("python", "rust"):
             with engine(version), mock.patch.object(rust_page, "run", wraps=rust_page.run) as ran:

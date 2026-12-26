@@ -3,9 +3,9 @@ import collections
 import dataclasses
 
 from origin.config import default_config
-from origin.engine import scheduler
+from origin.engine import calendar, education, scheduler
 from origin.engine.clock import DAY, YEAR
-from origin.engine.hiring import CLOSING, SEEKING
+from origin.engine.hiring import CLOSING, LEAVING, SEEKING
 from origin.store.db import create_save
 from origin.store.people import add_household, add_region
 from origin.store.work import LOOKING, PUT, WORKING
@@ -106,3 +106,17 @@ class Town:
 
     def one(self, sql, *values):
         return self.store.conn.execute(sql, values).fetchone()
+
+    def course(self, occupation, places):
+        """A course people here can take, with the yearly choice of who gets a place."""
+        with self.store.transaction():
+            self.store.conn.execute("INSERT INTO course VALUES (?, ?, ?)",
+                                    (self.near, occupation, places))
+            if not self.one("SELECT 1 FROM queue WHERE kind = 'intake'"):
+                scheduler.schedule(self.store, due_time=education.intake_day(2026) * DAY,
+                                   priority=LEAVING, kind="intake", subject_id=self.near)
+
+    def pupil(self, who, since):
+        """At school since September of `since`, with the next summer it may end waiting."""
+        self.put("education", who, calendar.first_day(since) * DAY, 0, None, None)
+        self.queue(calendar.last_day(max(2026, since + 10)) * DAY, LEAVING, "school_year", who)

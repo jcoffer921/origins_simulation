@@ -55,21 +55,25 @@ def open_read(path: pathlib.Path) -> sqlite3.Connection:
     return conn
 
 
-def predates_work(path: pathlib.Path) -> bool:
-    """Whether a save is a world from before working lives existed, even one that this version
-    refuses to open. The file is only read, and nothing is written beside it."""
+def made_before(path: pathlib.Path) -> str | None:
+    """What a world was made without: "work", or "school" in worlds of the first step of M2B.
+    This also reads one that this version refuses to open. Nothing is written beside it."""
     try:
         conn = sqlite3.connect(
             f"{pathlib.Path(path).resolve().as_uri()}?mode=ro&immutable=1", uri=True)
         try:
             conn.execute("SELECT 1 FROM world").fetchone()  # an error here: not a world at all
             tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master")}
-            return "workplace" not in tables or not conn.execute(
-                "SELECT 1 FROM workplace LIMIT 1").fetchone()
+            if "workplace" not in tables or not conn.execute(
+                    "SELECT 1 FROM workplace LIMIT 1").fetchone():
+                return "work"
+            rules, scheduling = conn.execute(
+                "SELECT rules_version, scheduling FROM world_policy").fetchone()
+            return "school" if rules == 3 and scheduling == "event" else None
         finally:
             conn.close()
     except sqlite3.DatabaseError:
-        return False
+        return None
 
 
 class PlayerView:

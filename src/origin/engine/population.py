@@ -147,6 +147,14 @@ _WORK = {
         HAVING COUNT(*) > 1""",
     "applications outlive their round": """
         SELECT 1 FROM application a JOIN vacancy v ON v.id = a.vacancy_id WHERE v.state >= 3""",
+    "someone at school or in training also stands in the job market": """
+        SELECT 1 FROM education e JOIN worker w ON w.npc_id = e.npc_id WHERE e.ended IS NULL
+        UNION ALL SELECT 1 FROM applicant a JOIN worker w ON w.npc_id = a.npc_id""",
+    "someone retired before 60, or is retired without a date": """
+        SELECT 1 FROM retirement r JOIN npc n ON n.id = r.npc_id
+        WHERE r.retired_at < n.birth_time + 60 * 31557600 - 2 * 86400
+        UNION ALL SELECT 1 FROM worker w WHERE w.state = 4
+            AND NOT EXISTS (SELECT 1 FROM retirement r WHERE r.npc_id = w.npc_id)""",
     "someone was hired without the requirements": """
         SELECT 1 FROM job j LEFT JOIN proficiency s ON s.npc_id = j.npc_id
             AND s.occupation = j.occupation JOIN post p ON p.id = j.post_id

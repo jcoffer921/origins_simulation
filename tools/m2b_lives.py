@@ -88,9 +88,9 @@ def tally(job: tuple[int, int]) -> collections.Counter:
             found["outside", band] += not (job_now or looking)
             found["looking", band] += looking
             found["never", band] += not life.jobs
-        if 55 <= age < 65 and not (job_now or looking):
-            found["out 55-64"] += 1
-            found["retired 55-64"] += life.retired
+        if 60 <= age < 65 and not (job_now or looking):
+            found["out 60-64"] += 1
+            found["retired 60-64"] += life.retired
         if 50 <= age < 65 and not (job_now or looking) and life.jobs:
             years = (START - end(life.jobs[-1])) / YEAR
             found["out 50-64"] += 1
@@ -177,8 +177,8 @@ def rates() -> None:
     print("out of work, aged 50-64, by years since the last job:", {
         name: percent(found["since", name], found["out 50-64"])
         for name in ("under 1", "1 to 2", "over 5")})
-    print("neither, aged 55-64, with a retirement date:",
-          percent(found["retired 55-64"], found["out 55-64"]))
+    print("neither, aged 60-64, with a retirement date:",
+          percent(found["retired 60-64"], found["out 60-64"]))
     ended = found["search", "hired"] + found["search", "stopped"]
     per = 52_000 / everyone_  # people aged 18 to 64 at 100,000
     print("searches:", {"mean months": round(found["search days"] / ended / 30.4, 1),

@@ -24,9 +24,8 @@ class SameWorld(StoreCase):
             self.base[seed] = self.directory / f"base-{seed}.start"
             create_world(self.base[seed], seed=seed)
             if load:
-                store, rules = open_save(self.base[seed]), default_config().work
-                jobs.schedule_departures(store, rules, 72)
-                jobs.schedule_entries(store, rules)
+                store = open_save(self.base[seed])
+                jobs.schedule_losses(store, 40)
                 store.close()
         shutil.copyfile(self.base[seed], path)
         config = dataclasses.replace(default_config(), **change)

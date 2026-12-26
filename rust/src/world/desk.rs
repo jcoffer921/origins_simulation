@@ -1,4 +1,5 @@
 //! People, posts and notices held in memory during an advance (desk.py).
+use super::choice::Turn;
 use super::*;
 
 impl World {
@@ -11,14 +12,15 @@ impl World {
         for Reverse(item) in items {
             let npc = item.key.2;
             match &item.what {
-                What::Queued { kind, .. } if matches!(&**kind, "seek" | "reply" | "job_end") => {
+                What::Queued { kind, .. }
+                    if matches!(&**kind, "seek" | "reply" | "job_end" | "retire") =>
+                {
                     wanted.push(npc)
                 }
                 What::Timer { initiative: true, occurrence, mean } => {
                     if let Some(stands) = self.stands(npc) {
-                        if self.draw(npc, "work", occurrence)
-                            < self.likely(stands, *mean, item.key.0) * MOST
-                        {
+                        let roll = self.draw(npc, "work", occurrence);
+                        if self.may_act(stands, *mean, item.key.0, roll) != Turn::Nothing {
                             wanted.push(npc)
                         }
                     }

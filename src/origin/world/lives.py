@@ -7,37 +7,17 @@ and an older search may simply not be recorded.
 """
 import dataclasses
 import datetime
-import functools
 import math
 
-from origin.engine.calendar import EPOCH
+from origin.engine import education as schooling
+from origin.engine.calendar import EPOCH, first_day, last_day, school_begins
 from origin.engine.clock import DAY
-from origin.engine.job_rules import by_age, first_working_time
+from origin.engine.job_rules import RETIRES_FROM, by_age, first_working_time
 from origin.engine.occupations import ENTRY, GRADE_YEARS, OCCUPATIONS, TRAINED
 from origin.engine.rng import stream
 
 YEAR = 365.25
-_ENDS = ((10, 0.25), (11, 0.40), (12, 1.0))  # years of school, cumulative
 _NEVER = 10**9
-
-
-def _weekday(year: int, month: int, day: int, step: int) -> int:
-    date = datetime.date(year, month, day)
-    while date.weekday() > 4:
-        date += datetime.timedelta(days=step)
-    return (date - EPOCH).days
-
-
-@functools.cache
-def first_day(year: int) -> int:
-    """The shared first day of the school year that begins in `year`."""
-    return _weekday(year, 9, 1, 1)
-
-
-@functools.cache
-def last_day(year: int) -> int:
-    """The shared last day of the school year that ends in `year`."""
-    return _weekday(year, 6, 30, -1)
 
 
 def _year(day: int) -> int:
@@ -71,7 +51,8 @@ class Life:
     jobs: list[Job] = dataclasses.field(default_factory=list)
     searches: list[tuple] = dataclasses.field(default_factory=list)  # start, end, result
     retired: list[int] = dataclasses.field(default_factory=list)
-    state: str = "young"  # young, training, working, looking, out or retired
+    # young, waiting (to begin training next September), training,
+    state: str = "young"  # working, looking, out or retired
     since: int = 0  # out of work or education since, or in this job since
 
 
@@ -114,7 +95,7 @@ def _weighted(rows, roll: float):
 def live(seed: int, number: int, born: int, home: int, places: Places, rates: dict) -> Life:
     """One life up to 2026-01-01, for someone born on day `born`."""
     roll, life = stream(seed, number, "life"), Life(born)
-    ready = _educate(life, roll, home, places, rates, 0)
+    ready = _educate(life, roll, home, places, rates)
     if ready:
         day, skill = ready
         # Below 16 nobody is without work. School closes in June and whoever is still 15 then
@@ -127,26 +108,22 @@ def first_working_day(born: int) -> int:
     return first_working_time(born * DAY) // DAY
 
 
-def education(seed: int, number: int, born: int, home: int, places: Places,
-              rates: dict) -> tuple[Life, int, int | None]:
-    """The same person's school and training to its end, whenever that is: (the life, the day
-    school or training is over, what they are qualified for). Only the benchmark looks ahead."""
-    roll, life = stream(seed, number, "life"), Life(born)
-    return life, *_educate(life, roll, home, places, rates, _NEVER)
-
-
-def _educate(life: Life, roll, home: int, places: Places, rates: dict,
-             until: int) -> tuple[int, int | None] | None:
-    """School and training as far as day `until`. None if they are still in it by then."""
+def _educate(life: Life, roll, home: int, places: Places,
+             rates: dict) -> tuple[int, int | None] | None:
+    """School and training up to today, day 0: (the day it was over, what they are qualified
+    for), or None if it is not over."""
     born = life.born
-    birth = EPOCH + datetime.timedelta(days=born)
-    began = birth.year + (6 if (birth.month, birth.day) <= (8, 31) else 7)
-    if first_day(began) >= until:
+    began = school_begins(EPOCH + datetime.timedelta(days=born))
+    if first_day(began) >= 0:
         return None
     life.school_start = first_day(began)
-    chosen = roll()
-    leaves = began + next(years for years, share in _ENDS if chosen < share)
-    if last_day(leaves) >= until:
+    chosen, staying = roll(), 1.0
+    for years, share in rates["school_leave"]:
+        staying *= 1 - share  # of everyone, who is still there after this many years
+        if chosen < 1 - staying:
+            break
+    leaves = began + years
+    if last_day(leaves) >= 0:
         return None
     life.school_end = day = last_day(leaves)
     skill = None
@@ -159,12 +136,13 @@ def _educate(life: Life, roll, home: int, places: Places, rates: dict,
         finishes, part = roll() < rates["training_finished"], roll()
         end = (last_day(begins + length) if finishes
                else start + int((0.2 + 0.7 * part) * (last_day(begins + length) - start)))
-        if start >= until:  # they mean to, but nothing has happened yet
-            skill = None
+        if start >= 0:
+            life.state, life.since = "waiting", day
+            return None
         else:
-            life.training = (skill, start, end if end < until else None,
-                             finishes and end < until)
-            if end >= until:
+            life.training = (skill, start, end if end < 0 else None,
+                             finishes and end < 0)
+            if end >= 0:
                 life.state, life.since = "training", start
                 return None
             day = end
@@ -176,10 +154,7 @@ def _educate(life: Life, roll, home: int, places: Places, rates: dict,
 def taught(life: Life) -> int:
     """Skill from training that has ended, whether or not it was completed."""
     occupation, start, end, completed = life.training
-    years = OCCUPATIONS[occupation].training
-    if completed:
-        return 20 + 4 * years
-    return round(20 * min(1, (end - start) / (years * YEAR)))
+    return schooling.taught(occupation, (end - start) / YEAR, completed)
 
 
 def _work(life: Life, roll, day: int, skill, home: int, places: Places, rates: dict) -> None:
@@ -280,7 +255,7 @@ def _work(life: Life, roll, day: int, skill, home: int, places: Places, rates: d
     if state == "out" and life.jobs and -born / YEAR >= 65:
         # From 65, everyone who has worked and has stopped has a retirement date.
         last = life.jobs[-1].end
-        life.retired.append(last if (last - born) / YEAR >= 55 else
+        life.retired.append(last if (last - born) / YEAR >= RETIRES_FROM else
                             min(-1, int(born + (60 + 5 * roll()) * YEAR)))
         state = "retired"
     life.state = state
@@ -319,6 +294,8 @@ def problems(life: Life) -> list[str]:
         if any(job.start < (end if end is not None else 0)
                and start < (job.end if job.end is not None else 0) for job in life.jobs):
             found.append("counted as looking while employed")
+    if any(day - life.born < RETIRES_FROM * YEAR - 1 for day in life.retired):
+        found.append("retired before 60")
     if life.state == "retired" and life.jobs and life.jobs[-1].end is None:
         found.append("retired and working")
     return found

@@ -15,11 +15,14 @@ from origin.store.work import LOOKING, OUT, RETIRED, WORKING
 
 # Reasons 1 to 9; 10 and above are the person's own aspirations, by number.
 SKILL, APTITUDE, PAY, TRAVEL, FAMILIAR, BELIEF = 1, 2, 3, 4, 5, 6
+MEANS, LENGTH, WORKED = 7, 8, 9
 REASONS = {SKILL: "skill", APTITUDE: "aptitude", PAY: "pay", TRAVEL: "travel",
-           FAMILIAR: "familiar kind of work", BELIEF: "belief"}
+           FAMILIAR: "familiar kind of work", BELIEF: "belief", MEANS: "household means",
+           LENGTH: "length of training", WORKED: "years worked"}
 OWN_ASPIRATION = 10
 ASPIRATIONS_LIMIT = 20  # what all of someone's aspirations together can add or take away
 YOUNGEST = 16  # CONFIRMED (N-011): nobody looks for work, applies or starts a job before this
+RETIRES_FROM = 60  # CONFIRMED (N-011): stopping work earlier is leaving, never retiring
 MOST = 1.6  # no one's own circumstances raise a yearly chance by more than this
 HELPING = {o.id for o in OCCUPATIONS.values() if o.sector in (
     "Healthcare", "Education", "Social services", "Public safety")}
@@ -32,16 +35,21 @@ def aptitude(seed: int, npc_id: int) -> bytes:
     return bytes(value * 100 // 256 for value in digest)
 
 
-def first_working_time(born: int) -> int:
-    """The first second of the sixteenth birthday."""
-    birthday = calendar.add_years(born, YOUNGEST)
+def first_working_time(born: int, years: int = YOUNGEST) -> int:
+    """The first second of the sixteenth birthday, or of another."""
+    birthday = calendar.add_years(born, years)
     return birthday - birthday % DAY
 
 
-def old_enough(born: int, now: int) -> bool:
-    lived = now - born - YOUNGEST * YEAR
+def old_enough(born: int, now: int, years: int = YOUNGEST) -> bool:
+    lived = now - born - years * YEAR
     # Only within a few days of the birthday does the calendar have to be asked.
-    return lived > 0 if abs(lived) > 3 * DAY else now >= first_working_time(born)
+    return lived > 0 if abs(lived) > 3 * DAY else now >= first_working_time(born, years)
+
+
+def next_thought_of_retiring(born: int, now: int) -> int:
+    """The next birthday, from the sixtieth on."""
+    return calendar.add_years(born, max(RETIRES_FROM, calendar.age(born, now) + 1))
 
 
 class Person:
@@ -218,6 +226,62 @@ def likely(rules: dict, stands: tuple, average: int, now: int) -> float:
     """The same chance for one firing of a timer that comes about every `average` seconds."""
     state, since, born, accepted = stands
     return rate(rules, state, accepted is not None, born, since, now) * average / YEAR
+
+
+def tilt(found: list[tuple], usual: int = 0) -> float:
+    """How much more or less likely than average these points make a choice: one per cent for
+    each point above `usual`, what the average person has."""
+    return min(MOST, max(0.4, 1 + (sum(points for points, _ in found) - usual) / 100))
+
+
+def leaves(rules: dict, stands: tuple, average: int, now: int) -> float:
+    """The chance of leaving work with no other job, for one firing, as `likely` is for looking.
+    Whoever has accepted a job stays until it starts."""
+    state, _, born, accepted = stands
+    if state != WORKING or accepted is not None:
+        return 0.0
+    return by_age((now - born) / YEAR, rules["leave"]) * average / YEAR
+
+
+def may_act(rules: dict, stands: tuple, average: int, now: int, roll: float) -> str | None:
+    """What a firing could lead to for the most driven person: "look", "leave" or nothing. One
+    roll serves both, from opposite ends, so nobody does both at once."""
+    if roll < likely(rules, stands, average, now) * MOST:
+        return "look"
+    if roll >= 1 - leaves(rules, stands, average, now) * MOST:
+        return "leave"
+    return None
+
+
+def _aims(person: Person, now: int) -> list[tuple]:
+    """What the present job does for someone's own aspirations, counted against giving it up."""
+    job, found, room = person.job, [], ASPIRATIONS_LIMIT
+    for number, entry, target, importance, _ in person.aspirations:
+        points = aspirations.step(entry, target, job[4], held_grade(job)) * importance // 20
+        points = max(-room, min(room, points))
+        if points:
+            found.append((-points, OWN_ASPIRATION + number))
+            room -= abs(points)
+    return found
+
+
+def leaving(person: Person, now: int) -> list[tuple]:
+    """(points, reason) for giving up a job with no other. Belief about work: 0 is "a living",
+    100 is "worth doing for itself". Belief about risk: 100 is "take the chance"."""
+    work, sure, _, _, risk, bold = person.beliefs[:6]
+    return [(5 * person.means, MEANS),
+            (((50 - work) * sure + (risk - 50) * bold) // 250, BELIEF), *_aims(person, now)]
+
+
+def retiring(person: Person, now: int) -> list[tuple]:
+    """(points, reason) for retiring, for someone of 60 or more, in work or out of it."""
+    worked = sum(skill[1] for skill in person.skills.values())
+    if person.job:
+        worked += now - person.job[1]
+    return [(8 * person.means, MEANS), (min(50, worked // YEAR), WORKED),
+            ((50 - person.beliefs[0]) * person.beliefs[1] // 125, BELIEF),
+            *((-(importance // 20), OWN_ASPIRATION + number)
+              for number, _, _, importance, _ in person.aspirations)]
 
 
 def circumstances(person: Person) -> float:

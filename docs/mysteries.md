@@ -4,7 +4,7 @@ Nothing here is authorized for code. Mysteries about Singularities also follow [
 
 ## MYS-001 — What a mystery is
 
-**CONFIRMED (owner, 2026-12-26):** mysteries range from simple to complex and from innocent to violent. Examples: friends falling out, a child running away, a theft, a murder.
+**CONFIRMED (owner, 2026-12-26):** mysteries range from simple to complex and from innocent to violent. Examples: friends falling out, a child running away, a theft, a murder. A child running away belongs in M3, once relationships and moves work.
 
 **PROPOSED:**
 
@@ -16,6 +16,10 @@ Nothing here is authorized for code. Mysteries about Singularities also follow [
 
 **CONFIRMED (owner, 2026-12-26):** a small Crime milestone follows M3. It adds theft and robbery first, then murder. Until then, violence, theft and justice systems stay excluded.
 
+- It includes simple investigations, which can fail or suspect the wrong person.
+- Trials and prison come later.
+- Robberies cause no injuries before M4.
+
 **PROPOSED:**
 
 - Crime comes from individual choices. It never comes from identity, or from a need to entertain the player.
@@ -24,7 +28,7 @@ Nothing here is authorized for code. Mysteries about Singularities also follow [
 
 Supernatural eligibility is separate: E-002 covers murder, and E-005 covers theft and robbery ([eligibility.md](eligibility.md)).
 
-**OPEN:** whether the Crime milestone includes any investigation, arrest or punishment, and what happens to someone hurt in a robbery before health exists (M4).
+**OPEN:** who investigates, and what happens to someone who is suspected before trials exist.
 
 ## MYS-003 — Who was there (PROPOSED)
 

@@ -8,8 +8,9 @@ accepting, and the old job lasts until then. Only then is the round over and sum
 Everything here runs on a desk (desk.py), fast or plain, with the same result.
 """
 import json
+import math
 
-from origin.engine import aspirations, beliefs, job_rules, scheduler
+from origin.engine import aspirations, beliefs, calendar, education, job_rules, scheduler
 from origin.engine.clock import DAY
 from origin.engine.desk import Application, Desk, PlainDesk, Vacancy
 from origin.engine.job_rules import Person
@@ -57,12 +58,19 @@ class Hiring:
         if stands is None or not job_rules.old_enough(stands[2], self.now):
             return
         self._count("considered")
-        chance = job_rules.likely(self.rules, stands, average, self.now)
         roll = draw(self.seed, npc_id, "work", occurrence)
-        if roll >= chance * job_rules.MOST:
+        turn = job_rules.may_act(self.rules, stands, average, self.now, roll)
+        person = turn and self.desk.person(npc_id)
+        if not person:
             return  # not even the most driven person would act
-        person = self.desk.person(npc_id)
-        if person is None or roll >= min(0.95, chance * job_rules.circumstances(person)):
+        if turn == "leave":
+            why = job_rules.leaving(person, self.now)
+            if roll >= 1 - job_rules.leaves(self.rules, stands, average, self.now) * (
+                    job_rules.tilt(why, self.rules["leave_usual"])):
+                self.depart(npc_id, LEFT, reasons=job_rules.strongest(why))
+            return
+        chance = job_rules.likely(self.rules, stands, average, self.now)
+        if roll >= min(0.95, chance * job_rules.circumstances(person)):
             return
         if person.accepted is not None:
             self.look(person)
@@ -76,6 +84,9 @@ class Hiring:
             self._start_looking(person)
 
     def _start_looking(self, person: Person) -> None:
+        if person.state == RETIRED:  # once a year they may think of retiring again
+            scheduler.cancel(self.store, "retire", person.id)
+            self._next_birthday(person)
         person.state, person.searching = LOOKING, self.now
         self.desk.put("search", (person.id, self.now, None, None))
         self.desk.save_person(person)
@@ -94,11 +105,14 @@ class Hiring:
     def _stop_looking(self, person: Person) -> None:
         self._end_search(person, GAVE_UP)
         self._count("gave_up")
-        retired = self.store.conn.execute(
-            "SELECT 1 FROM retirement WHERE npc_id = ? AND retired_at >= ?",
-            (person.id, person.since)).fetchone()
-        person.state = RETIRED if retired else OUT
+        person.state = RETIRED if self._retired(person) else OUT
         self.desk.save_person(person)
+
+    def _retired(self, person: Person) -> bool:
+        """Whether they have retired and had no job since."""
+        return self.store.conn.execute(
+            "SELECT 1 FROM retirement WHERE npc_id = ? AND retired_at >= ?",
+            (person.id, person.since)).fetchone() is not None
 
     # Looking
 
@@ -389,7 +403,12 @@ class Hiring:
         vacancy.state, vacancy.ended = FILLED, self.now
         self._summarize(vacancy)
 
-    def _leave(self, person: Person, why: int, note: str | None = None) -> int:
+    def _touched(self, event: int, npc_id: int) -> None:
+        for other in work.household_of(self.store.conn, npc_id):
+            self.desk.put("exposure", (event, other))
+
+    def _leave(self, person: Person, why: int, note: str | None = None,
+               reasons: str | None = None) -> int:
         """A job ends. The post opens at once, and those at home are touched by it."""
         job = person.job
         job[8], job[9] = self.now, why
@@ -399,32 +418,37 @@ class Hiring:
         self.desk.put("proficiency", (person.id, job[4], *skill))
         person.job, person.last_post, person.since = None, job[3], self.now
         person.forget()
-        payload = {"why": work.WHY[why]} | ({"load": note} if note else {})
+        payload = ({"why": work.WHY[why]} | ({"load": note} if note else {})
+                   | ({} if reasons is None else {"reasons": reasons}))
         event = self._event(_EVENT[why], person.id, payload)
         if why != MOVED:
-            for other in work.household_of(self.store.conn, person.id):
-                self.desk.put("exposure", (event, other))
+            self._touched(event, person.id)
         post = self.desk.post(job[3])
         post[4] = None
         self.desk.put("post", tuple(post[:7]))
         self.open(post[0], event)
         return event
 
-    def depart(self, npc_id: int, why: int, note: str | None) -> None:
-        """Leave with no new job. In the first step only a prepared case or the benchmark
-        asks for this: nobody chooses it yet. Looking at once follows the approved shares."""
+    def depart(self, npc_id: int, why: int, note: str | None = None,
+               reasons: str | None = None) -> None:
+        """Leave with no new job. Looking at once follows the approved shares. Until part 2 only
+        a prepared case or the benchmark makes anyone lose a job."""
         person = self.desk.person(npc_id)
-        if person is None or person.job is None or person.accepted is not None:
+        if (person is None or person.job is None or person.accepted is not None or (
+                why == STOPPED and not self._may_retire(person))):
             self._count("departures_skipped")
             return
         started = person.job[1]
-        self._leave(person, why, note)
+        self._leave(person, why, note, reasons)
         self._count(f"departed_{work.WHY[why]}")
         if why == STOPPED:
             self.desk.put("retirement", (person.id, self.now))
             person.state = RETIRED
         else:
             person.state = OUT
+            if why == LOST and self._may_retire(person) and self._retires(
+                    person, f"retire on losing a job {self.now}"):
+                return
             chance = self.rules["seek_at_once"][_SEARCH_AFTER[why]] * job_rules.by_age(
                 (self.now - person.born) / job_rules.YEAR, self.rules["older"])
             if (job_rules.old_enough(person.born, self.now)
@@ -433,25 +457,75 @@ class Hiring:
                 return self._start_looking(person)
         self.desk.save_person(person)
 
-    def enter(self, npc_id: int, told: dict) -> None:
-        """School or training is over. Until step A only a prepared case or the benchmark says
-        so. Looking at once follows the approved share, like leaving a job. Anyone younger
-        than 16 waits for that birthday, and is not without work until then."""
+    # Retiring: from 60, always a choice
+
+    def _may_retire(self, person: Person) -> bool:
+        return job_rules.old_enough(person.born, self.now, job_rules.RETIRES_FROM)
+
+    def _next_birthday(self, person: Person) -> None:
+        self._later(job_rules.next_thought_of_retiring(person.born, self.now),
+                    scheduler.CIRCUMSTANCE, "retire", person.id)
+
+    def birthday(self, npc_id: int) -> None:
+        """From 60, each birthday is a moment to think of retiring, until they have."""
+        person = self.desk.person(npc_id)
+        if person is None or person.state == RETIRED or not self._may_retire(person):
+            return
+        # Jobs start at midnight and so may a birthday: nobody gives one up in its first second.
+        if person.accepted is None and person.since != self.now and self._retires(
+                person, f"retire at {calendar.age(person.born, self.now)}"):
+            return
+        self._next_birthday(person)
+
+    def _retires(self, person: Person, purpose: str) -> bool:
+        """Whether they choose to, and if so, everything that follows. Someone who had retired
+        and only looked for work again just stops looking."""
+        self._count("thought_of_retiring")
+        why = job_rules.retiring(person, self.now)
+        a_year = job_rules.by_age((self.now - person.born) / job_rules.YEAR, self.rules["retire"])
+        chance = -math.expm1(-a_year * job_rules.tilt(why, self.rules["retire_usual"]))
+        if draw(self.seed, person.id, purpose, 0) >= chance:
+            return False
+        reasons = job_rules.strongest(why)
+        if person.state == WORKING:
+            self.depart(person.id, STOPPED, reasons=reasons)
+            return True
+        if person.state == LOOKING:
+            self._stop_looking(person)
+        if person.state != RETIRED:
+            event = self._event("retirement", person.id,
+                                {"why": work.WHY[STOPPED], "reasons": reasons})
+            self._touched(event, person.id)
+            self._count("retired_out_of_work")
+            self.desk.put("retirement", (person.id, self.now))
+            person.state = RETIRED
+        self.desk.save_person(person)
+        return True
+
+    def study(self, kind: str, subject: int) -> None:
+        """School and training, whose rules are in education.py."""
+        found = education.step(self.store.conn, self.seed, self.rules, self.now, kind, subject)
+        for name, npc_id, payload in found.events:
+            self._event(name, npc_id, json.loads(payload))
+        for when, priority, following, npc_id in found.later:
+            self._later(when, priority, following, npc_id)
+        for npc_id in found.entering:
+            self.enter(npc_id)
+
+    def enter(self, npc_id: int) -> None:
+        """School or training is over. Looking at once follows the approved share, like leaving
+        a job. Anyone younger than 16 waits for that birthday, and is not without work until
+        then."""
         found = self.store.conn.execute(
             "SELECT birth_time FROM npc WHERE id = ? AND death_time IS NULL",
             (npc_id,)).fetchone()
         if self.desk.person(npc_id) or not found:
             return
-        rows = [("education", (npc_id, *row)) for row in told.get("education", ())]
-        if told.get("skill"):
-            rows.append(("proficiency", (npc_id, *told["skill"])))
         if not job_rules.old_enough(found[0], self.now):
-            for table, row in rows:
-                self.store.conn.execute(work.PUT[table], row)
             return self._later(job_rules.first_working_time(found[0]), LEAVING, "work_entry",
                                npc_id)
         beliefs.form(self.store, npc_id)  # only a save older than the rule at 13 needs this
-        self.desk.admit(npc_id, OUT, rows)
+        self.desk.admit(npc_id, OUT)
         self._count("entered")
         if draw(self.seed, npc_id, "look at once", self.now) < (
                 self.rules["seek_at_once"]["education"]):
@@ -512,6 +586,10 @@ def on_initiative(store: Store, config, npc_id: int, occurrence: int, average: i
         Hiring(store, desk).initiative(npc_id, occurrence, average)
 
 
+def on_sixtieth_birthday(store: Store, config, npc_id: int) -> None:
+    handle(store, config, (store.sim_time, scheduler.CIRCUMSTANCE, npc_id, 0, "retire", None))
+
+
 KINDS = {
     "seek": lambda hiring, item: hiring.seek(item[2]),
     "vacancy_close": lambda hiring, item: hiring.close(item[2]),
@@ -522,10 +600,10 @@ KINDS = {
     "job_end": lambda hiring, item: hiring.depart(
         item[2], *(lambda told: (work.WHY_CODE[told["why"]], told.get("load")))(
             json.loads(item[5]))),
-    "work_entry": lambda hiring, item: hiring.enter(
-        item[2], json.loads(item[5]) if item[5] else {}),
+    "work_entry": lambda hiring, item: hiring.enter(item[2]),
+    "retire": lambda hiring, item: hiring.birthday(item[2]),
     "post_cut": lambda hiring, item: hiring.cut(item[2]),
-}
+} | {kind: lambda hiring, item: hiring.study(item[4], item[2]) for kind in education.KINDS}
 
 
 def handle(store: Store, config, item: tuple) -> None:

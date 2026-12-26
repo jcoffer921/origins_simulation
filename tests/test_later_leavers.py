@@ -1,10 +1,10 @@
 """People who were children when the world began: what they need by the time they leave school."""
 import dataclasses
 
-from origin.bench import jobs
 from origin.config import default_config
 from origin.engine import beliefs, calendar, lifecycle
 from origin.engine.clock import DAY, YEAR
+from origin.engine.hiring import LEAVING
 from origin.engine.population import check_invariants
 from origin.engine.scheduler import advance
 from origin.store.db import create_save
@@ -57,7 +57,6 @@ class LaterLeavers(StoreCase):
         store, config = self.world("ten.save", 800), default_config()
         children = {row[0] for row in self.without(store)}
         for year in range(10):
-            jobs.schedule_entries(store, config.work)
             advance(store, config, (year + 1) * YEAR)
         self.assertEqual(check_invariants(store), [])
         entered = {row[0] for row in store.conn.execute("SELECT npc_id FROM worker")} & children
@@ -76,7 +75,7 @@ class LaterLeavers(StoreCase):
             self.track(town.store)
             who = town.person(age=19)
             town.store.conn.execute("DELETE FROM belief")
-            jobs.schedule_entry(town.store, who, DAY, education=[], skill=None)
+            town.queue(DAY, LEAVING, "work_entry", who)
             town.advance(2)
             self.assertEqual(town.one("SELECT state FROM worker"), (LOOKING,))
             self.assertEqual(town.one("SELECT * FROM belief"),

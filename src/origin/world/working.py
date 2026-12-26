@@ -3,13 +3,14 @@
 The test region and the benchmark population use the same code, so a timing is never of
 simpler lives than a real world has. Everything is keyed to the person or the place.
 """
+import math
 
 from origin.config import Config
-from origin.engine import aspirations, beliefs, calendar, scheduler
+from origin.engine import aspirations, beliefs, calendar, education, scheduler
 from origin.engine.clock import DAY, YEAR
-from origin.engine.hiring import CLOSING, SEEKING
-from origin.engine.job_rules import held_grade
-from origin.engine.occupations import OCCUPATIONS, pay
+from origin.engine.hiring import CLOSING, LEAVING, SEEKING, STARTING
+from origin.engine.job_rules import RETIRES_FROM, held_grade
+from origin.engine.occupations import OCCUPATIONS, TRAINED, pay
 from origin.engine.rng import draw, draw_int
 from origin.store.db import Store
 from origin.store.work import GAVE_UP, HIRED, LOOKING, OUT, PUT, RETIRED, WHY_CODE, WORKING
@@ -34,13 +35,14 @@ class Economy:
                  settlements: list[tuple[int, int, str, int, tuple]]):
         """settlements: (region id, reach, name, people, sectors found there)."""
         self.store, self.seed, self.rules = store, store.seed, config.work
-        self.sizes, self.reach_of = {}, {}
+        self.group_of: dict[int, int] = {}
         self.workplaces: list[tuple] = []
         by_trade: dict[tuple[int, int], list[int]] = {}
         reach: dict[int, list[tuple[int, float]]] = {}
         groups: dict[int, list[tuple[int, float]]] = {}
         trained = sum(o.weight for o in OCCUPATIONS.values())
         for region, group, name, people, sectors in settlements:
+            self.group_of[region] = group
             groups.setdefault(group, []).append((region, people))
             reach[region] = groups[group]
             for sector in sectors:
@@ -61,11 +63,12 @@ class Economy:
         """people: (id, birth time, settlement). Their whole past, in one go."""
         rows: dict[str, list] = {name: [] for name in (
             "job", "education", "retirement", "search", "worker", "proficiency", "belief",
-            "aspiration", "post")}
+            "aspiration", "post", "applicant")}
         queued = []
         for npc_id, birth, home in people:
             life = lives.live(self.seed, npc_id, birth // DAY, home, self.places, self.rules)
             self._record(npc_id, life, rows, queued)
+            self._next(npc_id, birth, home, life, rows, queued)
             age = -birth / YEAR
             thirteenth = calendar.add_years(birth, beliefs.FROM_AGE)
             if thirteenth <= 0:
@@ -79,9 +82,56 @@ class Economy:
         for table in ("job", "retirement", "search", "worker", "proficiency"):
             many(PUT[table], sorted(rows[table]))
         many("INSERT INTO education VALUES (?, ?, ?, ?, ?)", rows["education"])
+        many("INSERT INTO applicant VALUES (?, ?, ?, NULL, NULL)", rows["applicant"])
         many(beliefs.PUT, rows["belief"])
         many(f"INSERT INTO aspiration VALUES ({', '.join('?' * 9)})", rows["aspiration"])
         scheduler.schedule_many(self.store, queued)
+
+    def _next(self, npc_id: int, birth: int, home: int, life: lives.Life, rows: dict,
+              queued: list) -> None:
+        """What is already dated for someone: school, training, or thinking of retiring."""
+        def on(day: int, priority: int, kind: str) -> None:
+            if day > 0:
+                queued.append((day * DAY, priority, kind, npc_id))
+
+        if life.school_start is None:
+            on(calendar.first_day(calendar.school_begins(calendar.to_date(birth))), STARTING,
+               "school_start")
+        elif life.school_end is None:
+            began = calendar.to_date(life.school_start * DAY).year
+            on(next(day for years, _ in self.rules["school_leave"]
+                    if (day := calendar.last_day(began + years)) > 0), LEAVING, "school_year")
+        elif life.state == "waiting":
+            rows["applicant"].append((npc_id, self.group_of[home], calendar.EPOCH.year))
+        elif life.state == "training":
+            occupation, start, *_ = life.training
+            end = calendar.last_day(calendar.to_date(start * DAY).year
+                                    + OCCUPATIONS[occupation].training)
+            on(education.doubt_day(self.seed, npc_id, start, end), LEAVING, "training_doubt")
+            on(end, LEAVING, "training_end")
+        age = calendar.age(birth, 0)
+        if age >= RETIRES_FROM and life.state != "retired":
+            queued.append((calendar.add_years(birth, age + 1), scheduler.CIRCUMSTANCE, "retire",
+                           npc_id))
+
+    def _courses(self) -> None:
+        """Every kind of training with work for it within reach, with places for 1.2 times what
+        the last ten generated years took in on average. Never fewer than one, and never changed."""
+        conn, taken = self.store.conn, {}
+        for reach, occupation, number in conn.execute(
+                "SELECT COALESCE(r.parent_id, r.id), e.occupation, COUNT(*) FROM education e"
+                " JOIN npc n ON n.id = e.npc_id JOIN region r ON r.id = n.region_id"
+                " WHERE e.occupation > 0 AND e.started >= ? GROUP BY 1, 2", (-10 * YEAR,)):
+            taken[reach, occupation] = number
+        homes = {group: home for home, group in self.group_of.items()}
+        conn.executemany("INSERT INTO course VALUES (?, ?, ?)", [
+            (group, occupation, max(1, math.ceil(round(
+                self.rules["training_places"] * taken.get((group, occupation), 0) / 10, 6))))
+            for group, home in sorted(homes.items()) for occupation in TRAINED
+            if self.places.settlements(home, occupation)])
+        scheduler.schedule_many(self.store, [
+            (education.intake_day(calendar.EPOCH.year) * DAY, LEAVING, "intake", group)
+            for group in sorted(homes)])
 
     def _record(self, npc_id: int, life: lives.Life, rows: dict, queued: list) -> None:
         def at(day):
@@ -232,4 +282,5 @@ class Economy:
         conn.executemany(PUT["post"], self.posts[len(held):])
         conn.executemany(PUT["vacancy"], vacancies)
         scheduler.schedule_many(self.store, closing)
+        self._courses()
 

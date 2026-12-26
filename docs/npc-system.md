@@ -194,7 +194,9 @@ Prototype values and details: [M2B employment](superpowers/specs/2026-12-25-m2b-
 - People may keep working past 60, or retire and return to work.
 - Someone under 60 may leave work, but that is not retirement and is never recorded or shown as such.
 
-This replaces the earlier prototype age of 55. What still assumes 55, and when each part changes, is in the [step A plan](superpowers/specs/2026-12-26-m2b-step-a-plan.md), section 7.
+- Someone already out of work at 60 or over may choose to retire on a birthday.
+
+This replaces the earlier prototype age of 55.
 
 ### Emergent occupations
 
@@ -319,7 +321,7 @@ On validated death, transition the NPC from active simulation to an archived his
 
 A deceased person's contributions may persist through descendants, scholarship, art, inventions, institutions, students, laws, cultural traditions and historical influence. Public interpretations can change, including forgetting, rediscovery, celebration, disagreement and controversy. The engine's authoritative record is distinct from these interpretations. No NPC's identity is completely erased merely because they die, are forgotten, become obscure or their lineage ends.
 
-**CONFIRMED for the Stage 1A prototype (2026-12-26), from M3:** when someone dies, their job, their search, their applications and any accepted job end at once, and their post is advertised. Origin does not exist in the prototype, so death there is permanent. The existing restoration code stays as it is.
+**CONFIRMED for the Stage 1A prototype (2026-12-26), from M3:** when someone dies, their job, their search, their applications and any accepted job end at once, and their post is advertised. Origin does not exist in the prototype, so death there is permanent. **It holds no place under the living cap, because nobody can be restored.** The existing restoration code stays as it is.
 
 **OPEN:** what a restored person gets back, once restoration is possible.
 

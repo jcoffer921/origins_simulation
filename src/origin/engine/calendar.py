@@ -1,6 +1,7 @@
 """Gregorian UTC dates over the engine's whole seconds. Epoch: 2026-01-01T00:00:00Z."""
 import calendar as _months
 import datetime
+import functools
 
 from origin.engine.clock import DAY
 
@@ -13,6 +14,30 @@ def to_date(time: int) -> datetime.date:
 
 def to_time(date: datetime.date) -> int:
     return (date - EPOCH).days * DAY
+
+
+def _weekday(year: int, month: int, day: int, step: int) -> int:
+    date = datetime.date(year, month, day)
+    while date.weekday() > 4:
+        date += datetime.timedelta(days=step)
+    return (date - EPOCH).days
+
+
+@functools.cache
+def first_day(year: int) -> int:
+    """The shared first day of the school year that begins in `year`, as a day number."""
+    return _weekday(year, 9, 1, 1)
+
+
+@functools.cache
+def last_day(year: int) -> int:
+    """The shared last day of the school year that ends in `year`."""
+    return _weekday(year, 6, 30, -1)
+
+
+def school_begins(born: datetime.date) -> int:
+    """The year someone starts school: when they are 6 by the end of August."""
+    return born.year + (6 if (born.month, born.day) <= (8, 31) else 7)
 
 
 def add_months(anchor: int, months: int) -> int:

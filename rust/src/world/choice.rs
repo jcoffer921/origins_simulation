@@ -1,13 +1,100 @@
 //! How a person sees work, and which notices suit them best (job_rules.py, desk.py).
 use super::*;
 
+/// What one firing of someone's own initiative could lead to.
+#[derive(PartialEq)]
+pub(super) enum Turn {
+    Look,
+    Leave,
+    Nothing,
+}
+
+/// One per cent more or less likely than average for each point above `usual`.
+pub(super) fn tilt(found: &[(i64, i64)], usual: i64) -> f64 {
+    let points: i64 = found.iter().map(|part| part.0).sum();
+    MOST.min(0.4f64.max(1.0 + (points - usual) as f64 / 100.0))
+}
+
+/// The three parts that counted most, as `reason:points`.
+pub(super) fn strongest(mut parts: Vec<(i64, i64)>) -> Arc<str> {
+    parts.retain(|part| part.0 != 0);
+    parts.sort_by_key(|part| (-part.0.abs(), part.1));
+    parts[..parts.len().min(3)]
+        .iter()
+        .map(|(points, reason)| format!("{reason}:{points}"))
+        .collect::<Vec<_>>()
+        .join(",")
+        .into()
+}
+
 impl World {
-    pub(super) fn old_enough(&self, py: Python, born: i64) -> PyResult<bool> {
-        let lived = self.now - born - self.rules.youngest * YEAR;
+    pub(super) fn reached(&self, py: Python, born: i64, years: i64) -> PyResult<bool> {
+        let lived = self.now - born - years * YEAR;
         if lived.abs() > 3 * DAY {
             return Ok(lived > 0);
         }
-        self.ask(py, "old_enough", (born, self.now))?.extract()
+        self.ask(py, "old_enough", (born, self.now, years))?.extract()
+    }
+    pub(super) fn old_enough(&self, py: Python, born: i64) -> PyResult<bool> {
+        self.reached(py, born, self.rules.youngest)
+    }
+
+    pub(super) fn leaves(
+        &self,
+        stands: (i64, i64, i64, Option<i64>),
+        average: i64,
+        now: i64,
+    ) -> f64 {
+        let (state, _, born, accepted) = stands;
+        if state != WORKING || accepted.is_some() {
+            return 0.0;
+        }
+        by_age((now - born) as f64 / YEAR as f64, &self.rules.leave) * average as f64 / YEAR as f64
+    }
+
+    pub(super) fn may_act(
+        &self,
+        stands: (i64, i64, i64, Option<i64>),
+        average: i64,
+        now: i64,
+        roll: f64,
+    ) -> Turn {
+        if roll < self.likely(stands, average, now) * MOST {
+            Turn::Look
+        } else if roll >= 1.0 - self.leaves(stands, average, now) * MOST {
+            Turn::Leave
+        } else {
+            Turn::Nothing
+        }
+    }
+
+    /// (points, reason) for giving up a job with no other.
+    pub(super) fn leaving(&self, p: &Person) -> Vec<(i64, i64)> {
+        let (job, b, mut room) = (p.job.as_ref().unwrap(), &p.beliefs, ASPIRATIONS_LIMIT);
+        let belief = floor_div((50 - b[0]) * b[1] + (b[4] - 50) * b[5], 250);
+        let mut found = vec![(5 * p.means, 7), (belief, 6)];
+        for (number, entry, target, importance, _) in &p.aspirations {
+            let towards = self.step(*entry, *target, job.occupation, job.held_grade());
+            let points = floor_div(towards * importance, 20).clamp(-room, room);
+            if points != 0 {
+                found.push((-points, 10 + number));
+                room -= points.abs();
+            }
+        }
+        found
+    }
+
+    /// (points, reason) for retiring, in work or out of it.
+    pub(super) fn retiring(&self, p: &Person) -> Vec<(i64, i64)> {
+        let worked: i64 = p.skills.iter().map(|s| s.1[1]).sum::<i64>()
+            + p.job.as_ref().map_or(0, |job| self.now - job.started);
+        let mut found = vec![
+            (8 * p.means, 7),
+            (floor_div(worked, YEAR).min(50), 9),
+            (floor_div((50 - p.beliefs[0]) * p.beliefs[1], 125), 6),
+        ];
+        found.extend(p.aspirations.iter().map(|a| (-floor_div(a.3, 20), 10 + a.0)));
+        found
     }
 
     pub(super) fn likely(
@@ -118,15 +205,7 @@ impl World {
     }
     pub(super) fn reasons(&self, npc: i64, vacancy: i64) -> Arc<str> {
         let (p, v) = (self.person(npc), &self.vacancies[&vacancy]);
-        let mut parts = self.parts(p, v.occupation, v.grade, v.place != p.home);
-        parts.retain(|part| part.0 != 0);
-        parts.sort_by_key(|part| (-part.0.abs(), part.1));
-        parts[..parts.len().min(3)]
-            .iter()
-            .map(|(points, reason)| format!("{reason}:{points}"))
-            .collect::<Vec<_>>()
-            .join(",")
-            .into()
+        strongest(self.parts(p, v.occupation, v.grade, v.place != p.home))
     }
     pub(super) fn bar(&self, npc: i64) -> i64 {
         let p = self.person(npc);

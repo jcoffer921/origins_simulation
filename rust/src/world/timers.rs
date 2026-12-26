@@ -61,8 +61,8 @@ impl World {
 
     pub(super) fn age_rate(&mut self, py: Python, npc: i64) -> PyResult<()> {
         // Averages, the next birthday and the calendar stay in Python.
-        type Found = ([i64; 2], [Option<(i64, i64, i64, i64)>; 2], Option<i64>);
-        let (means, saved, birthday): Found =
+        type Found = ([i64; 2], [Option<(i64, i64, i64, i64)>; 2], Option<i64>, bool);
+        let (means, saved, birthday, sixty): Found =
             self.ask(py, "age_rate", (npc, self.now))?.extract()?;
         for (at, initiative) in [(0, false), (1, true)] {
             let (occurrence, old, place, due) = match self.timers.get(&(npc, initiative)) {
@@ -78,6 +78,9 @@ impl World {
         }
         if let Some(due) = birthday {
             self.later(due, CIRCUMSTANCE, "age_rate", npc)?
+        }
+        if sixty {
+            self.birthday(py, npc)?
         }
         Ok(())
     }

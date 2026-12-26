@@ -12,6 +12,7 @@ import math
 
 from origin.config import Config
 from origin.engine import beliefs, calendar, hiring, levels, scheduler
+from origin.engine.job_rules import RETIRES_FROM
 from origin.engine.rng import draw
 from origin.store.db import Store
 from origin.store.events import record_event
@@ -56,11 +57,22 @@ def _born(store: Store, npc_id: int) -> int:
     return store.conn.execute("SELECT birth_time FROM npc WHERE id = ?", (npc_id,)).fetchone()[0]
 
 
+def next_birthday(config: Config, birth_time: int, now: int) -> int | None:
+    """The next one on which something changes: a rate, or that they may retire."""
+    age = calendar.age(birth_time, now)
+    ages = {row[0] for row in config.age_rates} | ({RETIRES_FROM} if config.work else set())
+    following = min((found for found in ages if found > age), default=None)
+    return None if following is None else calendar.add_years(birth_time, following)
+
+
+def turns_sixty(config: Config, birth_time: int, now: int) -> bool:
+    return bool(config.work) and calendar.age(birth_time, now) == RETIRES_FROM
+
+
 def _queue_birthday(store: Store, config: Config, npc_id: int, birth_time: int) -> None:
-    age = calendar.age(birth_time, store.sim_time)
-    following = next((row[0] for row in config.age_rates if row[0] > age), None)
+    following = next_birthday(config, birth_time, store.sim_time)
     if following is not None:
-        scheduler.schedule(store, due_time=calendar.add_years(birth_time, following),
+        scheduler.schedule(store, due_time=following,
                            priority=scheduler.CIRCUMSTANCE, kind=AGE_RATE, subject_id=npc_id)
 
 
@@ -130,7 +142,10 @@ def reconsider(store: Store, config: Config, npc_id: int) -> None:
 
 def age_rate(store: Store, config: Config, npc_id: int) -> None:
     reconsider(store, config, npc_id)
-    _queue_birthday(store, config, npc_id, _born(store, npc_id))
+    born = _born(store, npc_id)
+    _queue_birthday(store, config, npc_id, born)
+    if turns_sixty(config, born, store.sim_time):
+        hiring.on_sixtieth_birthday(store, config, npc_id)
 
 
 def fire(store: Store, config: Config, item: tuple) -> None:

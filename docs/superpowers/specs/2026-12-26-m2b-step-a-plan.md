@@ -1,17 +1,19 @@
 # M2B step A: complete plan
 
-**PROPOSED, 2026-12-26, for the owner's review. No code is authorized.** Parts marked CONFIRMED were decided earlier or on this date. Every number is a prototype value.
+**Approved by the owner on 2026-12-26 (CONFIRMED), with one change: part 4, how to leave, moves to after M3 with the rest of M2.** The order is parts 1, 2, 3, then 5. **Only part 1 is authorized for code.** Every later part needs its own yes. Every number is a prototype value.
+
+Part 1 is built and awaits the owner's review ([report](../../benchmarks/stage1a-m2b-step-a.md)). The owner's answers are in [section 12](#12-the-owners-answers-confirmed-2026-12-26). Sections 5 and 6 are the measurements and estimates made before part 1.
 
 Rules that already have a home are linked, not repeated: [employment](2026-12-25-m2b-employment.md), [job mobility](2026-12-25-m2b-job-mobility.md), [history](2026-12-25-m2b-history.md), [M2 proposal](2026-12-25-m2-architecture-proposal.md), and [what the player sees](2026-12-24-stage1a-ordinary-life-design.md) (section 6.2).
 
 ## 1. Summary
 
-- **Five parts, each playable and each followed by a review.** The first lets children grow up and people leave work. The second makes jobs appear and disappear.
+- **Five parts, four of them before the speed check, each playable and each followed by a review.** The first lets children grow up and people leave work. The second makes jobs appear and disappear.
 - **Expected result:** about 26% of working-age people with no public change in ten years, instead of 98 to 99% of people today. This is what the approved rates already give in generated lives.
 - **Losses, closures and new posts do not reload the job market.** Measured: it is read once for each advance, whatever happens.
 - **Year ten still gets slower, and the job load causes it:** 9.1 s against 6.1 s in year one. Without that load it stays near 4 s.
 - **Expected cost of step A: 1.0 s a year, 1.8 cautious.** Full M2 stays inside 12.0 s in years one and two. By the cautious figure, year ten does not.
-- **One change of order is proposed:** a simple choice to retire moves from step B into the first part. Without it, about 1,000 older workers a year would stay in posts that others need.
+- **The simple choice to retire moves from step B into part 1 (CONFIRMED).** Without it, about 1,000 older workers a year would stay in posts that others need.
 
 ## 2. Order
 
@@ -20,7 +22,7 @@ Rules that already have a home are linked, not repeated: [employment](2026-12-25
 | **1. Growing up and leaving** | School start and finish, choosing to train, starting work, leaving without a new job, the simple choice to retire from 60 | A bookmarked child finishes school, trains and gets a first job. Adults leave, and others take their posts |
 | **2. Jobs lost and created** | Demand, new posts, cuts, closures, giving up a post after 2 years empty | A workplace closes, its people look for work, and another place grows |
 | **3. Grades and means** | Rising to the experienced grade, household means | "Rose in grade" on a person's page. Means stay private but change later choices |
-| **4. How to leave** | Leave at once, give notice, or stay to the last day. Withdrawing a notice | People between two jobs, and people who change their mind |
+| **4. How to leave** (after M3, with the rest of M2) | Leave at once, give notice, or stay to the last day. Withdrawing a notice | People between two jobs, and people who change their mind |
 | **5. Posts nobody can fill** | Ask for less experience, then train someone | Long-empty posts get filled. Someone learns a trade at work |
 
 - **Why part 1 comes first:** it needs the least new machinery and is balanced by itself. At 100,000 people about 1,090 finish school or training each year, and about 1,070 would retire.
@@ -49,7 +51,8 @@ Rules that already have a home are linked, not repeated: [employment](2026-12-25
 | **Who decides** | The person, using the same reasons as for a job, plus the length of the course. Leaving early is also their choice |
 | **Saved** | One row for each course, skill gained, the strongest reasons, and a refusal as a dated row |
 | **Public** | Start, completion and leaving early. Never an application or a refusal |
-| **OPEN** | The number of places. First guess: 1.2 times the usual yearly intake of each course, fixed when the world is made, so that it never reacts to shortages. How often adults return to training. Working while training, which happens in generated lives but is not in part 1 |
+| **First guess (CONFIRMED)** | Places: 1.2 times the usual yearly intake of each course, fixed when the world is made, so that it never reacts to shortages |
+| **OPEN** | How often adults return to training. Working while training, which happens in generated lives but is not in part 1 |
 
 Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looking at once in 80% of cases, as approved.
 
@@ -61,7 +64,7 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 | **Who decides** | The person, when their own initiative fires. Personality, means, beliefs and aspirations move the chance, as they do for starting to look |
 | **Saved** | The job's end and that they left. The reasons, privately. From part 4, the notice and any withdrawal. Household members are recorded as exposed |
 | **Public** | "Left job. Reason unknown", whether or not a job follows. A notice stays private until the job ends |
-| **OPEN** | What happens to the 2% a year that used to retire at 55 to 59. My recommendation: add it to leaving at those ages, so the total stays as approved |
+| **Ages 55 to 59 (CONFIRMED)** | The 2% a year who used to retire now leave work instead, so 6% leave in all |
 
 ### Retirement (simple version in part 1)
 
@@ -72,7 +75,8 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 | **Saved** | The date, the choice and its reasons |
 | **Public** | "Retired". Below 60 it always reads "Left job" |
 | **Stays in step B** | How retiring changes beliefs and aspirations, and "Achieve financial independence" |
-| **OPEN** | Whether someone already out of work at 60 can choose to call it retirement. My recommendation: yes, on a birthday |
+| **Out of work (CONFIRMED)** | Someone already out of work at 60 or over may choose it on a birthday |
+| **OPEN** | How often they do. Part 1 uses the same average rates as for people in work |
 
 ### New posts and demand (part 2)
 
@@ -82,7 +86,8 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 | **Who decides** | The workplace, by rule |
 | **Saved** | The post, the date it was created and the workplace's drifting level |
 | **Public** | Only the vacancy notice, as for any other post |
-| **OPEN** | The size and speed of the drift. Whether a new workplace is announced: the table in section 6.2 has no row for it. My recommendation: public |
+| **New workplaces (CONFIRMED)** | Public |
+| **OPEN** | The size and speed of the drift |
 
 **A limit until M3.** Demand counts everyone living, but without births or deaths the people of working age shrink from 52% of the world today to 50% in year 20 and 28% in year 40. The century test in section 5 of job mobility would then fail for a reason that is not this rule. **Proposal:** check posts for each person of working age over ten years now, and over a century in M3.
 
@@ -94,7 +99,7 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 | **Who decides** | The workplace, by the demand rule. If several people hold the same kind of post, the one who has been there for the shortest time goes, and a keyed draw settles ties. Never identity, age or need |
 | **Saved** | One event for each cut or closure, linked to every job it ended. The person's row says "lost" |
 | **Public** | "Lost a job". The reason is linked only if its cause is public. A person's notice is private until the job ends |
-| **OPEN** | Who goes first. Whether a cut is public: the table has no row for it. My recommendation: private, so it reads "Reason unknown" |
+| **CONFIRMED** | A cut is private, so the loss reads "Reason unknown". The shortest-serving person going first is accepted as a first guess |
 
 ### Closures (part 2)
 
@@ -103,8 +108,8 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 | **Rule** | A yearly keyed draw for each workplace, with 60 days' notice. From the announcement it opens no vacancies, and hirings that have not started are cancelled. Its demand passes to others within reach. If none can serve it for 180 days, a new workplace opens |
 | **Who decides** | The engine, by the draw. Each person affected then decides for themselves |
 | **Saved** | One event, stored once, with everyone it touched linked. Generated histories get closures and cuts too, for new worlds only |
-| **Public** | The closure. "Lost a job" then links to it |
-| **OPEN** | The rate. First guess: 1% of workplaces a year. That is about 25 closures and 420 lost jobs at 100,000 people, a third of all losses, and one closure in about two years in the test region. Whether the public learns on the day of the announcement or of the closing. My recommendation: the announcement, because its vacancies visibly close that day |
+| **Public** | The closure, from its announcement (CONFIRMED). "Lost a job" then links to it |
+| **First guess (CONFIRMED)** | 1% of workplaces a year. That is about 25 closures and 420 lost jobs at 100,000 people, a third of all losses, and one closure in about two years in the test region |
 
 ### Grade rises (part 3)
 
@@ -200,7 +205,7 @@ Seconds for each simulated year at 100,000 people. The 6.8 s already measured in
 | Against 12.0 s | Now | Full M2, expected | Full M2, cautious |
 |---|---|---|---|
 | Years one and two, which decide | 6.8 | 9.0 | 10.5 |
-| Year ten, which is only reported | 9.1 | 11.3 | **12.8** |
+| Year ten, which also decides | 9.1 | 11.3 | **12.8** |
 
 **Each part has a limit:** if it costs more than its cautious figure, work stops and it is profiled before the next.
 
@@ -222,7 +227,7 @@ Seconds for each simulated year at 100,000 people. The 6.8 s already measured in
 - An earlier session took 8.53 s in year ten. Both are within 9.3 s.
 - **After every part,** year ten is timed again beside year one, with these same counts.
 
-**My recommendation:** let the speed check decide on year ten as well as years one and two, because Jay plays decades.
+**CONFIRMED:** year ten also decides the speed check, at the same 12.0 s, because Jay plays decades.
 
 ## 7. Everything that assumes retirement before 60
 
@@ -251,13 +256,13 @@ In the starting world of 100,000 people, 3,775 of 27,074 retirement dates fall b
 | Step C item | Needed by | Proposal |
 |---|---|---|
 | Activity counts and cost for each part | Speed check | Build with step A. Section 6 already needs them |
-| `silence` mode, which lists people whom nothing reaches | Speed check, to prove that speed does not come from skipping people. Quiet-lives checks | Bring forward to the speed check |
+| `silence` mode, which lists people whom nothing reaches | Speed check, to prove that speed does not come from skipping people. Quiet-lives checks | Bring forward to the speed check (CONFIRMED) |
 | Overseer log: limits every three months, and conflict checks | Speed check, for its cost | Stays in step C. The check uses 0.3 s, or 0.5 cautious, as its cost |
 | Generated history left out of the Overseer's limits | Nobody before the log exists | Stays in step C |
-| Privacy audit | M3, before births | Bring forward to the start of M3, with the non-sequential person numbers that M3 already requires |
+| Privacy audit | M3, before births | Bring forward to the start of M3 (CONFIRMED), with the non-sequential person numbers that M3 already requires |
 | Occupation filter, settlement comparison | Nobody | Stays in step C |
 
-**A conflict:** the full M2 gate asks for "every M2 system on, including the FP-27 case log", but the new order puts that log after M3. The speed check can therefore be a timing decision only. The gate itself is complete when step C is.
+**A conflict:** the full M2 gate asks for "every M2 system on, including the FP-27 case log", but the new order puts that log after M3. **CONFIRMED:** the speed check decides timing only. The full M2 gate finishes with step C.
 
 ## 9. Setting speed and size targets for M3
 
@@ -276,7 +281,7 @@ In the starting world of 100,000 people, 3,775 of 27,074 retirement dates fall b
 3. Measure relationships on invented data before building them, as was done for the job search.
 4. Set one limit for each part of M3 and a total, from those results. The owner decides whether 12.0 s covers M3 or M3 gets its own limit.
 
-**My recommendation:** keep 12.0 s, and aim for 0.5 s a quarter for births and deaths, with 1 s as the point where work stops.
+**CONFIRMED:** births and deaths aim for 0.5 s a quarter. Above 1 s, work stops. Whether 12.0 s covers M3 is decided after the speed check.
 
 **Save size.** The starting save is 289 MB and grows by 5.0 to 6.3 MB a year. Step A should add about 1 to 2 MB and step B about 3, against an aim of 25. For M3:
 
@@ -300,7 +305,7 @@ Besides the tests named in the [acceptance criteria](../../../qa/design-acceptan
 
 ## 11. Conflicts found
 
-| Conflict | Proposed answer |
+| Conflict | Answer |
 |---|---|
 | Retirement is in step B, but part 1 needs it to stay balanced | A simple choice in part 1, the rest in step B |
 | "Always a choice", but the generator gives a retirement date at 65 to everyone who has stopped working | Keep it for generated pasts, where the date stands for a choice already made. In the simulation only a choice counts |
@@ -309,18 +314,18 @@ Besides the tests named in the [acceptance criteria](../../../qa/design-acceptan
 | The M2 gate needs the Overseer log, which now comes after M3 | Section 8 |
 | 1 s a quarter for births and deaths, and 12.0 s a year | Section 9 |
 
-## 12. Questions for the owner
+## 12. The owner's answers (CONFIRMED, 2026-12-26)
 
-1. **May the simple choice to retire move into part 1?** I recommend it.
-2. **What happens to worlds made in the first step?** They have no school dates ahead and an older retirement age. I recommend what was done before: refuse to open them, say why, and never change the file. Jay would start a new world.
-3. **Do the 2% who retired at 55 to 59 now leave work instead?** I recommend yes.
-4. **Are cuts private, and closures and new workplaces public,** with a closure public from its announcement? I recommend yes to all three.
-5. **Are 1% of workplaces closing a year, and the shortest-serving person going first, acceptable as first guesses?**
-6. **Should year ten also decide the speed check?** I recommend yes.
-7. **Does 12.0 s cover M3?** This can wait for the speed check.
+1. The simple choice to retire from 60 is in part 1. Someone already out of work at 60 or over may choose it on a birthday.
+2. Worlds from the first step are refused with a clear explanation. Their files are never changed.
+3. The 2% a year who retired at 55 to 59 now leave work instead.
+4. Cuts are private. Closures are public from their announcement, and so are new workplaces.
+5. Three first guesses are accepted: 1% of workplaces closing a year, the shortest-serving person going first, and 1.2 times the usual intake for training places.
+6. Year ten also decides the speed check, at the same 12.0 s.
+7. Whether 12.0 s covers M3 is decided after the speed check.
 
 The other OPEN points in section 3 can be settled when their part begins.
 
 ## Reproduce
 
-The figures in sections 4 to 6 came from throwaway scripts outside the repository, using the worlds of `tools/m2b_first_step.py bases`. The years with load are the run of its `tenth` task. Part 1 would add the job market count and the quiet-lives checks to that tool.
+The figures in sections 4 to 6 came from throwaway scripts outside the repository, using the worlds of `tools/m2b_first_step.py bases`. The years with load are the run of its `tenth` task. The quiet-lives checks are in `tools/step_a.py`.

@@ -382,7 +382,7 @@ class Leaving(Case):
                                  (OPEN, 10 * DAY))
                 # Whoever has just left does not apply for the same post.
                 self.assertEqual(town.rows("SELECT * FROM application"), [])
-        town, person, _ = self.left("retired", 1)
+        town, person, _ = self.left("retired", 1, age=61)
         self.assertEqual(self.state(town, person), RETIRED)
         self.assertEqual(town.rows("SELECT * FROM retirement"), [(person, 10 * DAY)])
 

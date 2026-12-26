@@ -303,12 +303,10 @@ class Desk:
         self.put("worker", (person.id, person.state, person.since, person.last_post,
                             person.accepted))
 
-    def admit(self, npc_id: int, state: int, rows: list[tuple[str, tuple]]) -> None:
+    def admit(self, npc_id: int, state: int) -> None:
         """Someone new among the people who could work. Written at once: nothing about them
         was in memory before."""
         self.conn.execute(PUT["worker"], (npc_id, state, self.store.sim_time, None, None))
-        for table, row in rows:
-            self.conn.execute(PUT[table], row)
         self.people.pop(npc_id, None)
         self.person(npc_id)
 
@@ -338,14 +336,14 @@ class Desk:
         """Load together the people a page is about to ask for. Changes no outcome."""
         wanted = []
         for item in rows:
-            if item[4] in ("seek", "reply", "job_end"):
+            if item[4] in ("seek", "reply", "job_end", "retire"):
                 wanted.append(item[2])
             elif item[4] == "timer" and item[5] == "initiative":
                 stands = self.stands(item[2])
                 if stands is None:
                     self.idle.add((item[2], item[6]))
-                elif draw(self.seed, item[2], "work", item[6]) < job_rules.likely(
-                        self.rules, stands, item[7], item[0]) * job_rules.MOST:
+                elif job_rules.may_act(self.rules, stands, item[7], item[0],
+                                       draw(self.seed, item[2], "work", item[6])):
                     wanted.append(item[2])
                 elif item[2] not in self.people:
                     self.idle.add((item[2], item[6]))

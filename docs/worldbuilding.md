@@ -81,6 +81,8 @@ The illustrative 10,000 / 100,000 / 1 million / 10 million-plus benchmark sizes 
 **PROPOSED:** support detailed active/local simulation, periodic background simulation, event-triggered low-priority/dormant processing, and escalation for consequential individuals/events anywhere. Batch routine simulation and statistics without collapsing individuals into one identity or making all outcomes identical. Archive dead individuals, use sparse indexed relationships/genealogies, snapshot and compact routine history while retaining required canonical events, and defer expensive AI inference until meaningful. Remote developments can become significant without proximity to Origin. Never delete required genealogy, suppress important distant events, or change outcomes solely because an NPC is computationally less visible.
 
 ### Cap slot reservation (CONFIRMED)
+
+In the Stage 1A prototype a death holds no place, because nobody can be restored there ([N-016](npc-system.md)).
 The cap is an absolute universal law. A recently deceased person's slot is held while temporal restoration is still possible, and ordinary births cannot use it. Unused slots are released when the window ends.
 
 | Event | Cap treatment |

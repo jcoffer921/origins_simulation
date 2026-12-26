@@ -226,7 +226,9 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 | Rising from the initial to the experienced grade | Public | No |
 | Being exposed to an event through one's household | Private | No |
 | Advertised vacancy: workplace, settlement, occupation, grade, requirements, pay band when disclosed, opening date, deadline | Public; shown only as open or closed | No |
-| Workplace closure | Public | No |
+| Workplace closure (owner, 2026-12-26) | Public, from its announcement | No |
+| New workplace (owner, 2026-12-26) | Public | No |
+| A post being cut (owner, 2026-12-26) | Private. The lost job itself is public | No |
 | Job application, applicant, ranking, score or number of applicants | Private | No |
 | Job offer, acceptance before work starts, refusal, rejection or withdrawal | Private | No |
 | Notice of resignation, until the job ends | Private | No |
@@ -295,12 +297,22 @@ The later Unity client could reuse these operations and data definitions. Whethe
 
 ## 8. Build order and review points
 
-**Order of what remains (PROPOSED, owner, 2026-12-26):** step A, step B, M2 speed check, M3, Crime, step C. Steps A to C are in the [M2B plan](2026-12-25-m2b-plan.md).
+**Order of what remains (CONFIRMED, owner, 2026-12-26):**
+
+1. Step A, parts 1, 2, 3 and 5 ([plan](2026-12-26-m2b-step-a-plan.md)).
+2. M2 speed check. It decides timing only. The `silence` check is brought forward to it.
+3. M3, starting with the privacy audit.
+4. Crime.
+5. M4.
+6. The rest of M2: how to leave a job (step A, part 4) and step C, with which the full M2 gate finishes.
+7. M5.
+
+**OPEN:** whether step B comes before the speed check, as first proposed, or with the rest of M2.
+
 
 - **CONFIRMED:** M3 comes before the parts of M2 that it does not need.
 - **CONFIRMED:** a small Crime milestone follows M3 ([mysteries.md](../../mysteries.md), MYS-002).
-- The speed check includes the expected cost of step C. The limit of 12.0 s is unchanged.
-- **OPEN:** where M4 and M5 stand in this order.
+- The speed check includes the expected cost of what comes later. The limit of 12.0 s is unchanged, and year ten decides as well as years one and two. Whether it covers M3 is decided after the check.
 
 ### M0 · Finish Stage 0.5 and obtain Gate B
 
@@ -316,17 +328,18 @@ Gate B is accepted with a temporary exception through M2 ([Phase 1 design, secti
 
 ### M2 · School, work and household resources
 
-Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-architecture-proposal.md). M2A is accepted. The first step of M2B is accepted. The rest of M2B is in the [M2B plan](2026-12-25-m2b-plan.md) and is not authorized for code. FP-27 and the deferred Overseer case log are M2 requirements.
+Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-architecture-proposal.md). M2A is accepted. The first step of M2B is accepted. Part 1 of step A is built and awaits review ([report](../../benchmarks/stage1a-m2b-step-a.md)). The rest of M2B is in the [M2B plan](2026-12-25-m2b-plan.md) and is not authorized for code. FP-27 and the deferred Overseer case log are M2 requirements.
 
 - Implement education choices, training, qualifications, vacancies, job competition, job loss and retirement. Add a minimal household means rule and settlement comparisons.
 - Display changes in work and schooling together with their causes. Test one vacancy with multiple applicants and a closing workplace.
-- Build a benchmark that generates 100,000 living people with the M2 life systems. At the end of M2, its median of three comparable runs decides the 12-second gate. Run the original adaptive benchmark too, as a separate regression comparison (section 9.1). If the gate is missed, return for architectural review before M3.
+- Build a benchmark that generates 100,000 living people with the M2 life systems. At the end of M2, its median of three comparable runs decides the 12-second gate. Run the original adaptive benchmark too, as a separate regression comparison (section 9.1). If the speed check misses its limit, return for architectural review before M3.
 - **Demonstration** — Follow two people who had different opportunities. Explain the outcome from actual records and verify the public account separately.
 
 ### M3 · Relationships and generations
 
-- **First task (CONFIRMED, 2026-12-26):** births and deaths without reloading the job market, within 1 s a quarter ([plan](2026-12-26-births-deaths-memory.md)).
-- Death is permanent in the prototype, and ends a person's working life at once ([N-016](../../npc-system.md)).
+- **First task (CONFIRMED, 2026-12-26):** births and deaths without reloading the job market, aiming for 0.5 s a quarter. Above 1 s, work stops ([plan](2026-12-26-births-deaths-memory.md)).
+- Death is permanent in the prototype, ends a person's working life at once and holds no place under the cap ([N-016](../../npc-system.md)).
+- A child may run away, once relationships and moves work ([mysteries.md](../../mysteries.md), MYS-001). **OPEN:** moves are planned for M4 below, so M3 needs at least a simple one.
 - Implement encounters, directed relationships, mutual commitments, separation, households, parenting decisions, care, adoption and approved pregnancy outcomes.
 - Before births are enabled: make person IDs in page addresses non-sequential, refuse a second conception during a pregnancy, and settle the least time between one mother's births (300 days is a fixture value). Multiple births, half-siblings through a father, adopted children and wards are exempt from that spacing.
 - Implement the confirmed gestating-parent rule (section 3.2) and settle when a pregnancy can medically survive before enabling births. Establish safe handling of existing deaths and guardianship before creating new dependants.

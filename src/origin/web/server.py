@@ -104,7 +104,7 @@ class Handler(BaseHTTPRequestHandler):
         query = {key: values[0] for key, values in parse_qs(url.query).items()}
         if url.path == "/":
             return self._send(200, pages.home(
-                [save | {"predates_work": player.predates_work(self.saves.path(save["name"]))}
+                [save | {"before": player.made_before(self.saves.path(save["name"]))}
                  for save in self.saves.list()], self.token))
         if url.path == "/style.css":
             return self._send(200, _CSS.read_text("utf-8"), kind="text/css")
@@ -116,9 +116,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             conn = player.open_read(path)
         except SaveError as error:
-            if not player.predates_work(path):
+            before = player.made_before(path)
+            if not before:
                 raise
-            return self._send(400, pages.old_world(str(error)))
+            return self._send(400, pages.old_world(before, str(error)))
         try:
             self._world_page(conn, slot, rest, query)
         finally:

@@ -1,4 +1,5 @@
 //! From learning of a vacancy to being hired or refused (hiring.py).
+use super::choice::{strongest, tilt, Turn};
 use super::*;
 
 impl World {
@@ -14,12 +15,22 @@ impl World {
             return Ok(());
         }
         self.count("considered", 1);
-        let chance = self.likely(stands, average, self.now);
         let roll = self.draw(npc, "work", occurrence);
-        if roll >= chance * MOST || !self.known(py, npc)? {
+        let turn = self.may_act(stands, average, self.now, roll);
+        if turn == Turn::Nothing || !self.known(py, npc)? {
             return Ok(());
         }
         let p = self.person(npc);
+        if turn == Turn::Leave {
+            let why = self.leaving(p);
+            let chance =
+                self.leaves(stands, average, self.now) * tilt(&why, self.rules.leave_usual);
+            if roll >= 1.0 - chance {
+                self.go(py, npc, LEFT, None, Some(strongest(why)))?
+            }
+            return Ok(());
+        }
+        let chance = self.likely(stands, average, self.now);
         if roll >= 0.95f64.min(chance * p.circumstances()) {
             return Ok(());
         }
@@ -38,6 +49,10 @@ impl World {
 
     pub(super) fn start_looking(&mut self, py: Python, npc: i64) -> PyResult<()> {
         let now = self.now;
+        if self.person(npc).state == RETIRED {
+            self.cancel(py, "retire", npc)?;
+            self.next_birthday(py, npc)?;
+        }
         let p = self.change(npc);
         (p.state, p.searching) = (LOOKING, Some(now));
         self.put(SEARCH, [npc, now, 0], row![npc, now, None, None]);
@@ -465,7 +480,7 @@ impl World {
         }
         let left = self.person(npc).job.as_ref().map(|job| job.workplace);
         if left.is_some() {
-            self.leave(py, npc, MOVED, None)?;
+            self.leave(py, npc, MOVED, None, None)?;
         }
         self.end_search(py, npc, HIRED)?;
         let post = self.post(py, post_id)?;
@@ -507,6 +522,14 @@ impl World {
         self.summarize(py, id)
     }
 
+    fn touched(&mut self, py: Python, event: i64, npc: i64) -> PyResult<()> {
+        let home: Vec<i64> = self.ask(py, "household_of", (npc,))?.extract()?;
+        for other in home {
+            self.put(EXPOSURE, [event, other, 0], row![event, other])
+        }
+        Ok(())
+    }
+
     pub(super) fn save_job(&mut self, npc: i64, j: &Job, ended: Option<i64>, why: Option<i64>) {
         self.put(
             JOB,
@@ -532,6 +555,7 @@ impl World {
         npc: i64,
         why: i64,
         note: Option<&str>,
+        reasons: Option<&str>,
     ) -> PyResult<i64> {
         let now = self.now;
         let p = self.change(npc);
@@ -556,12 +580,11 @@ impl World {
             _ => ("retirement", "retired"),
         };
         let load = note.map_or(String::new(), |note| format!(r#""load": "{note}", "#));
-        let event = self.event(kind, npc, format!(r#"{{{load}"why": "{name}"}}"#), None);
+        let reasons = reasons.map_or(String::new(), |found| format!(r#""reasons": "{found}", "#));
+        let payload = format!(r#"{{{load}{reasons}"why": "{name}"}}"#);
+        let event = self.event(kind, npc, payload, None);
         if why != MOVED {
-            let home: Vec<i64> = self.ask(py, "household_of", (npc,))?.extract()?;
-            for other in home {
-                self.put(EXPOSURE, [event, other, 0], row![event, other])
-            }
+            self.touched(py, event, npc)?
         }
         self.post(py, job.post)?.holder = None;
         self.save_post(job.post);
@@ -577,15 +600,28 @@ impl World {
     ) -> PyResult<()> {
         let (why, note): (i64, Option<String>) =
             self.ask(py, "told", (payload.as_deref(),))?.extract()?;
+        self.go(py, npc, why, note, None)
+    }
+
+    /// Leave with no new job (`depart` in hiring.py).
+    fn go(
+        &mut self,
+        py: Python,
+        npc: i64,
+        why: i64,
+        note: Option<String>,
+        reasons: Option<Arc<str>>,
+    ) -> PyResult<()> {
         if !self.known(py, npc)?
             || self.person(npc).job.is_none()
             || self.person(npc).accepted.is_some()
+            || (why == STOPPED && !self.may_retire(py, npc)?)
         {
             self.count("departures_skipped", 1);
             return Ok(());
         }
         let started = self.person(npc).job.as_ref().unwrap().started;
-        self.leave(py, npc, why, note.as_deref())?;
+        self.leave(py, npc, why, note.as_deref(), reasons.as_deref())?;
         self.count(
             match why {
                 LOST => "departed_lost",
@@ -600,6 +636,12 @@ impl World {
             self.change(npc).state = RETIRED;
         } else {
             self.change(npc).state = OUT;
+            if why == LOST && self.may_retire(py, npc)? {
+                let purpose = format!("retire on losing a job {}", self.now);
+                if self.retires(py, npc, &purpose)? {
+                    return Ok(());
+                }
+            }
             let born = self.person(npc).born;
             let share = if why == LOST { self.rules.lost_at_once } else { self.rules.left_at_once };
             let chance = share * by_age((self.now - born) as f64 / YEAR as f64, &self.rules.older);
@@ -612,20 +654,89 @@ impl World {
         Ok(())
     }
 
-    pub(super) fn enter(
-        &mut self,
-        py: Python,
-        npc: i64,
-        payload: Option<Arc<str>>,
-    ) -> PyResult<()> {
+    fn may_retire(&self, py: Python, npc: i64) -> PyResult<bool> {
+        self.reached(py, self.person(npc).born, RETIRES_FROM)
+    }
+
+    fn next_birthday(&mut self, py: Python, npc: i64) -> PyResult<()> {
+        let born = self.person(npc).born;
+        let when = self.ask(py, "following_birthday", (born, self.now))?.extract()?;
+        self.later(when, CIRCUMSTANCE, "retire", npc)
+    }
+
+    pub(super) fn birthday(&mut self, py: Python, npc: i64) -> PyResult<()> {
+        if !self.known(py, npc)?
+            || self.person(npc).state == RETIRED
+            || !self.may_retire(py, npc)?
+        {
+            return Ok(());
+        }
+        if self.person(npc).accepted.is_none() && self.person(npc).since != self.now {
+            let born = self.person(npc).born;
+            let age: i64 = self.ask(py, "age", (born, self.now))?.extract()?;
+            if self.retires(py, npc, &format!("retire at {age}"))? {
+                return Ok(());
+            }
+        }
+        self.next_birthday(py, npc)
+    }
+
+    fn retires(&mut self, py: Python, npc: i64, purpose: &str) -> PyResult<bool> {
+        self.count("thought_of_retiring", 1);
+        let (now, p) = (self.now, self.person(npc));
+        let why = self.retiring(p);
+        let a_year = by_age((now - p.born) as f64 / YEAR as f64, &self.rules.retire);
+        let chance = -(-a_year * tilt(&why, self.rules.retire_usual)).exp_m1();
+        if self.draw(npc, purpose, 0) >= chance {
+            return Ok(false);
+        }
+        let reasons = strongest(why);
+        if self.person(npc).state == WORKING {
+            self.go(py, npc, STOPPED, None, Some(reasons))?;
+            return Ok(true);
+        }
+        if self.person(npc).state == LOOKING {
+            self.stop_looking(py, npc)?
+        }
+        if self.person(npc).state != RETIRED {
+            let payload = format!(r#"{{"reasons": "{reasons}", "why": "retired"}}"#);
+            let event = self.event("retirement", npc, payload, None);
+            self.touched(py, event, npc)?;
+            self.count("retired_out_of_work", 1);
+            self.put(RETIREMENT, [npc, now, 0], row![npc, now]);
+            self.change(npc).state = RETIRED;
+        }
+        self.save_person(npc);
+        Ok(true)
+    }
+
+    /// School and training. education.py reads, decides and writes: nobody in them has a place
+    /// in this memory yet.
+    pub(super) fn study(&mut self, py: Python, kind: &str, subject: i64) -> PyResult<()> {
+        type Found = (Vec<(String, i64, String)>, Vec<(i64, i64, String, i64)>, Vec<i64>);
+        let (events, later, entering): Found =
+            self.ask(py, "study", (kind, subject, self.now))?.extract()?;
+        for (name, npc, payload) in events {
+            self.event(listed(&LEARNING, &name)?, npc, payload, None);
+        }
+        for (when, priority, name, npc) in later {
+            self.later(when, priority, listed(&KINDS, &name)?, npc)?
+        }
+        for npc in entering {
+            self.enter(py, npc)?
+        }
+        Ok(())
+    }
+
+    pub(super) fn enter(&mut self, py: Python, npc: i64) -> PyResult<()> {
         if self.known(py, npc)? {
             return Ok(());
         }
-        // Python writes what school left behind, and says when anyone under 16 may begin.
+        // Python writes them down, and says when anyone under 16 may begin.
         let (admitted, wait): (bool, Option<i64>) =
-            self.ask(py, "enter", (npc, payload.as_deref(), self.now))?.extract()?;
+            self.ask(py, "enter", (npc, self.now))?.extract()?;
         if let Some(birthday) = wait {
-            return self.later(birthday, 12, "work_entry", npc);
+            return self.later(birthday, ENDING, "work_entry", npc);
         }
         if !admitted {
             return Ok(());

@@ -80,6 +80,8 @@ Illustrative UI text:
 
 **PROPOSED (2026-12-26):** the notice arrives once, at the end of the calendar year of the death. Its order among other notices, its ID, logs and all client data must not reveal the date.
 
+**CONFIRMED (owner, 2026-12-26):** if only one public death fits a notice, working out who it was is legitimate deduction, not a leak.
+
 **OPEN:** one notice or several when more than one dies in a year, and whether a notice still comes if the person is identified before the year ends.
 
 The notification follows from the authoritative death event. Reprocessing a death event should not generate duplicate notifications. Existing role-history, death reversal, succession and unique-archetype mechanics continue to govern the world state; do not create new sensing ranges, cooldowns or death exceptions here.
@@ -111,7 +113,7 @@ A witness may die naturally, die unexpectedly in an unrelated event, disappear, 
 
 ### Investigation outcomes
 
-**PROPOSED (2026-12-26):** "Misidentified" and "Permanently unresolved" are for the engine and developers. Showing them to the player would answer a theory (S-006).
+**CONFIRMED (owner, 2026-12-26):** "Misidentified" and "Permanently unresolved" are hidden from the player. They are for the engine and developers. Showing them to the player would answer a theory (S-006).
 
 | Outcome | Meaning |
 |---|---|
