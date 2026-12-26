@@ -1,0 +1,20 @@
+# The Rust part of the engine. Build it with tools/build_rust.py; see README.md here.
+[package]
+name = "origin_rust"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.101"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+# The only approved additions. Cargo.lock fixes these and everything they need.
+[dependencies]
+pyo3 = "=0.30.1"
+blake2 = "=0.11.0"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "unwind" # a mistake here must reach Python as an error, so the page is rolled back

@@ -12,6 +12,7 @@ import time
 from origin.bench import activity, measure, report
 from origin.bench.workloads import FIXED_BACKGROUND, WORKLOADS, Timer
 from origin.config import Config, load_config
+from origin.engine import versions
 from origin.engine.clock import DAY
 from origin.engine.population import check_invariants
 from origin.store.db import (
@@ -133,7 +134,7 @@ def run(size: int, workload: str, out: pathlib.Path, *, profile: bool = False,
     if work:
         discard(work)
     result = {"size": size, "workload": workload, "metrics": metrics,
-              "invariant_failures": problems, "environment": measure.environment(disk),
+              "invariant_failures": problems, "environment": measure.environment(disk), "engine": versions.start(),
               "statements": dict(statements), "processor": processor,
               "profile": _top_functions(profiler) if profiler else []}
     number = 1

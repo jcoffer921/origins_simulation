@@ -247,7 +247,7 @@ DEVELOPER adds
 
 ## 6. Posts that nobody can fill (step A)
 
-**PROPOSED, asked for by the owner on 2026-12-25. For step A only, and not authorized for code.** All numbers are first guesses.
+**PROPOSED, asked for by the owner on 2026-12-25. For step A only, and not authorized for code.** All numbers are first guesses. **CONFIRMED on 2026-12-26 as prototypes:** people may qualify by training on the job, for up to 3 years; the eight occupations below are excluded; and the order of work at the end.
 
 **The problem.** Under the yearly load, 621 posts stood empty after ten years at 10,000 people. No seeker within reach was qualified for 480 of them. 545 need training, and 491 ask for an experienced or senior grade. Today a post asks for the same thing for ever.
 
@@ -256,10 +256,10 @@ DEVELOPER adds
 | | What happens | When |
 |---|---|---|
 | **A. Ask for less experience** | The post is advertised one grade lower, at the lower grade's pay, and later perhaps one lower again. It never drops the qualification | After 3 notices in a row with nobody hired |
-| **B. Train someone** | The post is advertised as a trainee post, open to anyone from 16. The person works and trains there for as long as the training normally takes, one pay band lower, and then holds the qualification | After 3 more notices at the lowest grade, if the training takes 3 years or less and someone experienced in that work is employed there. One trainee for each such person |
+| **B. Train someone** | The post is advertised as a trainee post, open to anyone from 16. The person works and trains there for as long as the training normally takes, one pay band lower, and then holds the qualification | After 3 more notices at the lowest grade, if the work may be taught on the job, its training takes 3 years or less and someone experienced in that work is employed there. One trainee for each such person |
 | **C. Give the post up** | It closes. The demand rule in section 5 may open another later | After 2 years empty, if neither A nor B filled it |
 
-- **Work with longer training is never taught on the job:** physician, pharmacist, attorney and teacher. Only schools can supply them, so those posts may stay empty for a long time. That is a true shortage, not a fault.
+- **Eight occupations are never taught on the job (CONFIRMED):** physician, pharmacist, attorney, teacher, nurse, paramedic, social worker and police officer. Only schools can supply them, so those posts may stay empty for a long time. That is a true shortage, not a fault. The first four also train for longer than 3 years; the others are excluded by name.
 - **A trainee decides like anyone else.** They may leave early, and then keep what they learned but not the qualification.
 - **The original grade returns** the next time that post falls empty.
 
@@ -278,11 +278,9 @@ DEVELOPER adds
 
 **Considered and not proposed:** raising pay until someone comes, which no rule for money supports yet. Advertising further away, which needs people to be able to move. Steering school leavers towards shortages, which would be a hidden hand.
 
-**Tests:** swapping identities changes no outcome. More or fewer seekers nearby never change what a post asks for. A town without an electrician gets a trainee only if an experienced one works there. No physician qualifies on the job.
+**Tests:** swapping identities changes no outcome. More or fewer seekers nearby never change what a post asks for. A town without an electrician gets a trainee only if an experienced one works there. None of the eight excluded occupations is ever learned on the job.
 
-**Recommendation:** measure live training first, then add A, then B if posts still stay empty. C belongs with section 5.
-
-**For the owner:** may anyone qualify on the job at all, and is 3 years the right limit?
+**Order of work (CONFIRMED):** measure live training first, then A, lower requirements, then B, training on the job. C belongs with section 5.
 
 ## Sources
 

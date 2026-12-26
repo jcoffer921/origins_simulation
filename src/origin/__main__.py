@@ -4,6 +4,7 @@ import argparse
 import pathlib
 import secrets
 
+from origin.engine import versions
 from origin.engine.commands import CommandError, Saves
 from origin.knowledge import player
 
@@ -26,8 +27,9 @@ def main(argv: list[str] | None = None) -> None:
     older.add_argument("old")
     older.add_argument("name")
     args = parser.parse_args(argv)
-    saves = Saves(args.saves)
     try:
+        print(versions.start())
+        saves = Saves(args.saves)
         if args.command == "new":
             saves.new_world(args.name, seed=args.seed)
         elif args.command == "advance":
@@ -39,7 +41,7 @@ def main(argv: list[str] | None = None) -> None:
         elif args.command == "upgrade":
             saves.upgrade(args.old, args.name)
         _report(saves, args.name)
-    except CommandError as error:
+    except (CommandError, versions.EngineError) as error:
         parser.exit(1, f"{error}\n")
 
 

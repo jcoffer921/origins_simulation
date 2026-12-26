@@ -2,6 +2,7 @@
 import argparse
 import pathlib
 
+from origin.engine import versions
 from origin.web.server import make_server
 
 
@@ -12,6 +13,10 @@ def main() -> None:
     parser.add_argument("--developer", action="store_true",
                         help="also serve pages that show engine truth")
     args = parser.parse_args()
+    try:
+        print(versions.start())
+    except versions.EngineError as error:
+        parser.exit(1, f"{error}\n")
     try:
         server = make_server(args.saves, port=args.port, developer=args.developer)
     except OSError:

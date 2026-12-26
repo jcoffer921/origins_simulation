@@ -6,6 +6,7 @@ import json
 from collections.abc import Callable
 
 from origin.config import Config
+from origin.engine import versions
 from origin.engine.page import TIMER, Page, last_id, set_last_id
 from origin.engine.rng import draw, draw_int
 from origin.store import journal
@@ -94,6 +95,7 @@ def advance(store: Store, config: Config, to_time: int, *,
     bounds, stepping and stopping never change the result. The world is owned from the
     first page to the last, so nobody else can act between two commits.
     """
+    versions.start()
     with store.owned():
         store.desk = None
         try:
@@ -178,8 +180,10 @@ def _run_page(store: Store, config: Config, rows: list[tuple], limit: int) -> in
 def _run_event_page(store: Store, config: Config, rows: list[tuple], limit: int) -> int:
     """One item at a time, in queue order, through page memory (page.py)."""
     from origin.engine import (  # they schedule through this module
-        beliefs, hiring, processes, routine)
+        beliefs, hiring, processes, routine, rust_page)
 
+    if versions.chosen() == "rust" and rust_page.possible(config):
+        return rust_page.run(store, config, rows, limit)
     end = rows[-1][:4] if len(rows) == config.page_size else (limit + 1,)
     store.page = page = Page(store, rows, end)
     # A page makes many objects and no cycles, so looking for cycles meanwhile is only a cost.

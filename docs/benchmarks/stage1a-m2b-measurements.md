@@ -585,7 +585,7 @@ py -3.14 tools/m2b_lives.py rates                           # also: total, sampl
 
 ## Performance experiment and minimum age
 
-2026-12-25 and 26, on a copy outside the repository. **Nothing is adopted. No timing here counts:** the owner's rule asks for every M1 reference between 11.07 and 13.53 s, and each of two sessions had at least one that was slightly too fast.
+2026-12-25 and 26, on a copy outside the repository. The owner has since adopted (c) ([decisions](../superpowers/specs/2026-12-25-m2b-plan.md)). **No timing here counts:** the owner's rule asks for every M1 reference between 11.07 and 13.53 s, and each of two sessions had at least one that was slightly too fast.
 
 | Session | M1 references, in order, in seconds |
 |---|---|
@@ -641,6 +641,34 @@ The ten-year run, repeated with this rule. It replaces the earlier figures; it i
 | Direct changes | 0.33% | 0.93% | 5.42% |
 | Working at the end | 593 | 3,650 | 41,036 |
 | Empty posts | 255 | 597 | 2,107 |
+
+## The Rust part in the project
+
+2026-12-26, uncommitted, on top of `3db50c5`. **Correctness is done. No timing counts yet.**
+
+| Checked | Result |
+|---|---|
+| All 408 tests, with Python only and with the Rust part | Pass on both |
+| 100,000 people, two years: four page limits, stepped, and Python only | One world |
+| The same with seeds 2027 and 2028, Rust against Python | One world each |
+| 10,000 people, five years: Rust, Python, simple, short pages, stepped | One world |
+| Ten years at 2,000, 10,000 and 100,000 people, against yesterday's Python worlds | One world each |
+| 2,000 people for a century, Rust against Python | One world |
+| 100,000 people, killed five times, Rust and Python taking turns | One world |
+| Six kills at fixed moments inside a Rust page, carried on by either version | One world each |
+| An error at each of five steps, and a crash inside Rust | The page is rolled back whole |
+
+**The timing sessions do not count.** Every M1 reference was far slower than the 13.53 s allowed. The cause was probably Windows holding back background programs while the computer was in use: a fixed calculation took 0.42 to 0.78 s in these sessions, against 0.31 to 0.37 s the day before. The raw figures, as a record only:
+
+| Measured | Seconds | M1 references |
+|---|---|---|
+| Year one, median at seeds 2026, 2027, 2028 | 9.79, 10.05, 10.43 | 17.70 to 20.89 |
+| Year two, the same | 10.77, 10.71, 10.66 | the same |
+| Year ten | 13.68 | 17.11, 18.80 |
+| 2,000 people for a century | 34.0 | 18.45, 18.13 |
+| A world without working lives: before this step, now, now in Python only | 6.25, 4.62, 7.65 | 17.59 to 23.63 |
+
+Sizes and activity do not depend on speed. The save starts at 289 MB and grows by 5.0 to 6.3 MB a year over ten years. Peak memory is 375 to 396 MB. Applications rise from 53,396 in year one to 74,278 in year ten, so later years take more work.
 
 ## Earlier session, on battery: NOT COMPARABLE
 

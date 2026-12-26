@@ -27,3 +27,9 @@ docs/design/**/*.mp4
 docs/design/**/*.webm
 docs/design/**/*.mov
 docs/design/**/*.zip
+
+# The Rust part's build output. The source and Cargo.lock are kept.
+rust/target/
+*.pyd
+*.so
+*.new

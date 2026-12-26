@@ -1,11 +1,11 @@
 import datetime
 from unittest import mock
 
-from origin.engine import calendar, commands, processes
+from origin.engine import calendar
 from origin.engine.commands import CommandError, Saves
 from origin.store.db import open_save
 from origin.store.digest import world_digest
-from tests.helpers import StoreCase
+from tests.helpers import StoreCase, power_cut
 
 
 class Commands(StoreCase):
@@ -47,18 +47,8 @@ class Commands(StoreCase):
     def test_an_interrupted_run_resumes_to_the_same_target(self):
         self.saves.copy("home", "control")
         self.saves.advance("control", "c", 0, months=12)
-        real, calls = processes.fire, []
-
-        def failing(*arguments):
-            calls.append(1)
-            if len(calls) == 500:
-                raise RuntimeError("power cut")
-            real(*arguments)
-
-        with mock.patch.object(processes, "fire", failing), \
-                mock.patch.object(commands, "PAGE_SIZE", 100):
-            with self.assertRaises(RuntimeError):
-                self.saves.advance("home", "op", 0, months=12)
+        with power_cut(), self.assertRaises(RuntimeError):
+            self.saves.advance("home", "op", 0, months=12)
         self.assertNotEqual(self.saves.status("home")["date"], "2027-01-01")
         self.assertEqual(self.saves.advance("home", "op", 0, months=12)["date"], "2027-01-01")
         self.assertEqual(self.digest(), self.digest("control"))
@@ -107,18 +97,9 @@ class Commands(StoreCase):
         self.assertEqual([s["name"] for s in self.saves.list()], ["home", "other"])
 
     def interrupt(self, operation="lost", months=1200, revision=0):
-        """An advance that dies after a few hundred firings."""
-        def failing(*arguments):
-            calls.append(1)
-            if len(calls) == 500:
-                raise RuntimeError("power cut")
-            real(*arguments)
-
-        real, calls = processes.fire, []
-        with mock.patch.object(processes, "fire", failing), \
-                mock.patch.object(commands, "PAGE_SIZE", 100):
-            with self.assertRaises(RuntimeError):
-                self.saves.advance("home", operation, revision, months=months)
+        """An advance that dies inside a page, after a few pages."""
+        with power_cut(), self.assertRaises(RuntimeError):
+            self.saves.advance("home", operation, revision, months=months)
         return self.saves.status("home")
 
     def test_a_shorter_request_never_finishes_an_interrupted_century(self):

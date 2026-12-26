@@ -1,0 +1,241 @@
+"""Python's side of the Rust part (rust/): every read and write of the save, and the calendar.
+
+world.rs works through a page and calls `Helper` for what it needs. A birth, death or other
+command comes back here and runs as before. Everything happens inside the page's transaction, so
+an error on either side leaves the save as it was before the page.
+"""
+import json
+
+from origin.engine import aspirations, beliefs, calendar, job_rules, processes, versions
+from origin.engine.desk import _PERSON, _VACANCY
+from origin.engine.occupations import GRADE_YEARS, OCCUPATIONS
+from origin.engine.page import last_id, set_last_id
+from origin.store import work
+from origin.store.db import RULES_VERSION
+
+_BATCH = 500
+_ALL = (None, *OCCUPATIONS.values())
+_KINDS = ("chance", "initiative")
+
+
+class Settings:
+    """What Rules in world.rs asks for."""
+
+    def __init__(self, config):
+        w = config.work
+        pairs = lambda rows: [tuple(row) for row in rows]  # noqa: E731
+        self.look, self.back, self.older = pairs(w["look"]), pairs(w["return"]), pairs(w["older"])
+        self.stop_looking, self.return_retired = w["stop_looking"], w["return_retired"]
+        self.reconsider = w["reconsider"]
+        self.lost_at_once, self.left_at_once, self.education_at_once = (
+            w["seek_at_once"][why] for why in ("lost", "left", "education"))
+        self.youngest = job_rules.YOUNGEST
+        self.weighed, self.long_training = w["vacancies_weighed"], w["significant_training_years"]
+        self.important = w["significant_importance"]
+        for name in ("look_days", "open_days", "reply_days", "start_days", "seeker_bar",
+                     "stay_bonus", "offer_ease"):
+            setattr(self, name, w[name])
+        self.p_escalate = config.p_chance_escalate
+        self.active_review = config.review_interval_seconds["active"]
+        self.high_review = config.review_interval_seconds["high_impact"]
+        self.quiet_decay = config.quiet_decay_seconds
+        self.grade_years = list(GRADE_YEARS)
+        self.training = [o.training if o else 0 for o in _ALL]
+        self.wage = [o.wage if o else 0 for o in _ALL]
+        self.helping = [bool(o) and o.id in job_rules.HELPING for o in _ALL]
+        self.steps = [[[aspirations.step(entry, 0, o.id, grade) if o and entry > aspirations.MASTER
+                        else 0 for grade in range(3)] for o in _ALL] for entry in range(13)]
+
+
+class Helper:
+    def __init__(self, store, config):
+        self.store, self.conn, self.config = store, store.conn, config
+
+    # Reading
+
+    def load(self, wanted):
+        found = []
+        for start in range(0, len(wanted), _BATCH):
+            ids = wanted[start:start + _BATCH]
+            marks, find = ", ".join("?" * len(ids)), self.conn.execute
+            skills, held, jobs, searching = {}, {}, {}, {}
+            for npc_id, *skill in find(
+                    f"SELECT * FROM proficiency WHERE npc_id IN ({marks})", ids):
+                skills.setdefault(npc_id, []).append(tuple(skill))
+            for npc_id, *row in find(
+                    "SELECT npc_id, number, entry, target, importance, commitment FROM aspiration"
+                    f" WHERE status = 'active' AND npc_id IN ({marks}) ORDER BY npc_id, number",
+                    ids):
+                held.setdefault(npc_id, []).append(tuple(row))
+            for npc_id, *row in find(
+                    "SELECT j.npc_id, j.started, j.workplace_id, j.post_id, j.occupation, j.grade,"
+                    " j.experienced_at, j.senior_at, w.region_id FROM job j JOIN workplace w"
+                    f" ON w.id = j.workplace_id WHERE j.ended IS NULL AND j.npc_id IN ({marks})",
+                    ids):
+                jobs[npc_id] = tuple(row)
+            searching.update(find("SELECT npc_id, started FROM search WHERE ended IS NULL"
+                                  f" AND npc_id IN ({marks})", ids))
+            for row in find(_PERSON.format(marks), ids):
+                npc_id = row[0]
+                found.append((row[:8], row[8:11], row[11:], list(
+                    job_rules.aptitude(self.store.seed, npc_id)), skills.get(npc_id, []),
+                    held.get(npc_id, []), jobs.get(npc_id), searching.get(npc_id)))
+        return found
+
+    def post(self, post_id):
+        return self.conn.execute(
+            "SELECT p.workplace_id, p.occupation, p.grade, p.holder_id, p.openings, p.cut_at,"
+            " w.region_id, COALESCE(r.parent_id, r.id), w.closing_at FROM post p JOIN workplace w"
+            " ON w.id = p.workplace_id JOIN region r ON r.id = w.region_id WHERE p.id = ?",
+            (post_id,)).fetchone()
+
+    def level(self, npc_id):
+        return self.conn.execute("SELECT level, level_since FROM npc WHERE id = ?",
+                                 (npc_id,)).fetchone()
+
+    def marked(self, npc_id, search):
+        return [row[0] for row in self.conn.execute(
+            "SELECT concern FROM refusal_mark WHERE npc_id = ? AND search = ?", (npc_id, search))]
+
+    def retired_since(self, npc_id, since):
+        return self.conn.execute("SELECT 1 FROM retirement WHERE npc_id = ? AND retired_at >= ?",
+                                 (npc_id, since)).fetchone() is not None
+
+    def household_of(self, npc_id):
+        return work.household_of(self.conn, npc_id)
+
+    @staticmethod
+    def old_enough(born, now):
+        return job_rules.old_enough(born, now)
+
+    @staticmethod
+    def told(payload):
+        told = json.loads(payload)
+        return work.WHY_CODE[told["why"]], told.get("load")
+
+    def age_rate(self, npc_id, now):
+        born = processes._born(self.store, npc_id)
+        saved = dict((row[0], row[1:]) for row in self.conn.execute(
+            "SELECT kind, occurrence, mean, place, next_due FROM process WHERE npc_id = ?",
+            (npc_id,)))
+        age = calendar.age(born, now)
+        following = next((row[0] for row in self.config.age_rates if row[0] > age), None)
+        return ([processes.mean(self.config, kind, born, now) for kind in _KINDS],
+                [saved.get(kind) for kind in _KINDS],
+                None if following is None else calendar.add_years(born, following))
+
+    # Writing
+
+    def cancel(self, kind, npc_id):
+        return [row[0] for row in self.conn.execute(
+            "DELETE FROM queue WHERE kind = ? AND subject_id = ? RETURNING id", (kind, npc_id))]
+
+    def form(self, npc_id):
+        beliefs.form(self.store, npc_id)
+
+    def enter(self, npc_id, payload, now):
+        """(whether they join those who could work today, when to come back instead)."""
+        told, execute = json.loads(payload) if payload else {}, self.conn.execute
+        found = execute("SELECT birth_time FROM npc WHERE id = ? AND death_time IS NULL",
+                        (npc_id,)).fetchone()
+        if not found:
+            return False, None
+        for row in told.get("education", ()):
+            execute(work.PUT["education"], (npc_id, *row))
+        if told.get("skill"):
+            execute(work.PUT["proficiency"], (npc_id, *told["skill"]))
+        if not job_rules.old_enough(found[0], now):
+            return False, job_rules.first_working_time(found[0])
+        beliefs.form(self.store, npc_id)
+        execute(work.PUT["worker"], (npc_id, work.OUT, now, None, None))
+        return True, None
+
+    def write_events(self, events, subjects):
+        many = self.conn.executemany
+        many("INSERT INTO event (id, sim_time, kind, payload, cause_event_id)"
+             " VALUES (?, ?, ?, ?, ?)", events)
+        many("INSERT INTO event_participant (event_id, npc_id, role) VALUES (?, ?, 'subject')",
+             subjects)
+        many(f"INSERT INTO event_meta VALUES (?, {RULES_VERSION}, 'simulation')",
+             [row[:1] for row in subjects])
+
+    def write_table(self, table, puts, drops):
+        name = _TABLES[table]
+        self.conn.executemany(work.PUT[name], puts)
+        self.conn.executemany(work.DROP[name], drops)
+
+    def write_page(self, timers, levels, finished, queue, last_place):
+        many = self.conn.executemany
+        many("UPDATE process SET occurrence = ?, mean = ?, place = ?, next_due = ?"
+             " WHERE npc_id = ? AND kind = ?", timers)
+        many("UPDATE npc SET level = ?, level_since = ? WHERE id = ?", levels)
+        many("DELETE FROM queue WHERE id = ?", finished)
+        many("INSERT INTO queue (due_time, priority, subject_id, id, kind, payload)"
+             " VALUES (?, ?, ?, ?, ?, ?)", queue)
+        set_last_id(self.store, "queue", last_place)
+
+
+_TABLES = tuple(work.TABLES)
+
+
+def _world(store, config):
+    conn = store.conn
+    world = versions.part()[0].World(
+        Helper(store, config), store.seed, Settings(config),
+        conn.execute("SELECT COALESCE(MAX(id), 0) FROM vacancy").fetchone()[0],
+        conn.execute("SELECT w.npc_id, w.state, w.since, n.birth_time, w.accepted FROM worker w"
+                     " JOIN npc n ON n.id = w.npc_id").fetchall())
+    for row in conn.execute(_VACANCY + "v.state < 3 ORDER BY v.id").fetchall():
+        world.keep_vacancy(*row[:6], row[6:10], row[10:])
+    for row in conn.execute("SELECT a.* FROM application a JOIN vacancy v ON v.id = a.vacancy_id"
+                            " WHERE v.state < 3 ORDER BY a.vacancy_id, a.npc_id").fetchall():
+        world.keep_application(*row[:6], row[6:])
+    return world
+
+
+def possible(config) -> bool:
+    """The simple version of hiring and the diagnostic timer log exist only in Python."""
+    return bool(config.work) and not config.hiring_reference and not config.timer_event_log
+
+
+def run(store, config, rows, limit) -> int:
+    try:
+        return _run(store, config, rows, limit)
+    except versions.part()[0].PanicException as error:
+        raise versions.EngineError(
+            f"The Rust part failed, and nothing of that page was saved: {error}") from error
+
+
+def _run(store, config, rows, limit) -> int:
+    from origin.engine.scheduler import _handle
+    last = lambda: (last_id(store, "queue"), last_id(store, "event"))  # noqa: E731
+    if store.desk is None:
+        store.desk = _world(store, config)
+    world = store.desk
+    world.open_page(rows, limit, config.page_size, *last())
+
+    def join(row):
+        if row[4] == "timer":
+            world.join_timer(row[0], row[2], row[3], *row[5:8])
+        else:
+            world.join_row(row)
+    try:
+        while item := world.run():
+            store.desk = None  # a command may change anything
+            store.set_item_time(item[0])
+            store.on_scheduled, store.on_cancelled = join, world.drop_ids
+            _handle(store, config, item)
+            store.on_scheduled = store.on_cancelled = None
+            following = _world(store, config)
+            world.hand_over(following, *last())
+            store.desk = world = following
+    finally:
+        store.on_scheduled = store.on_cancelled = None
+    store.set_item_time(world.now)
+    tally = world.take_tally()
+    if store.tally is not None:
+        most = max(store.tally["most_open"], tally.pop("most_open", 0))
+        store.tally.update(tally)
+        if most:
+            store.tally["most_open"] = most
+    return config.page_size - world.left

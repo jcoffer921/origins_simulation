@@ -1,6 +1,9 @@
+import contextlib
+import os
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 
 from origin.store.db import Store, create_save
 
@@ -35,3 +38,34 @@ def build_world(store, people: int, birth_time: int = -30 * 31_557_600):
             region_id=region, household_id=household, traits=(1, 2, 3))
         ids.extend(result.entity_ids)
     return ids, region, household
+
+
+def engine(name: str):
+    """Run the block with one version of the engine: "python" or "rust"."""
+    return mock.patch.dict(os.environ, {"ORIGIN_ENGINE": name})
+
+
+def rust_built() -> bool:
+    from origin.engine import versions
+
+    return versions.part()[0] is not None
+
+
+@contextlib.contextmanager
+def power_cut():
+    """The running version dies inside a page: Python's at a timer, Rust's while it is writing
+    that page, with its events and tables already in the open transaction."""
+    from origin.engine import commands, processes, rust_page, versions
+
+    owner, name, last = ((rust_page.Helper, "write_page", 5) if versions.chosen() == "rust"
+                         else (processes, "fire", 500))
+    real, calls = getattr(owner, name), []
+
+    def failing(*arguments):
+        calls.append(1)
+        if len(calls) == last:
+            raise RuntimeError("power cut")
+        real(*arguments)
+
+    with mock.patch.object(owner, name, failing), mock.patch.object(commands, "PAGE_SIZE", 100):
+        yield

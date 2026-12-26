@@ -6,21 +6,26 @@ bases     Starting worlds of 100,000 people with working lives, three seeds. Run
 balance   Do people leaving, looking, being hired and giving up balance? Years one and two at
           three seeds, at exactly the approved rates, at the cautious load, and without anybody
           finishing school. Side by side; not for timing. Look at it before timing anything.
-same      One world at every page limit, stepped, and simple against fast. Side by side.
-killed    The running program is killed five times at 100,000 people and resumed.
+same      One world at every page limit, stepped, and simple against fast, and Python
+          only against the Rust part. Side by side.
+killed    The running program is killed five times at 100,000 people and resumed, by the Rust
+          part and by Python in turn.
 decade    Ten years with each year's load at 2,000, 10,000 and 100,000 people. Not for timing.
+tenth     Ten years at 100,000 people, alone and between two M1 references, for year ten.
 timed     Three rounds of one run each, one at a time: 11,000, 19,000 and 30,000 looks a year,
           eight vacancies weighed, the cautious load, and the same world without hiring. An M1
           reference runs before every round and after the last.
-deciding  The same rounds with the deciding case alone: a short session, when the computer does
-          not stay steady for a long one.
+deciding  The same rounds with the deciding case alone, at three seeds.
 century   2,000 people for a century with each year's load, between two M1 references.
-existing  Three runs each of a world without working lives: the revision before this step and
-          this code, alternating.
+existing  Three runs each of a world without working lives: the revision before this step, this
+          code, and this code in Python only, in turn.
 profile   Where a year goes. Not a timing.
 
-timed, deciding, century and existing need mains power and a computer left alone. A session counts
-only if every M1 reference in it is valid, so also the ones before and after the runs.
+tenth, timed, deciding, century and existing need mains power and a computer left alone. A session does
+not count if any M1 reference in it was slower than 13.53 s. If one was faster than 11.07 s, a pass
+must also hold for the result times 12.3 divided by the fastest reference. Both are printed.
+
+Whatever is built runs, and is named. ORIGIN_ENGINE=python or rust chooses.
 """
 import collections
 import concurrent.futures
@@ -29,6 +34,7 @@ import dataclasses
 import hashlib
 import io
 import json
+import os
 import pathlib
 import pstats
 import shutil
@@ -46,6 +52,7 @@ import m2a_report  # noqa: E402
 import m2b_measure  # noqa: E402
 from origin.bench import jobs, measure  # noqa: E402
 from origin.config import default_config  # noqa: E402
+from origin.engine import versions  # noqa: E402
 from origin.engine.clock import DAY, YEAR  # noqa: E402
 from origin.engine.population import check_invariants  # noqa: E402
 from origin.engine.scheduler import advance  # noqa: E402
@@ -53,11 +60,13 @@ from origin.store.db import create_save, discard, open_save  # noqa: E402
 from origin.store.digest import world_digest  # noqa: E402
 from origin.world.synthetic import generate  # noqa: E402
 
+MIDDLE = 12.3  # the usual M1 reference, for a computer that runs faster than the window
+LIMITS = 9.3, 10.0  # the plan, and the owner's review
 PAUSE = 30  # seconds before each timed run, so that heat from the last one has gone
 BEFORE = "aa5afa4"  # the last revision before this step's engine work
 SIZE, SEEDS, RUNS, LOOKS = 100_000, (2026, 2027, 2028), 3, 19_000
 CASES = {
-    "19000 looks": {}, "11000 looks": {"looks": 11_000}, "30000 looks": {"looks": 30_000},
+    "19000 looks": {}, "seed 2027": {"seed": 2027}, "seed 2028": {"seed": 2028}, "11000 looks": {"looks": 11_000}, "30000 looks": {"looks": 30_000},
     "19000 looks, eight weighed": {"weighed": 8},
     "19000 looks, cautious load": {"departures": 6_000}, "no hiring": {"hiring": False}}
 
@@ -148,12 +157,13 @@ def run(out: str, name: str, *, seed: int = 2026, size: int = SIZE, looks: int =
     return found
 
 
-def alone(out: pathlib.Path, name: str, **options) -> dict:
+def alone(out: pathlib.Path, name: str, engine: str | None = None, **options) -> dict:
     """In a process of its own, so memory and caches are never shared between runs."""
     code = ("import json, sys; sys.path[:0] = json.loads(sys.argv[1]); import m2b_first_step as m;"
             " print(json.dumps(m.run(sys.argv[2], sys.argv[3], **json.loads(sys.argv[4]))))")
     done = subprocess.run([sys.executable, "-c", code, json.dumps(sys.path[:2]), str(out), name,
-                           json.dumps(options)], capture_output=True, text=True)
+                           json.dumps(options)], capture_output=True, text=True,
+                          env=os.environ | ({"ORIGIN_ENGINE": engine} if engine else {}))
     if done.returncode:
         raise SystemExit(done.stderr)
     return json.loads(done.stdout)
@@ -219,7 +229,8 @@ def balance(out: pathlib.Path) -> None:
 
 def same(out: pathlib.Path) -> None:
     large = {f"limit {limit}": {"page_size": limit} for limit in (5_000, 20_000, 50_000, 100_000)}
-    small = {"small fast": {}, "small simple": {"hiring_reference": True},
+    large["python only"] = {"engine": "python"}
+    small = {"small fast": {}, "small python only": {"engine": "python"}, "small simple": {"hiring_reference": True},
              "small simple, short pages": {"hiring_reference": True, "page_size": 777},
              "small stepped": {"step": 11 * DAY + 7}}
     found = together(out, large | {"stepped": {"step": 45 * DAY + 13}}
@@ -285,9 +296,11 @@ def killed(out: pathlib.Path) -> None:
     control = out / "control.save"
     shutil.copyfile(path, control)
     reached = []
+    turns = ("rust" if versions.chosen() == "rust" else "python", "python")
     for number in range(6):
         process = subprocess.Popen([sys.executable, "-c", KILLED, json.dumps(sys.path[:2]),
-                                    str(path)], stdout=subprocess.PIPE, text=True)
+                                    str(path)], stdout=subprocess.PIPE, text=True,
+                                   env=os.environ | {"ORIGIN_ENGINE": turns[number % 2]})
         if number < 5:
             for _ in range(8 + 3 * number):
                 line = process.stdout.readline()
@@ -306,7 +319,7 @@ def killed(out: pathlib.Path) -> None:
         store.close()
         discard(save)
     print("killed after day", reached, "and resumed:",
-          "ONE SOUND WORLD" if digests[0] == digests[1] and not digests[0][1] else
+          turns, "ONE SOUND WORLD" if digests[0] == digests[1] and not digests[0][1] else
           f"DIFFERENT OR UNSOUND {digests}")
 
 
@@ -319,10 +332,26 @@ def speed() -> float:
     return round(time.perf_counter() - start, 2)
 
 
-def comparable(references: list[float]) -> str:
+def verdict(references: list[float], seconds: float, limit: float) -> tuple[str, float | None]:
+    """The owner's rule of 2026-12-26: (PASS, FAIL or DOES NOT COUNT, the stricter figure).
+
+    One reference slower than the window and nothing counts. If one is faster, a pass counts
+    only if the result times 12.3 divided by the fastest reference also passes."""
     low, high = m2b_measure.REFERENCE_WINDOW
-    good = all(low <= seconds <= high for seconds in references)
-    return f"REFERENCES {references} " + ("COMPARABLE" if good else "NOT COMPARABLE")
+    if max(references) > high:
+        return "DOES NOT COUNT", None
+    strict = None
+    if min(references) < low:
+        strict = round(seconds * MIDDLE / min(references), 2)
+    if seconds > limit:
+        return "FAIL", strict
+    return "PASS" if strict is None or strict <= limit else "DOES NOT COUNT", strict
+
+
+def judged(references: list[float], seconds: float, limit: float) -> str:
+    found, strict = verdict(references, seconds, limit)
+    return (f"{seconds} s" + (f", or {strict} s by the stricter rule," if strict else "")
+            + f" against {limit}: {found}")
 
 
 def _reference(out: pathlib.Path) -> float:
@@ -338,14 +367,30 @@ def century(out: pathlib.Path) -> None:
     references.append(_reference(out))
     m2b_measure.mains()
     _long(row, 2_000, 10)
-    print("CENTURY", round(sum(year["seconds"] for year in row["years"]), 1), "s; slowest year",
-          max(year["seconds"] for year in row["years"]), "s;", comparable(references), flush=True)
+    total = round(sum(year["seconds"] for year in row["years"]), 1)
+    print(versions.start(), "REFERENCES", references, "CENTURY", judged(references, total, 60.0),
+          "slowest year", max(year["seconds"] for year in row["years"]), flush=True)
+
+
+def tenth(out: pathlib.Path) -> None:
+    m2b_measure.mains()
+    references = [_reference(out)]
+    time.sleep(PAUSE)
+    row = alone(out, "tenth", years=10)
+    references.append(_reference(out))
+    m2b_measure.mains()
+    _long(row, SIZE)
+    print(versions.start(), "REFERENCES", references, "START MB",
+          round(base(out, 2026).stat().st_size / 1e6), "YEAR TEN",
+          *(judged(references, row["years"][-1]["seconds"], limit) for limit in LIMITS),
+          "slowest year", max(year["seconds"] for year in row["years"]), flush=True)
 
 
 def timed(out: pathlib.Path, cases: tuple = tuple(CASES), save: str = "timed") -> None:
     """An M1 reference before every round and after the last, since a computer can change within
     a session."""
     m2b_measure.mains()
+    print(versions.start(), flush=True)
     rows, references = collections.defaultdict(list), []
     for number in range(RUNS):
         references.append(_reference(out))
@@ -365,16 +410,18 @@ def timed(out: pathlib.Path, cases: tuple = tuple(CASES), save: str = "timed") -
                 "failed": row["failed_checks"], "digest": row["digest"][:8]}), flush=True)
     references.append(_reference(out))
     m2b_measure.mains()
-    print(comparable(references), flush=True)
+    print("REFERENCES", references, flush=True)
     for name in cases:
         medians = [statistics.median(r["years"][y]["seconds"] for r in rows[name])
                    for y in (0, 1)]
-        print("MEDIAN", name, medians, "deciding", max(medians), flush=True)
+        print("MEDIAN", name, medians, flush=True)
+        for limit in LIMITS:
+            print("  ", judged(references, max(medians), limit), flush=True)
     (out / f"{save}.json").write_text(json.dumps(rows, indent=1), "utf-8")
 
 
 def deciding(out: pathlib.Path) -> None:
-    timed(out, ("19000 looks",), "deciding")
+    timed(out, ("19000 looks", "seed 2027", "seed 2028"), "deciding")
 
 
 EXISTING = """
@@ -413,18 +460,25 @@ def existing(out: pathlib.Path) -> None:
                               capture_output=True).stdout
         with tarfile.open(fileobj=io.BytesIO(data)) as archive:
             archive.extractall(folder, filter="data")
-    rows = collections.defaultdict(list)
+    names = ("before", "now", "now, python only")
+    rows, references = collections.defaultdict(list), []
     for number in range(RUNS):
-        for name in (("before", "now") if number % 2 == 0 else ("now", "before")):
+        references.append(_reference(out))
+        for name in names if number % 2 == 0 else names[::-1]:
             time.sleep(PAUSE)
+            os.environ["ORIGIN_ENGINE"] = "python" if name == "now, python only" else "auto"
             row = json.loads(m2a_report.python(
                 folder / "src" if name == "before" else ROOT / "src", "-c", EXISTING,
-                str(out / f"existing-{name}.save"), json.dumps(m2b_measure.RATES_B)))
+                str(out / "existing.save"), json.dumps(m2b_measure.RATES_B)))
             rows[name].append(row)
             print(name, json.dumps(row), flush=True)
+    references.append(_reference(out))
     m2b_measure.mains()
-    before, now = (statistics.median(r["seconds"] for r in rows[n]) for n in ("before", "now"))
-    print("MEDIAN before", before, "now", now, f"{100 * now / before - 100:+.1f}%")
+    print("REFERENCES", references)
+    before, *others = (statistics.median(r["seconds"] for r in rows[n]) for n in names)
+    print("MEDIAN before", before)
+    for name, seconds in zip(names[1:], others):
+        print("MEDIAN", name, seconds, f"{100 * seconds / before - 100:+.1f}%")
 
 
 def profile(out: pathlib.Path) -> None:
@@ -432,7 +486,7 @@ def profile(out: pathlib.Path) -> None:
 
 
 TASKS = {task.__name__: task for task in (
-    bases, balance, same, killed, decade, timed, deciding, century, existing, profile)}
+    bases, balance, same, killed, decade, tenth, timed, deciding, century, existing, profile)}
 
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in TASKS:

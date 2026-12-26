@@ -3,6 +3,8 @@ import json
 from html import escape
 from urllib.parse import urlencode
 
+from origin.engine import versions
+
 
 def e(value) -> str:
     return escape(str(value), quote=True)
@@ -16,7 +18,8 @@ def layout(title: str, body: str, *, developer: bool = False) -> str:
             f"<title>{e(title)} — Origin</title>"
             '<link rel="stylesheet" href="/style.css"></head><body><header>'
             '<a href="/">Saved worlds</a> <span class="label">PROTOTYPE</span></header>'
-            f"{banner}<main><h1>{e(title)}</h1>{body}</main></body></html>")
+            f"{banner}<main><h1>{e(title)}</h1>{body}</main>"
+            f"<footer>{e(versions.describe())}</footer></body></html>")
 
 
 def table(caption: str, heads: list[str], rows: list[list[str]], empty: str = "None") -> str:

@@ -1,0 +1,18 @@
+//! The Rust part of Origin's engine. Python runs the same world without it, only slower.
+use pyo3::panic::PanicException;
+use pyo3::prelude::*;
+mod exact;
+mod world;
+
+/// RULES_VERSION of store/db.py that this code copies. Python never uses a part that differs.
+const RULES: i64 = 3;
+
+#[pymodule]
+fn origin_rust(m: &Bound<PyModule>) -> PyResult<()> {
+    m.add("RULES", RULES)?;
+    // A mark of the sources it was built from, given by tools/build_rust.py.
+    m.add("SOURCE", option_env!("ORIGIN_SOURCE").unwrap_or(""))?;
+    m.add("PanicException", m.py().get_type::<PanicException>())?;
+    m.add_class::<world::World>()?;
+    exact::add(m)
+}

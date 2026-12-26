@@ -10,7 +10,7 @@ The Simulation Agent and Overseer Agent in [docs/simulation.md](docs/simulation.
 
 **Status: prototype.** Alongside the design documents the repository holds a Python engine and a local browser observer, built through Stage 1A M2A, with the first step of M2B awaiting review. In the test region people look for work and change jobs; there are no births, deaths, school, moves or job losses yet. The owner accepted M1 and M2A. **Only the first step of M2B is authorized** ([plan](docs/superpowers/specs/2026-12-25-m2b-plan.md)). Each further milestone needs its own authorization for runtime code.
 
-Python 3.14 and SQLite, standard library only; there is no build step or dependency manifest. Both are provisional: benchmarks decide whether to keep them.
+Python 3.14 and SQLite, standard library only. An optional Rust part makes the engine faster ([rust/README.md](rust/README.md)); without it the same world runs in Python. pyo3 and blake2 are its only approved dependencies: ask before adding any other.
 
 ## Read first
 
@@ -30,6 +30,7 @@ Python 3.14 and SQLite, standard library only; there is no build step or depende
 | `config/prototype-values.json` | Invented values the code runs on. None is canon |
 | `qa/design-acceptance.md` | Acceptance criteria in prose, not executable tests |
 | `src/origin/engine/` | Time, scheduler, timers, lifecycle, commands. The only writer of world state after generation |
+| `rust/` | The optional Rust part: source, lock file and build instructions |
 | `src/origin/store/` | Save files, schema and migrations, history, digests |
 | `src/origin/world/` | Test region and benchmark population generators |
 | `src/origin/knowledge/` | Read-only player and developer views |
@@ -45,7 +46,8 @@ PowerShell, from the repository root:
 ```powershell
 $env:PYTHONPATH = 'src'
 py -3.14 -m unittest discover -s tests -t .                 # all tests
-py -3.14 tools/run_tests.py 8                               # the same tests, 8 files at a time
+py -3.14 tools/run_tests.py 8                               # the same tests, 8 files at a time, on both versions
+py -3.14 tools/build_rust.py                                # optional: build the Rust part
 py -3.14 tools/coverage.py                                  # line coverage
 py -3.14 -m origin new NAME --seed 1                        # headless: new, advance, status, resume, cancel
 py -3.14 -m origin upgrade OLD NEW                          # current copy of an older save
@@ -65,6 +67,7 @@ Saves go to `saves/` and benchmark output to `bench-results/`; neither is commit
 - A save is never silently deleted or overwritten. Append new migrations; never edit a released schema.
 - Player pages are built from allow-lists in `knowledge/`. No internal event ID, or anything computed from one, reaches the player. The one exception to ordering: identical public events are numbered among themselves in creation order.
 - The same seed and rules give the same world, however it is stepped. Key random draws to the person and occurrence, never to when the engine looked.
+- A rule is written in Python first, then in Rust if it runs often. Then compare whole worlds (`tools/m2b_first_step.py same`). Saves must open and continue in both versions.
 - Keep the interface separate from the engine.
 
 ## Rule status

@@ -1,0 +1,769 @@
+//! The page loop, timers, job search and hiring: a faster copy of what Python does.
+//!
+//! Python is the reference. Every rule is written there first and copied here only if it runs
+//! often; tools/m2b_first_step.py same then compares whole worlds. SQLite and the calendar stay
+//! in Python: `helper` (engine/rust_page.py) reads and writes for this part.
+//!
+//! | Here          | Python                                       |
+//! |---------------|----------------------------------------------|
+//! | world.rs      | page.py, _run_event_page in scheduler.py     |
+//! | timers.rs     | processes.py, levels.py, routine.py          |
+//! | desk.rs       | desk.py                                      |
+//! | choice.rs     | job_rules.py                                 |
+//! | hiring.rs     | hiring.py                                    |
+use crate::exact::{draw, floor_div, rescaled, round, wait};
+use pyo3::exceptions::{PyRuntimeError, PyValueError};
+use pyo3::prelude::*;
+use pyo3::types::{PyList, PyTuple};
+use std::borrow::Cow;
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BinaryHeap, HashMap, HashSet};
+use std::sync::Arc;
+
+const DAY: i64 = 86_400;
+const YEAR: i64 = 31_557_600;
+const MARK: i64 = 30 * DAY;
+const MOST: f64 = 1.6;
+const ASPIRATIONS_LIMIT: i64 = 20;
+// worker.state, job.why, search.result, vacancy.state, application.state: store/work.py
+const WORKING: i64 = 1;
+const LOOKING: i64 = 2;
+const OUT: i64 = 3;
+const RETIRED: i64 = 4;
+const MOVED: i64 = 1;
+const LOST: i64 = 2;
+const LEFT: i64 = 3;
+const STOPPED: i64 = 4;
+const HIRED: i64 = 1;
+const GAVE_UP: i64 = 2;
+const OPEN: i64 = 0;
+const CHOOSING: i64 = 1;
+const RESERVED: i64 = 2;
+const FILLED: i64 = 3;
+const UNFILLED: i64 = 4;
+const CUT: i64 = 5;
+const SENT: i64 = 0;
+const OFFERED: i64 = 1;
+const DECLINED: i64 = 2;
+const ACCEPTED: i64 = 3;
+const WITHDREW: i64 = 4;
+const LAPSED: i64 = 5;
+// Order within one second: hiring.py and scheduler.py
+const STARTING: i64 = 13;
+const NOTICE: i64 = 14;
+const CLOSING: i64 = 15;
+const ANSWER: i64 = 16;
+const TIMER: i64 = 40;
+const SEEKING: i64 = 45;
+const ROUTINE: i64 = 50;
+const CIRCUMSTANCE: i64 = 30;
+const MASTER: i64 = 1;
+// The tables of store/work.py, in the order they are written.
+const POST: usize = 0;
+const VACANCY: usize = 1;
+const JOB: usize = 3;
+const WORKER: usize = 4;
+const PROFICIENCY: usize = 5;
+const SEARCH: usize = 6;
+const RETIREMENT: usize = 7;
+const APPLICATION: usize = 8;
+const REFUSAL: usize = 9;
+const REFUSAL_MARK: usize = 10;
+const EXPOSURE: usize = 11;
+const TABLES: usize = 12;
+
+type Kind = Cow<'static, str>;
+const KINDS: [&str; 12] = [
+    "seek",
+    "vacancy_close",
+    "offer_next",
+    "post_open",
+    "reply",
+    "job_start",
+    "job_end",
+    "work_entry",
+    "post_cut",
+    "routine",
+    "age_rate",
+    "beliefs",
+];
+
+fn kind_of(name: &str) -> Kind {
+    match KINDS.iter().find(|k| **k == name) {
+        Some(k) => Cow::Borrowed(k),
+        None => Cow::Owned(name.into()),
+    }
+}
+
+#[derive(Clone)]
+enum Value {
+    Null,
+    Int(i64),
+    Text(Arc<str>),
+}
+impl From<i64> for Value {
+    fn from(v: i64) -> Self {
+        Value::Int(v)
+    }
+}
+impl From<Option<i64>> for Value {
+    fn from(v: Option<i64>) -> Self {
+        v.map_or(Value::Null, Value::Int)
+    }
+}
+impl From<&Arc<str>> for Value {
+    fn from(v: &Arc<str>) -> Self {
+        Value::Text(v.clone())
+    }
+}
+macro_rules! row { ($($v:expr),* $(,)?) => { vec![$(Value::from($v)),*] } }
+
+// After the macro, which they use.
+mod choice;
+mod desk;
+mod hiring;
+mod timers;
+
+fn tuple<'py>(py: Python<'py>, row: &[Value]) -> PyResult<Bound<'py, PyTuple>> {
+    let mut cells = Vec::with_capacity(row.len());
+    for value in row {
+        cells.push(match value {
+            Value::Null => py.None().into_bound(py),
+            Value::Int(v) => v.into_pyobject(py)?.into_any(),
+            Value::Text(v) => (&**v).into_pyobject(py)?.into_any(),
+        });
+    }
+    PyTuple::new(py, cells)
+}
+
+#[derive(Clone)]
+enum What {
+    Timer { initiative: bool, occurrence: i64, mean: i64 },
+    Queued { kind: Kind, payload: Option<Arc<str>> },
+}
+
+#[derive(Clone)]
+struct Item {
+    key: (i64, i64, i64, i64),
+    what: What,
+} // (due, priority, subject, id or place)
+impl PartialEq for Item {
+    fn eq(&self, o: &Self) -> bool {
+        self.key == o.key
+    }
+}
+impl Eq for Item {}
+impl PartialOrd for Item {
+    fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(o))
+    }
+}
+impl Ord for Item {
+    fn cmp(&self, o: &Self) -> std::cmp::Ordering {
+        self.key.cmp(&o.key)
+    }
+}
+
+#[derive(Clone)]
+struct Job {
+    started: i64,
+    workplace: i64,
+    post: i64,
+    occupation: i64,
+    grade: i64,
+    experienced: Option<i64>,
+    senior: Option<i64>,
+    place: i64,
+}
+impl Job {
+    fn held_grade(&self) -> i64 {
+        if self.senior.is_some() {
+            2
+        } else if self.experienced.is_some() {
+            self.grade.max(1)
+        } else {
+            self.grade
+        }
+    }
+}
+
+struct Person {
+    home: i64,
+    reach: i64,
+    born: i64,
+    state: i64,
+    since: i64,
+    last_post: Option<i64>,
+    accepted: Option<i64>,
+    ambition: f64,
+    adaptability: f64,
+    means: i64,
+    beliefs: [i64; 10],
+    aptitude: Vec<u8>,
+    aspirations: Vec<(i64, i64, i64, i64, i64)>,
+    skills: Vec<(i64, [i64; 3])>,
+    job: Option<Job>,
+    searching: Option<i64>,
+}
+
+impl Person {
+    fn skill(&self, occupation: i64) -> Option<&[i64; 3]> {
+        self.skills.iter().find(|s| s.0 == occupation).map(|s| &s.1)
+    }
+    fn years(&self, occupation: i64, now: i64) -> i64 {
+        let mut worked = self.skill(occupation).map_or(0, |s| s[1]);
+        if let Some(job) = &self.job {
+            if job.occupation == occupation {
+                worked += now - job.started
+            }
+        }
+        floor_div(worked, YEAR)
+    }
+    fn proficiency(&self, occupation: i64, now: i64) -> i64 {
+        (self.skill(occupation).map_or(0, |s| s[0]) + (6 * self.years(occupation, now)).min(60))
+            .min(100)
+    }
+    fn travel(&self) -> i64 {
+        12 - round(4.0 * self.adaptability) - floor_div(self.beliefs[6] * self.beliefs[7], 2000)
+    }
+    fn circumstances(&self) -> f64 {
+        let drive = (self.ambition - 0.5) * 0.5
+            + ((self.beliefs[0] - 50) * self.beliefs[1]) as f64 / 20_000.0;
+        let need = (3 - self.means) as f64 * 0.1;
+        let mut push = drive + need + if self.aspirations.is_empty() { -0.05 } else { 0.05 };
+        if self.state == LOOKING && self.accepted.is_none() {
+            push = -push
+        }
+        MOST.min(0.4f64.max(1.0 + push))
+    }
+}
+
+struct Vacancy {
+    post: i64,
+    opening: i64,
+    opened: i64,
+    closes: i64,
+    state: i64,
+    ended: Option<i64>,
+    holder: Option<i64>,
+    starts: Option<i64>,
+    cause: Option<i64>,
+    occupation: i64,
+    grade: i64,
+    place: i64,
+    reach: i64,
+    key: String,
+    applicants: Vec<i64>,
+}
+
+#[derive(Clone)]
+struct Application {
+    applied: i64,
+    source: Arc<str>,
+    reasons: Arc<str>,
+    state: i64,
+    place: Option<i64>,
+    offered: Option<i64>,
+    reply_by: Option<i64>,
+    refused: Option<i64>,
+}
+
+struct Post {
+    workplace: i64,
+    occupation: i64,
+    grade: i64,
+    holder: Option<i64>,
+    openings: i64,
+    cut_at: Option<i64>,
+    place: i64,
+    reach: i64,
+    closing: Option<i64>,
+}
+
+/// The settings of config "work" and the catalogue, all handed over by Python.
+#[derive(FromPyObject)]
+struct Rules {
+    look: Vec<(f64, f64)>,
+    back: Vec<(f64, f64)>,
+    older: Vec<(f64, f64)>,
+    stop_looking: f64,
+    return_retired: f64,
+    reconsider: f64,
+    lost_at_once: f64,
+    left_at_once: f64,
+    education_at_once: f64,
+    youngest: i64,
+    weighed: usize,
+    look_days: i64,
+    open_days: i64,
+    reply_days: i64,
+    start_days: i64,
+    seeker_bar: i64,
+    stay_bonus: i64,
+    offer_ease: i64,
+    long_training: i64,
+    important: i64,
+    p_escalate: f64,
+    active_review: i64,
+    high_review: i64,
+    quiet_decay: i64,
+    grade_years: Vec<i64>,
+    training: Vec<i64>,
+    wage: Vec<i64>,
+    helping: Vec<bool>,
+    steps: Vec<Vec<Vec<i64>>>,
+}
+
+fn by_age(age: f64, table: &[(f64, f64)]) -> f64 {
+    let mut found = table[0].1;
+    for (since, value) in table {
+        if age < *since {
+            break;
+        }
+        found = *value
+    }
+    found
+}
+
+type Loaded = (
+    (i64, i64, i64, i64, i64, i64, Option<i64>, Option<i64>),
+    (f64, f64, i64),
+    [i64; 10],
+    Vec<u8>,
+    Vec<(i64, i64, i64, i64)>,
+    Vec<(i64, i64, i64, i64, i64)>,
+    Option<(i64, i64, i64, i64, i64, Option<i64>, Option<i64>, i64)>,
+    Option<i64>,
+);
+
+#[pyclass(unsendable)]
+pub struct World {
+    helper: Py<PyAny>,
+    seed: i64,
+    rules: Rules,
+    now: i64,
+    // The page
+    heap: BinaryHeap<Reverse<Item>>,
+    end: (i64, i64, i64, i64),
+    left: usize,
+    gone: HashSet<i64>,
+    timers: BTreeMap<(i64, bool), (i64, i64, i64, i64)>,
+    levels: HashMap<i64, (String, i64)>,
+    changed_levels: HashSet<i64>,
+    queued: BTreeMap<i64, Item>,
+    by_subject: HashMap<(Kind, i64), Vec<i64>>,
+    finished: Vec<i64>,
+    events: Vec<(i64, i64, &'static str, String, Option<i64>, i64)>,
+    last_place: i64,
+    last_event: i64,
+    tally: HashMap<&'static str, i64>,
+    // The desk
+    people: HashMap<i64, Option<Person>>,
+    standing: HashMap<i64, (i64, i64, i64, Option<i64>)>,
+    posts: HashMap<i64, Post>,
+    vacancies: HashMap<i64, Vacancy>,
+    by_post: HashMap<i64, i64>,
+    notices: HashMap<(i64, i64), Vec<(i64, i64, Vec<i64>)>>,
+    known: HashMap<i64, i64>,
+    applications: HashMap<(i64, i64), Application>,
+    sent: HashMap<i64, Vec<i64>>,
+    marks: HashMap<(i64, i64), HashSet<i64>>,
+    last_vacancy: i64,
+    pending: [BTreeMap<[i64; 3], Option<Vec<Value>>>; TABLES],
+    source: Arc<str>,
+}
+
+#[pymethods]
+impl World {
+    #[new]
+    fn new(
+        helper: Py<PyAny>,
+        seed: i64,
+        rules: Rules,
+        last_vacancy: i64,
+        standing: Vec<(i64, i64, i64, i64, Option<i64>)>,
+    ) -> Self {
+        World {
+            helper,
+            seed,
+            rules,
+            now: 0,
+            heap: BinaryHeap::new(),
+            end: (0, 0, 0, 0),
+            left: 0,
+            gone: HashSet::new(),
+            timers: BTreeMap::new(),
+            levels: HashMap::new(),
+            changed_levels: HashSet::new(),
+            queued: BTreeMap::new(),
+            by_subject: HashMap::new(),
+            finished: vec![],
+            events: vec![],
+            last_place: 0,
+            last_event: 0,
+            tally: HashMap::new(),
+            people: HashMap::new(),
+            standing: standing
+                .into_iter()
+                .map(|(n, s, since, b, a)| (n, (s, since, b, a)))
+                .collect(),
+            posts: HashMap::new(),
+            vacancies: HashMap::new(),
+            by_post: HashMap::new(),
+            notices: HashMap::new(),
+            known: HashMap::new(),
+            applications: HashMap::new(),
+            sent: HashMap::new(),
+            marks: HashMap::new(),
+            last_vacancy,
+            pending: std::array::from_fn(|_| BTreeMap::new()),
+            source: "public notice".into(),
+        }
+    }
+
+    /// A notice or hiring that was going on when this advance began.
+    fn keep_vacancy(
+        &mut self,
+        id: i64,
+        post: i64,
+        opening: i64,
+        opened: i64,
+        closes: i64,
+        state: i64,
+        more: (Option<i64>, Option<i64>, Option<i64>, Option<i64>),
+        kind: (i64, i64, i64, i64),
+    ) {
+        self.keep(
+            id,
+            Vacancy {
+                post,
+                opening,
+                opened,
+                closes,
+                state,
+                ended: more.0,
+                holder: more.1,
+                starts: more.2,
+                cause: more.3,
+                occupation: kind.0,
+                grade: kind.1,
+                place: kind.2,
+                reach: kind.3,
+                key: format!("{post}:{opening}"),
+                applicants: vec![],
+            },
+        );
+    }
+
+    fn keep_application(
+        &mut self,
+        vacancy: i64,
+        npc: i64,
+        applied: i64,
+        source: &str,
+        reasons: &str,
+        state: i64,
+        more: (Option<i64>, Option<i64>, Option<i64>, Option<i64>),
+    ) {
+        self.vacancies.get_mut(&vacancy).unwrap().applicants.push(npc);
+        self.sent.entry(npc).or_default().push(vacancy);
+        self.applications.insert(
+            (vacancy, npc),
+            Application {
+                applied,
+                source: source.into(),
+                reasons: reasons.into(),
+                state,
+                place: more.0,
+                offered: more.1,
+                reply_by: more.2,
+                refused: more.3,
+            },
+        );
+    }
+
+    /// `rows` as scheduler.py read them, in order. `full` says there may be more than these.
+    fn open_page(
+        &mut self,
+        py: Python,
+        rows: Vec<Bound<PyTuple>>,
+        limit: i64,
+        size: usize,
+        last_place: i64,
+        last_event: i64,
+    ) -> PyResult<()> {
+        self.heap.clear();
+        self.gone.clear();
+        (self.left, self.last_place, self.last_event) = (size, last_place, last_event);
+        let mut items = Vec::with_capacity(rows.len() * 2);
+        for row in &rows {
+            let key = (
+                row.get_item(0)?.extract()?,
+                row.get_item(1)?.extract()?,
+                row.get_item(2)?.extract()?,
+                row.get_item(3)?.extract()?,
+            );
+            let name = row.get_item(4)?;
+            let name: &str = name.extract()?;
+            let what = if name == "timer" {
+                What::Timer {
+                    initiative: row.get_item(5)?.extract::<&str>()? == "initiative",
+                    occurrence: row.get_item(6)?.extract()?,
+                    mean: row.get_item(7)?.extract()?,
+                }
+            } else {
+                What::Queued {
+                    kind: kind_of(name),
+                    payload: row.get_item(5)?.extract::<Option<&str>>()?.map(Arc::from),
+                }
+            };
+            items.push(Reverse(Item { key, what }));
+        }
+        self.end =
+            if rows.len() == size { items[size - 1].0.key } else { (limit + 1, i64::MIN, 0, 0) };
+        self.prepare(py, &items)?;
+        self.heap = BinaryHeap::from(items);
+        Ok(())
+    }
+
+    /// Works through the page. A birth, death or other command comes back to Python as
+    /// (due, priority, subject, id, kind, payload), after everything so far has been written.
+    fn run(
+        &mut self,
+        py: Python,
+    ) -> PyResult<Option<(i64, i64, i64, i64, String, Option<String>)>> {
+        while self.left > 0 {
+            let Some(Reverse(item)) = self.heap.pop() else { break };
+            let (due, priority, subject, id) = item.key;
+            if self.gone.contains(&id) {
+                continue;
+            }
+            self.now = due;
+            self.left -= 1;
+            let (kind, payload) = match item.what {
+                What::Timer { initiative, occurrence, mean } => {
+                    self.fire(py, subject, initiative, occurrence, mean)?;
+                    continue;
+                }
+                What::Queued { kind, payload } => (kind, payload),
+            };
+            self.finish(&kind, subject, id);
+            match &*kind {
+                "seek" => self.seek(py, subject)?,
+                "vacancy_close" => self.close(py, subject)?,
+                "offer_next" => self.pass_on(py, subject)?,
+                "post_open" => self.open(py, subject, None)?,
+                "reply" => self.reply(py, subject)?,
+                "job_start" => self.start(py, subject)?,
+                "job_end" => self.depart(py, subject, payload)?,
+                "work_entry" => self.enter(py, subject, payload)?,
+                "post_cut" => self.cut(py, subject)?,
+                "routine" => self.review(py, subject)?,
+                "age_rate" => self.age_rate(py, subject)?,
+                "beliefs" => {
+                    self.ask(py, "form", (subject,))?;
+                }
+                _ => {
+                    self.write(py)?;
+                    return Ok(Some((
+                        due,
+                        priority,
+                        subject,
+                        id,
+                        kind.into_owned(),
+                        payload.map(|p| p.to_string()),
+                    )));
+                }
+            }
+        }
+        self.write(py)?;
+        Ok(None)
+    }
+
+    fn join_row(&mut self, row: (i64, i64, i64, i64, String, Option<String>)) {
+        self.join(Item {
+            key: (row.0, row.1, row.2, row.3),
+            what: What::Queued { kind: kind_of(&row.4), payload: row.5.map(Arc::from) },
+        });
+    }
+    fn join_timer(
+        &mut self,
+        due: i64,
+        npc: i64,
+        place: i64,
+        kind: &str,
+        occurrence: i64,
+        mean: i64,
+    ) {
+        self.join(Item {
+            key: (due, TIMER, npc, place),
+            what: What::Timer { initiative: kind == "initiative", occurrence, mean },
+        });
+    }
+    fn drop_ids(&mut self, ids: Vec<i64>) {
+        self.gone.extend(ids)
+    }
+    /// After a command, carry this page on with a desk that has read the save again.
+    fn hand_over(&mut self, next: &mut World, last_place: i64, last_event: i64) {
+        next.heap = std::mem::take(&mut self.heap);
+        next.gone = std::mem::take(&mut self.gone);
+        (next.end, next.left, next.now) = (self.end, self.left, self.now);
+        (next.last_place, next.last_event) = (last_place, last_event);
+        next.tally = std::mem::take(&mut self.tally);
+    }
+
+    fn take_tally(&mut self) -> HashMap<&'static str, i64> {
+        std::mem::take(&mut self.tally)
+    }
+    #[getter]
+    fn now(&self) -> i64 {
+        self.now
+    }
+    #[getter]
+    fn left(&self) -> usize {
+        self.left
+    }
+}
+
+impl World {
+    fn ask<'py, A: pyo3::call::PyCallArgs<'py>>(
+        &self,
+        py: Python<'py>,
+        name: &str,
+        args: A,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        self.helper.bind(py).call_method1(name, args)
+    }
+    fn count(&mut self, name: &'static str, number: i64) {
+        *self.tally.entry(name).or_insert(0) += number
+    }
+    fn draw(&self, npc: i64, purpose: &str, occurrence: impl std::fmt::Display) -> f64 {
+        draw(self.seed, npc, purpose, occurrence)
+    }
+
+    // The page (page.py)
+
+    fn join(&mut self, item: Item) {
+        if item.key < self.end {
+            self.heap.push(Reverse(item))
+        }
+    }
+    fn next_place(&mut self) -> i64 {
+        self.last_place += 1;
+        self.last_place
+    }
+
+    fn later(
+        &mut self,
+        when: i64,
+        priority: i64,
+        kind: &'static str,
+        subject: i64,
+    ) -> PyResult<()> {
+        if when <= self.now {
+            return Err(PyValueError::new_err("work can only be scheduled in the future"));
+        }
+        let id = self.next_place();
+        let kind: Kind = Cow::Borrowed(kind);
+        let item = Item {
+            key: (when, priority, subject, id),
+            what: What::Queued { kind: kind.clone(), payload: None },
+        };
+        self.queued.insert(id, item.clone());
+        self.by_subject.entry((kind, subject)).or_default().push(id);
+        self.join(item);
+        Ok(())
+    }
+
+    fn cancel(&mut self, py: Python, kind: &'static str, subject: i64) -> PyResult<()> {
+        for id in self.by_subject.remove(&(Cow::Borrowed(kind), subject)).unwrap_or_default() {
+            self.queued.remove(&id);
+            self.gone.insert(id);
+        }
+        let ids: Vec<i64> = self.ask(py, "cancel", (kind, subject))?.extract()?;
+        self.gone.extend(ids);
+        Ok(())
+    }
+
+    fn finish(&mut self, kind: &Kind, subject: i64, id: i64) {
+        if self.queued.remove(&id).is_none() {
+            self.finished.push(id);
+            return;
+        }
+        if let Some(ids) = self.by_subject.get_mut(&(kind.clone(), subject)) {
+            ids.retain(|other| *other != id)
+        }
+    }
+
+    fn event(&mut self, kind: &'static str, npc: i64, payload: String, cause: Option<i64>) -> i64 {
+        self.last_event += 1;
+        self.events.push((self.last_event, self.now, kind, payload, cause, npc));
+        self.last_event
+    }
+
+    fn set_timer(&mut self, npc: i64, initiative: bool, occurrence: i64, mean: i64, due: i64) {
+        let place = self.next_place();
+        self.timers.insert((npc, initiative), (occurrence, mean, place, due));
+        self.join(Item {
+            key: (due, TIMER, npc, place),
+            what: What::Timer { initiative, occurrence, mean },
+        });
+    }
+
+    fn write(&mut self, py: Python) -> PyResult<()> {
+        let events = PyList::empty(py);
+        let subjects = PyList::empty(py);
+        for (id, at, kind, payload, cause, npc) in self.events.drain(..) {
+            events.append((id, at, kind, payload, cause))?;
+            subjects.append((id, npc))?;
+        }
+        self.ask(py, "write_events", (events, subjects))?;
+        for table in 0..TABLES {
+            if self.pending[table].is_empty() {
+                continue;
+            }
+            let (puts, drops) = (PyList::empty(py), PyList::empty(py));
+            for (key, row) in std::mem::take(&mut self.pending[table]) {
+                match row {
+                    Some(row) => puts.append(tuple(py, &row)?)?,
+                    None => drops.append((key[0], key[1]))?,
+                }
+            }
+            self.ask(py, "write_table", (table, puts, drops))?;
+        }
+        let timers = PyList::empty(py);
+        for ((npc, initiative), (occurrence, mean, place, due)) in std::mem::take(&mut self.timers)
+        {
+            timers.append((
+                occurrence,
+                mean,
+                place,
+                due,
+                npc,
+                if initiative { "initiative" } else { "chance" },
+            ))?;
+        }
+        let levels = PyList::empty(py);
+        for npc in self.changed_levels.drain() {
+            let (level, since) = &self.levels[&npc];
+            levels.append((level, since, npc))?;
+        }
+        self.levels.clear();
+        let finished: Vec<(i64,)> = self.finished.drain(..).map(|id| (id,)).collect();
+        let queue = PyList::empty(py);
+        for (_, item) in std::mem::take(&mut self.queued) {
+            let What::Queued { kind, payload } = item.what else { unreachable!() };
+            queue.append((
+                item.key.0,
+                item.key.1,
+                item.key.2,
+                item.key.3,
+                &*kind,
+                payload.as_deref(),
+            ))?;
+        }
+        self.by_subject.clear();
+        self.ask(py, "write_page", (timers, levels, finished, queue, self.last_place))?;
+        Ok(())
+    }
+}

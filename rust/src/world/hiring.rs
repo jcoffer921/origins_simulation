@@ -1,0 +1,669 @@
+//! From learning of a vacancy to being hired or refused (hiring.py).
+use super::*;
+
+impl World {
+    pub(super) fn initiative(
+        &mut self,
+        py: Python,
+        npc: i64,
+        occurrence: i64,
+        average: i64,
+    ) -> PyResult<()> {
+        let Some(stands) = self.stands(npc) else { return Ok(()) };
+        if !self.old_enough(py, stands.2)? {
+            return Ok(());
+        }
+        self.count("considered", 1);
+        let chance = self.likely(stands, average, self.now);
+        let roll = self.draw(npc, "work", occurrence);
+        if roll >= chance * MOST || !self.known(py, npc)? {
+            return Ok(());
+        }
+        let p = self.person(npc);
+        if roll >= 0.95f64.min(chance * p.circumstances()) {
+            return Ok(());
+        }
+        if p.accepted.is_some() {
+            self.look(py, npc)?;
+            self.think_again(py, npc, occurrence)
+        } else if p.state == WORKING {
+            self.look(py, npc)
+        } else if p.state == LOOKING {
+            self.stop_looking(py, npc)
+        } else {
+            self.count("searches_on_initiative", 1);
+            self.start_looking(py, npc)
+        }
+    }
+
+    pub(super) fn start_looking(&mut self, py: Python, npc: i64) -> PyResult<()> {
+        let now = self.now;
+        let p = self.change(npc);
+        (p.state, p.searching) = (LOOKING, Some(now));
+        self.put(SEARCH, [npc, now, 0], row![npc, now, None, None]);
+        self.save_person(npc);
+        self.count("searches_started", 1);
+        self.later(now + self.rules.look_days * DAY, SEEKING, "seek", npc)?;
+        self.look(py, npc)
+    }
+
+    pub(super) fn end_search(&mut self, py: Python, npc: i64, result: i64) -> PyResult<()> {
+        let now = self.now;
+        if let Some(began) = self.change(npc).searching.take() {
+            self.put(SEARCH, [npc, began, 0], row![npc, began, now, result]);
+            self.count("search_seconds", now - began);
+            self.count("searches_ended", 1);
+            self.cancel(py, "seek", npc)?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn stop_looking(&mut self, py: Python, npc: i64) -> PyResult<()> {
+        self.end_search(py, npc, GAVE_UP)?;
+        self.count("gave_up", 1);
+        let since = self.person(npc).since;
+        let retired: bool = self.ask(py, "retired_since", (npc, since))?.extract()?;
+        self.change(npc).state = if retired { RETIRED } else { OUT };
+        self.save_person(npc);
+        Ok(())
+    }
+
+    pub(super) fn seek(&mut self, py: Python, npc: i64) -> PyResult<()> {
+        if !self.known(py, npc)? {
+            return Ok(());
+        }
+        let p = self.person(npc);
+        if p.state != LOOKING || p.accepted.is_some() {
+            return Ok(());
+        }
+        self.later(self.now + self.rules.look_days * DAY, SEEKING, "seek", npc)?;
+        self.look(py, npc)
+    }
+
+    pub(super) fn look(&mut self, py: Python, npc: i64) -> PyResult<()> {
+        let p = self.person(npc);
+        if !self.old_enough(py, p.born)? {
+            return Ok(());
+        }
+        let employed = p.state == WORKING;
+        let (four, known) = self.best(npc);
+        self.count(if employed { "employed_looks" } else { "seeker_looks" }, 1);
+        self.count("known", known);
+        self.count("weighed", four.len() as i64);
+        if four.is_empty() {
+            return Ok(());
+        }
+        let bar = self.bar(npc);
+        for vacancy in four {
+            if self.worth_of(npc, vacancy) + self.feeling(npc, vacancy) < bar {
+                continue;
+            }
+            let application = Application {
+                applied: self.now,
+                source: self.source.clone(),
+                reasons: self.reasons(npc, vacancy),
+                state: SENT,
+                place: None,
+                offered: None,
+                reply_by: None,
+                refused: None,
+            };
+            self.applications.insert((vacancy, npc), application);
+            self.sent.entry(npc).or_default().push(vacancy);
+            let applicants = &mut self.vacancies.get_mut(&vacancy).unwrap().applicants;
+            let at = applicants.partition_point(|other| *other <= npc);
+            applicants.insert(at, npc);
+            self.save_application(vacancy, npc);
+            self.count(if employed { "employed_applications" } else { "seeker_applications" }, 1);
+        }
+        let open = self.sent.get(&npc).map_or(0, |ids| {
+            ids.iter()
+                .filter(|id| matches!(self.applications[&(**id, npc)].state, SENT | OFFERED))
+                .count()
+        }) as i64;
+        let most = self.tally.entry("most_open").or_insert(0);
+        *most = open.max(*most);
+        Ok(())
+    }
+
+    pub(super) fn open(&mut self, py: Python, id: i64, cause: Option<i64>) -> PyResult<()> {
+        let now = self.now;
+        let busy = self.by_post.contains_key(&id);
+        let post = self.post(py, id)?;
+        if post.holder.is_some() || post.cut_at.is_some() || post.closing.is_some() || busy {
+            return Ok(());
+        }
+        post.openings += 1;
+        let (opening, occupation, grade, place, reach) =
+            (post.openings, post.occupation, post.grade, post.place, post.reach);
+        self.save_post(id);
+        self.last_vacancy += 1;
+        let (vacancy, closes) = (self.last_vacancy, now + self.rules.open_days * DAY);
+        self.keep(
+            vacancy,
+            Vacancy {
+                post: id,
+                opening,
+                opened: now,
+                closes,
+                state: OPEN,
+                ended: None,
+                holder: None,
+                starts: None,
+                cause,
+                occupation,
+                grade,
+                place,
+                reach,
+                key: format!("{id}:{opening}"),
+                applicants: vec![],
+            },
+        );
+        self.save(vacancy);
+        self.count("opened", 1);
+        self.later(closes, CLOSING, "vacancy_close", vacancy)
+    }
+
+    pub(super) fn close(&mut self, py: Python, id: i64) -> PyResult<()> {
+        let Some(v) = self.vacancies.get(&id) else { return Ok(()) };
+        if v.state != OPEN {
+            return Ok(());
+        }
+        let (applicants, occupation, grade, key) =
+            (v.applicants.clone(), v.occupation, v.grade, v.key.clone());
+        self.load(py, applicants.clone())?;
+        let mut ranked: Vec<(i64, f64, f64, i64)> = vec![];
+        for npc in &applicants {
+            if self.people[npc].is_none() || !self.meets(py, *npc, occupation, grade)? {
+                continue;
+            }
+            let p = self.person(*npc);
+            let points = floor_div(
+                60 * p.proficiency(occupation, self.now)
+                    + 200 * p.years(occupation, self.now).min(10)
+                    + 20 * p.aptitude[occupation as usize] as i64,
+                100,
+            );
+            ranked.push((
+                -points,
+                self.draw(*npc, "rank", &key),
+                self.draw(*npc, "rank again", &key),
+                *npc,
+            ));
+        }
+        ranked.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        for (place, row) in ranked.iter().enumerate() {
+            self.application(id, row.3).place = Some(place as i64 + 1)
+        }
+        for npc in &applicants {
+            self.save_application(id, *npc)
+        }
+        self.count("closed", 1);
+        self.count("applicants", applicants.len() as i64);
+        self.vacancies.get_mut(&id).unwrap().state = CHOOSING;
+        self.save(id);
+        self.offer_next(py, id)
+    }
+
+    pub(super) fn pass_on(&mut self, py: Python, id: i64) -> PyResult<()> {
+        let Some(v) = self.vacancies.get(&id) else { return Ok(()) };
+        if v.state != CHOOSING
+            || v.applicants.iter().any(|npc| self.applications[&(id, *npc)].state == OFFERED)
+        {
+            return Ok(());
+        }
+        self.offer_next(py, id)
+    }
+
+    pub(super) fn offer_next(&mut self, py: Python, id: i64) -> PyResult<()> {
+        let v = &self.vacancies[&id];
+        let (occupation, grade) = (v.occupation, v.grade);
+        let mut ranked: Vec<(i64, i64)> = v
+            .applicants
+            .iter()
+            .filter_map(|npc| {
+                let a = &self.applications[&(id, *npc)];
+                if a.state == SENT {
+                    a.place.map(|place| (place, *npc))
+                } else {
+                    None
+                }
+            })
+            .collect();
+        ranked.sort_unstable();
+        for (_, npc) in ranked {
+            if !self.known(py, npc)? || !self.meets(py, npc, occupation, grade)? {
+                self.application(id, npc).state = LAPSED;
+                self.save_application(id, npc);
+                continue;
+            }
+            let now = self.now;
+            let mut reply_by = now + self.rules.reply_days * DAY;
+            if let Some(accepted) = self.person(npc).accepted {
+                reply_by =
+                    reply_by.min((now + 1).max(self.vacancies[&accepted].starts.unwrap() - DAY));
+            }
+            let a = self.application(id, npc);
+            (a.state, a.offered, a.reply_by) = (OFFERED, Some(now), Some(reply_by));
+            self.save_application(id, npc);
+            self.count("offers", 1);
+            return self.later(reply_by, ANSWER, "reply", npc);
+        }
+        let v = self.vacancies.get_mut(&id).unwrap();
+        (v.state, v.ended) = (UNFILLED, Some(self.now));
+        let (closes, post) = (v.closes, v.post);
+        self.count("unfilled", 1);
+        self.summarize(py, id)?;
+        let marks = floor_div(self.now - closes, MARK) + 1;
+        self.later(closes + marks * MARK, NOTICE, "post_open", post)
+    }
+
+    pub(super) fn summarize(&mut self, py: Python, id: i64) -> PyResult<()> {
+        let v = &self.vacancies[&id];
+        let (applicants, holder, state) = (v.applicants.clone(), v.holder, v.state);
+        self.load(py, applicants.clone())?;
+        for npc in applicants {
+            if Some(npc) != holder || state != FILLED {
+                let a = &self.applications[&(id, npc)];
+                if a.state == SENT && a.refused.is_none() {
+                    self.refuse(py, id, npc)?
+                }
+                let a = &self.applications[&(id, npc)];
+                let row = row![npc, id, a.applied, a.refused, self.now, a.state];
+                self.put(REFUSAL, [npc, id, 0], row);
+            }
+            self.pending[APPLICATION].insert([id, npc, 0], None);
+            self.applications.remove(&(id, npc));
+            if let Some(ids) = self.sent.get_mut(&npc) {
+                ids.retain(|other| *other != id)
+            }
+        }
+        self.vacancies.get_mut(&id).unwrap().applicants.clear();
+        self.save(id);
+        Ok(())
+    }
+
+    pub(super) fn refuse(&mut self, py: Python, id: i64, npc: i64) -> PyResult<()> {
+        self.application(id, npc).refused = Some(self.now);
+        self.save_application(id, npc);
+        self.count("refusals", 1);
+        if !self.known(py, npc)? {
+            return Ok(());
+        }
+        let (p, v) = (self.person(npc), &self.vacancies[&id]);
+        let mut concerns = vec![];
+        if self.rules.training[v.occupation as usize] >= self.rules.long_training
+            && p.skill(v.occupation).is_some_and(|s| s[2] != 0)
+        {
+            concerns.push(0)
+        }
+        concerns.extend(
+            p.aspirations
+                .iter()
+                .filter(|a| {
+                    a.3 >= self.rules.important && self.step(a.1, a.2, v.occupation, v.grade) > 0
+                })
+                .map(|a| a.0),
+        );
+        if concerns.is_empty() {
+            return Ok(());
+        }
+        let search =
+            p.searching.unwrap_or_else(|| p.job.as_ref().map_or(p.since, |job| job.started));
+        if !self.marks.contains_key(&(npc, search)) {
+            let found: Vec<i64> = self.ask(py, "marked", (npc, search))?.extract()?;
+            self.marks.insert((npc, search), found.into_iter().collect());
+        }
+        let marked = self.marks.get_mut(&(npc, search)).unwrap();
+        let fresh: Vec<i64> =
+            concerns.into_iter().filter(|concern| !marked.contains(concern)).collect();
+        if fresh.is_empty() {
+            return Ok(());
+        }
+        marked.extend(&fresh);
+        let reasons = self.applications[&(id, npc)].reasons.clone();
+        let event = self.event(
+            "refusal",
+            npc,
+            format!(r#"{{"concerns": {fresh:?}, "reasons": "{reasons}", "vacancy": {id}}}"#),
+            None,
+        );
+        self.count("significant_refusals", 1);
+        for concern in fresh {
+            self.put(REFUSAL_MARK, [npc, search, concern], row![npc, search, concern, event])
+        }
+        Ok(())
+    }
+
+    pub(super) fn reply(&mut self, py: Python, npc: i64) -> PyResult<()> {
+        let mut held: Vec<i64> = self.sent.get(&npc).map_or(vec![], |ids| {
+            ids.iter()
+                .copied()
+                .filter(|id| self.applications[&(*id, npc)].state == OFFERED)
+                .collect()
+        });
+        held.sort_unstable();
+        if !self.known(py, npc)? {
+            // whoever held these offers can no longer answer
+            for id in held {
+                self.end_offer(id, npc, LAPSED)?
+            }
+            return Ok(());
+        }
+        let first = held.iter().map(|id| self.applications[&(*id, npc)].reply_by.unwrap()).min();
+        if first.is_none_or(|first| first > self.now) {
+            return Ok(());
+        }
+        let current = self.person(npc).accepted;
+        let mut stay = self.bar(npc) - self.rules.offer_ease;
+        if let Some(current) = current {
+            stay = stay.max(self.on_answering(npc, current))
+        }
+        let best = held.iter().map(|id| (self.on_answering(npc, *id), -id)).max().unwrap();
+        let chosen = if best.0 >= stay && self.old_enough(py, self.person(npc).born)? {
+            Some(-best.1)
+        } else {
+            None
+        };
+        for id in held {
+            if Some(id) != chosen {
+                self.count("declined", 1);
+                self.end_offer(id, npc, DECLINED)?;
+            }
+        }
+        if let Some(chosen) = chosen {
+            if let Some(current) = current {
+                self.withdraw(npc, current, "another offer")?
+            }
+            self.accept(py, npc, chosen)?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn end_offer(&mut self, id: i64, npc: i64, how: i64) -> PyResult<()> {
+        self.application(id, npc).state = how;
+        self.save_application(id, npc);
+        self.later(self.now + DAY, CLOSING, "offer_next", id)
+    }
+
+    pub(super) fn accept(&mut self, py: Python, npc: i64, id: i64) -> PyResult<()> {
+        self.application(id, npc).state = ACCEPTED;
+        self.save_application(id, npc);
+        let starts = self.now + self.rules.start_days * DAY;
+        let v = self.vacancies.get_mut(&id).unwrap();
+        (v.state, v.holder, v.starts) = (RESERVED, Some(npc), Some(starts));
+        let applicants = v.applicants.clone();
+        self.save(id);
+        self.change(npc).accepted = Some(id);
+        self.save_person(npc);
+        self.count("accepted", 1);
+        self.cancel(py, "seek", npc)?;
+        self.later(starts, STARTING, "job_start", id)?;
+        self.load(py, applicants.clone())?;
+        for other in applicants {
+            let a = &self.applications[&(id, other)];
+            if a.state == SENT && a.refused.is_none() {
+                self.refuse(py, id, other)?
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn think_again(&mut self, _py: Python, npc: i64, occurrence: i64) -> PyResult<()> {
+        let id = self.person(npc).accepted.unwrap();
+        if self.vacancies[&id].starts.unwrap() - self.now <= DAY {
+            return Ok(());
+        }
+        let doubt = (self.draw(npc, "doubt", occurrence) * 41.0) as i64 - 20;
+        if self.on_answering(npc, id) + doubt < self.bar(npc) {
+            self.withdraw(npc, id, "thought again")?;
+            if self.person(npc).state == LOOKING {
+                self.later(self.now + self.rules.look_days * DAY, SEEKING, "seek", npc)?;
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn withdraw(&mut self, npc: i64, id: i64, why: &str) -> PyResult<()> {
+        let reasons = self.reasons(npc, id);
+        self.event(
+            "job_withdrawal",
+            npc,
+            format!(r#"{{"reasons": "{reasons}", "vacancy": {id}, "why": "{why}"}}"#),
+            None,
+        );
+        self.count("withdrawn", 1);
+        self.change(npc).accepted = None;
+        self.save_person(npc);
+        self.release(id, npc, WITHDREW)
+    }
+
+    pub(super) fn release(&mut self, id: i64, npc: i64, how: i64) -> PyResult<()> {
+        let v = self.vacancies.get_mut(&id).unwrap();
+        (v.state, v.holder, v.starts) = (CHOOSING, None, None);
+        self.save(id);
+        self.end_offer(id, npc, how)
+    }
+
+    pub(super) fn start(&mut self, py: Python, id: i64) -> PyResult<()> {
+        let now = self.now;
+        let Some(v) = self.vacancies.get(&id) else { return Ok(()) };
+        if v.state != RESERVED || v.starts != Some(now) {
+            return Ok(());
+        }
+        let (npc, post_id, place) = (v.holder.unwrap(), v.post, v.place);
+        if !self.known(py, npc)? {
+            return self.release(id, npc, LAPSED);
+        }
+        if !self.old_enough(py, self.person(npc).born)? {
+            self.change(npc).accepted = None;
+            self.save_person(npc);
+            if self.person(npc).state == LOOKING {
+                self.later(now + self.rules.look_days * DAY, SEEKING, "seek", npc)?
+            }
+            return self.release(id, npc, LAPSED);
+        }
+        let left = self.person(npc).job.as_ref().map(|job| job.workplace);
+        if left.is_some() {
+            self.leave(py, npc, MOVED, None)?;
+        }
+        self.end_search(py, npc, HIRED)?;
+        let post = self.post(py, post_id)?;
+        post.holder = Some(npc);
+        let job = Job {
+            started: now,
+            workplace: post.workplace,
+            post: post_id,
+            occupation: post.occupation,
+            grade: post.grade,
+            experienced: None,
+            senior: None,
+            place,
+        };
+        self.save_post(post_id);
+        self.save_job(npc, &job, None, None);
+        let workplace = job.workplace;
+        let p = self.change(npc);
+        (p.job, p.state, p.since, p.accepted) = (Some(job), WORKING, now, None);
+        self.save_person(npc);
+        let rivals = self.vacancies[&id]
+            .applicants
+            .iter()
+            .filter(|other| self.applications[&(id, **other)].place.is_some())
+            .count() as i64
+            - 1;
+        let mine = &self.applications[&(id, npc)];
+        let payload = format!(
+            r#"{{"applied": {}, "other_qualified_applicants": {rivals}, "reasons": "{}", "source": "{}", "vacancy": {id}}}"#,
+            mine.applied, mine.reasons, mine.source
+        );
+        self.event("hiring", npc, payload, None);
+        self.count(if left.is_some() { "hired_employed" } else { "hired_seeker" }, 1);
+        if left.is_some_and(|left| left != workplace) {
+            self.count("changed_employer", 1)
+        }
+        let v = self.vacancies.get_mut(&id).unwrap();
+        (v.state, v.ended) = (FILLED, Some(now));
+        self.summarize(py, id)
+    }
+
+    pub(super) fn save_job(&mut self, npc: i64, j: &Job, ended: Option<i64>, why: Option<i64>) {
+        self.put(
+            JOB,
+            [npc, j.started, 0],
+            row![
+                npc,
+                j.started,
+                j.workplace,
+                j.post,
+                j.occupation,
+                j.grade,
+                j.experienced,
+                j.senior,
+                ended,
+                why
+            ],
+        );
+    }
+
+    pub(super) fn leave(
+        &mut self,
+        py: Python,
+        npc: i64,
+        why: i64,
+        note: Option<&str>,
+    ) -> PyResult<i64> {
+        let now = self.now;
+        let p = self.change(npc);
+        let job = p.job.take().unwrap();
+        (p.last_post, p.since) = (Some(job.post), now);
+        let at = p.skills.iter().position(|s| s.0 == job.occupation).unwrap_or_else(|| {
+            p.skills.push((job.occupation, [0, 0, 0]));
+            p.skills.len() - 1
+        });
+        p.skills[at].1[1] += now - job.started;
+        let skill = p.skills[at].1;
+        self.save_job(npc, &job, Some(now), Some(why));
+        self.put(
+            PROFICIENCY,
+            [npc, job.occupation, 0],
+            row![npc, job.occupation, skill[0], skill[1], skill[2]],
+        );
+        let (kind, name) = match why {
+            MOVED => ("left_job", "moved"),
+            LOST => ("job_loss", "lost"),
+            LEFT => ("left_job", "left"),
+            _ => ("retirement", "retired"),
+        };
+        let load = note.map_or(String::new(), |note| format!(r#""load": "{note}", "#));
+        let event = self.event(kind, npc, format!(r#"{{{load}"why": "{name}"}}"#), None);
+        if why != MOVED {
+            let home: Vec<i64> = self.ask(py, "household_of", (npc,))?.extract()?;
+            for other in home {
+                self.put(EXPOSURE, [event, other, 0], row![event, other])
+            }
+        }
+        self.post(py, job.post)?.holder = None;
+        self.save_post(job.post);
+        self.open(py, job.post, Some(event))?;
+        Ok(event)
+    }
+
+    pub(super) fn depart(
+        &mut self,
+        py: Python,
+        npc: i64,
+        payload: Option<Arc<str>>,
+    ) -> PyResult<()> {
+        let (why, note): (i64, Option<String>) =
+            self.ask(py, "told", (payload.as_deref(),))?.extract()?;
+        if !self.known(py, npc)?
+            || self.person(npc).job.is_none()
+            || self.person(npc).accepted.is_some()
+        {
+            self.count("departures_skipped", 1);
+            return Ok(());
+        }
+        let started = self.person(npc).job.as_ref().unwrap().started;
+        self.leave(py, npc, why, note.as_deref())?;
+        self.count(
+            match why {
+                LOST => "departed_lost",
+                LEFT => "departed_left",
+                STOPPED => "departed_retired",
+                _ => "departed_moved",
+            },
+            1,
+        );
+        if why == STOPPED {
+            self.put(RETIREMENT, [npc, self.now, 0], row![npc, self.now]);
+            self.change(npc).state = RETIRED;
+        } else {
+            self.change(npc).state = OUT;
+            let born = self.person(npc).born;
+            let share = if why == LOST { self.rules.lost_at_once } else { self.rules.left_at_once };
+            let chance = share * by_age((self.now - born) as f64 / YEAR as f64, &self.rules.older);
+            if self.old_enough(py, born)? && self.draw(npc, "look at once", started) < chance {
+                self.count("searches_at_once", 1);
+                return self.start_looking(py, npc);
+            }
+        }
+        self.save_person(npc);
+        Ok(())
+    }
+
+    pub(super) fn enter(
+        &mut self,
+        py: Python,
+        npc: i64,
+        payload: Option<Arc<str>>,
+    ) -> PyResult<()> {
+        if self.known(py, npc)? {
+            return Ok(());
+        }
+        // Python writes what school left behind, and says when anyone under 16 may begin.
+        let (admitted, wait): (bool, Option<i64>) =
+            self.ask(py, "enter", (npc, payload.as_deref(), self.now))?.extract()?;
+        if let Some(birthday) = wait {
+            return self.later(birthday, 12, "work_entry", npc);
+        }
+        if !admitted {
+            return Ok(());
+        }
+        self.people.remove(&npc);
+        self.known(py, npc)?;
+        self.count("entered", 1);
+        if self.draw(npc, "look at once", self.now) < self.rules.education_at_once {
+            self.count("searches_after_education", 1);
+            self.start_looking(py, npc)?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn cut(&mut self, py: Python, post_id: i64) -> PyResult<()> {
+        let now = self.now;
+        self.post(py, post_id)?.cut_at = Some(now);
+        self.save_post(post_id);
+        let Some(id) = self.by_post.get(&post_id).copied() else { return Ok(()) };
+        let (applicants, holder) =
+            (self.vacancies[&id].applicants.clone(), self.vacancies[&id].holder);
+        for npc in applicants {
+            let state = self.applications[&(id, npc)].state;
+            if state != OFFERED && state != ACCEPTED {
+                continue;
+            }
+            if state == ACCEPTED && holder == Some(npc) && self.known(py, npc)? {
+                self.change(npc).accepted = None;
+                self.save_person(npc);
+                self.event("hiring_cancelled", npc, format!(r#"{{"vacancy": {id}}}"#), None);
+                if self.person(npc).state == LOOKING {
+                    self.later(now + self.rules.look_days * DAY, SEEKING, "seek", npc)?;
+                }
+            }
+            self.application(id, npc).state = LAPSED;
+        }
+        let v = self.vacancies.get_mut(&id).unwrap();
+        (v.state, v.ended, v.holder, v.starts) = (CUT, Some(now), None, None);
+        self.summarize(py, id)
+    }
+}

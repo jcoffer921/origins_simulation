@@ -1,0 +1,41 @@
+# The Rust part
+
+A faster copy of the engine's page loop, timers, job search and hiring. The game runs without it: the same world, only slower. Python stays the complete reference.
+
+**Status (2026-12-26): built, and every world compared so far matches Python** ([results](../docs/benchmarks/stage1a-m2b-measurements.md#the-rust-part-in-the-project)). Its speed in the project has no valid timing yet.
+
+## Build it on Windows
+
+1. Install [Rust](https://rustup.rs) for `x86_64-pc-windows-msvc`. Version 1.101.0 was used.
+2. Install Microsoft's Build Tools for Visual Studio 2022 with "Desktop development with C++".
+3. From the repository root, with Origin closed:
+
+   ```powershell
+   py -3.14 tools/build_rust.py
+   ```
+
+The first build downloads pyo3 0.30.1, blake2 0.11.0 and what they need, at the versions fixed in [Cargo.lock](Cargo.lock). The script puts the result in `src/origin/engine/` and checks it. Git ignores everything it builds.
+
+**"An Application Control policy has blocked this file" (error 4551)** means Smart App Control refused a program that was just compiled and is not signed. The game still runs in Python. Smart App Control was turned off on the development computer to build this; that is the owner's choice for each computer.
+
+## Which version is running
+
+The runner, the page server and the foot of every page say so. `ORIGIN_ENGINE` chooses:
+
+| Value | What happens |
+|---|---|
+| `auto`, or not set | The Rust part if it is built and fits, otherwise Python, with the reason |
+| `python` | Python only |
+| `rust` | The Rust part, or a refusal to start |
+
+- A part built from other sources, or for another version of the rules, is never used.
+- At the start, both versions are checked against known random draws and timer waits. A computer that calculates differently in even one bit is refused, because worlds would go differently there.
+
+## Adding or changing a rule
+
+1. Write it in Python, with its tests.
+2. If it runs often, copy it here. The table at the top of [world.rs](src/world.rs) says which file copies which. If it does not, leave it in Python, as births and deaths are.
+3. When `RULES_VERSION` changes, change `RULES` in [lib.rs](src/lib.rs) too.
+4. Build, run `tools/run_tests.py`, then compare whole worlds with `tools/m2b_first_step.py same` and `killed`.
+
+pyo3 and blake2 are the only approved additions. Any other needs the owner's approval.
