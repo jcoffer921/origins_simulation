@@ -29,14 +29,14 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [M2 architecture proposal](superpowers/specs/2026-12-25-m2-architecture-proposal.md) | split of M2 and its performance plan; M2A accepted, M2B section awaiting review |
 | [M2B plan](superpowers/specs/2026-12-25-m2b-plan.md) | the owner's final M2B decisions: order of work, budget, benchmark rules, conflicts and gaps |
 | [M2B history](superpowers/specs/2026-12-25-m2b-history.md) | lives before 2026, exposure, refusals and how experience changes people |
-| [M2B job mobility](superpowers/specs/2026-12-25-m2b-job-mobility.md) | rates of looking for work, changing and leaving jobs, sample lives, and a rule for new posts |
+| [M2B job mobility](superpowers/specs/2026-12-25-m2b-job-mobility.md) | rates of looking for work, changing and leaving jobs, sample lives, and proposals for new posts and posts nobody can fill |
 | [M2B aspirations](superpowers/specs/2026-12-25-m2b-aspirations.md) | approved prototype values and list for N-010, proposed details and costs |
 | [M2B employment](superpowers/specs/2026-12-25-m2b-employment.md) | withdrawal, leaving a job, vacancies, progression and costs for N-011; decisions recorded |
 | [Stage 1A M1 report](benchmarks/stage1a-m1-report.md) | M1 results, limits and measurements |
 | [M2B measurements](benchmarks/stage1a-m2b-measurements.md) | the first step measured on the real system; before it, timers and the job search on invented data |
 | [Stage 1A M2A report](benchmarks/stage1a-m2a-report.md) | scheduler and database results, accepted |
 | [Phase 1 technical design](superpowers/specs/2026-12-24-phase1-technical-design.md) | foundation architecture, awaiting approval |
-| [Character references](design/characters/README.md) | provisional character and animation art: purpose, decisions and open points |
+| [Character references](design/characters/README.md) | provisional character and animation art: purpose, decisions and open points. Newer art stays outside the repository |
 | [Draft settings](../config/design-defaults.json) | configurable numerical proposals only |
 | [Acceptance criteria](../qa/design-acceptance.md) | expected behavior and edge cases |
 

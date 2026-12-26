@@ -318,6 +318,7 @@ Milestones as above. Details are in [M2B employment](../docs/superpowers/specs/2
 | EMP-22 | A workplace announces its closure. | It opens no vacancies, and its open ones close that day. | First step with a prepared case; step A for real closures |
 | EMP-23 | A person who gave notice asks to withdraw it. | Allowed until the job ends. Refused only if the post is being cut. | M2B step A |
 | EMP-24 | A person looks when many vacancies suit them. | They send at most four new applications, each for a vacancy they fully weighed. | M2B first step |
+| EMP-25 | Someone leaves school at 15. Look on the day before and the day of their 16th birthday, in generated and simulated lives. | Before it: no job, search, application or offer, and no period counted as without work. From its first second they are treated like anyone else. | M2B first step |
 
 ## History scenarios (M2B)
 

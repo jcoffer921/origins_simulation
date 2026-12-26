@@ -6,6 +6,7 @@
 
 | Part | Status | Built in |
 |---|---|---|
+| Minimum working age of 16 ([N-011](../../npc-system.md#working-life-confirmed-2026-12-25)) | CONFIRMED | First step |
 | Autonomy at every stage of work, including leaving, refusing promotion and returning after retirement | CONFIRMED | As each part arrives |
 | Four vacancies fully weighed at each look, configurable, and at most four new applications | CONFIRMED prototype value | First step |
 | Comparing four with eight | CONFIRMED, reported separately; does not decide the result. Moving to eight needs the owner | Task 2 on invented data, and the first step on the real system |

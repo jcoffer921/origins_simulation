@@ -7,8 +7,8 @@ weights are PROTOTYPE values.
 import functools
 import hashlib
 
-from origin.engine import aspirations
-from origin.engine.clock import YEAR
+from origin.engine import aspirations, calendar
+from origin.engine.clock import DAY, YEAR
 from origin.engine.occupations import OCCUPATIONS, allowed, pay
 from origin.engine.rng import draw
 from origin.store.work import LOOKING, OUT, RETIRED, WORKING
@@ -19,6 +19,7 @@ REASONS = {SKILL: "skill", APTITUDE: "aptitude", PAY: "pay", TRAVEL: "travel",
            FAMILIAR: "familiar kind of work", BELIEF: "belief"}
 OWN_ASPIRATION = 10
 ASPIRATIONS_LIMIT = 20  # what all of someone's aspirations together can add or take away
+YOUNGEST = 16  # CONFIRMED (N-011): nobody looks for work, applies or starts a job before this
 MOST = 1.6  # no one's own circumstances raise a yearly chance by more than this
 HELPING = {o.id for o in OCCUPATIONS.values() if o.sector in (
     "Healthcare", "Education", "Social services", "Public safety")}
@@ -29,6 +30,18 @@ def aptitude(seed: int, npc_id: int) -> bytes:
     """What comes easily, 0 to 99 for each occupation. Inborn, so it is never stored."""
     digest = hashlib.shake_128(f"{seed}:{npc_id}:aptitude".encode()).digest(len(OCCUPATIONS) + 1)
     return bytes(value * 100 // 256 for value in digest)
+
+
+def first_working_time(born: int) -> int:
+    """The first second of the sixteenth birthday."""
+    birthday = calendar.add_years(born, YOUNGEST)
+    return birthday - birthday % DAY
+
+
+def old_enough(born: int, now: int) -> bool:
+    lived = now - born - YOUNGEST * YEAR
+    # Only within a few days of the birthday does the calendar have to be asked.
+    return lived > 0 if abs(lived) > 3 * DAY else now >= first_working_time(born)
 
 
 class Person:
@@ -69,6 +82,8 @@ def proficiency(person: Person, occupation: int, now: int) -> int:
 
 
 def meets(person: Person, occupation: int, grade: int, now: int) -> bool:
+    if not old_enough(person.born, now):
+        return False
     skill = person.skills.get(occupation)
     return allowed(occupation, grade, bool(skill and skill[2]), years(person, occupation, now))
 

@@ -40,14 +40,15 @@ class Town:
             self.store.conn.execute(PUT[table], row)
 
     def person(self, *, sex="f", skills=(), region=None, household=None, state=None, ambition=0.5,
-               beliefs=(50, 0) * 5, aspirations=(), age=30, means=3):
+               beliefs=(50, 0) * 5, aspirations=(), age=30, means=3, born=None):
         """skills: (occupation, taught, seconds worked, qualified)."""
         from origin.engine import lifecycle
         region = region or self.near
         number = self.store.conn.execute("SELECT COUNT(*) FROM npc").fetchone()[0]
         household = household or add_household(self.store, region)
         npc_id, = lifecycle.create_person(
-            self.store, command_key=f"town:{number}", birth_time=self.store.sim_time - age * YEAR,
+            self.store, command_key=f"town:{number}",
+            birth_time=self.store.sim_time - age * YEAR if born is None else born,
             sex=sex, region_id=region, household_id=household, traits=(1, 2, 3),
             config=self.config).entity_ids
         with self.store.transaction():

@@ -3,6 +3,7 @@ import json
 import sqlite3
 
 from origin.engine import aspirations, calendar
+from origin.engine.job_rules import first_working_time
 from origin.engine.occupations import GRADES, OCCUPATIONS
 from origin.engine.population import failed_checks
 from origin.store import work as codes
@@ -45,19 +46,21 @@ def _date(at: int | None) -> str | None:
 
 
 def _gaps(conn: sqlite3.Connection, npc_id: int, jobs: list[dict], searches: list[dict],
-          retired: list[int]) -> list[dict]:
+          retired: list[int], now: int) -> list[dict]:
     """Every period without a job. Whether there was one is always known. Why there was none,
     and whether they were looking, may not be, and then it says so."""
     left_school = conn.execute("SELECT MAX(ended) FROM education WHERE npc_id = ?"
                                " AND NOT EXISTS (SELECT 1 FROM education WHERE npc_id = ?"
                                " AND ended IS NULL)", (npc_id, npc_id)).fetchone()[0]
     ends = [(job["ended"], job["why"]) for job in jobs]
-    if left_school is not None:
+    if left_school is not None:  # below 16 nobody is counted as without work
+        left_school = max(left_school, first_working_time(conn.execute(
+            "SELECT birth_time FROM npc WHERE id = ?", (npc_id,)).fetchone()[0]))
         ends.insert(0, (left_school, None))
     starts = [job["started"] for job in jobs][0 if left_school is not None else 1:] + [None]
     found = []
     for (since, why), until in zip(ends, starts):
-        if since is None or (until is not None and until <= since):
+        if since is None or since > now or (until is not None and until <= since):
             continue
         dated = [s for s in searches if s["started"] >= since
                  and (until is None or s["started"] < until)]
@@ -118,7 +121,7 @@ def work(conn: sqlite3.Connection, npc_id: int, at: int | None = None) -> dict:
                   "ended_because": codes.WHY.get(j["why"]),
                   **({"cause": "not recorded"} if j["why"] in (codes.LOST, codes.LEFT) else {})}
                  for j in jobs],
-        "gaps": _gaps(conn, npc_id, jobs, searches, retired),
+        "gaps": _gaps(conn, npc_id, jobs, searches, retired, now),
         "applications": applications_on(conn, npc_id, now if at is None else at),
         "proficiency": [r | {"occupation": OCCUPATIONS[r["occupation"]].name} for r in _rows(
             conn, "SELECT occupation, taught, worked, qualified FROM proficiency"

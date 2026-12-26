@@ -54,7 +54,7 @@ class Hiring:
 
     def initiative(self, npc_id: int, occurrence: int, average: int) -> None:
         stands = self.desk.stands(npc_id)
-        if stands is None:
+        if stands is None or not job_rules.old_enough(stands[2], self.now):
             return
         self._count("considered")
         chance = job_rules.likely(self.rules, stands, average, self.now)
@@ -112,6 +112,8 @@ class Hiring:
 
     def look(self, person: Person) -> None:
         """See every public notice within reach, weigh the best few and perhaps apply."""
+        if not job_rules.old_enough(person.born, self.now):
+            return  # only an older save has anyone so young among those looking
         four, known = self.desk.best(person, self.rules["vacancies_weighed"], self.now)
         who = "employed" if person.state == WORKING else "seeker"
         self._count(f"{who}_looks")
@@ -281,7 +283,8 @@ class Hiring:
             current = self.desk.vacancy(person.accepted)
             stay = max(stay, self._worth(person, current))
         best = max(options, key=lambda row: row[:2])
-        chosen = best if best[0] >= stay else None
+        chosen = best if (best[0] >= stay
+                          and job_rules.old_enough(person.born, self.now)) else None
         for option in options:
             if option is not chosen:
                 self._count("declined")
@@ -355,6 +358,12 @@ class Hiring:
         if person is None:
             mine = next(a for a in vacancy.applications if a.npc_id == vacancy.holder)
             return self._release(vacancy, mine, LAPSED)
+        if not job_rules.old_enough(person.born, self.now):  # accepted in an older save
+            person.accepted = None
+            self.desk.save_person(person)
+            if person.state == LOOKING:
+                self._later(self.now + self.rules["look_days"] * DAY, SEEKING, "seek", person.id)
+            return self._release(vacancy, person.applied[vacancy.id], LAPSED)
         who = "employed" if person.job else "seeker"
         left = person.job
         if left:
@@ -418,20 +427,29 @@ class Hiring:
             person.state = OUT
             chance = self.rules["seek_at_once"][_SEARCH_AFTER[why]] * job_rules.by_age(
                 (self.now - person.born) / job_rules.YEAR, self.rules["older"])
-            if draw(self.seed, person.id, "look at once", started) < chance:
+            if (job_rules.old_enough(person.born, self.now)
+                    and draw(self.seed, person.id, "look at once", started) < chance):
                 self._count("searches_at_once")
                 return self._start_looking(person)
         self.desk.save_person(person)
 
     def enter(self, npc_id: int, told: dict) -> None:
         """School or training is over. Until step A only a prepared case or the benchmark says
-        so. Looking at once follows the approved share, like leaving a job."""
-        if self.desk.person(npc_id) or not self.store.conn.execute(
-                "SELECT 1 FROM npc WHERE id = ? AND death_time IS NULL", (npc_id,)).fetchone():
+        so. Looking at once follows the approved share, like leaving a job. Anyone younger
+        than 16 waits for that birthday, and is not without work until then."""
+        found = self.store.conn.execute(
+            "SELECT birth_time FROM npc WHERE id = ? AND death_time IS NULL",
+            (npc_id,)).fetchone()
+        if self.desk.person(npc_id) or not found:
             return
-        rows = [("education", (npc_id, *row)) for row in told["education"]]
-        if told["skill"]:
+        rows = [("education", (npc_id, *row)) for row in told.get("education", ())]
+        if told.get("skill"):
             rows.append(("proficiency", (npc_id, *told["skill"])))
+        if not job_rules.old_enough(found[0], self.now):
+            for table, row in rows:
+                self.store.conn.execute(work.PUT[table], row)
+            return self._later(job_rules.first_working_time(found[0]), LEAVING, "work_entry",
+                               npc_id)
         beliefs.form(self.store, npc_id)  # only a save older than the rule at 13 needs this
         self.desk.admit(npc_id, OUT, rows)
         self._count("entered")
@@ -504,7 +522,8 @@ KINDS = {
     "job_end": lambda hiring, item: hiring.depart(
         item[2], *(lambda told: (work.WHY_CODE[told["why"]], told.get("load")))(
             json.loads(item[5]))),
-    "work_entry": lambda hiring, item: hiring.enter(item[2], json.loads(item[5])),
+    "work_entry": lambda hiring, item: hiring.enter(
+        item[2], json.loads(item[5]) if item[5] else {}),
     "post_cut": lambda hiring, item: hiring.cut(item[2]),
 }
 

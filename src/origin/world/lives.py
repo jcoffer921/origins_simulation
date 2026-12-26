@@ -11,7 +11,8 @@ import functools
 import math
 
 from origin.engine.calendar import EPOCH
-from origin.engine.job_rules import by_age
+from origin.engine.clock import DAY
+from origin.engine.job_rules import by_age, first_working_time
 from origin.engine.occupations import ENTRY, GRADE_YEARS, OCCUPATIONS, TRAINED
 from origin.engine.rng import stream
 
@@ -115,14 +116,21 @@ def live(seed: int, number: int, born: int, home: int, places: Places, rates: di
     roll, life = stream(seed, number, "life"), Life(born)
     ready = _educate(life, roll, home, places, rates, 0)
     if ready:
-        _work(life, roll, *ready, home, places, rates)
+        day, skill = ready
+        # Below 16 nobody is without work. School closes in June and whoever is still 15 then
+        # turns 16 by the end of August, so nobody is waiting on the first of January.
+        _work(life, roll, max(day, first_working_day(born)), skill, home, places, rates)
     return life
+
+
+def first_working_day(born: int) -> int:
+    return first_working_time(born * DAY) // DAY
 
 
 def education(seed: int, number: int, born: int, home: int, places: Places,
               rates: dict) -> tuple[Life, int, int | None]:
     """The same person's school and training to its end, whenever that is: (the life, the day
-    they are free to work, what they are qualified for). Only the benchmark looks ahead."""
+    school or training is over, what they are qualified for). Only the benchmark looks ahead."""
     roll, life = stream(seed, number, "life"), Life(born)
     return life, *_educate(life, roll, home, places, rates, _NEVER)
 
@@ -304,6 +312,9 @@ def problems(life: Life) -> list[str]:
         if job.start < life.school_end or (job.end is not None and (
                 not job.why or job.end <= job.start)):
             found.append("a job with impossible dates")
+    if any(day < first_working_day(life.born) for day in
+           [job.start for job in life.jobs] + [search[0] for search in life.searches]):
+        found.append("work or a search before the sixteenth birthday")
     for start, end, _ in life.searches:
         if any(job.start < (end if end is not None else 0)
                and start < (job.end if job.end is not None else 0) for job in life.jobs):

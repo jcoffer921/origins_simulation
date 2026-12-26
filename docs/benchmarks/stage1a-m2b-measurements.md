@@ -1,6 +1,6 @@
 # M2B measurements: timers with age rates B, and the job search
 
-2026-12-25, tasks 1 and 2 of the [M2B plan](../superpowers/specs/2026-12-25-m2b-plan.md), under the owner's performance revision v1.1. The engine was unchanged since M2A when they ran. **Both tasks are complete, and their timings count.** The owner has accepted both and authorized the first step. **The estimates below are out of date: the first step now exists and has been measured. Start with [The first step after the owner's review](#the-first-step-after-the-owners-review).** Earlier work is under [Preparing the first step](#preparing-the-first-step) and [Engine work for the first step](#engine-work-for-the-first-step).
+2026-12-25, tasks 1 and 2 of the [M2B plan](../superpowers/specs/2026-12-25-m2b-plan.md), under the owner's performance revision v1.1. The engine was unchanged since M2A when they ran. **Both tasks are complete, and their timings count.** The owner has accepted both and authorized the first step. **The estimates below are out of date: the first step now exists and has been measured. Start with [The first step after the owner's review](#the-first-step-after-the-owners-review), then [the performance experiment](#performance-experiment-and-minimum-age).** Earlier work is under [Preparing the first step](#preparing-the-first-step) and [Engine work for the first step](#engine-work-for-the-first-step).
 
 ## Result
 
@@ -582,6 +582,65 @@ py -3.14 tools/m2b_first_step.py decade <same folder>       # ten years at three
 py -3.14 tools/m2b_first_step.py deciding <same folder>     # timing; also: century, timed, existing
 py -3.14 tools/m2b_lives.py rates                           # also: total, samples
 ```
+
+## Performance experiment and minimum age
+
+2026-12-25 and 26, on a copy outside the repository. **Nothing is adopted. No timing here counts:** the owner's rule asks for every M1 reference between 11.07 and 13.53 s, and each of two sessions had at least one that was slightly too fast.
+
+| Session | M1 references, in order, in seconds |
+|---|---|
+| 1 | 11.74, **10.88**, 11.69, **11.03** |
+| 2 | 11.17, **11.02**, 11.21, 11.55 |
+
+It was not repeated a third time, because repeating until one passes would choose the result. No time was rescaled. The last session that counts gave the engine 14.12 s, so these figures probably flatter every version.
+
+**Seconds for each year at 100,000 people and 19,000 looks.** Median of three runs, slower of years one and two:
+
+| Version | Session 1 | Session 2 | Full M2, estimated | Memory |
+|---|---|---|---|---|
+| The engine as it is | 13.12 | 12.95 | 15.2 | 447 MB |
+| (a) Short-lived records in memory | 12.30 | 12.26 | 14.5 | 454 MB |
+| (b) Small Rust part | 10.70 | 10.56 | 12.8 | 443 MB |
+| (c) Larger Rust part | 6.61 | 6.96 | 9.2 | 376 MB |
+
+Full M2 is session 2 plus the 2.2 s projected earlier for the rest of M2, in Python. That part does not exist, so it is not measured.
+
+**Proof before the experiment.** Over four seeds, 2.8 million draws, 2.8 million timer waits, 6 million logarithms and 1.2 million each of rescaling, whole division and rounding were equal bit for bit.
+
+| Whole worlds compared | (a) | (b) | (c) |
+|---|---|---|---|
+| 100,000 people, two years, seed 2026 | Same | Same | Same |
+| The same, seeds 2027 and 2028 | Not run | Not run | Same |
+| 10,000 people, five and ten years | Same | Same | Same |
+| Six seeds of 2,000 people, odd page lengths and steps | Same | Same | Same |
+| 100,000 people, killed five times and resumed | One sound world | One sound world | One sound world |
+| The project's 381 tests | **2 fail** | Pass | Pass, with one change |
+
+- **(a)'s two failures are a real cost.** Someone copying or reading a world while it runs finds seekers with no next date, because those records are in the block. Every reader would have to put the block back first.
+- **(c)'s changed test** cut the power by replacing a Python function that (c) no longer calls. It now cuts it while a page is being written.
+
+| | New code | Adding a rule |
+|---|---|---|
+| (a) | 68 lines of Python and 37 changed | Once, in Python. A new kind of short-lived step is added to its list |
+| (b) | About 300 lines of Rust (estimate), 57 of Python and 50 changed | Once, in Python, unless it affects draws or scoring. Then also in Rust |
+| (c) | 1,248 lines of Rust, 232 of Python and 3 changed | In Python first, as the reference, then in Rust, then whole worlds are compared. A rule can stay in Python only, as births and deaths do, but runs slower |
+
+Changing a number in the settings needs no Rust in any version. Most of what remains in (c) is SQLite.
+
+**Costs of Rust:** a build step, a compiler for whoever builds it, and two libraries, pyo3 and blake2. Windows app control on this computer blocked the unsigned GNU compiler. It has not blocked the experiment's own unsigned part, but it could do so on a player's computer, so a release might need signing.
+
+### Minimum working age
+
+Nobody looks, applies or starts before their 16th birthday ([N-011](../npc-system.md#working-life-confirmed-2026-12-25)). In three new starting worlds of 100,000 people (seeds 2026 to 2028), no job, search or working state begins before 16. Before the fix, 132 jobs and 551 searches did.
+
+The ten-year run, repeated with this rule. It replaces the earlier figures; it is about behaviour, not timing:
+
+| Year ten | 2,000 people | 10,000 | 100,000 |
+|---|---|---|---|
+| Seekers | 20.1% | 12.5% | 7.6% |
+| Direct changes | 0.33% | 0.93% | 5.42% |
+| Working at the end | 593 | 3,650 | 41,036 |
+| Empty posts | 255 | 597 | 2,107 |
 
 ## Earlier session, on battery: NOT COMPARABLE
 

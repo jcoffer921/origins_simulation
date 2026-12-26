@@ -5,3 +5,25 @@ __pycache__/
 *.save-wal
 *.save-shm
 saves/
+
+# Artwork: the first designs are committed on purpose and stay tracked. New art stays out.
+docs/design/characters/**
+!docs/design/characters/README.md
+docs/design/**/*.png
+docs/design/**/*.jpg
+docs/design/**/*.jpeg
+docs/design/**/*.gif
+docs/design/**/*.webp
+docs/design/**/*.bmp
+docs/design/**/*.tif
+docs/design/**/*.tiff
+docs/design/**/*.svg
+docs/design/**/*.psd
+docs/design/**/*.ase
+docs/design/**/*.aseprite
+docs/design/**/*.kra
+docs/design/**/*.xcf
+docs/design/**/*.mp4
+docs/design/**/*.webm
+docs/design/**/*.mov
+docs/design/**/*.zip

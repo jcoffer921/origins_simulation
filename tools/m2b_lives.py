@@ -133,7 +133,8 @@ def tally(job: tuple[int, int]) -> collections.Counter:
                 found["search", result] += 1
                 found["search days"] += ended - begun
             if begun >= last and not any(j.end == begun for j in life.jobs) and (
-                    begun not in (life.school_end, life.trained and life.trained[2])):
+                    begun not in (life.school_end, life.trained and life.trained[2],
+                              lives.first_working_day(life.born))):
                 found["on their own initiative"] += 1
         out = not life.job_on(last) and not life.looking_on(last) and age >= 19
         found["out a year ago"] += out

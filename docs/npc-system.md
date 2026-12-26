@@ -177,6 +177,7 @@ An NPC's occupation develops through autonomous choices, interests, any aspirati
 
 ### Working life (CONFIRMED 2026-12-25)
 
+- **Nobody looks for work, applies or starts a job before their 16th birthday.** This holds in generated histories too. Someone who leaves school younger waits until that day, and is not counted as unemployed until then.
 - NPCs decide for themselves whether to look for work, apply, accept, decline, stay, seek promotion, change career, resign, retire and return after retiring. Work, promotion and advancement are neither guaranteed nor a universal measure of success.
 - An NPC judges only the vacancies they could plausibly know of. They know nothing of other applicants, rankings or how a hiring will end.
 - Accepting a new job and leaving the old one are separate decisions where performance allows: leave at once, give notice, or stay until the new job starts. None is always best. A former employer need not take anyone back.

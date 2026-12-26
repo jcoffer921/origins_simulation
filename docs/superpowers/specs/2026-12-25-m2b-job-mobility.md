@@ -245,6 +245,45 @@ DEVELOPER adds
 - **One cause of cuts.** This would replace the separate yearly draw for cutting posts. Closures keep theirs.
 - **Tests:** over a century at 2,000 people, posts for each person of working age show no lasting trend, and a closure in one settlement leaves its need served within a year. A shrinking population loses posts.
 
+## 6. Posts that nobody can fill (step A)
+
+**PROPOSED, asked for by the owner on 2026-12-25. For step A only, and not authorized for code.** All numbers are first guesses.
+
+**The problem.** Under the yearly load, 621 posts stood empty after ten years at 10,000 people. No seeker within reach was qualified for 480 of them. 545 need training, and 491 ask for an experienced or senior grade. Today a post asks for the same thing for ever.
+
+**Three things employers could do,** in this order:
+
+| | What happens | When |
+|---|---|---|
+| **A. Ask for less experience** | The post is advertised one grade lower, at the lower grade's pay, and later perhaps one lower again. It never drops the qualification | After 3 notices in a row with nobody hired |
+| **B. Train someone** | The post is advertised as a trainee post, open to anyone from 16. The person works and trains there for as long as the training normally takes, one pay band lower, and then holds the qualification | After 3 more notices at the lowest grade, if the training takes 3 years or less and someone experienced in that work is employed there. One trainee for each such person |
+| **C. Give the post up** | It closes. The demand rule in section 5 may open another later | After 2 years empty, if neither A nor B filled it |
+
+- **Work with longer training is never taught on the job:** physician, pharmacist, attorney and teacher. Only schools can supply them, so those posts may stay empty for a long time. That is a true shortage, not a fault.
+- **A trainee decides like anyone else.** They may leave early, and then keep what they learned but not the qualification.
+- **The original grade returns** the next time that post falls empty.
+
+**Why this helps nobody in particular:**
+
+- An employer looks only at its own post: how many notices ended with nobody hired. It never sees how many people are out of work, who they are or how long they have looked.
+- Applicants are ranked by the present rule. Time without work, need and identity count for nothing.
+- Nobody is told, invited or made to apply. A changed post is an ordinary public notice.
+- It counts notices, not applicants. A changed notice therefore gives away no private refusal or withdrawal beyond what the repeated notices already show.
+
+**What could go wrong**
+
+- Lower requirements everywhere would make training pointless. The report should show how many people in trained work qualified on the job.
+- In a small settlement a trainee may be the only applicant. That is chance, and it is allowed.
+- Part of the shortage comes from the benchmark. It splits its people into 20 areas, and nobody chooses training live yet. After ten years in the test region, 45 posts were empty and 22 of them had no qualified seeker. Live training in step A should be measured first, on its own.
+
+**Considered and not proposed:** raising pay until someone comes, which no rule for money supports yet. Advertising further away, which needs people to be able to move. Steering school leavers towards shortages, which would be a hidden hand.
+
+**Tests:** swapping identities changes no outcome. More or fewer seekers nearby never change what a post asks for. A town without an electrician gets a trainee only if an experienced one works there. No physician qualifies on the job.
+
+**Recommendation:** measure live training first, then add A, then B if posts still stay empty. C belongs with section 5.
+
+**For the owner:** may anyone qualify on the job at all, and is 3 years the right limit?
+
 ## Sources
 
 - [Job mobility, Australian Bureau of Statistics](https://www.abs.gov.au/statistics/labour/jobs/job-mobility/latest-release): definition and rate, read through search results

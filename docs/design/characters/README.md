@@ -4,6 +4,8 @@ Concept art for how people in Origin might look and move. It gives design discus
 
 **Status: provisional.** These are references for review, not production assets or a specification. Nothing in the engine or the browser observer uses them, and their presence here does not authorize implementation. The canonical rules for appearance, inheritance and aging are in [N-014](../../npc-system.md); if this folder disagrees with a domain doc, the domain doc wins.
 
+**In the repository on purpose, and complete for now.** The owner pushed these first designs deliberately and they stay. No more artwork is planned for the repository, so `.gitignore` keeps new files out.
+
 ## Contents
 
 | Folder | What it holds | Start with |
@@ -98,4 +100,6 @@ The extracted files in this folder are in version control, so a clone needs no e
 
 ## Updating this folder
 
-Add a revised pack as a new versioned folder rather than overwriting an old one. Update this page when you do. When the owner settles an open point, record the rule in its domain doc and link to it from here.
+New artwork stays on the owner's computer. Git ignores anything new in this folder, and new images, video and art files anywhere under `docs/design/`. The files already committed stay tracked, so a change to one of them still shows up in `git status`; leave them as they are. Do not add artwork with `git add --force` unless the owner asks for it.
+
+This page itself is still kept up to date. When the owner settles an open point, record the rule in its domain doc and link to it from here.
