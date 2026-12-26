@@ -1,0 +1,235 @@
+"""Workplaces and working lives for a new world, written in bulk.
+
+The test region and the benchmark population use the same code, so a timing is never of
+simpler lives than a real world has. Everything is keyed to the person or the place.
+"""
+import hashlib
+
+from origin.config import Config
+from origin.engine import aspirations, calendar, scheduler
+from origin.engine.clock import DAY, YEAR
+from origin.engine.hiring import CLOSING, SEEKING
+from origin.engine.job_rules import held_grade
+from origin.engine.occupations import OCCUPATIONS, pay
+from origin.engine.rng import draw, draw_int
+from origin.store.db import Store
+from origin.store.work import GAVE_UP, HIRED, LOOKING, OUT, PUT, RETIRED, WHY_CODE, WORKING
+from origin.world import lives
+
+_STATE = {"working": WORKING, "looking": LOOKING, "out": OUT, "retired": RETIRED}
+_RESULT = {"hired": HIRED, "stopped": GAVE_UP}
+_KIND = {"Healthcare": "Clinic", "Education": "School", "Government": "Office",
+         "Law": "Law office", "Public safety": "Station", "Business": "Trading",
+         "Skilled trades": "Workshop", "Agriculture": "Farm", "Transportation": "Depot",
+         "Hospitality": "Kitchen", "Facilities": "Services", "Social services": "Care office",
+         "Technology": "Software"}
+_PEOPLE_EACH = 15       # people working at an average workplace
+_ENTRY_SHARE = 0.11     # of all jobs, for each occupation that needs no training
+_EMPLOYED = 0.38        # of everyone living
+_YOUNGEST_BELIEF = 13
+
+
+class Economy:
+    """Workplaces first, then lives, then the posts the living hold, then empty posts."""
+
+    def __init__(self, store: Store, config: Config,
+                 settlements: list[tuple[int, int, str, int, tuple]]):
+        """settlements: (region id, reach, name, people, sectors found there)."""
+        self.store, self.seed, self.rules = store, store.seed, config.work
+        self.sizes, self.reach_of = {}, {}
+        self.workplaces: list[tuple] = []
+        by_trade: dict[tuple[int, int], list[int]] = {}
+        reach: dict[int, list[tuple[int, float]]] = {}
+        groups: dict[int, list[tuple[int, float]]] = {}
+        trained = sum(o.weight for o in OCCUPATIONS.values())
+        for region, group, name, people, sectors in settlements:
+            groups.setdefault(group, []).append((region, people))
+            reach[region] = groups[group]
+            for sector in sectors:
+                works = [o for o in OCCUPATIONS.values() if o.sector == sector]
+                share = sum(_ENTRY_SHARE if not o.training
+                            else (1 - 5 * _ENTRY_SHARE) * o.weight / trained for o in works)
+                count = max(1, round(people * _EMPLOYED * share / _PEOPLE_EACH))
+                for number in range(1, count + 1):
+                    self.workplaces.append((len(self.workplaces) + 1, region, sector,
+                                            f"{name} {_KIND[sector]} {number}", None))
+                    for o in works:
+                        by_trade.setdefault((region, o.id), []).append(self.workplaces[-1][0])
+        self.places = lives.Places(reach, by_trade)
+        self.posts: list[tuple] = []
+        store.conn.executemany("INSERT INTO workplace VALUES (?, ?, ?, ?, ?)", self.workplaces)
+
+    def settle(self, people: list[tuple[int, int, int]]) -> None:
+        """people: (id, birth time, settlement). Their whole past, in one go."""
+        rows: dict[str, list] = {name: [] for name in (
+            "job", "education", "retirement", "search", "worker", "proficiency", "belief",
+            "aspiration", "post")}
+        seeking = []
+        for npc_id, birth, home in people:
+            life = lives.live(self.seed, npc_id, birth // DAY, home, self.places, self.rules)
+            self._record(npc_id, life, rows, seeking)
+            age = -birth / YEAR
+            if age >= _YOUNGEST_BELIEF:
+                rows["belief"].append((npc_id, *self._beliefs(npc_id, life)))
+            if age >= self.rules["aspiration_mix"][0][0]:
+                rows["aspiration"] += self._aspirations(npc_id, birth, life)
+        many = self.store.conn.executemany
+        many(PUT["post"], rows["post"])
+        for table in ("job", "retirement", "search", "worker", "proficiency"):
+            many(PUT[table], sorted(rows[table]))
+        many("INSERT INTO education VALUES (?, ?, ?, ?, ?)", rows["education"])
+        many(f"INSERT INTO belief VALUES ({', '.join('?' * 11)})", rows["belief"])
+        many(f"INSERT INTO aspiration VALUES ({', '.join('?' * 9)})", rows["aspiration"])
+        scheduler.schedule_many(self.store, seeking)
+
+    def _record(self, npc_id: int, life: lives.Life, rows: dict, seeking: list) -> None:
+        def at(day):
+            return None if day is None else day * DAY
+
+        if life.school_start is None:
+            return
+        rows["education"].append((npc_id, at(life.school_start), 0, at(life.school_end),
+                                  None if life.school_end is None else 1))
+        skills: dict[int, list] = {}
+        if life.training:
+            occupation, start, end, completed = life.training
+            rows["education"].append((npc_id, at(start), occupation, at(end),
+                                      None if end is None else int(completed)))
+            if end is not None:
+                skills[occupation] = [lives.taught(life), 0, int(completed)]
+        present = None
+        for job in life.jobs:
+            post = None
+            if job.end is None:
+                post = len(self.posts) + 1
+                # A post asks for what its holder was hired at, or for the senior grade.
+                grade = 2 if job.senior is not None else job.grade
+                present = (post, job.workplace, job.occupation, grade, npc_id, 0, None)
+                self.posts.append(present)
+                rows["post"].append(present)
+            rows["job"].append((
+                npc_id, at(job.start), job.workplace, post, job.occupation, job.grade,
+                at(job.experienced), at(job.senior), at(job.end),
+                WHY_CODE[job.why] if job.end is not None else None))
+            skill = skills.setdefault(job.occupation, [0, 0, 0])
+            if job.end is not None:
+                skill[1] += at(job.end - job.start)
+        rows["proficiency"] += [(npc_id, occupation, *skill)
+                                for occupation, skill in skills.items()]
+        rows["search"] += [(npc_id, at(start), at(end), result and _RESULT[result])
+                           for start, end, result in life.searches]
+        rows["retirement"] += [(npc_id, at(day)) for day in sorted(set(life.retired))]
+        if life.state in _STATE:
+            rows["worker"].append((npc_id, _STATE[life.state], at(life.since), None, None))
+        if life.state == "looking":
+            first = 1 + draw_int(self.seed, npc_id, "first look", 0, self.rules["look_days"] * DAY)
+            seeking.append((first, SEEKING, "seek", npc_id))
+
+    def _beliefs(self, npc_id: int, life: lives.Life) -> list[int]:
+        """Drawn for the individual and moved a little by what they lived through. Never
+        inferred from identity or settlement."""
+        values = [value * 101 // 256 for value in hashlib.shake_128(
+            f"{self.seed}:{npc_id}:beliefs".encode()).digest(10)]
+
+        def move(topic: int, by: int) -> None:
+            values[2 * topic] = max(0, min(100, values[2 * topic] + by))
+
+        lost = sum(job.why == "lost" for job in life.jobs)
+        move(0, -5 * min(3, lost))                      # work: a living, or worth doing
+        if life.training and life.training[2] is not None:
+            move(1, 10 if life.training[3] else -10)    # learning: whether training pays off
+        move(2, -5 * min(3, lost))                      # risk: keep what is safe
+        return values
+
+    def _aspirations(self, npc_id: int, birth: int, life: lives.Life) -> list[tuple]:
+        """Zero to five still held, with a date of forming and no invented origin."""
+        shares, roll = None, draw(self.seed, npc_id, "aspirations", 0)
+        age = calendar.age(birth, 0)
+        for from_age, row in self.rules["aspiration_mix"]:
+            if age >= from_age:
+                shares = row
+        count = 0
+        while count < len(shares) - 1 and roll >= shares[count]:
+            roll -= shares[count]
+            count += 1
+        found, held = [], set()
+        attempt = 0
+        while len(found) < count and attempt < 40:
+            attempt += 1
+            pick = [draw(self.seed, npc_id, f"aspiration:{part}", attempt) for part in range(5)]
+            entry, target = 1 + int(pick[0] * len(aspirations.NAMES)), 0
+            if entry == aspirations.MASTER:
+                known = [job.occupation for job in life.jobs]
+                if life.training:
+                    known.append(life.training[0])
+                target = known[int(pick[1] * len(known))] if known and pick[4] < 0.8 else (
+                    1 + int(pick[1] * len(OCCUPATIONS)))
+            youngest = calendar.add_years(birth, self.rules["aspiration_mix"][0][0])
+            formed = -DAY * (1 + int(pick[1] * min(10 * 365, (0 - youngest) // DAY)))
+            origin = "not recorded"
+            if entry == aspirations.ADVERSITY:
+                losses = [job.end for job in life.jobs if job.why == "lost"]
+                if not losses:
+                    continue  # no recorded hardship to overcome
+                formed, origin = losses[-1] * DAY, "job loss"
+            formed = self._still_ahead(entry, target, formed, life)
+            if formed is None or (entry, target) in held:
+                continue
+            held.add((entry, target))
+            found.append((npc_id, len(found) + 1, entry, target, "active",
+                          int(pick[2] * 101), int(pick[3] * 101), formed, origin))
+        return found
+
+    def _still_ahead(self, entry: int, target: int, formed: int, life: lives.Life) -> int | None:
+        """The date of forming, or None if its result would stand by now (ASP-20)."""
+        def spent(test) -> int:
+            return sum((0 if j.end is None else j.end * DAY) - max(formed, j.start * DAY)
+                       for j in life.jobs if test(j) and (j.end is None or j.end * DAY > formed))
+
+        present = life.jobs[-1] if life.jobs and life.jobs[-1].end is None else None
+        if entry == aspirations.MASTER and spent(lambda j: j.occupation == target) >= 3 * YEAR:
+            return -DAY * 30 if formed < -DAY * 30 else formed
+        if entry in (aspirations.RECOGNITION, aspirations.LEAD) and present and (
+                present.senior is not None or present.grade == 2):
+            return None
+        return formed
+
+    def finish(self) -> None:
+        """Household means, and posts that stand empty with their notices already out."""
+        conn, rules = self.store.conn, self.rules
+        wages: dict[int, int] = {}
+        for household, *job in conn.execute(
+                "SELECT n.household_id, j.* FROM job j JOIN npc n ON n.id = j.npc_id"
+                " WHERE j.ended IS NULL"):
+            wages[household] = wages.get(household, 0) + 2 * pay(job[4], held_grade(job))
+        for household, in conn.execute(
+                "SELECT n.household_id FROM worker w JOIN npc n ON n.id = w.npc_id"
+                " WHERE w.state = ?", (RETIRED,)):
+            wages[household] = wages.get(household, 0) + 2
+        conn.executemany(
+            "INSERT INTO household_means VALUES (?, ?, 0, 'initialization')",
+            [(household, max(1, min(5, 1 + round(1.6 * wages.get(household, 0) / (size + 1)))))
+             for household, size in conn.execute(
+                "SELECT household_id, COUNT(*) FROM npc WHERE death_time IS NULL"
+                " GROUP BY household_id ORDER BY household_id").fetchall()])
+        held, vacancies, closing = list(self.posts), [], []
+        by_place: dict[int, list] = {}
+        place_of = {row[0]: row[1] for row in self.workplaces}
+        for post in held:
+            by_place.setdefault(place_of[post[1]], []).append(post)
+        for place in sorted(by_place):
+            here = by_place[place]
+            for number in range(round(rules["empty_posts"] * len(here))):
+                like = here[draw_int(self.seed, place, "empty post", number, len(here))]
+                post = (len(self.posts) + 1, *like[1:4], None, 1, None)
+                self.posts.append(post)
+                opened = -draw_int(self.seed, place, "empty since", number,
+                                   rules["open_days"] * DAY)
+                closes = opened + rules["open_days"] * DAY
+                vacancies.append((len(vacancies) + 1, post[0], 1, opened, closes, 0, None, None,
+                                  None, None))
+                closing.append((closes, CLOSING, "vacancy_close", len(vacancies)))
+        conn.executemany(PUT["post"], self.posts[len(held):])
+        conn.executemany(PUT["vacancy"], vacancies)
+        scheduler.schedule_many(self.store, closing)
+

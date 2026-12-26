@@ -217,7 +217,8 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 | Partnership formed or ended | Public | No |
 | Friendship, courtship, quarrel, trying for a child | Private | No |
 | School start, finish, leaving | Public | Only a public earlier event |
-| Hiring, job change, retirement, job loss | Public | Only a public earlier event, such as a closure |
+| Hiring, retirement, job loss | Public | Only a public earlier event, such as a closure |
+| Leaving a job, for another or for none | Public, always as "Left job". The wording never tells which, and never says that there was no new job | Only a public earlier event |
 | Move | Public | Only a public earlier event, such as a closure, new job, death or partnership |
 | Illness or injury | Public from the day it stops work or school, dated that day. The onset date stays private | The illness or injury itself |
 | Conception and pregnancy, including after the birth | Private | No |

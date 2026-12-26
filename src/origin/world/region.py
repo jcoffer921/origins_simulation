@@ -8,16 +8,24 @@ import pathlib
 
 from origin.config import Config, default_config
 from origin.engine import calendar, population, processes
+from origin.engine.occupations import SECTORS
 from origin.engine.rng import draw, draw_int
 from origin.store import people
 from origin.store.db import SaveError, Store, create_save, discard, set_aside
 from origin.store.events import record_event
 from origin.store.policy import effective_config
+from origin.world.working import Economy
 
-PRESET, PRESET_VERSION = "three-settlements", 3
+PRESET, PRESET_VERSION = "three-settlements", 4
 REGION = "Test Region"
 SETTLEMENTS = (("Millbrook", 1100), ("Harbour", 600), ("Fernhollow", 300))
 CAP = 2600
+# What work is found where. Entry-level work is found everywhere.
+_RURAL = ("Agriculture", "Education", "Business", "Transportation", "Hospitality", "Facilities")
+_SUBURBAN = ("Skilled trades", "Education", "Public safety", "Business", "Transportation",
+             "Hospitality", "Facilities")
+SECTORS_FOUND = {"Millbrook": tuple(s for s in SECTORS if s != "Agriculture"),
+                 "Harbour": _SUBURBAN, "Fernhollow": _RURAL}
 _NAMES = pathlib.Path(__file__).with_name("names_v1.json")
 _PSYCHOLOGY = 10
 _NEEDS = 6
@@ -259,8 +267,11 @@ def generate_region(store: Store, config: Config) -> None:
     with store.transaction():
         builder = _Builder(store, config)
         top = people.add_region(store, REGION)
+        settlements = []
         for name, size in SETTLEMENTS:
-            builder.settlement(people.add_region(store, name, top), size)
+            settlements.append((people.add_region(store, name, top), top, name, size,
+                                SECTORS_FOUND[name]))
+            builder.settlement(settlements[-1][0], size)
         # Founders and newcomers have unknown parents; record when they were born.
         for npc_id, birth in store.conn.execute(
                 "SELECT id, birth_time FROM npc n WHERE NOT EXISTS (SELECT 1 FROM"
@@ -272,6 +283,11 @@ def generate_region(store: Store, config: Config) -> None:
         population.move(store, living=builder.count)
         for npc_id in builder.births:
             processes.start(store, config, npc_id)
+        if config.work:
+            economy = Economy(store, config, settlements)
+            economy.settle(store.conn.execute(
+                "SELECT id, birth_time, region_id FROM npc ORDER BY id").fetchall())
+            economy.finish()
         store.conn.execute("UPDATE world_policy SET preset = ?, preset_version = ?",
                            (PRESET, PRESET_VERSION))
 

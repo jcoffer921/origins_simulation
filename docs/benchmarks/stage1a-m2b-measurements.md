@@ -1,6 +1,6 @@
 # M2B measurements: timers with age rates B, and the job search
 
-2026-12-25, tasks 1 and 2 of the [M2B plan](../superpowers/specs/2026-12-25-m2b-plan.md), under the owner's performance revision v1.1. The engine was unchanged since M2A when they ran. **Both tasks are complete, and their timings count.** The owner has accepted both and authorized the first step. What was measured since then is under [Preparing the first step](#preparing-the-first-step) and, with the newest estimates, [Engine work for the first step](#engine-work-for-the-first-step).
+2026-12-25, tasks 1 and 2 of the [M2B plan](../superpowers/specs/2026-12-25-m2b-plan.md), under the owner's performance revision v1.1. The engine was unchanged since M2A when they ran. **Both tasks are complete, and their timings count.** The owner has accepted both and authorized the first step. **The estimates below are out of date: the first step now exists and has been measured. Start with [The first step, measured](#the-first-step-measured).** Earlier work is under [Preparing the first step](#preparing-the-first-step) and [Engine work for the first step](#engine-work-for-the-first-step).
 
 ## Result
 
@@ -377,6 +377,150 @@ The last two rows use the shares proposed in [M2B job mobility](../superpowers/s
 | 38,260 employed, 23,000 looks, 3,600 departures | 8.6 | |
 
 The first step's own measurement on the real system replaces these.
+
+## The first step, measured
+
+2026-12-25, working tree on `aa5afa4`, not committed. The starting world, the simple version and the fast one are built. **The first step misses the 10.0 s limit in every run, so it goes to architectural review.** Work has stopped for the owner.
+
+### Result
+
+| | Result | Against |
+|---|---|---|
+| **A year at 19,000 looks** | **13.6 s in year one, 13.9 in year two at best; slower in every other run** | 8.9 s expected; limit 10.0 |
+| Correctness | One world everywhere it was compared | Must match |
+| Direct job changes, three seeds | 4.6 to 4.8% in year one, 5.7 to 5.8% in year two | 4 to 6% |
+| **Seekers, of those working or looking** | **Average 5.8% in year one, 6.4 to 6.5% in year two; up to 7.2% after school ends** | 4 to 6% |
+| Starting save | 288 MB, history included | Aim 250; investigate above 500 |
+| Growth | 5.9 MB in year one, 5.0 in year two | Aim 25 |
+| Engine memory | 448 MB; 463 in the heaviest case | Under 1 GB |
+
+### Time
+
+**The exact time is not settled, because the computer did not stay steady.** All raw times, in seconds. None is rescaled:
+
+| Session | M1 reference | 19,000 looks, year one | Year two |
+|---|---|---|---|
+| 1 | 12.44, 13.02, 12.65, before the runs. Median 12.65, inside 11.07 to 13.53 | 13.63, 18.40, 19.22 | 13.91, 20.06, 19.82 |
+| 2, a reference in each round | 19.72, 19.22, 25.93. **Not comparable** | 21.34, 24.36, 24.78 | 23.88, 23.49, 20.03 |
+| 3, this case alone | 15.31, 23.82, 23.03. **Not comparable** | 20.92, 24.96, 22.60 | 25.36, 24.71, 25.57 |
+
+- **By the letter of the rule, session 1 counts,** and its deciding time is 19.8 s. I do not trust that size: the same run, with identical results, went from 13.6 to 18.4 s within the session. M1 slowed as much in sessions 2 and 3, so the cause is the computer and not this code. I did not find out why it slowed.
+- **The conclusion does not depend on it.** The fastest of nine runs is 3.6 s above the limit.
+- A quiet, cool session is needed for a final figure. `deciding` takes about eight minutes.
+
+**The other cases,** first round of session 1, the only one next to a valid reference. One run each, so differences below about 1 s mean little:
+
+| | Year one | Year two | Direct changes | Applications, year one |
+|---|---|---|---|---|
+| Same world, no hiring | 6.3 | 6.1 | | |
+| 11,000 looks | 11.6 | 12.0 | 3.1%, 3.8% | 45,300 |
+| **19,000 looks** | **13.6** | **13.9** | 4.8%, 5.7% | 52,800 |
+| 30,000 looks | 14.1 | 15.8 | 6.5%, 7.7% | 61,600 |
+| 19,000, eight vacancies weighed | 13.8 | 15.1 | 5.5%, 6.8% | 78,700 |
+| 19,000, cautious load of 6,000 departures | 14.9 | 15.3 | 6.5%, 7.8% | 59,000 |
+
+- **Hiring costs about 7.5 s a year,** more than everything else together. It was projected at about 4.
+- **Employed people's looks are not the main cost.** Seekers look 35,000 to 38,000 times a year, twice as often. Even at 11,000 employed looks the limit is missed.
+- **Four stays better than eight.** Eight sends half as many applications again and moves direct changes above 6%.
+- Every year had more than the 30,000 applications a standard year needs.
+
+**Existing work against the revision before this step** is not settled either. On a world without working lives, before: 6.14, 6.51, 7.23, then 7.75, 7.77, 5.43 s. Now: 5.80, 8.38, 8.29, then 9.33, 8.23, 5.05 s. The medians say +27% and +6%, while the fastest runs say 7% faster. The 5% rule needs a steady computer.
+
+### Where the time goes
+
+Shares of a profiled year, not a timing:
+
+| | About |
+|---|---|
+| Reading and writing SQLite, commits included | 40% |
+| Keyed random draws, 1.16 million | 14% |
+| Finding the best four | 11%, draws included |
+| The rest: timers, hiring steps, ordering | 35% |
+
+Already done: people are scored once for each kind of job, only for work they qualify for; ties are drawn only when they decide the last place; people are loaded together; Python's cycle collector rests during a page. That took a year from 15.3 to about 13.1 s before the rates were adjusted.
+
+**Options for the review.** None is built, and the savings are estimates:
+
+| Option | Might save | Cost |
+|---|---|---|
+| A. Keep short-lived hiring records in memory and save them as one block a page, instead of a row for each application and queue item | 1 to 1.5 s | More complex recovery; developer view needs a new reader |
+| B. A compiled part for draws and scoring | 2 to 3 s | Ends "standard library only"; needs a build step and the owner's approval. The Python version stays as reference |
+| C. A higher limit for the first step | | Full M2 was expected at 11.0 s with hiring at the old projection. It would now be about 16 |
+
+I do not see A alone reaching 10.0 s. **My recommendation: first repeat the timing on a quiet computer, then try A and B together on a copy before choosing.** Looking less often is not a saving under the plan's rules.
+
+### Balance
+
+Shown before anything was timed. 100,000 people, all ages, seed 2026:
+
+| A year | Last generated | Year one | Year two |
+|---|---|---|---|
+| Left work: lost, left or retired | 4,290 | 4,485 | 4,486 |
+| Started looking | 5,381 | 5,362 | 5,182 |
+| of them at once after a job | 1,289 | 1,441 | 1,406 |
+| of them after school or training | 957 | 881 | 846 |
+| **of them on their own initiative** | **3,135** | **3,040** | **2,930** |
+| Hired from no job | 4,363 | 4,393 | 4,249 |
+| Stopped looking | 873 | 823 | 902 |
+| Moved directly | 1,912 | 1,990 | 2,364 |
+| Looking at the end of the year | 2,537 | 2,788 | 2,927 |
+
+- **Year one matches the last generated year:** hirings within 1% and direct moves within 4%, against the 25% allowed. Year two's direct moves are 24% higher.
+- **Every seeker is accounted for.** About 105 of those hired each year had already stopped looking, and an application sent earlier succeeded.
+- **Seekers still pass 6%.** Seeds 2027 and 2028 give the same. The number of posts is fixed until step A, while about 1,090 people finish school or training each year. Nothing was adjusted to hide it.
+
+**What the load adds,** all of it labelled in the save:
+
+- **Departures:** 3,600 people aged 18 to 64, by the approved rates, and about 890 others who work before or after those ages. My first version spread 3,600 over all ages, which held back retirements after 65 and filled the pool of seekers.
+- **People finishing school or training,** on the dates their generated life gives. School does not run until step A.
+
+| | Seekers, average in year one and two | Direct changes |
+|---|---|---|
+| Standard load | 5.8%, 6.5% | 4.8%, 5.7% |
+| Exactly the approved rates, 3,294 departures | 5.9%, 6.7% | 4.5%, 5.3% |
+| **Nobody finishes school** | 4.9%, **3.8%** | 4.8%, 6.0% |
+| Cautious, 6,000 departures | 5.7%, 5.1% | 6.5%, **7.8%** |
+
+An ordinary world in the first step has no such load, so it slowly runs out of seekers.
+
+### Activity
+
+At 19,000 looks, years one and two: 19,071 and 18,735 looks by employed people, 35,251 and 38,242 by seekers. 36 and 39 notices known at each look. 10,805 and 10,514 offers, 7,646 and 7,624 accepted, 890 and 833 withdrawn. 39,924 and 40,695 refusals, 2,265 and 1,564 of them significant. The average search lasts 5.3 months.
+
+### Correctness
+
+| Compared | Result |
+|---|---|
+| 100,000 people, two years: pages of 5,000, 20,000, 50,000 and 100,000 items, and steps of 45 days | One world |
+| 10,000 people, two years: simple, fast, simple with short pages, and stepped | One world |
+| 24 worlds of 2,000 people for a year, with up to 300 departures: simple, fast, and stepped with odd page lengths | One world each |
+| 100,000 people, killed five times inside a page and resumed | One world |
+
+- **A real fault was found and fixed.** Two people refused in the same second had their events numbered in the order they applied, but after a reload in the order of the save. A resumed run could therefore differ from an uninterrupted one. A test now covers it.
+- **What the comparison cannot show:** the simple and fast versions share the hiring steps. They differ in how they store, search, score and batch. A mistake in a shared step would appear in both, so prepared cases test those.
+- The simple version was not run at 100,000, where it would take far too long.
+
+### What fills the 288 MB
+
+| | MB |
+|---|---|
+| Knowledge between people | 52 |
+| Relationships | 48 |
+| Events and participants. Mostly benchmark filler | 75 |
+| Psychology, traits, needs | 36 |
+| **School, work and hiring, all tables** | **36** |
+| The rest | 41 |
+
+It was 261 MB before histories. **Proposed smaller records:** relationships as whole numbers save 26 MB, the ten psychology values 9 MB and codes for aspirations 3 MB. That gives about 250 MB. The first two change stored values slightly, so they need the owner's approval. Not built.
+
+### Reproduce
+
+```powershell
+py -3.14 tools/m2b_first_step.py bases <empty folder>       # first
+py -3.14 tools/m2b_first_step.py balance <same folder>      # also: same, killed, profile
+py -3.14 tools/m2b_first_step.py deciding <same folder>     # timing; also: timed, existing
+py -3.14 tools/m2b_lives.py rates                           # also: total, samples
+```
 
 ## Earlier session, on battery: NOT COMPARABLE
 

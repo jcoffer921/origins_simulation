@@ -2,8 +2,10 @@
 import json
 import sqlite3
 
-from origin.engine import calendar
+from origin.engine import aspirations, calendar
+from origin.engine.occupations import GRADES, OCCUPATIONS
 from origin.engine.population import failed_checks
+from origin.store import work as codes
 
 
 def _rows(conn: sqlite3.Connection, sql: str, *values) -> list[dict]:
@@ -29,12 +31,112 @@ def overview(conn: sqlite3.Connection) -> dict:
                               " GROUP BY kind ORDER BY kind"),
         "levels": _rows(conn, "SELECT level, COUNT(*) AS people FROM npc"
                               " WHERE death_time IS NULL GROUP BY level ORDER BY level"),
+        "work": {codes.STATES[row["state"]]: row["people"] for row in _rows(
+            conn, "SELECT state, COUNT(*) AS people FROM worker GROUP BY state")},
+        "vacancies": {codes.VACANCY[row["state"]]: row["number"] for row in _rows(
+            conn, "SELECT state, COUNT(*) AS number FROM vacancy GROUP BY state")},
         "events": _rows(conn, "SELECT kind, COUNT(*) AS events FROM event GROUP BY kind"
                               " ORDER BY kind"),
     }
 
 
-def profile(conn: sqlite3.Connection, npc_id: int, *, events: int = 100) -> dict | None:
+def _date(at: int | None) -> str | None:
+    return None if at is None else calendar.to_date(at).isoformat()
+
+
+def _gaps(conn: sqlite3.Connection, npc_id: int, jobs: list[dict], searches: list[dict],
+          retired: list[int]) -> list[dict]:
+    """Every period without a job. Whether there was one is always known. Why there was none,
+    and whether they were looking, may not be, and then it says so."""
+    left_school = conn.execute("SELECT MAX(ended) FROM education WHERE npc_id = ?"
+                               " AND NOT EXISTS (SELECT 1 FROM education WHERE npc_id = ?"
+                               " AND ended IS NULL)", (npc_id, npc_id)).fetchone()[0]
+    ends = [(job["ended"], job["why"]) for job in jobs]
+    if left_school is not None:
+        ends.insert(0, (left_school, None))
+    starts = [job["started"] for job in jobs][0 if left_school is not None else 1:] + [None]
+    found = []
+    for (since, why), until in zip(ends, starts):
+        if since is None or (until is not None and until <= since):
+            continue
+        dated = [s for s in searches if s["started"] >= since
+                 and (until is None or s["started"] < until)]
+        whole = (len(dated) == 1 and dated[0]["started"] == since and dated[0]["ended"] == until)
+        gap = {"from": _date(since), "to": _date(until),
+               "reason": {codes.LOST: "not recorded beyond the lost job",
+                          codes.STOPPED: "retired"}.get(why, "not recorded"),
+               "searches": [{"from": _date(s["started"]), "to": _date(s["ended"]),
+                             "result": codes.RESULTS.get(s["result"])} for s in dated],
+               "other_searching": "none" if whole or since >= 0 else "not recorded"}
+        dates = [_date(at) for at in retired if at >= since and (until is None or at < until)]
+        found.append(gap | ({"retired": dates} if dates else {}))
+    return found
+
+
+def applications_on(conn: sqlite3.Connection, npc_id: int, at: int) -> list[dict]:
+    """Someone's applications exactly as they stood at one moment, summarized since or not."""
+    found = []
+    for vacancy, applied, refused, ended, outcome in conn.execute(
+            "SELECT vacancy_id, applied_at, refused_at, NULL, state FROM application"
+            " WHERE npc_id = ? UNION ALL SELECT vacancy_id, applied_at, refused_at, ended_at,"
+            " outcome FROM refusal WHERE npc_id = ? ORDER BY 2, 1", (npc_id, npc_id)):
+        if applied > at:
+            continue
+        if ended is not None and ended <= at:
+            state = codes.APPLICATION[outcome]
+        elif refused is not None and refused <= at:
+            state = "told they were not chosen"
+        else:
+            state = "sent"
+        found.append({"vacancy": vacancy, "applied": _date(applied), "state": state,
+                      "ended": _date(ended) if ended is not None and ended <= at else None})
+    return found
+
+
+def work(conn: sqlite3.Connection, npc_id: int, at: int | None = None) -> dict:
+    """School, jobs, searches, applications and what stands behind them."""
+    now = conn.execute("SELECT sim_time FROM world").fetchone()[0]
+    jobs = _rows(conn, "SELECT j.*, w.name AS workplace FROM job j JOIN workplace w"
+                       " ON w.id = j.workplace_id WHERE j.npc_id = ? ORDER BY started", npc_id)
+    searches = _rows(conn, "SELECT started, ended, result FROM search WHERE npc_id = ?"
+                           " ORDER BY started", npc_id)
+    retired = [row["retired_at"] for row in _rows(
+        conn, "SELECT retired_at FROM retirement WHERE npc_id = ? ORDER BY 1", npc_id)]
+    standing = _rows(conn, "SELECT * FROM worker WHERE npc_id = ?", npc_id)
+    return {
+        "standing": codes.STATES[standing[0]["state"]] if standing else "not in the workforce",
+        "accepted_vacancy": standing[0]["accepted"] if standing else None,
+        "education": [{"what": OCCUPATIONS[r["occupation"]].name if r["occupation"] else "school",
+                       "from": _date(r["started"]), "to": _date(r["ended"]),
+                       "completed": None if r["completed"] is None else bool(r["completed"])}
+                      for r in _rows(conn, "SELECT * FROM education WHERE npc_id = ?"
+                                           " ORDER BY started", npc_id)],
+        "jobs": [{"occupation": OCCUPATIONS[j["occupation"]].name, "workplace": j["workplace"],
+                  "post": j["post_id"], "hired_as": GRADES[j["grade"]],
+                  "experienced": _date(j["experienced_at"]), "senior": _date(j["senior_at"]),
+                  "from": _date(j["started"]), "to": _date(j["ended"]),
+                  "ended_because": codes.WHY.get(j["why"]),
+                  **({"cause": "not recorded"} if j["why"] in (codes.LOST, codes.LEFT) else {})}
+                 for j in jobs],
+        "gaps": _gaps(conn, npc_id, jobs, searches, retired),
+        "applications": applications_on(conn, npc_id, now if at is None else at),
+        "proficiency": [r | {"occupation": OCCUPATIONS[r["occupation"]].name} for r in _rows(
+            conn, "SELECT occupation, taught, worked, qualified FROM proficiency"
+                  " WHERE npc_id = ? ORDER BY occupation", npc_id)],
+        "beliefs": _rows(conn, "SELECT * FROM belief WHERE npc_id = ?", npc_id),
+        "aspirations": [r | {"entry": aspirations.NAMES[r["entry"]], "target": (
+            OCCUPATIONS[r["target"]].name if r["target"] else None)} for r in _rows(
+            conn, "SELECT number, entry, target, status, importance, commitment, formed_at,"
+                  " origin FROM aspiration WHERE npc_id = ? ORDER BY number", npc_id)],
+        "significant_refusals": _rows(conn, "SELECT search, concern, event_id FROM refusal_mark"
+                                            " WHERE npc_id = ? ORDER BY event_id", npc_id),
+        "touched_by": _rows(conn, "SELECT e.id, e.kind, e.sim_time FROM exposure x JOIN event e"
+                                  " ON e.id = x.event_id WHERE x.npc_id = ? ORDER BY e.id", npc_id),
+    }
+
+
+def profile(conn: sqlite3.Connection, npc_id: int, *, events: int = 100,
+            at: int | None = None) -> dict | None:
     person = _rows(conn, "SELECT * FROM npc WHERE id = ?", npc_id)
     if not person:
         return None
@@ -53,5 +155,6 @@ def profile(conn: sqlite3.Connection, npc_id: int, *, events: int = 100) -> dict
         "psychology": _rows(conn, "SELECT * FROM psychology WHERE npc_id = ?", npc_id),
         "timers": _rows(conn, "SELECT kind, occurrence, mean, next_due, remaining"
                               " FROM process WHERE npc_id = ? ORDER BY kind", npc_id),
+        "work": work(conn, npc_id, at),
         "events": history,
     }

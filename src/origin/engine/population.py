@@ -111,10 +111,52 @@ _EVENT_DRIVEN = {
         SELECT 1 FROM queue JOIN npc ON npc.id = queue.subject_id
         WHERE queue.kind = 'routine' AND npc.level = 'background'""",
 }
+# worker.state: 1 working, 2 looking. vacancy.state: 0 open, 1 choosing, 2 reserved.
+# application.state: 1 offered, 3 accepted. See store/work.py.
+_WORK = {
+    "someone holds two posts": """
+        SELECT 1 FROM post WHERE holder_id IS NOT NULL GROUP BY holder_id HAVING COUNT(*) > 1""",
+    "a post and its holder's present job disagree": """
+        SELECT 1 FROM post p LEFT JOIN job j ON j.npc_id = p.holder_id AND j.ended IS NULL
+        WHERE p.holder_id IS NOT NULL AND (j.post_id IS NOT p.id
+            OR j.workplace_id != p.workplace_id OR j.occupation != p.occupation)
+        UNION ALL SELECT 1 FROM job j LEFT JOIN post p ON p.id = j.post_id
+        WHERE j.ended IS NULL AND p.holder_id IS NOT j.npc_id""",
+    "someone's standing and present job disagree": """
+        SELECT 1 FROM worker w LEFT JOIN job j ON j.npc_id = w.npc_id AND j.ended IS NULL
+        WHERE (w.state = 1) != (j.npc_id IS NOT NULL)
+        UNION ALL SELECT 1 FROM job j LEFT JOIN worker w ON w.npc_id = j.npc_id
+        WHERE j.ended IS NULL AND w.npc_id IS NULL""",
+    "someone looks for work without a dated search, or the reverse": """
+        SELECT 1 FROM worker w LEFT JOIN search s ON s.npc_id = w.npc_id AND s.ended IS NULL
+        WHERE (w.state = 2) != (s.npc_id IS NOT NULL)""",
+    "someone looking for work has no date to look again": """
+        SELECT 1 FROM worker w WHERE w.state = 2 AND w.accepted IS NULL AND (SELECT COUNT(*)
+            FROM queue WHERE kind = 'seek' AND subject_id = w.npc_id) != 1""",
+    "an accepted job and its vacancy disagree": """
+        SELECT 1 FROM worker w LEFT JOIN vacancy v ON v.id = w.accepted
+        WHERE w.accepted IS NOT NULL AND (v.state IS NOT 2 OR v.holder_id IS NOT w.npc_id)
+        UNION ALL SELECT 1 FROM vacancy v LEFT JOIN worker w ON w.npc_id = v.holder_id
+        WHERE v.state = 2 AND w.accepted IS NOT v.id""",
+    "a held or cut post is advertised, or a post is advertised twice": """
+        SELECT 1 FROM vacancy v JOIN post p ON p.id = v.post_id WHERE v.state < 3
+            AND (p.holder_id IS NOT NULL OR p.cut_at IS NOT NULL)
+        UNION ALL SELECT 1 FROM vacancy WHERE state < 3 GROUP BY post_id HAVING COUNT(*) > 1""",
+    "a vacancy has two offers out at once": """
+        SELECT 1 FROM application WHERE state IN (1, 3) GROUP BY vacancy_id
+        HAVING COUNT(*) > 1""",
+    "applications outlive their round": """
+        SELECT 1 FROM application a JOIN vacancy v ON v.id = a.vacancy_id WHERE v.state >= 3""",
+    "someone was hired without the requirements": """
+        SELECT 1 FROM job j LEFT JOIN proficiency s ON s.npc_id = j.npc_id
+            AND s.occupation = j.occupation JOIN post p ON p.id = j.post_id
+        WHERE j.started >= 0 AND p.grade > 0
+            AND COALESCE(s.worked, 0) < (CASE p.grade WHEN 1 THEN 2 ELSE 6 END) * 31557600""",
+}
 
 
 def failed_checks(conn, scheduling: str) -> list[str]:
-    checks = _CHECKS | (_EVENT_DRIVEN if scheduling == "event" else _QUARTERLY)
+    checks = _CHECKS | (_EVENT_DRIVEN | _WORK if scheduling == "event" else _QUARTERLY)
     return [problem for problem, query in checks.items()
             if conn.execute(query + " LIMIT 1").fetchone()]
 

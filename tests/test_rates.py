@@ -11,7 +11,7 @@ from origin.store.people import add_household, add_region
 from tests.helpers import StoreCase
 
 PLAIN = dataclasses.replace(default_config(), initiative_mean_seconds=60 * DAY,
-                            chance_mean_seconds=90 * DAY, p_chance_escalate=0.0)
+                            chance_mean_seconds=90 * DAY, p_chance_escalate=0.0, age_rates=())
 FASTER = dataclasses.replace(PLAIN, age_rates=[[30, 4, 0.5]])
 
 

@@ -1,6 +1,6 @@
 # M2B employment: decisions and proposed details
 
-**Status: 2026-12-25, updated to the owner's final decisions. Nothing here is authorized for code.** Each section says what is confirmed, proposed, conditional or open. Lasting rules are in [N-011](../../npc-system.md). The basic path from vacancy to hiring is in sections 4.4 to 4.6 of the [M2 proposal](2026-12-25-m2-architecture-proposal.md); this file covers what the owner's employment decisions add to it.
+**Status: 2026-12-25, updated to the owner's final decisions. The parts marked "First step" are built and await the owner's review. The rest is not authorized for code.** Each section says what is confirmed, proposed, conditional or open. Lasting rules are in [N-011](../../npc-system.md). The basic path from vacancy to hiring is in sections 4.4 to 4.6 of the [M2 proposal](2026-12-25-m2-architecture-proposal.md); this file covers what the owner's employment decisions add to it.
 
 ## 1. Status of each part
 

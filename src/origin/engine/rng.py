@@ -1,5 +1,6 @@
 """Keyed random draws: the result depends only on the key, never on call order."""
 import hashlib
+import struct
 
 
 def draw(seed: int, subject_id: int, purpose: str, occurrence: int) -> float:
@@ -21,3 +22,17 @@ def draw_many(seed: int, subject_id: int, purpose: str, occurrence: int,
 
 def draw_int(seed: int, subject_id: int, purpose: str, occurrence: int, upper: int) -> int:
     return int(draw(seed, subject_id, purpose, occurrence) * upper)
+
+
+def stream(seed: int, subject_id: int, purpose: str):
+    """A function giving one value in [0, 1) after another, all from this key. For drawing a
+    whole life at once, where the number of draws depends on what came before."""
+    def values():
+        block = 0
+        while True:
+            key = f"{seed}:{subject_id}:{purpose}:{block}".encode()
+            for number in struct.unpack(">64Q", hashlib.shake_128(key).digest(512)):
+                yield (number >> 11) / 2**53
+            block += 1
+
+    return values().__next__

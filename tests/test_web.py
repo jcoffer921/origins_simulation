@@ -83,6 +83,7 @@ class Web(StoreCase):
         before = self.digest()
         for path in ("/", "/w/home", "/w/home/people?q=a&settlement=Harbour",
                      "/w/home/p/5", "/w/home/p/5?as_of=2000-01-01", "/w/home/dev",
+                     "/w/home/notices", "/w/home/notices?settlement=Harbour&as_of=2025-12-20",
                      "/w/home/dev/p/5", "/style.css"):
             self.assertEqual(self.get(path)[0], 200, path)
         self.assertEqual(self.digest(), before)
@@ -91,9 +92,19 @@ class Web(StoreCase):
         self.serve()
         page = self.get("/w/home/p/5")[1]
         self.assertIn("PROTOTYPE", page)
-        self.assertIn("Not yet modelled", page)
+        self.assertIn("Finished school", page)
+        self.assertNotIn("no job", page.lower())
         for private in ("trait", "needs", "empathy", "placeholder", "level"):
             self.assertNotIn(private, page.lower())
+
+    def test_vacancy_notices_are_public_and_say_only_open_or_closed(self):
+        self.serve()
+        page = self.get("/w/home/notices")[1]
+        self.assertIn("<td>open</td>", page)
+        self.assertIn("band ", page)
+        for private in ("applic", "offer", "reserved", "refus"):
+            self.assertNotIn(private, page.lower())
+        self.assertIn("/w/home/notices", self.get("/w/home")[1])
 
     def test_developer_pages_exist_only_when_asked_for(self):
         self.serve()

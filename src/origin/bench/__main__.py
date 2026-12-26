@@ -41,7 +41,8 @@ def _generate(out: pathlib.Path, size: int, interval: int, event: str = "") -> d
     discard(partial)
     store = create_save(partial, seed=SEED, cap=round(1.1 * size),
                         scheduling="event" if event else "quarterly",
-                        config=activity.varied(load_config()) if event == "varied" else None)
+                        config={"varied": activity.varied, "events": activity.fixed}.get(
+                            event, lambda config: config)(load_config()))
     try:
         with Timer() as timer:
             summary = generate(store, living=size, dead=size // 2, review_interval=interval)

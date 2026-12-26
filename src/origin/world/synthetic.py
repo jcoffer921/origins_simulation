@@ -7,11 +7,13 @@ from collections.abc import Callable
 from origin.config import default_config
 from origin.engine import processes
 from origin.engine.clock import YEAR
+from origin.engine.occupations import SECTORS
 from origin.engine.population import counts, move
 from origin.engine.scheduler import ROUTINE
 from origin.store import known
 from origin.store.db import Store
 from origin.store.policy import effective_config
+from origin.world.working import Economy
 
 REGIONS = 20
 CHUNK = 10_000
@@ -45,8 +47,9 @@ def _next_id(store: Store, table: str) -> int:
 
 
 def generate(store: Store, *, living: int, dead: int = 0,
-             review_interval: int | None = None,
+             review_interval: int | None = None, work: bool = False,
              progress: Callable[[int], None] | None = None) -> Summary:
+    """`work` gives the living the same schools, jobs and searches as a real world."""
     if living > counts(store).free:
         raise ValueError("the living population would exceed the cap")
     seed, total = store.seed, living + dead
@@ -57,6 +60,9 @@ def generate(store: Store, *, living: int, dead: int = 0,
     with store.transaction():
         regions = [conn.execute("INSERT INTO region (name) VALUES (?)",
                                 (f"Region {number + 1}",)).lastrowid for number in range(REGIONS)]
+        economy = Economy(store, rules, [
+            (region, region, f"Region {number}", living // REGIONS, SECTORS)
+            for number, region in enumerate(regions, 1)]) if work else None
     first = _next_id(store, "npc")
     event_id = _next_id(store, "event")
     household_id = _next_id(store, "household")
@@ -148,9 +154,14 @@ def generate(store: Store, *, living: int, dead: int = 0,
                 for index in range(chunk_start, chunk_end):
                     if people[index][1]:
                         processes.start(store, rules, first + index)
+            if economy:
+                economy.settle([(row[0], row[1], row[4]) for row in rows["npc"] if row[2] is None])
         if progress:
             progress(chunk_end)
 
+    if economy:
+        with store.transaction():
+            economy.finish()
     summary = {table: conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
                for table in _TABLES}
     return Summary(living, dead, summary)

@@ -142,7 +142,8 @@ class Workloads(unittest.TestCase):
 
     def test_an_event_world_population_has_timers_and_no_reviews(self):
         store = create_save(pathlib.Path(self.directory.name) / "e.save", seed=5, cap=220,
-                            scheduling="event")
+                            scheduling="event",
+                            config=dataclasses.replace(load_config(), age_rates=()))
         self.addCleanup(store.close)
         generate(store, living=200, dead=50)
         self.assertEqual(check_invariants(store), [])

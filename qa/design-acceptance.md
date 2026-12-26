@@ -240,6 +240,8 @@ When the owner confirms exact numerical mechanics, add boundary-value and proper
 | NPC-21 | Simulate routine background NPC attaining unusual ability or founding influential institution far from the player. | Dynamic processing can escalate independently of player proximity; identity and earlier history persist after level changes. |
 | NPC-22 | AI proposal attempts an outcome disallowed by canonical rules. | Engine rejects or resolves within permitted mechanics; agents cannot override rules or change eligibility/role/capacity in secret. |
 | NPC-23 | Historical NPC dies. | State becomes archived, routine processing stops, identity/events/lineage persist; player can view an archived profile. |
+| NPC-24 / N-012 | Observe many NPCs in the same mood, and one NPC in the same mood on different occasions. | Walking speed and expression can differ. Neither maps one-to-one to a mood; personality, urgency, circumstances, habits and deliberate self-control may contribute. |
+| NPC-25 / N-012 | Player observes an NPC walking slowly or looking upset. | The behavior is visible and open to interpretation. No label, tooltip or player-facing data attached to it confirms the private emotional state behind it. |
 | LIN-01 | Child is born into an existing family. | Correct relationship and lineage edges become visible/applicable from birth; sibling/descendant queries update. |
 | LIN-02 | NPC changes surname or marries into another family. | Biological ancestry remains intact; social/partner links and name history update without falsely creating or terminating ancestry. |
 | LIN-03 | Same surname appears in unrelated families. | No false ancestry links; search disambiguates using IDs and contextual details. |

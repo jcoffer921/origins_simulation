@@ -12,19 +12,19 @@ from origin.store import log_check
 from origin.store.ownership import SUFFIX, Ownership
 
 APPLICATION_ID = 0x4F52474E  # "ORGN"
-SCHEMA_VERSION = 5
-RULES_VERSION = 2
+SCHEMA_VERSION = 6
+RULES_VERSION = 3
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
 SUPPORTED_RULES = (RULES_VERSION,)
-QUARTERLY_RULES = (1, RULES_VERSION)  # M2A changed nothing for quarterly worlds
+QUARTERLY_RULES = (1, 2, RULES_VERSION)  # M2 changed nothing for quarterly worlds
 SUPPORTED_CALENDARS = (CALENDAR,)
 _LOOKS = 10
 _SCHEMA = pathlib.Path(__file__).with_name("schema.sql")
 # MIGRATIONS[i] upgrades version i + 1 to i + 2. Append only.
 MIGRATIONS: list[str] = [
     pathlib.Path(__file__).with_name(f"schema_v{number}.sql").read_text(encoding="utf-8")
-    for number in (2, 3, 4, 5)]
+    for number in (2, 3, 4, 5, 6)]
 
 
 class SaveError(Exception):
@@ -46,6 +46,8 @@ class Store:
         self.on_scheduled = None  # set while advancing, so new items join the page
         self.on_cancelled = None
         self.page = None  # page memory, while an event-driven world works through a page
+        self.desk = None  # the job market in memory, during an advance (engine/desk.py)
+        self.tally = None  # a Counter, when a measurement wants to know what hiring did
         self._depth = 0
         self.ownership = Ownership(path)
         self.seed = conn.execute("SELECT seed FROM world").fetchone()[0]
@@ -272,6 +274,11 @@ def _check_policy(conn: sqlite3.Connection, name: str) -> None:
             f"{name} was made by Stage 1A M1, whose worlds this version cannot continue: "
             "timers are now stored differently, and there is no converter. The file was not "
             "changed; open it with the M1 version")
+    if row[0] == 2 and row[2] == "event":
+        raise SaveError(
+            f"{name} was made by Stage 1A M2A, whose worlds this version cannot continue: "
+            "their people have no school or working lives, and none can be invented for a world "
+            "that is already running. The file was not changed; open it with the M2A version")
     rules = QUARTERLY_RULES if row[2] == "quarterly" else SUPPORTED_RULES
     for what, found, known in (("rules version", row[0], rules),
                                ("calendar", row[1], SUPPORTED_CALENDARS)):

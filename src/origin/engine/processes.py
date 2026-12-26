@@ -11,7 +11,7 @@ never draws again, and nothing depends on when the engine looked.
 import math
 
 from origin.config import Config
-from origin.engine import calendar, levels, scheduler
+from origin.engine import calendar, hiring, levels, scheduler
 from origin.engine.rng import draw
 from origin.store.db import Store
 from origin.store.events import record_event
@@ -140,6 +140,9 @@ def fire(store: Store, config: Config, item: tuple) -> None:
     page = store.page
     page.set_timer(npc_id, kind, occurrence + 1, average, page.next_place(),
                    due + wait(store.seed, npc_id, kind, occurrence + 1, average))
+    if kind == "initiative":
+        hiring.on_initiative(store, config, npc_id, occurrence, average)
+        page = store.page
     # A labelled stand-in for consequential events, so level changes are exercised.
     if (kind == "chance" and draw(store.seed, npc_id, "placeholder:raise", occurrence)
             < config.p_chance_escalate and page.level(npc_id)[0] == "background"):

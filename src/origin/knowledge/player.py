@@ -12,11 +12,16 @@ import pathlib
 import sqlite3
 
 from origin.engine import calendar
+from origin.engine.occupations import GRADE_YEARS, GRADES, OCCUPATIONS, pay
 from origin.store.db import check_current
+from origin.store.work import CUT, LOST, STOPPED
 
 UNKNOWN = "Reason unknown"
 NOT_MODELLED = "Not yet modelled"
 NOT_RECORDED = "Not recorded for past dates"
+# For anyone whose present job is not public. It never says that there is none.
+NOT_KNOWN = "Not known"
+CLOSED_NOTICES_DAYS = 30
 AGE_GROUPS = {"child": (0, 17), "adult": (18, 64), "older": (65, 200)}
 DEATH_CAUSES = ("old age", "illness", "injury", "unknown")
 # kind -> what may explain it: None (never), "public" (any public earlier event),
@@ -25,14 +30,16 @@ RULES = {
     "birth": None, "partnership": None, "partnership_end": None, "restoration": None,
     "death": "cause",
     "school_start": "public", "school_finish": "public", "school_leave": "public",
-    "training": "public", "hiring": "public", "job_change": "public", "retirement": "public",
-    "job_loss": "public", "move": "public", "migration": "public",
+    "training_start": "public", "training_finish": "public", "training_leave": "public",
+    "hiring": "public", "grade": None, "left_job": "public", "job_loss": "public",
+    "retirement": "public", "move": "public", "migration": "public",
     "illness": "itself", "injury": "itself",
     "adoption": "death", "carer_change": "death",
 }
 _ROLES = {"born": "child", "parent": "parent", "gestating": "parent", "other_parent": "parent",
           "died": "died", "partner": "partner", "adopted": "child", "carer": "carer",
           "migrant": "mover", "restored": "restored", "subject": "subject"}
+_FIRST = ("left_job", "job_loss", "school_finish")  # before what begins on the same day
 
 
 def open_read(path: pathlib.Path) -> sqlite3.Connection:
@@ -132,9 +139,46 @@ class PlayerView:
             return UNKNOWN, None
         return None, None
 
+    def _workplace(self, workplace_id: int) -> str:
+        return self.conn.execute("SELECT name FROM workplace WHERE id = ?",
+                                 (workplace_id,)).fetchone()[0]
+
+    def _records(self, npc_id: int) -> list[tuple[int, str, str | None]]:
+        """(date, kind, detail) of the public dates in the short rows of school, work and
+        retirement, up to the viewed date. A job left for another reads exactly like one left
+        for nothing: what followed, if anything, is a hiring of its own."""
+        found = []
+        for started, occupation, ended, completed in self.conn.execute(
+                "SELECT started, occupation, ended, completed FROM education WHERE npc_id = ?",
+                (npc_id,)):
+            stage = "training" if occupation else "school"
+            name = OCCUPATIONS[occupation].name if occupation else None
+            found.append((started, f"{stage}_start", name))
+            if ended is not None:
+                found.append((ended, f"{stage}_{'finish' if completed else 'leave'}", name))
+        retired = set()
+        for started, place, occupation, grade, experienced, senior, ended, why in (
+                self.conn.execute("SELECT started, workplace_id, occupation, grade,"
+                                  " experienced_at, senior_at, ended, why FROM job"
+                                  " WHERE npc_id = ?", (npc_id,)).fetchall()):
+            place = self._workplace(place)
+            found.append((started, "hiring",
+                          f"{OCCUPATIONS[occupation].name} ({GRADES[grade]}), {place}"))
+            found += [(at, "grade", GRADES[number]) for number, at in (
+                (1, experienced), (2, senior)) if at is not None]
+            if ended is not None:
+                kind = {LOST: "job_loss", STOPPED: "retirement"}.get(why, "left_job")
+                if kind == "retirement":
+                    retired.add(ended)
+                found.append((ended, kind, place))
+        found += [(at, "retirement", None) for at, in self.conn.execute(
+            "SELECT retired_at FROM retirement WHERE npc_id = ?", (npc_id,)) if at not in retired]
+        return [record for record in found if record[0] <= self.as_of]
+
     def timeline(self, npc_id: int) -> list[dict]:
         if not self._exists(npc_id):
             return []
+        records = {(at, kind): detail for at, kind, detail in self._records(npc_id)}
         rows = self.conn.execute(
             "SELECT DISTINCT e.id, e.kind, e.sim_time, e.payload, e.cause_event_id"
             " FROM event_participant p JOIN event e ON e.id = p.event_id WHERE p.npc_id = ?",
@@ -148,15 +192,76 @@ class PlayerView:
             reason, cause = self._explain(event_id, kind, payload, first, when)
             people = self.conn.execute(
                 "SELECT npc_id, role FROM event_participant WHERE event_id = ?", (event_id,))
+            detail = records.pop((sim_time, kind), None)  # shown once, with its event
             shown.append({
                 "key": self._key(event_id, kind, when), "kind": kind,
                 "date": calendar.to_date(when).isoformat(), "reason": reason, "cause": cause,
-                "detail": payload.get("name") if RULES[kind] == "itself" else None,
+                "detail": payload.get("name") if RULES[kind] == "itself" else detail,
                 "people": sorted(
                     ({"id": i, "name": self._name(i), "role": _ROLES.get(role, "involved")}
                      for i, role in people), key=lambda p: (p["role"] != "child", p["id"]))})
+        for (at, kind), detail in records.items():
+            content = json.dumps([kind, at, [[npc_id, "subject"]], detail])
+            shown.append({
+                "key": hashlib.blake2b(content.encode(), digest_size=8).hexdigest(),
+                "kind": kind, "date": calendar.to_date(at).isoformat(),
+                "reason": UNKNOWN if RULES[kind] else None, "cause": None, "detail": detail,
+                "people": [{"id": npc_id, "name": self._name(npc_id), "role": "subject"}]})
         # Same-day order comes from public content too, never from creation order.
-        return sorted(shown, key=lambda item: (item["date"], item["kind"], item["key"]))
+        return sorted(shown, key=lambda item: (item["date"], item["kind"] not in _FIRST,
+                                               item["kind"], item["key"]))
+
+    def _school_and_job(self, npc_id: int) -> dict:
+        if not self.conn.execute("SELECT 1 FROM workplace LIMIT 1").fetchone():
+            return {"school": NOT_MODELLED, "job": NOT_MODELLED}
+        school, job = "Not started", NOT_KNOWN
+        for started, occupation, ended, completed in self.conn.execute(
+                "SELECT started, occupation, ended, completed FROM education WHERE npc_id = ?"
+                " AND started <= ? ORDER BY started", (npc_id, self.as_of)):
+            over = ended is not None and ended <= self.as_of
+            if not occupation:
+                school = "Finished school" if over else "At school"
+            else:
+                done = "Completed training" if completed else "Left training"
+                school = f"{done if over else 'In training'}: {OCCUPATIONS[occupation].name}"
+        row = self.conn.execute(
+            "SELECT occupation, grade, experienced_at, senior_at, workplace_id FROM job"
+            " WHERE npc_id = ? AND started <= ? AND (ended IS NULL OR ended > ?)",
+            (npc_id, self.as_of, self.as_of)).fetchone()
+        if row:
+            occupation, grade, experienced, senior, place = row
+            for number, at in ((1, experienced), (2, senior)):
+                if at is not None and at <= self.as_of:
+                    grade = number
+            job = f"{OCCUPATIONS[occupation].name} ({GRADES[grade]}), {self._workplace(place)}"
+        return {"school": school, "job": job}
+
+    def notices(self, settlement: str | None = None, after: int = 0, limit: int = 50) -> dict:
+        """Public vacancy notices, open or closed in the last 30 days. Only what was printed on
+        them: never whether anyone applied, was offered the post or took it."""
+        rows = self.conn.execute(
+            "SELECT p.id, v.opening, w.name, r.name, p.occupation, p.grade, v.opened_at,"
+            " v.closes_at, CASE WHEN v.state = ? THEN v.ended_at END FROM vacancy v"
+            " JOIN post p ON p.id = v.post_id JOIN workplace w ON w.id = p.workplace_id"
+            " JOIN region r ON r.id = w.region_id WHERE v.opened_at <= ? AND v.closes_at > ?"
+            " AND (? IS NULL OR r.name = ?) ORDER BY v.closes_at DESC, p.id LIMIT ? OFFSET ?",
+            (CUT, self.as_of, self.as_of - CLOSED_NOTICES_DAYS * 86_400, settlement, settlement,
+             limit + 1, after)).fetchall()
+        found = []
+        for post, opening, place, town, occupation, grade, opened, closes, cut in rows[:limit]:
+            work = OCCUPATIONS[occupation]
+            needs = [f"qualified as {work.name.lower()}"] if work.training else []
+            needs += [f"{GRADE_YEARS[grade]} years in the occupation"] if grade else []
+            shut = closes <= self.as_of or (cut is not None and cut <= self.as_of)
+            found.append({
+                "number": f"{post}-{opening}", "workplace": place, "settlement": town,
+                "occupation": work.name, "grade": GRADES[grade],
+                "requirements": " and ".join(needs) or "none",
+                "pay": f"band {pay(occupation, grade)} of 5",
+                "opened": calendar.to_date(opened).isoformat(),
+                "closes": calendar.to_date(closes).isoformat(),
+                "status": "closed" if shut else "open"})
+        return {"notices": found, "next": after + limit if len(rows) > limit else None}
 
     # People
 
@@ -208,7 +313,7 @@ class PlayerView:
                                 settlement if current else NOT_RECORDED),
                 "household": members if current else NOT_RECORDED,
                 "relatives": self._relatives(npc_id),
-                "school": NOT_MODELLED, "job": NOT_MODELLED}
+                **self._school_and_job(npc_id)}
 
     def people(self, query: str = "", settlement: str | None = None, after: int = 0,
                limit: int = 50, ages: str | None = None) -> dict:

@@ -56,8 +56,8 @@ class Knowledge(StoreCase):
 
     def test_a_private_cause_reads_as_unknown(self):
         offer = self.event("job_offer", 5)
-        self.event("job_change", 10, cause=offer)
-        self.event("job_change", 20, who=self.b)
+        self.event("hiring", 10, cause=offer)
+        self.event("hiring", 20, who=self.b)
         hidden = self.view().timeline(self.a)[-1]
         nothing = self.view().timeline(self.b)[-1]
         self.assertEqual(hidden["reason"], "Reason unknown")
@@ -221,9 +221,9 @@ class Knowledge(StoreCase):
 
     def test_a_cause_made_public_later_than_its_effect_is_not_used(self):
         illness = self.event("illness", 50, payload={"name": "lung fever"})
-        self.event("job_change", 100, cause=illness)
+        self.event("hiring", 100, cause=illness)
         self.publish(illness, 300)
-        change = next(i for i in self.view().timeline(self.a) if i["kind"] == "job_change")
+        change = next(i for i in self.view().timeline(self.a) if i["kind"] == "hiring")
         self.assertEqual((change["reason"], change["cause"]), ("Reason unknown", None))
 
     def test_an_illness_published_after_the_death_is_not_named(self):
@@ -250,32 +250,32 @@ class Knowledge(StoreCase):
 
     def test_a_private_cause_appears_once_it_and_the_connection_are_public(self):
         illness = self.event("illness", 50, payload={"name": "lung fever"})
-        change = self.event("job_change", 100, cause=illness)
+        change = self.event("hiring", 100, cause=illness)
         self.publish(illness, 300)
         self.link_public(change, illness, 300)
         for day in (100, 299):
-            self.assertEqual((self.item("job_change", day)["reason"],
-                              self.item("job_change", day)["cause"]), ("Reason unknown", None))
+            self.assertEqual((self.item("hiring", day)["reason"],
+                              self.item("hiring", day)["cause"]), ("Reason unknown", None))
             self.assertNotIn("lung fever", self.everything(self.view(day * DAY)))
         for day in (300, 900):
-            self.assertEqual(self.item("job_change", day)["cause"],
+            self.assertEqual(self.item("hiring", day)["cause"],
                              self.item("illness", day)["key"])
-            self.assertIsNone(self.item("job_change", day)["reason"])
+            self.assertIsNone(self.item("hiring", day)["reason"])
 
     def test_the_connection_waits_for_its_own_publication(self):
         illness = self.event("illness", 50, payload={"name": "lung fever"})
-        change = self.event("job_change", 100, cause=illness)
+        change = self.event("hiring", 100, cause=illness)
         self.publish(illness, 300)
         self.link_public(change, illness, 400)
-        self.assertEqual(self.item("job_change", 399)["reason"], "Reason unknown")
-        self.assertEqual(self.item("job_change", 400)["cause"], self.item("illness", 400)["key"])
+        self.assertEqual(self.item("hiring", 399)["reason"], "Reason unknown")
+        self.assertEqual(self.item("hiring", 400)["cause"], self.item("illness", 400)["key"])
 
     def test_a_public_connection_never_reveals_a_private_cause(self):
         illness = self.event("illness", 50, payload={"name": "lung fever"})
-        change = self.event("job_change", 100, cause=illness)
+        change = self.event("hiring", 100, cause=illness)
         self.link_public(change, illness, 100)
         before = self.everything(self.view())
-        self.assertEqual(self.item("job_change", 900)["reason"], "Reason unknown")
+        self.assertEqual(self.item("hiring", 900)["reason"], "Reason unknown")
         self.assertNotIn("lung fever", before)
 
     def test_publishing_an_older_private_event_changes_no_existing_key(self):
@@ -283,7 +283,7 @@ class Knowledge(StoreCase):
         with the same public date, so the two look identical on the page."""
         older = self.event("illness", 40, payload={"name": "lung fever"})
         newer = self.event("illness", 60, payload={"name": "lung fever"})
-        self.event("job_change", 310)
+        self.event("hiring", 310)
         self.publish(newer, 300)
         before = {i["key"]: i["kind"] for i in self.view().timeline(self.a)}
         self.publish(older, 300)
@@ -295,14 +295,14 @@ class Knowledge(StoreCase):
         older = self.event("illness", 40, payload={"name": "lung fever"})
         newer = self.event("illness", 60, payload={"name": "lung fever"})
         self.publish(newer, 300)
-        self.event("job_change", 310, cause=newer)
-        before = self.item("job_change", 900)["cause"]
+        self.event("hiring", 310, cause=newer)
+        before = self.item("hiring", 900)["cause"]
         self.publish(older, 300)
-        self.assertEqual(self.item("job_change", 900)["cause"], before)
+        self.assertEqual(self.item("hiring", 900)["cause"], before)
 
     def test_returning_to_an_earlier_date_conceals_what_was_disclosed_since(self):
         illness = self.event("illness", 50, payload={"name": "lung fever"})
-        change = self.event("job_change", 100, cause=illness)
+        change = self.event("hiring", 100, cause=illness)
         early = self.everything(self.view(200 * DAY))
         self.publish(illness, 300)
         self.link_public(change, illness, 300)

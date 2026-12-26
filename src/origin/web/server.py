@@ -134,6 +134,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, pages.people(
                 slot, found, [name for name, _ in SETTLEMENTS], wanted, place, ages,
                 as_of))
+        if rest == "/notices":
+            place = query.get("settlement", "")
+            found = view.notices(place or None, max(0, int(query.get("after", 0))))
+            return self._send(200, pages.notices(
+                slot, found, [name for name, _ in SETTLEMENTS], place, as_of))
         if person := re.fullmatch(r"/p/(\d{1,12})", rest):
             data = view.profile(int(person[1]))
             if data is None:
@@ -146,7 +151,7 @@ class Handler(BaseHTTPRequestHandler):
         if rest == "/dev":
             return self._send(200, pages.developer(slot, "Diagnostics", developer.overview(conn)))
         if person := re.fullmatch(r"/dev/p/(\d{1,12})", rest):
-            data = developer.profile(conn, int(person[1]))
+            data = developer.profile(conn, int(person[1]), at=view.as_of)
             if data is None:
                 raise _NotFound
             return self._send(200, pages.developer(slot, f"Record {person[1]}", data))

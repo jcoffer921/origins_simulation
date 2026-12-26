@@ -5,3 +5,7 @@ __pycache__/
 *.save-wal
 *.save-shm
 saves/
+
+# Extracted art packages; restore from the original zips (docs/design/characters/README.md)
+/docs/design/characters/references-v2.0/
+/docs/design/characters/maya-walk-v1.0/

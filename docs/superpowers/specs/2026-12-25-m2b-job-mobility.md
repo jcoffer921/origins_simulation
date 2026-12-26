@@ -1,19 +1,42 @@
 # M2B job mobility: looking for, changing, leaving and returning to work
 
-**Status, 2026-12-25: section 1 holds the owner's decisions. Sections 2 to 4 are PROPOSED, and the starting world is not built until the owner approves them.** All numbers are configurable prototype values. Measurements are in the [measurement report](../../benchmarks/stage1a-m2b-measurements.md). The rates and samples come from `tools/m2b_lives.py`, which only tries them out.
+**Status, 2026-12-25: the owner approved sections 2 to 4 as prototype values, with the decisions in section 1. Section 5 is PROPOSED, for step A only.** All numbers are configurable and live in `config/prototype-values.json`, under `work`. The rates and samples come from `tools/m2b_lives.py`, which uses the generator the game uses. What the engine did with them is in the [measurement report](../../benchmarks/stage1a-m2b-measurements.md#the-first-step-measured).
+
+**Weakly supported,** by the owner's instruction: how long gaps last (section 3) and the share who never worked (section 2). I found no direct source for either.
 
 ## 1. Decided by the owner (CONFIRMED)
 
 | Subject | Decision |
 |---|---|
-| Looks by employed people | About 30,000 a year at 100,000 people. **See the conflict in section 2** |
+| Looks by employed people | About 19,000 a year for 38,300 employed people, or one every two years each, adjusted to give 5% direct changes. This replaces 30,000 |
 | Direct job changes | About 5% of employed people a year. The simulation should land between 4 and 6% |
 | By age | The earlier pattern, scaled: 8.0% at 18–29, 5.6% at 30–44, 2.5% at 45–64 |
 | Involuntary job loss in generated histories | 3% of employed people a year |
+| Seekers | 4 to 6% of people working or looking |
+| Who looks at once | 80% of people who lose a job and 35% of those who leave. Everyone else starts only on their own initiative. The benchmark follows the same rule |
+| Leaving, as the player sees it | "Left job. Reason unknown", with the same wording whether or not another job follows. Never that there was no new job |
+| School dates | One shared calendar. Training may start later than the day school ends |
 | Reporting | Direct moves, re-employment within a year, and the total, each separately |
 
 - **One rate for generated history and the simulation.** Nobody is made to change jobs: people look, and changes follow. If the real system lands outside 4 to 6%, work stops for the owner, and neither rate is quietly adjusted.
 - **Looking is not leaving.** Most looks end with no application, or with one that is refused.
+- **What was adjusted.** Looks follow age: 0.90 a year below 30, 0.63 from 30 and 0.28 from 45. At 19,000 looks, direct changes first came out at 6.6% in year one and 9.1% in year two. A new job must now be worth 12 points more than the present one, instead of 4, which gives 4.6 to 5.8%. That number has no source of its own.
+
+**Why 7.4% changed employer when direct moves and re-employment add to 7.1%.** Two reasons, which pull in opposite directions:
+
+| Percent of people employed at the end of the year | Generator now |
+|---|---|
+| Direct moves | 4.71 |
+| Lost a job and started the next one the same day | **0.70** |
+| Back with another employer after a gap | 2.38 |
+| All changes of employer | 7.79 |
+| Less second and later changes by one person | −0.25 |
+| Less people who changed, but are out of work again at the end | −0.23 |
+| **People who changed employer** | **7.3** |
+
+- **The 7.1 left out the middle row.** Losing a job with no gap is neither a direct move nor a return after a gap, so it had been counted in the total only.
+- **The parts count changes; the total counts people once.** That takes about half a point off.
+- The total was 7.4% in the first version and is 7.3% now, because school dates moved.
 
 **The Australian 7.2%.** The Australian Bureau of Statistics defines its rate as "the number of people who changed jobs during the year as a proportion of people who were employed at the end of the year". Nothing in that excludes someone who was out of work in between, so **it appears to include people re-employed within the year, as the owner thought.** Two things support it:
 
@@ -24,19 +47,19 @@ I could not open the Bureau's own pages, which returned errors. The definition i
 
 ## 2. People who neither work nor look
 
-| Age | Proposed, from the generated lives | United States, 2025 | Looking | Never worked |
+| Age | Generated lives | United States, 2025 | Looking | Never worked |
 |---|---|---|---|---|
-| 18–24 | 33% | 35% | 9.9% | 34% |
-| 25–34 | 16% | 16% | 4.2% | 7% |
+| 18–24 | 33% | 35% | 10.1% | 35% |
+| 25–34 | 16% | 16% | 4.1% | 8% |
 | 35–44 | 16% | 16% | 3.4% | 6% |
-| 45–54 | 17% | 18% | 2.7% | 5% |
-| 55–59 | 26% | 25% | 2.1% | 5% |
-| 60–64 | 42% | 41% | 1.9% | 5% |
+| 45–54 | 18% | 18% | 2.7% | 6% |
+| 55–59 | 25% | 25% | 2.4% | 5% |
+| 60–64 | 42% | 41% | 2.1% | 5% |
 | **18–64** | **22%** | 23% | **4.1%** | |
 
 - The United Kingdom has 21% for ages 16 to 64, and 26% for 50 to 64.
 - Many aged 18 to 24 are in training, which is a recorded fact. **For everyone else the reason is recorded as unknown.** The sources give reasons such as illness or caring, but M2 does not model them, so none is assigned.
-- **I found no source for the share who never worked.** It follows from the other rates.
+- **The share who never worked is weakly supported.** I found no source. It follows from the other rates.
 
 **What this does to the 5% of seekers.** Until now everyone aged 18 to 64 was employed or looking.
 
@@ -48,18 +71,9 @@ I could not open the Bureau's own pages, which returned errors. The definition i
 | Looking, of those working or looking | 5.0% | **5.3%** |
 | Looking, of everyone aged 18–64 | 5.0% | 4.1% |
 
-**Proposal:** count seekers against people who are working or looking, as unemployment rates do. The 4 to 6% range then stays as it is.
+**Decided:** seekers are counted against people who are working or looking, as unemployment rates do. The 4 to 6% range applies to that share.
 
-**The conflict with 30,000 looks.** That number was chosen when 49,400 people were employed. On the fixture, at 3,600 departures:
-
-| Employed | Looks a year | Looks for each person | Direct moves |
-|---|---|---|---|
-| 49,400 | 30,000 | 0.61 | 5.3% |
-| 38,300 | 30,000 | 0.78 | **7.8%, outside 4 to 6%** |
-| 38,300 | 23,000 | 0.60 | 6.1%, just outside |
-| 38,300 | about 19,000 | 0.50 | about 5%, by proportion, not measured |
-
-**Proposal:** keep the 5%, and set looking at about once in two years for each employed person. That is about 19,000 looks a year.
+**Why 30,000 looks were too many.** That number was chosen when 49,400 people were employed. For 38,300 it gave 7.8% direct moves on the fixture, and gives 6.5% in year one and 7.7% in year two on the real system. The owner chose about 19,000.
 
 ## 3. Leaving work, gaps and coming back
 
@@ -67,29 +81,29 @@ I could not open the Bureau's own pages, which returned errors. The definition i
 
 | | All | 18–29 | 30–44 | 45–64 |
 |---|---|---|---|---|
-| Move directly (decided) | 4.8 | 7.9 | 5.6 | 2.6 |
-| Lose the job (decided) | 3.0 | 3.0 | 3.0 | 3.1 |
+| Move directly (decided) | 4.8 | 8.0 | 5.6 | 2.4 |
+| Lose the job (decided) | 3.0 | 2.9 | 2.9 | 3.1 |
 | of whom start the next job at once | 0.7 | | | |
-| **Leave without a new job** | **5.6** | 9.6 | 4.9 | 4.0 |
+| **Leave without a new job** | **5.7** | 9.4 | 5.4 | 4.1 |
 | **Retire before 65** | **0.7** | 0 | 0 | 1.7 |
 
 - The set rates for leaving are 13% below age 25, 6% from 25, 4.5% from 35 and 4% from 45. Retiring is 2% from 55, 7% from 60, 25% from 65 and 22% from 70.
-- **Evidence:** in the United Kingdom, over the last four quarters, 4.1% of employed people moved to looking for work and 6.7% to neither, 10.8% in all. The proposal has 8.6% for loss with a gap, leaving and retiring. It is lower because the British figure adds up quarters, so it counts one person several times, and it includes students' short jobs.
+- **Evidence:** in the United Kingdom, over the last four quarters, 4.1% of employed people moved to looking for work and 6.7% to neither, 10.8% in all. The generated lives have 8.7% for loss with a gap, leaving and retiring. It is lower because the British figure adds up quarters, so it counts one person several times, and it includes students' short jobs.
 - About 0.7% a year in the United Kingdom move to a new job after a dismissal or redundancy, with at most a short gap. That is the basis for losses without a gap.
 
 **How long gaps last.** Share back at work:
 
 | After | 3 months | 6 months | 1 year | 2 years | 5 years |
 |---|---|---|---|---|---|
-| Losing a job | 27% | 44% | 67% | 84% | 92% |
-| Leaving | 15% | 30% | 54% | 77% | 90% |
+| Losing a job | 27% | 44% | 66% | 83% | 92% |
+| Leaving | 14% | 30% | 53% | 76% | 90% |
 
-- **This is the weakest part of the proposal.** I found no direct source for how long gaps last, so the lengths were set to give the shares in section 2. Two checks:
+- **Weakly supported.** I found no direct source for how long gaps last, so the lengths were set to give the shares in section 2. Two checks:
 
 | Check | Generated | Published |
 |---|---|---|
-| Lost a job, now working | 67% after one year | 68%, up to three years after, United States |
-| Out of work at 50–64: last job under 1 year ago, 1 to 2, over 5 | 17%, 13%, 47% | 10%, 10%, 50%, United Kingdom |
+| Lost a job, now working | 66% after one year | 68%, up to three years after, United States |
+| Out of work at 50–64: last job under 1 year ago, 1 to 2, over 5 | 16%, 12%, 49% | 10%, 10%, 50%, United Kingdom |
 
 **Starting to look again.** Nobody is sent to look.
 
@@ -102,109 +116,118 @@ I could not open the Bureau's own pages, which returned errors. The definition i
 
 In the generated lives, 22% of those outside start looking on their own initiative within a year. The average search lasts 5.8 months.
 
-**Retirement.** From 65, everyone who has worked and has stopped gets a retirement date: the day the last job ended if they were at least 55, otherwise a later date of its own between 60 and 65. Between 55 and 64 only those generated as retiring get one, 31% of those out of work. The British figure for 50 to 64 is 29%.
+**Retirement.** From 65, everyone who has worked and has stopped gets a retirement date: the day the last job ended if they were at least 55, otherwise a later date of its own between 60 and 65. Between 55 and 64 only those generated as retiring get one, 30% of those out of work. The British figure for 50 to 64 is 29%.
+
+**School dates.** Everyone shares one calendar: school and training begin on the first weekday from 1 September and end on the last weekday by 30 June. Children start in the year they turn 6 by the end of August. They leave after 10, 11 or 12 years, in the shares 25, 15 and 60%. Of the 62% who train, 80% start the same September and 20% a year later. Someone who leaves training early does so on an ordinary day. The number of weeks, holidays and separate calendars for each school are not modelled.
 
 **Balance at 100,000 people, last generated year:**
 
-| | A year |
-|---|---|
-| Jobs lost, left or retired from | 3,570 |
-| Hired from no job, including 920 first jobs | 3,680 |
-| Direct moves | 1,850 |
+| | Ages 18–64 | All ages |
+|---|---|---|
+| Jobs lost with a gap, left or retired from | 3,260 | 4,290 |
+| Hired from no job | 3,690 | 4,360 |
+| Direct moves | 1,830 | 1,910 |
 
-- The benchmark's standard load of 3,600 departures therefore matches the proposal, so it stays.
-- **In the first step nobody loses a job, leaves or retires during the simulation.** Only hirings and direct moves can be compared with the last generated year. The departures come from the benchmark's schedule.
+- The proposal's 3,570 departures counted ages 18 to 64, and included losses with no gap, which put nobody out of work.
+- **In the first step nobody loses a job, leaves or retires during the simulation, and nobody finishes school.** Only hirings and direct moves can be compared with the last generated year. The benchmark adds the rest as labelled loads.
 
 ## 4. Five sample people
 
-Work and school only. Birth, family and other public events would appear beside them. Employers have placeholder names. The player also never sees anything dated after the day being viewed.
+From one real test world, seed 2026, exactly as the two views show them. Work and school only: birth, family and other public events appear beside them in the game. The player also never sees anything dated after the day being viewed. "Job: Not known" is what the player reads for anyone without a public job, so it never says that there is none.
 
-### A quiet career: person 401, aged 50
-
-```text
-PLAYER
-   1981-08-10 Started school
-   1993-11-03 Finished school
-   1993-11-03 Started training: Physician
-   2000-11-02 Completed training: Physician
-   2001-02-23 Hired: Physician (initial), Fernhollow employer 49
-   2005-11-10 Now experienced grade
-DEVELOPER adds
-   2000-11-02 no job, to 2001-02-23 (3.7 months); reason not recorded; looking 2000-11-02 to 2001-01-01, gave up; other searching not recorded
-   2001-02-23 job 1, to now: present job
-```
-
-### Never worked: person 59, aged 42
+### A quiet career: Jorah Harrowmere, aged 45
 
 ```text
 PLAYER
-   1989-08-11 Started school
-   2001-09-12 Finished school
+   Job: Nurse (experienced), Millbrook Clinic 1. School: Completed training: Nurse
+   1986-09-01 School start. Reason unknown
+   1998-06-30 School finish. Reason unknown
+   1998-09-01 Training start: Nurse. Reason unknown
+   2001-06-29 Training finish: Nurse. Reason unknown
+   2001-12-23 Hiring: Nurse (initial), Millbrook Clinic 1. Reason unknown
+   2006-03-07 Grade: experienced
 DEVELOPER adds
-   2001-09-12 no job, to now (291.6 months); reason not recorded; not looking on 2026-01-01; searching not recorded
+   2001-12-23 job, to now: present job
+   2001-06-29 no job, to 2001-12-23; reason: not recorded; looking 2001-06-29 to 2001-12-23, hired; other searching: none
 ```
 
-### A gap with no reason: person 96, aged 41
+### Never worked: Corwin Zellner, aged 59
 
 ```text
 PLAYER
-   1990-09-12 Started school
-   2002-12-04 Finished school
-   2003-12-09 Hired: Food service worker (initial), Millbrook employer 18
-   2005-01-05 Left job at Millbrook employer 18. Reason unknown
-   2007-05-31 Hired: Food service worker (initial), Millbrook employer 44
-   2010-02-04 Now experienced grade
+   Job: Not known. School: Finished school
+   1972-09-01 School start. Reason unknown
+   1982-06-30 School finish. Reason unknown
 DEVELOPER adds
-   2002-12-04 no job, to 2003-12-09 (12.2 months); reason not recorded; looking 2003-08-30 to 2003-12-09, hired; other searching not recorded
-   2003-12-09 job 1, to 2005-01-05: left, reason not recorded
-   2005-01-05 no job, to 2007-05-31 (28.8 months); reason not recorded; looking 2006-08-02 to 2007-05-31, hired; other searching not recorded
-   2007-05-31 job 2, to now: present job
+   1982-06-30 no job, to now; reason: not recorded; other searching: not recorded
 ```
 
-### A job lost and replaced: person 90, aged 31
+### A gap with no reason: Kasimir Lindmere, aged 49
 
 ```text
 PLAYER
-   2000-01-03 Started school
-   2012-03-06 Finished school
-   2012-03-06 Started training: Social worker
-   2015-03-06 Completed training: Social worker
-   2016-01-25 Hired: Social worker (initial), Millbrook employer 20
-   2021-05-22 Lost job at Millbrook employer 20. Reason unknown
-   2021-10-21 Hired: Social worker (experienced), Millbrook employer 12
+   Job: Food service worker (experienced), Millbrook Kitchen 1. School: Finished school
+   1983-09-01 School start. Reason unknown
+   1993-06-30 School finish. Reason unknown
+   1994-03-26 Hiring: Retail worker (initial), Millbrook Trading 5. Reason unknown
+   1997-06-12 Job loss: Millbrook Trading 5. Reason unknown
+   2002-04-25 Hiring: Retail worker (initial), Millbrook Trading 1. Reason unknown
+   2002-08-13 Grade: experienced
+   2009-06-29 Left job: Millbrook Trading 1. Reason unknown
+   2012-07-14 Hiring: Food service worker (initial), Millbrook Kitchen 1. Reason unknown
+   2014-08-19 Grade: experienced
 DEVELOPER adds
-   2015-03-06 no job, to 2016-01-25 (10.7 months); reason not recorded; searching not recorded
-   2016-01-25 job 1, to 2021-05-22: job lost, cause not recorded
-   2021-05-22 no job, to 2021-10-21 (5.0 months); reason not recorded beyond the lost job; searching not recorded
-   2021-10-21 job 2, to now: present job
+   1994-03-26 job, to 1997-06-12: job lost, cause not recorded
+   2002-04-25 job, to 2009-06-29: left, reason not recorded
+   2012-07-14 job, to now: present job
+   1993-06-30 no job, to 1994-03-26; reason: not recorded; looking 1993-06-30 to 1994-03-26, hired; other searching: none
+   1997-06-12 no job, to 2002-04-25; reason: not recorded beyond the lost job; looking 2002-04-23 to 2002-04-25, hired; other searching: not recorded
+   2009-06-29 no job, to 2012-07-14; reason: not recorded; looking 2011-05-26 to 2012-07-14, hired; other searching: not recorded
 ```
 
-### Retired: person 357, aged 74
+### A job lost and replaced: Vessa Ironwell, aged 32
 
 ```text
 PLAYER
-   1957-07-25 Started school
-   1969-09-02 Finished school
-   1969-09-02 Started training: Mechanic
-   1971-09-02 Completed training: Mechanic
-   1972-10-15 Hired: Mechanic (initial), Harbour employer 39
-   1974-12-15 Now experienced grade
-   1976-10-09 Left job at Harbour employer 39. Reason unknown
-   1977-02-05 Hired: Mechanic (experienced), Millbrook employer 9
-   1988-10-19 Now senior grade
-   2008-08-22 Retired from Millbrook employer 9
+   Job: Electrician (experienced), Harbour Workshop 1. School: Completed training: Electrician
+   1999-09-01 School start. Reason unknown
+   2011-06-30 School finish. Reason unknown
+   2011-09-01 Training start: Electrician. Reason unknown
+   2014-06-30 Training finish: Electrician. Reason unknown
+   2015-04-12 Hiring: Electrician (initial), Millbrook Workshop 1. Reason unknown
+   2015-11-11 Job loss: Millbrook Workshop 1. Reason unknown
+   2016-04-16 Hiring: Electrician (initial), Harbour Workshop 1. Reason unknown
+   2021-02-08 Grade: experienced
 DEVELOPER adds
-   1971-09-02 no job, to 1972-10-15 (13.4 months); reason not recorded; looking 1972-04-02 to 1972-10-15, hired; other searching not recorded
-   1972-10-15 job 1, to 1976-10-09: left, reason not recorded
-   1976-10-09 no job, to 1977-02-05 (3.9 months); reason not recorded; looking 1976-11-10 to 1977-02-05, hired; other searching not recorded
-   1977-02-05 job 2, to 2008-08-22: retired
-   2008-08-22 no job, to now (208.3 months); retired 2008-08-22; not looking on 2026-01-01; searching not recorded
+   2015-04-12 job, to 2015-11-11: job lost, cause not recorded
+   2016-04-16 job, to now: present job
+   2014-06-30 no job, to 2015-04-12; reason: not recorded; other searching: not recorded
+   2015-11-11 no job, to 2016-04-16; reason: not recorded beyond the lost job; looking 2015-11-11 to 2016-04-16, hired; other searching: none
 ```
 
-**Two choices to confirm:**
+### Retired: Lisbet Ironwell, aged 76
 
-- **Leaving a job is shown to the player.** The Stage 1A table lists hiring, job changes, job loss and retirement as public, but says nothing about leaving with no new job. I show it with "Reason unknown".
-- **A lost job is shown as lost,** as that table says. The player can therefore tell it from leaving.
+```text
+PLAYER
+   Job: Not known. School: Completed training: Nurse
+   1955-09-01 School start. Reason unknown
+   1967-06-30 School finish. Reason unknown
+   1967-09-01 Training start: Nurse. Reason unknown
+   1970-06-30 Training finish: Nurse. Reason unknown
+   1971-08-03 Hiring: Nurse (initial), Millbrook Clinic 2. Reason unknown
+   1974-09-23 Grade: experienced
+   2004-05-26 Left job: Millbrook Clinic 2. Reason unknown
+   2012-12-25 Hiring: Nurse (experienced), Millbrook Clinic 1. Reason unknown
+   2013-04-30 Retirement: Millbrook Clinic 1. Reason unknown
+DEVELOPER adds
+   1971-08-03 job, to 2004-05-26: left, reason not recorded
+   2012-12-25 job, to 2013-04-30: retired
+   1970-06-30 no job, to 1971-08-03; reason: not recorded; looking 1970-06-30 to 1971-08-03, hired; other searching: none
+   2004-05-26 no job, to 2012-12-25; reason: not recorded; other searching: not recorded
+   2013-04-30 no job, to now; reason: retired; other searching: not recorded
+```
+
+**Confirmed by the owner:** leaving a job is shown to the player as "Left job. Reason unknown", with the same wording whether or not another job follows. A lost job is shown as lost, as the Stage 1A table says.
 
 ## 5. New posts (step A)
 

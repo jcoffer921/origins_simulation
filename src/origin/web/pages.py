@@ -84,8 +84,9 @@ def world(slot: str, data: dict, marks: list[dict], status: dict, token: str,
           operation: str, developer: bool, as_of: str = "") -> str:
     facts = (f"<p>Date <strong>{e(data['date'])}</strong> · living {e(data['living'])} · "
              f"births since the start {e(data['births'])} · deaths {e(data['deaths'])}</p>"
-             "<p>Births, deaths, work and school are not yet modelled, so these lives do not "
-             "change in this version.</p>")
+             "<p>People look for work and change jobs. Births, deaths, school, and losing or "
+             "leaving a job with no other are not yet modelled, so in this version they happen "
+             "only in the past.</p>")
     run = _run_controls(slot, status, token, operation)
     save = form(f"/w/{slot}/copy", {"token": token},
                 '<label>Save a copy as <input name="dest" required maxlength="40"></label> '
@@ -96,7 +97,8 @@ def world(slot: str, data: dict, marks: list[dict], status: dict, token: str,
                          for s in data["settlements"]],
                         "Not recorded for past dates" if as_of else "None")
     bookmarks = table("Bookmarks", ["Person"], [[person_link(slot, p, as_of)] for p in marks])
-    links = "<p>" + link(f"/w/{slot}/people", "Find people", as_of)
+    links = ("<p>" + link(f"/w/{slot}/people", "Find people", as_of) + " · "
+             + link(f"/w/{slot}/notices", "Vacancy notices", as_of))
     if developer:
         links += f' · <a href="/w/{e(slot)}/dev">Developer diagnostics</a>'
     if as_of:  # the clock and saves belong to the present
@@ -131,6 +133,29 @@ def people(slot: str, found: dict, names: list[str], query: str, settlement: str
                   + past_notice(f"/w/{slot}/people", as_of) + search
                   + table("Results", ["Name", "Age", "Settlement", "Status"], rows,
                           "Nobody matches") + more)
+
+
+def notices(slot: str, found: dict, names: list[str], settlement: str, as_of: str = "") -> str:
+    options = "".join(
+        f'<option value="{e(n)}"{" selected" if n == settlement else ""}>{e(n)}</option>'
+        for n in names)
+    kept = f'<input type="hidden" name="as_of" value="{e(as_of)}">' if as_of else ""
+    search = (f'<form method="get" action="/w/{e(slot)}/notices">{kept}<label>Settlement '
+              f'<select name="settlement"><option value="">All</option>{options}</select></label> '
+              "<button>Show</button></form>")
+    columns = ("number", "occupation", "grade", "workplace", "settlement", "requirements", "pay",
+               "opened", "closes", "status")
+    more = ""
+    if found["next"]:
+        after = urlencode({"settlement": settlement, "after": found["next"]}
+                          | ({"as_of": as_of} if as_of else {}))
+        more = f'<p><a href="/w/{e(slot)}/notices?{e(after)}">More notices</a></p>'
+    return layout("Vacancy notices", f"<p>{link(f'/w/{slot}', 'Overview', as_of)}</p>"
+                  + past_notice(f"/w/{slot}/notices", as_of) + search
+                  + "<p>Open notices, and those closed in the last 30 days.</p>"
+                  + table("Notices", [c.capitalize() for c in columns],
+                          [[e(n[c]) for c in columns] for n in found["notices"]],
+                          "No notices") + more)
 
 
 def profile(slot: str, data: dict, timeline: list[dict], marked: bool, token: str,

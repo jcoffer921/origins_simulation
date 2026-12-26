@@ -238,6 +238,21 @@ Multiple emotions may coexist: happiness, sadness, anger, fear, anxiety, grief, 
 
 NPCs vary in resilience and stress thresholds. Prolonged hardship and unmet needs can contribute to psychological struggles or character changes. Supportive relationships, stable circumstances, and appropriate healthcare may improve well-being. Mental health conditions and hardship never automatically establish immoral conduct, criminal behavior, or eligibility classification.
 
+### Outward behavior and private feelings
+
+**CONFIRMED 2026-12-25:** this covers facial expressions and walking speed.
+
+- Mood may influence both, but never through a fixed one-to-one link. The same mood can look different, and the same behavior can have different causes.
+- Personality, urgency, circumstances and individual habits may also contribute.
+- NPCs may consciously regulate how they appear.
+- Players can observe behavior and interpret it. Observation never confirms the private emotional state behind it.
+
+**PROPOSED:**
+
+- Apply the same principle to all other observable behavior, including future body language, gestures and posture.
+- Limit this rule to what observation reveals. What a player can learn by other means, such as a soul examination or mental powers, stays under the existing rules for those.
+- How these influences are calculated, pending graphical testing.
+
 
 ## N-013 — Worldviews and ideology (CONFIRMED)
 
@@ -258,6 +273,12 @@ Soul, capacity, potential and inherited dominance: [powers.md](powers.md) (P-020
 Genetic inheritance may influence skin tone, facial structure, hair texture and color, eye color, height, physiology, metabolism, health predispositions, aspects of natural longevity, learning aptitude, temperament, supernatural ability inheritance, and carrier status according to established ability rules. Siblings can differ substantially, express ancestral characteristics, carry unexpressed characteristics, and develop new variations. Neither physical appearance nor demographic identity determines moral standing, innate criminality, competence, or destiny.
 
 Appearance evolves through aging, puberty, nutrition and exercise, living conditions, injury, hair and grooming, fashion, illness, medical interventions and supernatural changes. Use reusable and composable 2D assets and profile parameters rather than requiring one AI-generated image per NPC. Represent disability or conditions respectfully and without automatic negative character implications.
+
+### Walking animation
+
+**CONFIRMED prototype direction (2026-12-25):** everyone shares one universal walking cycle. Movement speed varies. Mood may influence it, but speed never confirms what a person feels: see [outward behavior and private feelings](#outward-behavior-and-private-feelings) (N-012).
+
+**PROPOSED, pending graphical testing:** the exact speed multipliers and how a person's speed is calculated. The [walk study](design/characters/README.md) compares 0.75×, 1× and 1.25×; no mood is assigned to any of them.
 
 ### Life stages and lifespan
 

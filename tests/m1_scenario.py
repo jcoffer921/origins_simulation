@@ -17,7 +17,8 @@ from origin.store.people import add_household, add_region
 
 RULES = dataclasses.replace(default_config(), initiative_mean_seconds=20 * DAY,
                             chance_mean_seconds=30 * DAY, p_chance_escalate=0.3,
-                            timer_event_log=True)
+                            timer_event_log=True,
+                            **({"age_rates": ()} if hasattr(default_config(), "age_rates") else {}))
 
 
 def build(path, config=RULES, people=30):

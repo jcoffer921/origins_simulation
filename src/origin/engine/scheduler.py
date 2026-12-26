@@ -1,5 +1,6 @@
 """The single event queue. Order: (due_time, priority, subject_id, id)."""
 import dataclasses
+import gc
 import heapq
 import json
 from collections.abc import Callable
@@ -94,7 +95,11 @@ def advance(store: Store, config: Config, to_time: int, *,
     first page to the last, so nobody else can act between two commits.
     """
     with store.owned():
-        return _advance(store, config, to_time, should_stop)
+        store.desk = None
+        try:
+            return _advance(store, config, to_time, should_stop)
+        finally:
+            store.desk = None
 
 
 def _advance(store: Store, config: Config, to_time: int,
@@ -172,12 +177,16 @@ def _run_page(store: Store, config: Config, rows: list[tuple], limit: int) -> in
 
 def _run_event_page(store: Store, config: Config, rows: list[tuple], limit: int) -> int:
     """One item at a time, in queue order, through page memory (page.py)."""
-    from origin.engine import processes, routine  # they schedule work through this module
+    from origin.engine import hiring, processes, routine  # they schedule through this module
 
     end = rows[-1][:4] if len(rows) == config.page_size else (limit + 1,)
     store.page = page = Page(store, rows, end)
+    # A page makes many objects and no cycles, so looking for cycles meanwhile is only a cost.
+    collecting = gc.isenabled()
+    gc.disable()
     heap, gone, done = page.heap, page.gone, 0
     try:
+        hiring.begin_page(store, config, rows)
         while heap and done < config.page_size:  # the rest stays queued
             item = heapq.heappop(heap)
             if item[3] in gone:
@@ -191,6 +200,8 @@ def _run_event_page(store: Store, config: Config, rows: list[tuple], limit: int)
             page.finish(item)
             if kind == "routine":
                 routine.review_level(store, config, item)
+            elif kind in hiring.KINDS:
+                hiring.handle(store, config, item)
             elif kind == processes.AGE_RATE:
                 processes.age_rate(store, config, item[2])
             else:
@@ -199,6 +210,8 @@ def _run_event_page(store: Store, config: Config, rows: list[tuple], limit: int)
         page.write()
     finally:
         store.page = store.on_scheduled = store.on_cancelled = None
+        if collecting:
+            gc.enable()
     return done
 
 

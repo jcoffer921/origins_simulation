@@ -38,7 +38,7 @@ class Region(StoreCase):
                          [(1,)])
         policy = read_policy(store)
         self.assertEqual((policy.scheduling, policy.preset, policy.preset_version),
-                         ("event", "three-settlements", 3))
+                         ("event", "three-settlements", 4))
         self.assertEqual(check_invariants(store), [])
 
     def test_households_stay_inside_one_settlement(self):

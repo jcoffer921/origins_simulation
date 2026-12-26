@@ -201,4 +201,4 @@ class Timers(StoreCase):
         lifecycle.record_death(store, command_key="die", npc_id=ids[0], reversible=False)
         self.assertEqual(self.rows(
             store, "SELECT e.kind FROM event e LEFT JOIN event_meta m ON m.event_id = e.id"
-                   " WHERE m.origin IS NOT 'simulation' OR m.rule_version IS NOT 2"), [])
+                   " WHERE m.origin IS NOT 'simulation' OR m.rule_version IS NOT 3"), [])

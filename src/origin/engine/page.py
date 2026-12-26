@@ -102,6 +102,8 @@ class Page:
         many("INSERT INTO event_participant (event_id, npc_id, role) VALUES (?, ?, ?)",
              self._participants)
         many("INSERT INTO event_meta VALUES (?, ?, ?)", self._meta)
+        if self.store.desk:
+            self.store.desk.write()
         # In key order, so neighbours are written together.
         many("UPDATE process SET occurrence = ?, mean = ?, place = ?, next_due = ?"
              " WHERE npc_id = ? AND kind = ?",
@@ -123,6 +125,7 @@ class Page:
         """For commands that read and write the database themselves."""
         store = self.store
         self.write()
+        store.desk = None  # a command may change anything the job market remembers
         store.page, store.on_scheduled, store.on_cancelled = None, self.join, self.gone.update
         try:
             yield
