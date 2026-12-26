@@ -188,6 +188,14 @@ An NPC's occupation develops through autonomous choices, interests, any aspirati
 
 Prototype values and details: [M2B employment](superpowers/specs/2026-12-25-m2b-employment.md).
 
+### Retirement (CONFIRMED 2026-12-26)
+
+- Retirement opens for everyone at 60. It is always a choice, and nobody is retired by a rule.
+- People may keep working past 60, or retire and return to work.
+- Someone under 60 may leave work, but that is not retirement and is never recorded or shown as such.
+
+This replaces the earlier prototype age of 55. What still assumes 55, and when each part changes, is in the [step A plan](superpowers/specs/2026-12-26-m2b-step-a-plan.md), section 7.
+
 ### Emergent occupations
 
 The Simulation Agent may propose occupations in response to societal or technological developments; the Overseer evaluates feasibility and coherence; the Simulation Engine validates and registers them under the applicable approved occupation-creation rules. Neither agent can silently introduce a canon-changing mechanic or fabricate unachieved knowledge, prerequisites, or technologies. Careers can evolve over eras through specialization, obsolescence, new tools, and institutional change.
@@ -310,6 +318,10 @@ Family records: [lineage.md](lineage.md).
 On validated death, transition the NPC from active simulation to an archived historical state. Preserve permanent identity, dates, genealogy, relationships, accomplishments, career, institutions, ability and Origin/Singularity history, major events, contributions, property/estate history and relevant records. Do not continue routine autonomous decisions by a deceased NPC. Any exceptional reversal must use existing temporal/death rules and reconcile state; the archival mechanism itself cannot resurrect people.
 
 A deceased person's contributions may persist through descendants, scholarship, art, inventions, institutions, students, laws, cultural traditions and historical influence. Public interpretations can change, including forgetting, rediscovery, celebration, disagreement and controversy. The engine's authoritative record is distinct from these interpretations. No NPC's identity is completely erased merely because they die, are forgotten, become obscure or their lineage ends.
+
+**CONFIRMED for the Stage 1A prototype (2026-12-26), from M3:** when someone dies, their job, their search, their applications and any accepted job end at once, and their post is advertised. Origin does not exist in the prototype, so death there is permanent. The existing restoration code stays as it is.
+
+**OPEN:** what a restored person gets back, once restoration is possible.
 
 **PROPOSED implementation:** retain compact immutable identity and event references, archive expensive inactive state as appropriate, and build searchable history views on demand rather than running dead-agent inference. Keep corrections or existing-law reversals auditable. Preserve genealogical links even when individual records are unloaded from the active simulation.
 

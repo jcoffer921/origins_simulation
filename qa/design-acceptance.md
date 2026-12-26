@@ -319,6 +319,8 @@ Milestones as above. Details are in [M2B employment](../docs/superpowers/specs/2
 | EMP-23 | A person who gave notice asks to withdraw it. | Allowed until the job ends. Refused only if the post is being cut. | M2B step A |
 | EMP-24 | A person looks when many vacancies suit them. | They send at most four new applications, each for a vacancy they fully weighed. | M2B first step |
 | EMP-25 | Someone leaves school at 15. Look on the day before and the day of their 16th birthday, in generated and simulated lives. | Before it: no job, search, application or offer, and no period counted as without work. From its first second they are treated like anyone else. | M2B first step |
+| EMP-26 / N-011 | People aged 59 and 60 stop working, in generated and simulated lives. One who retired later looks for work. | Before 60 it reads as leaving a job, never as retirement. From 60 they may retire, keep working or return, and every retirement has a recorded choice. | M2B step A or B, with the retirement choice |
+| EMP-27 | Someone leaves a post and starts another at the same workplace on the same day. Another person does so at a different workplace. | The first is one public event, such as "Moved to a senior post at Fernhollow Farm 1", with no reason, and counts as one change. The second still reads "Left job. Reason unknown" and a hiring. | M2B first step |
 
 ## History scenarios (M2B)
 
@@ -362,7 +364,7 @@ Rules are in [M2B history](../docs/superpowers/specs/2026-12-25-m2b-history.md).
 | ADD-09 | Simulated child inherits both an A-parent's and D-parent's abilities with compatible soul capacity. | Dominant ability development is the stronger tendency; results may still reverse, balance, combine lawfully or remain limited. No scripted inheritance outcome or parental class cap. |
 | ADD-10 | A weaker inherited ability surpasses a stronger inherited ability after validated individualized development. | Outcome is allowed when the child's ability-specific potential and criteria permit it. |
 | ADD-11 | Two inherited powers are used together or proposed for hybrid evolution. | Distinguish combined use from actual ability evolution; enforce existing compatibility and capacity/slot rules; no automatic free ability or undeclared exception. |
-| ADD-12 | Unknown Singularity dies with no discovered identity. | Origin receives generic death notification; identity does not leak; role markers/counts in player-visible lineage remain unchanged. |
+| ADD-12 | Unknown Singularity dies with no discovered identity. | Origin receives generic death notification; identity does not leak; role markers/counts in player-visible lineage remain unchanged. The notice says only that it happened within the last year. PROPOSED: it comes at the end of that calendar year, and its order, ID, logs and client data do not reveal the date (S-006). |
 | ADD-13 | Reprocess the same validated Singularity death event. | Notification is idempotent; canonical death is not duplicated. |
 | ADD-14 | Origin investigates and correctly identifies a deceased Singularity through valid evidence. | Canonical history is unchanged; knowledge updates; appropriate former-role marker becomes visible in the person's archived profile and applicable family trees. |
 | ADD-15 | Origin falsely suspects an ordinary NPC. | Hypothesis may be recorded; no authoritative Singularity badge or role count is assigned to the wrong person. |
@@ -413,3 +415,18 @@ Rules are in [M2B history](../docs/superpowers/specs/2026-12-25-m2b-history.md).
 | CR-T31 / W-006, P-008 | A reservation is still held after an NPC ability's temporal window has passed. | The held slot does not extend that ability's limit. |
 | CR-T32 / G-011 | The player creates a profile whose history makes it Tier 1, or Tier 2 without completed rehabilitation. | Creation is refused with the reason; no customization field bypasses it. |
 | CR-T33 / G-011 | The player creates a Tier 3 or Tier 4 profile. | It may be considered; no other rule is waived. |
+
+## Mysteries, crime and awareness
+
+Rules are in [mysteries.md](../docs/mysteries.md) and [singularities.md](../docs/singularities.md) (S-008). Expected results marked PROPOSED follow proposed rules.
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| MYS-T1 / MYS-001 | Compare the public pages of an event with a saved private cause and one with no recorded cause. | PROPOSED: they look the same. Nothing says that either is a mystery. |
+| MYS-T2 / MYS-002 | Run a world before the Crime milestone. | No violence, theft or justice system has any path to happen. |
+| MYS-T3 / MYS-002 | Swap demographic identity between people in matched worlds with crime. | PROPOSED: the chance of each choice is unchanged. No crime is added because a world is quiet. |
+| MYS-T4 / MYS-003 | An incident happens while nobody is watching, then again while the player watches. | PROPOSED: the same people are saved as present. The saved list never reaches Origin. |
+| MYS-T5 / S-008 | A Singularity has noticed nothing. Origin examines their soul. | They do not know what they are. PROPOSED: the examination does not reveal the role. |
+| MYS-T6 / S-008 | An ordinary person comes to believe that they are a Singularity. | PROPOSED: valid. The belief is recorded as a belief, and no marker appears. |
+| MYS-T7 / S-006 | A player records a right theory and a wrong one. | PROPOSED: both get the same response. Only sufficient valid evidence unlocks the marker. |
+| MYS-T8 / N-016 | In M3, someone dies while looking, holding offers, having accepted a job, or working. | Their job, search, applications and accepted job end at once, and their post is advertised. |

@@ -361,6 +361,28 @@ class Web(StoreCase):
         self.assertIn('href="/w/home/p/7"', recent)
         self.assertNotIn('href="/w/home/p/8"', recent)
 
+    def test_a_new_post_at_the_same_workplace_is_one_line_with_no_reason(self):
+        store = open_save(self.directory / "home.save")
+        person, started, place, name = store.conn.execute(
+            "SELECT j.npc_id, j.started, j.workplace_id, w.name FROM job j JOIN workplace w"
+            " ON w.id = j.workplace_id WHERE j.ended IS NULL AND j.occupation = 34"
+            " AND j.grade = 0 ORDER BY 1 LIMIT 1").fetchone()
+        when = 40 * DAY
+        store.conn.execute("UPDATE job SET ended = ?, why = 1 WHERE npc_id = ? AND started = ?",
+                           (when, person, started))
+        store.conn.execute("INSERT INTO job VALUES (?, ?, ?, NULL, 34, 2, NULL, NULL, NULL, NULL)",
+                           (person, when, place))
+        store.close()
+        self.prepared((person, "left_job", 40), (person, "hiring", 40), start=30)
+        self.saves.set_bookmark("home", person, True)
+        self.serve()
+        words = f"Moved to a senior post at {name}"
+        overview, page = self.get("/w/home")[1], self.get(f"/w/home/p/{person}")[1]
+        self.assertEqual(overview.count(words), 2)  # beside the bookmark, and in recent events
+        self.assertNotIn("Reason unknown", overview)
+        self.assertEqual(page.count(words), 2)  # the latest event, and the life
+        self.assertNotIn("Left job: " + name, page.split("Adulthood")[0])
+
     def test_births_and_deaths_say_not_built_yet(self):
         self.serve()
         page = self.get("/w/home")[1]

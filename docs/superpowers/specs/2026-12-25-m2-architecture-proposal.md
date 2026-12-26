@@ -174,7 +174,7 @@ The draw belongs to one vacancy, so losing a tie says nothing about the next. It
 
 | Question | Proposal |
 |---|---|
-| When is it considered? | On each birthday from 55, and when a job is lost after that age. 55 only opens the option |
+| When is it considered? | On each birthday from 60, and when a job is lost after that age. 60 only opens the option ([N-011](../../npc-system.md), CONFIRMED) |
 | What weighs for it? | Household means, years worked, needs, beliefs about work, and an aspiration outside work or for financial independence |
 | What weighs against it? | Low means, unfinished career aspirations, valuing work for itself |
 | What does it change? | The job ends, a vacancy opens, and the household gets a retirement income below its wage |
@@ -440,7 +440,7 @@ Decisions 1 to 3 are recorded in section 3: M2A alone, M1 worlds refused, and a 
 | # | Decision | Recommendation | Needed before |
 |---|---|---|---|
 | 13 | The five belief topics (4.9) | As proposed | The first step |
-| 14 | Retirement considered from 55 (4.8) | As proposed; it opens the option and forces nothing | Step B |
+| 14 | Retirement considered from 55 (4.8) | **Settled 2026-12-26: from 60,** and always a choice ([N-011](../../npc-system.md)) | |
 | 15 | Overseer limits (4.11) | As proposed, then adjusted after the first full runs | Step C |
 
 Approving this section does not authorize runtime code. The first step needs its own authorization.

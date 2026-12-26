@@ -36,7 +36,7 @@ RULES = {
     "illness": "itself", "injury": "itself",
     "adoption": "death", "carer_change": "death",
 }
-# PROPOSED: only these say that the reason is unknown, because a reader would ask why. A public
+# CONFIRMED: only these say that the reason is unknown, because a reader would ask why. A public
 # cause is linked for any kind, and a missing or private one is never told apart from the other.
 SURPRISING = {"left_job", "job_loss", "school_leave", "training_leave", "move", "migration",
               "adoption", "carer_change"}
@@ -216,11 +216,33 @@ class PlayerView:
             "SELECT retired_at FROM retirement WHERE npc_id = ?", (npc_id,)) if at not in retired]
         return [record for record in found if record[0] <= self.as_of]
 
+    def _moves(self, npc_id: int) -> tuple[dict[int, str], set[int]]:
+        """({when a post began: what to call it}, {when the one before it ended}), for someone
+        who left a post and began another at the same workplace on the same day. That is one
+        change to a reader. Only a job shown as left counts, never one lost or retired from, and
+        whether the next was arranged first is not told."""
+        began, ended = {}, set()
+        rows = self.conn.execute(
+            "SELECT started, workplace_id, occupation, grade, ended, why FROM job"
+            " WHERE npc_id = ? AND started <= ? ORDER BY started", (npc_id, self.as_of)).fetchall()
+        for (_, place, work, _, left, why), (start, following, new, grade, _, _) in zip(
+                rows, rows[1:]):
+            if (place == following and why not in (LOST, STOPPED)
+                    and calendar.to_date(left) == calendar.to_date(start)):
+                post = f"{'an' if GRADES[grade][0] in 'aeiou' else 'a'} {GRADES[grade]} post"
+                if new != work:
+                    post += f" as {OCCUPATIONS[new].name.lower()}"
+                began[start] = f"{post} at {self._workplace(place)}"
+                ended.add(left)
+        return began, ended
+
     def _item(self, event_id: int, kind: str, when: int, payload: str, first: int | None,
-              detail: str | None) -> dict:
+              detail: str | None, moved: str | None = None) -> dict:
         payload = json.loads(payload)
         reason, cause = self._explain(event_id, kind, payload, first, when)
-        return {"key": self._key(event_id, kind, when), "kind": kind,
+        if moved:
+            detail = moved
+        return {"key": self._key(event_id, kind, when), "kind": "new_post" if moved else kind,
                 "date": calendar.to_date(when).isoformat(), "reason": reason, "cause": cause,
                 "detail": payload.get("name") if RULES[kind] == "itself" else detail,
                 "people": sorted(
@@ -233,23 +255,29 @@ class PlayerView:
                                  (npc_id, self.as_of)).fetchone()
         if born is None:
             return []
-        records = {(at, kind): detail for at, kind, detail in self._records(npc_id)}
+        began, ended = self._moves(npc_id)
+        records = {(at, kind): detail for at, kind, detail in self._records(npc_id)
+                   if not (kind == "left_job" and at in ended)}
         rows = self.conn.execute(
             "SELECT DISTINCT e.id, e.kind, e.sim_time, e.payload, e.cause_event_id"
             " FROM event_participant p JOIN event e ON e.id = p.event_id WHERE p.npc_id = ?",
             (npc_id,)).fetchall()
         public = [(row, when) for row in rows
-                  if (when := self._public_from(row[0], row[1], row[2])) is not None]
+                  if (when := self._public_from(row[0], row[1], row[2])) is not None
+                  and not (row[1] == "left_job" and row[2] in ended)]
         self._load([row[0] for row, when in public if after is None or when > after])
         shown = []
         for (event_id, kind, sim_time, payload, first), when in public:
             detail = records.pop((sim_time, kind), None)  # shown once, with its event
             if after is None or when > after:
-                shown.append(self._item(event_id, kind, when, payload, first, detail)
+                shown.append(self._item(event_id, kind, when, payload, first, detail,
+                                        began.get(when) if kind == "hiring" else None)
                              | {"age": calendar.age(born[0], when)})
         for (at, kind), detail in records.items():
             if after is not None and at <= after:
                 continue
+            if kind == "hiring" and at in began:
+                kind, detail = "new_post", began[at]
             content = json.dumps([kind, at, [[npc_id, "subject"]], detail])
             shown.append({
                 "key": hashlib.blake2b(content.encode(), digest_size=8).hexdigest(),
@@ -320,8 +348,13 @@ class PlayerView:
             if taken >= limit and day != found[-1][0]:
                 break  # the last day is read whole, so its order can be a public one
             found.append((day, *row, when))
-            taken += 1
+            taken += row[1] != "left_job"  # it may turn out to be half of one change
         self._load([event[1] for event in found])
+        moves = {npc_id: self._moves(npc_id) for npc_id in {
+            npc_id for event in found if event[2] in ("left_job", "hiring")
+            for npc_id, _ in self._people(event[1])}}
+        found = [event for event in found if event[2] != "left_job" or not any(
+            event[-1] in moves[npc_id][1] for npc_id, _ in self._people(event[1]))]
         # Twins with nothing public between them keep the order they were published in.
         found.sort(key=lambda e: (e[0], e[2] not in _FIRST, e[2], self._people(e[1]),
                                   self._order(e[1], e[2])), reverse=True)
@@ -329,8 +362,10 @@ class PlayerView:
         for _, event_id, kind, payload, first, when in found[:limit]:
             details = {detail for npc_id, _ in self._people(event_id)
                        for at, what, detail in self._records(npc_id) if (at, what) == (when, kind)}
+            moved = next((moves[npc_id][0].get(when) for npc_id, _ in self._people(event_id)),
+                         None) if kind == "hiring" else None
             shown.append(self._item(event_id, kind, when, payload, first,
-                                    min(details - {None}, default=None)))
+                                    min(details - {None}, default=None), moved))
         return shown
 
     def _school_and_job(self, npc_id: int) -> dict:

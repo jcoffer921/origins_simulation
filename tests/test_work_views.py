@@ -54,6 +54,87 @@ class WorkViews(StoreCase):
             for word in PRIVATE:
                 self.assertNotIn(word, text.lower())
 
+    def moved(self, *, to=1, name="t.save", occupation=CLERK, people=1):
+        """Someone who left Employer 1 for a senior post at employer `to`, after day 18."""
+        town = self.town(name, stay_bonus=-1000)
+        for days, work in enumerate([occupation, CLERK - 1, CLERK - 2][:people], 5):
+            # One after another, each the only one with the years that their post asks for.
+            who = town.person(skills=[(work, 0, 9 * YEAR, 1)])
+            town.post(CLERK, holder=who)
+            town.post(work, grade=2, workplace=to, closes=days * DAY)
+            with town.store.transaction():
+                hiring = Hiring(town.store, PlainDesk(town.store, town.config.work))
+                hiring.look(hiring.desk.person(who))
+        town.advance(18)
+        with town.store.transaction():
+            town.store.conn.execute("INSERT INTO command_record VALUES ('run', 'x', ?)",
+                                    (json.dumps({"from": 18 * DAY, "target": 30 * DAY}),))
+        town.advance(12)
+        return town, who
+
+    def test_another_post_at_the_same_workplace_that_day_is_one_public_change(self):
+        town, who = self.moved()
+        self.assertEqual(town.rows("SELECT kind FROM event WHERE kind IN ('left_job', 'hiring')"),
+                         [("left_job",), ("hiring",)])  # both stay in the record
+        one = ("new_post", "a senior post at Employer 1", None)
+        self.assertEqual(self.events(town, who)[1:], [one])
+        view = self.view(town)
+        for shown in (view.since_last_advance([who])[who], view.recent()):
+            self.assertEqual([(i["kind"], i["detail"], i["reason"]) for i in shown], [one])
+        self.assertEqual([event[0] for event in self.events(town, who, 18)], ["hiring"])
+
+    def test_the_newest_events_are_as_many_as_asked_for_when_two_of_them_are_one(self):
+        town, _ = self.moved(people=3)
+        for limit in (1, 2, 3):
+            found = self.view(town).recent(limit)
+            self.assertEqual([item["kind"] for item in found], ["new_post"] * limit)
+            self.assertEqual(len({item["date"] for item in found}), limit)
+
+    def test_a_post_at_another_workplace_is_still_a_job_left_and_a_job_begun(self):
+        town, who = self.moved(to=2)
+        self.assertEqual(self.events(town, who)[1:], [
+            ("left_job", "Employer 1", "Reason unknown"),
+            ("hiring", "Office clerk (senior), Employer 2", None)])
+
+    def test_a_move_within_a_workplace_names_the_work_only_if_it_changed(self):
+        town, who = self.moved(occupation=COOK)
+        self.assertEqual(self.events(town, who)[1:], [
+            ("new_post", "a senior post as food service worker at Employer 1", None)])
+
+    def test_the_generated_past_joins_the_same_two_dates_and_no_others(self):
+        town = self.town()
+        who = town.person(age=50, state=OUT)
+        jobs = ((-20, 1, CLERK, 0, -18, 1), (-18, 1, CLERK, 1, -16, 3),  # moved, then left
+                (-16, 1, CLERK, 0, -14, 2), (-14, 1, CLERK, 0, -12, 4),  # lost, then retired
+                (-12, 1, CLERK, 0, -10, 3))
+        with town.store.transaction():
+            for start, place, work, grade, end, why in jobs:
+                town.store.conn.execute(PUT["job"], (
+                    who, start * YEAR, place, None, work, grade, None, None, end * YEAR, why))
+            town.store.conn.execute(PUT["job"], (  # back at the same place, but a day later
+                who, -10 * YEAR + DAY, 1, None, CLERK, 0, None, None, -9 * YEAR, 3))
+        kinds = [event[0] for event in self.events(town, who)]
+        self.assertEqual(kinds, ["hiring", "new_post", "new_post", "job_loss", "hiring",
+                                 "hiring", "retirement", "left_job", "hiring", "left_job"])
+        self.assertIn(("new_post", "an experienced post at Employer 1", None),
+                      self.events(town, who))
+        # Before the day of the move, nothing says that one is coming.
+        early = self.view(town, -18 * 365.25 - 1)
+        self.assertEqual([i["kind"] for i in early.timeline(who) if i["kind"] != "birth"],
+                         ["hiring"])
+
+    def test_a_move_within_a_workplace_does_not_tell_whether_it_was_arranged_first(self):
+        shown = []
+        for why in (1, 3):
+            town = self.town(f"why{why}.save")
+            who = town.person(age=50, state=OUT)
+            with town.store.transaction():
+                for start, end, how in ((-20, -18, why), (-18, -16, 3)):
+                    town.store.conn.execute(PUT["job"], (
+                        who, start * YEAR, 1, None, CLERK, 0, None, None, end * YEAR, how))
+            shown.append(self.view(town).timeline(who))
+        self.assertEqual(*shown)
+
     def test_a_generated_past_is_shown_from_its_short_rows(self):
         town = self.town()
         who = town.person(age=50, state=RETIRED)

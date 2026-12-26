@@ -114,7 +114,7 @@ These values are in [design-defaults.json](../../../config/design-defaults.json)
 | **Mentor others** | Senior or teaching post; each trainee who qualifies | No trainees; not yet senior | The workplace stops taking trainees | Staying put when a better-paid post is open |
 | **Become financially successful** | Higher wage band, means rising | Few well-paid posts; no qualification; one wage for a large household | Means fall, or stop rising | Leaving work the person values |
 | **Provide financial security** | Steady work, means reaching 3 | Job loss, low wages | A job is lost; another member starts earning | Giving up training or a riskier, better post |
-| **Achieve financial independence** | Means rising; retirement becoming possible | Retirement opens at 55 and pays less than a wage | Each birthday from 55; means fall after retiring | Stopping work that still matters, or working longer than wished |
+| **Achieve financial independence** | Means rising; retirement becoming possible | Retirement opens at 60 and pays less than a wage | Each birthday from 60; means fall after retiring | Stopping work that still matters, or working longer than wished |
 | **Overcome personal adversity** | A new job, retraining, means recovering | Few vacancies, low means | Another job loss | Accepting a post below the person's skill |
 | **Improve education** | Qualification, senior grade; each person who finishes a course there | Few schools and senior posts; few students choosing to go on | The school or college closes; students keep leaving early | Lower means than other work would bring |
 | **Expand healthcare** | Qualification, years in post | Long training; few places | A training place is refused | Years of low income while training |

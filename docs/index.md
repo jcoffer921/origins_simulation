@@ -13,6 +13,7 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [Tools](tools.md) | tool classes, catalog, manufacturing, counterfeits, external means |
 | [Mental powers](mental-powers.md) | consent, detection, resistance, psychic conflict and networks |
 | [Singularities](singularities.md) | archetypes, rare emergence, relationships, threat, mortality, discovery and investigation |
+| [Mysteries and crime](mysteries.md) | what a mystery is, the Crime milestone, who was present at an incident |
 | [NPC system](npc-system.md) | profiles, generation, personality, aspirations, careers, relationships, aging and death |
 | [NPC catalogs](npc-catalogs.md) | traits, aspirations and professions |
 | [Lineage](lineage.md) | family graph, lineage states and the Lineage Explorer |
@@ -26,13 +27,14 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [First-playable plan](superpowers/specs/2026-12-24-first-playable-plan.md) | approved scope, stages, AI budget principles and acceptance scenarios |
 | [Stage 1A ordinary life](superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md) | one-region ordinary lives and browser observer; M1 rulings approved, later milestones draft |
 | [Stage 1A M1 plan](superpowers/plans/2026-12-25-stage1a-m1.md) | approved M1 task list |
-| [M2 architecture proposal](superpowers/specs/2026-12-25-m2-architecture-proposal.md) | split of M2 and its performance plan; M2A accepted, M2B section awaiting review |
+| [M2 architecture proposal](superpowers/specs/2026-12-25-m2-architecture-proposal.md) | split of M2 and its performance plan; M2A and the first step of M2B accepted |
 | [M2B plan](superpowers/specs/2026-12-25-m2b-plan.md) | the owner's final M2B decisions: order of work, budget, benchmark rules, conflicts and gaps |
 | [M2B history](superpowers/specs/2026-12-25-m2b-history.md) | lives before 2026, exposure, refusals and how experience changes people |
 | [M2B job mobility](superpowers/specs/2026-12-25-m2b-job-mobility.md) | rates of looking for work, changing and leaving jobs, sample lives, and proposals for new posts and posts nobody can fill |
 | [M2B aspirations](superpowers/specs/2026-12-25-m2b-aspirations.md) | approved prototype values and list for N-010, proposed details and costs |
 | [M2B employment](superpowers/specs/2026-12-25-m2b-employment.md) | withdrawal, leaving a job, vacancies, progression and costs for N-011; decisions recorded |
-| [Births and deaths without reloading](superpowers/specs/2026-12-26-births-deaths-memory.md) | proposed plan: keep the job market in memory through a birth or death; needed before M3 |
+| [Births and deaths without reloading](superpowers/specs/2026-12-26-births-deaths-memory.md) | approved plan: keep the job market in memory through a birth or death; the first task of M3 |
+| [M2B step A plan](superpowers/specs/2026-12-26-m2b-step-a-plan.md) | proposed plan: school, training, leaving and losing jobs, new posts, closures, grades, household means and posts nobody can fill; retirement at 60; targets for M3 |
 | [Stage 1A M1 report](benchmarks/stage1a-m1-report.md) | M1 results, limits and measurements |
 | [M2B measurements](benchmarks/stage1a-m2b-measurements.md) | the first step measured on the real system; before it, timers and the job search on invented data |
 | [Stage 1A M2A report](benchmarks/stage1a-m2a-report.md) | scheduler and database results, accepted |

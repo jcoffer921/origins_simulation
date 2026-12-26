@@ -10,7 +10,7 @@ NOT_BUILT = "Not built yet"
 OLD_WORLD = ("This world was made before working lives existed, so nobody in it goes to school or "
              "works, and none of that can be added now.")
 NEW_WORLD = "To see working lives, make a new test world from the list of saved worlds."
-# (from this age, name). PROPOSED, and only for reading: the names are those of N-014, which
+# (from this age, name). CONFIRMED, and only for reading: the names are those of N-014, which
 # sets no ages, and nothing in the world depends on these.
 STAGES = ((65, "Elderhood"), (45, "Later adulthood"), (30, "Adulthood"), (18, "Early adulthood"),
           (13, "Adolescence"), (3, "Childhood"), (0, "Infancy"))
@@ -20,7 +20,7 @@ _WORDS = {
     "school_start": "Started school", "school_finish": "Finished school",
     "school_leave": "Left school early", "training_start": "Started training",
     "training_finish": "Completed training", "training_leave": "Left training",
-    "hiring": "Hired", "grade": "Rose in grade", "left_job": "Left job",
+    "hiring": "Hired", "new_post": "Moved to", "grade": "Rose in grade", "left_job": "Left job",
     "job_loss": "Lost a job", "retirement": "Retired", "move": "Moved", "migration": "Moved away",
     "illness": "Illness", "injury": "Injury", "adoption": "Adopted",
     "carer_change": "Change of carer"}
@@ -82,7 +82,8 @@ def happened(slot: str, item: dict, as_of: str = "", viewer: int | None = None) 
     if own in ("parent", "carer") and item["kind"] in ("birth", "adoption"):
         words = "Child born" if item["kind"] == "birth" else "Adopted a child"
         known.add("child")
-    text = f"{words}: {item['detail']}" if item["detail"] else words
+    between = " " if item["kind"] == "new_post" else ": "
+    text = f"{words}{between}{item['detail']}" if item["detail"] else words
     others = [("" if p["role"] in known else f"{e(p['role'])} ")
               + person_link(slot, p, as_of) for p in item["people"] if p["id"] != viewer]
     return f"<strong>{e(text)}</strong>" + (f" ({', '.join(others)})" if others else "")

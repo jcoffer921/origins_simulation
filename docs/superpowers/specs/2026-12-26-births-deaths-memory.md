@@ -1,6 +1,6 @@
 # Births and deaths without reloading the job market
 
-**PROPOSED, 2026-12-26. A plan only; no code is authorized.** The owner requires this to be solved before M3 is built. It covers speed. What a death does to someone's job is a separate gap, under [Found on the way](#found-on-the-way).
+**CONFIRMED by the owner, 2026-12-26, as the first task of M3, with its limit of 1 s a quarter. No code is authorized yet.** It covers speed. What a death does to someone's job is a separate rule, under [Found on the way](#found-on-the-way).
 
 ## The problem
 
@@ -65,7 +65,7 @@ Keeping the memory is already known to equal reading it again: advances that are
 1. The comparison check, run on the present code.
 2. Python, then its worlds against the present ones.
 3. Rust, then whole worlds again. The timings above are the recorded benchmark for moving it.
-4. `tools/m2b_first_step.py lives` before and after. **Proposed limit:** 250 births and 250 deaths add no more than 1 s to the quarter.
+4. `tools/m2b_first_step.py lives` before and after. **Limit (CONFIRMED):** 250 births and 250 deaths add no more than 1 s to the quarter.
 
 ## Found on the way
 
@@ -73,7 +73,12 @@ Keeping the memory is already known to equal reading it again: advances that are
 
 If they are restored after that date was dropped, they would be looking for work but never look again on schedule. This follows from the code; no test covers it yet. Ordinary worlds have no deaths, so none is affected today.
 
-**OPEN, for the owner, before M3:** when someone dies, should their search, applications and accepted job end at once? Is their post advertised at once, or kept until the restoration window ends? What does a restored person come back to?
+**Settled by the owner, 2026-12-26:** in M3 a death ends the person's working life at once and their post is advertised ([N-016](../../npc-system.md)). The restoration code stays as it is.
+
+- **This changes the table above.** A death then touches the person, their vacancies and their post, so the command must name all three as changed.
+- **OPEN:** what a restored person gets back.
+
+**The limit and the yearly budget do not fit yet.** 1 s a quarter is up to 4 s a year. Full M2 is expected at about 9.0 s, so M2 with births and deaths could take 13.0 s. How to set the M3 targets is in the [step A plan](2026-12-26-m2b-step-a-plan.md), section 9.
 
 ## Reproduce
 

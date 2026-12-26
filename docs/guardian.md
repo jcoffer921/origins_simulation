@@ -147,7 +147,7 @@ Preserve Tier 1 permanent supernatural ineligibility even if genuine remorse or 
 - Even substantial investigation can remain inconclusive. Origin is powerful but not omniscient; hidden capabilities can genuinely surprise them.
 - Preserve v1.1's hidden individualized awakening/evolution criteria and hidden potential.
 - NPCs and institutions maintain their own estimated, possibly mistaken or outdated classifications. Official registration is not authoritative natural class.
-- A Singularity's identity, lineage and full capabilities do not become automatically available through soul examination, a roster, a death notification or an archived profile. Preserve the previously confirmed discovery-dependent investigation rules.
+- A Singularity's identity, lineage and full capabilities do not become automatically available through soul examination, a roster, a death notification or an archived profile. Preserve the previously confirmed discovery-dependent investigation rules. What a Singularity knows about themselves: [singularities.md](singularities.md) (S-008).
 - No council, Origin, ordinary NPC, player-facing API, sort order, alert, tooltip, lineage statistic or profile should leak engine-only class or evidence data. Legitimate evidence may justify changing what is known. Origin's supernatural access remains limited by established consent and examination rules.
 
 **PROPOSED:** separate canonical ability state from each observer's knowledge/assessment, with source, uncertainty, observation time, and permitted visibility. A developer inspection mode is external to the universe and must not feed its information to Origin or NPC decisions.

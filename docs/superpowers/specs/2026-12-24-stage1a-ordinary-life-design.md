@@ -34,7 +34,7 @@ The approved domain documents and explicit owner decisions govern the project. T
 | Three fictional settlements, households, school, work, friendships, partnerships, care, illness, loss, migration policy and family history | Real geography, changing technologies, full career catalog, prices, markets and political institutions |
 | Rule-driven choices, saved causes and a view limited to what a player can know | Simulation Agent calls, Overseer inference, budgets and provider integration |
 | Local browser controls, family trees, timelines, comparisons and diagnostics | Unity scenes, character art, animated maps, character controls, multiplayer and public hosting |
-| Ordinary disagreements, competition, broken promises and separations | Deliberate violence, abuse, theft, justice systems, ideology and detailed memory distortion |
+| Ordinary disagreements, competition, broken promises and separations | Deliberate violence, theft and justice systems, until the Crime milestone ([mysteries.md](../../mysteries.md), MYS-002). Abuse, ideology and detailed memory distortion |
 | Ordinary lives with the supernatural need neutral | Origin, starting power distribution, powers, eligibility, grants, warnings, succession and Singularities |
 
 Existing engine protections continue to apply. Omitted actions have no execution path in this experiment. Power distribution belongs to the Stage 1B discussion. Keep the wider first-playable rules intact.
@@ -219,6 +219,7 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 | School start, finish, leaving | Public | Only a public earlier event |
 | Hiring, retirement, job loss | Public | Only a public earlier event, such as a closure |
 | Leaving a job, for another or for none | Public, always as "Left job". The wording never tells which, and never says that there was no new job | Only a public earlier event |
+| Leaving a post and starting another at the same workplace on the same day (owner, 2026-12-26) | Public, as one event in place of both, such as "Moved to a senior post at Fernhollow Farm 1". It counts as one change | No |
 | Move | Public | Only a public earlier event, such as a closure, new job, death or partnership |
 | Illness or injury | Public from the day it stops work or school, dated that day. The onset date stays private | The illness or injury itself |
 | Conception and pregnancy, including after the birth | Private | No |
@@ -239,7 +240,7 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 
 An event type without a row is hidden from the player view. Profiles show name, age, kinship, household, settlement, school and job; they never show traits, needs, aptitude, aspirations or their importance and commitment, feelings, household means or whether a death was reversible. A birth shows the child and the parents, with the biological, adoptive or guardian distinction. Lineage visibility follows LG-001 and LG-005. Hidden events cannot be discovered through search, statistics, exports, family trees or any other indirect response. Developer inspection changes no simulation state, NPC knowledge or player knowledge. These rules cover the Stage 1A observer; Origin's own gameplay visibility gets a separate specification, and the design must let that knowledge grow from in-world experience and authorized abilities.
 
-A public reason is a link to a public earlier event that actually contributed. It never reveals a private factor, and otherwise the view says **Reason unknown**, but only for a surprising event (owner, 2026-12-26). **PROPOSED list:** left job, job loss, leaving school or training early, move, migration, adoption and change of carer. Other events show no reason unless a public one is linked, whether or not a private one exists. Household events are visible to the people in that household and to developer mode, not to the player view. Where an event becomes public later, keep the date it did. A cause published after its effect is linked only once the connection itself has also been made public, because the link shows that the cause already existed; a death still names only an illness that was already public. Publishing an event never changes the public key of another. Reopening a historical view must not reveal facts before then.
+A public reason is a link to a public earlier event that actually contributed. It never reveals a private factor, and otherwise the view says **Reason unknown**, but only for a surprising event (owner, 2026-12-26). **The list (CONFIRMED):** left job, job loss, leaving school or training early, move, migration, adoption and change of carer. Other events show no reason unless a public one is linked, whether or not a private one exists. Household events are visible to the people in that household and to developer mode, not to the player view. Where an event becomes public later, keep the date it did. A cause published after its effect is linked only once the connection itself has also been made public, because the link shows that the cause already existed; a death still names only an illness that was already public. Publishing an event never changes the public key of another. Reopening a historical view must not reveal facts before then.
 
 Enforce these rules in the engine-facing read service before sending data. Filter search results, family links, tooltips, counts, charts, exports, error details and event links as well as profile fields. Never send hidden values to player mode for the browser to conceal. A public career change never hints at a private aspiration behind it. A vacancy notice never reveals recruitment activity through its status, number, dates or counts, apart from the one limit named in [M2B employment](2026-12-25-m2b-employment.md), section 7. Seeing a notice gives no NPC knowledge of it. Use separate caches per world, snapshot and view. Discard developer data on a view change. For the formal assessment, start a fresh player-only session with developer routes unavailable. Assess question 2 before unlocking diagnostics.
 
@@ -294,6 +295,13 @@ The later Unity client could reuse these operations and data definitions. Whethe
 
 ## 8. Build order and review points
 
+**Order of what remains (PROPOSED, owner, 2026-12-26):** step A, step B, M2 speed check, M3, Crime, step C. Steps A to C are in the [M2B plan](2026-12-25-m2b-plan.md).
+
+- **CONFIRMED:** M3 comes before the parts of M2 that it does not need.
+- **CONFIRMED:** a small Crime milestone follows M3 ([mysteries.md](../../mysteries.md), MYS-002).
+- The speed check includes the expected cost of step C. The limit of 12.0 s is unchanged.
+- **OPEN:** where M4 and M5 stand in this order.
+
 ### M0 · Finish Stage 0.5 and obtain Gate B
 
 Gate B is accepted with a temporary exception through M2 ([Phase 1 design, section 16](2026-12-24-phase1-technical-design.md)). The measurements are in the [Stage 0.5 report](../../benchmarks/stage05-report.md): the 12-second target is missed. M0 closes after an independent branch review with no unresolved Critical or Important finding. Stage 1A still needs design approval, a repository-specific task plan and separate implementation authorization.
@@ -308,7 +316,7 @@ Gate B is accepted with a temporary exception through M2 ([Phase 1 design, secti
 
 ### M2 · School, work and household resources
 
-Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-architecture-proposal.md). M2A is accepted. The owner's final M2B decisions are in the [M2B plan](2026-12-25-m2b-plan.md); its code is not authorized. FP-27 and the deferred Overseer case log are M2 requirements.
+Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-architecture-proposal.md). M2A is accepted. The first step of M2B is accepted. The rest of M2B is in the [M2B plan](2026-12-25-m2b-plan.md) and is not authorized for code. FP-27 and the deferred Overseer case log are M2 requirements.
 
 - Implement education choices, training, qualifications, vacancies, job competition, job loss and retirement. Add a minimal household means rule and settlement comparisons.
 - Display changes in work and schooling together with their causes. Test one vacancy with multiple applicants and a closing workplace.
@@ -317,6 +325,8 @@ Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-a
 
 ### M3 · Relationships and generations
 
+- **First task (CONFIRMED, 2026-12-26):** births and deaths without reloading the job market, within 1 s a quarter ([plan](2026-12-26-births-deaths-memory.md)).
+- Death is permanent in the prototype, and ends a person's working life at once ([N-016](../../npc-system.md)).
 - Implement encounters, directed relationships, mutual commitments, separation, households, parenting decisions, care, adoption and approved pregnancy outcomes.
 - Before births are enabled: make person IDs in page addresses non-sequential, refuse a second conception during a pregnancy, and settle the least time between one mother's births (300 days is a fixture value). Multiple births, half-siblings through a father, adopted children and wards are exempt from that spacing.
 - Implement the confirmed gestating-parent rule (section 3.2) and settle when a pregnancy can medically survive before enabling births. Establish safe handling of existing deaths and guardianship before creating new dependants.
@@ -463,6 +473,9 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Second-parent adoption | In generated same-sex couples, one biological and one adoptive parent is a temporary fixture shortcut. Automatic adoption is not simulation canon. |
 | Bookmarks | They follow the identity of the save file, never the world seed. |
 | Public person IDs | The redesign stays in M3, before births are enabled. |
+| M2B first step | Accepted on 2026-12-26, with the pages, the "Reason unknown" list and the ages of the life stages as they stand at `9a39fd6`. |
+| Life stages on a person's page | Infancy from 0, childhood 3, adolescence 13, early adulthood 18, adulthood 30, later adulthood 45, elderhood 65. For reading only: N-014 still sets no ages for the simulation. |
+| Deliberate harm | Theft, robbery and murder come in a Crime milestone after M3. Violence, theft and justice systems stay excluded until then ([mysteries.md](../../mysteries.md), MYS-002). |
 | M2 direction | Meaningful needs progression and consequences, circumstance-dependent rates, education, employment, competition and performance. The owner proposes distinct urban, suburban and rural opportunity structures, numbers configurable and tested. |
 
 ### 11.2 Still open
@@ -472,7 +485,6 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | A hard limit on any single initiative wait | The owner has ruled none for now. The measured waits are in the [M2A report](../../benchmarks/stage1a-m2a-report.md). | Not set |
 | Gaps in the M2B decisions | [M2B plan](2026-12-25-m2b-plan.md), section 7. | M2B first step |
 | Two-way migration or the departure-only shortcut | Test separately from the closed baseline. | M4 external movement |
-| Deliberate harm | Allow ordinary interpersonal conflict. Defer violence, abuse, theft and justice systems. | M2–M3 |
 | Loyalty, fear, attraction and temporary emotions (N-012) | Not in M2 (decided). Proposed milestones are in the [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.12. | M3 |
 | Surviving a parent's death | The reservation rule is decided (section 3.2). Settle when a pregnancy can medically survive the parent. | M3 births |
 | Care and estates | Verify N-016 covers the no-carer case and simplified estate handling. | M3 dependants, M4 estates |

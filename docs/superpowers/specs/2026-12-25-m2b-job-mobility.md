@@ -4,6 +4,8 @@
 
 **Weakly supported,** by the owner's instruction: how long gaps last (section 3) and the share who never worked (section 2). I found no direct source for either.
 
+**Retirement changed on 2026-12-26 (CONFIRMED):** it opens at 60, not 55 ([N-011](../../npc-system.md)). The rates and figures below still use 55, because the generator does. What changes, and when, is in the [step A plan](2026-12-26-m2b-step-a-plan.md), section 7.
+
 ## 1. Decided by the owner (CONFIRMED)
 
 | Subject | Decision |

@@ -87,6 +87,7 @@ Full text: [first-playable plan](superpowers/specs/2026-12-24-first-playable-pla
 | 7 | First playable with a 2D client | Six-question release review |
 | Later | 2B: mimicry and extraction, sealing and restoration, temporal actions, synergy, councils | Separate approval; not removed from canon |
 
+- **Order inside 1A** (step A to step C, M3 and Crime): [Stage 1A design](superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 8.
 - **Inference:** rule-only and model-assisted are saved, explicit modes. Budgets follow simulated time; switching or reloading never refills them.
 - **Target:** 12 seconds of runtime per simulated year at 100,000 living, rule-only (20 minutes a century); 6 is a stretch.
 

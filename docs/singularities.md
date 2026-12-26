@@ -71,20 +71,24 @@ A discovered Singularity retains the correct current/former indicator in family 
 
 ### Death notification
 
-When an undiscovered Singularity's death is canonically established, Origin receives a notification indicating that a Singularity has died. This does not automatically reveal their name, family, lineage, precise location, role type if undiscovered, cause of death or other hidden details. The notification is a specific awareness of the death, not general omniscience, a guaranteed tracking ability, or a revival of the deceased.
+When an undiscovered Singularity's death is canonically established, Origin receives a notification indicating that a Singularity has died. **Its timing is only vague: the death happened within the last year. It never reveals the date (owner, 2026-12-26).** It also does not automatically reveal their name, family, lineage, precise location, role type if undiscovered, cause of death or other hidden details. The notification is a specific awareness of the death, not general omniscience, a guaranteed tracking ability, or a revival of the deceased.
 
 Illustrative UI text:
 
 > **A Singularity has fallen**  
-> A unique supernatural presence has disappeared. Its identity remains unknown.
+> Some time in the past year, a unique supernatural presence disappeared. Its identity remains unknown.
 
-Actual notification delivery is tied to the authoritative death event. Reprocessing a death event should not generate duplicate notifications. Existing role-history, death reversal, succession and unique-archetype mechanics continue to govern the world state; do not create new sensing ranges, cooldowns or death exceptions here.
+**PROPOSED (2026-12-26):** the notice arrives once, at the end of the calendar year of the death. Its order among other notices, its ID, logs and all client data must not reveal the date.
+
+**OPEN:** one notice or several when more than one dies in a year, and whether a notice still comes if the person is identified before the year ends.
+
+The notification follows from the authoritative death event. Reprocessing a death event should not generate duplicate notifications. Existing role-history, death reversal, succession and unique-archetype mechanics continue to govern the world state; do not create new sensing ranges, cooldowns or death exceptions here.
 
 ### Discovery and historical marking
 
 Origin may choose whether and when to investigate. Correct identification can occur through direct or indirect discovery based on actual world evidence; NPCs and institutions can also investigate independently and contribute discoveries through normal information channels. When the true identity is established through sufficient valid evidence and becomes known to Origin, reveal the appropriate role marker on that person's historical profile and applicable family-tree views. Preserve the former-role marker and recorded dates in the lineage history.
 
-Suspicion or a plausible but wrong suspect is not canonical identification. Player theories can be recorded as such, but an incorrect NPC never receives an authoritative Singularity marker merely because Origin suspects them. Actual lineage relationships and historical role records do not change when a mystery is solved; only knowledge/discovery changes.
+Suspicion or a plausible but wrong suspect is not canonical identification. Player theories can be recorded as such, but an incorrect NPC never receives an authoritative Singularity marker merely because Origin suspects them. **PROPOSED (2026-12-26):** a player's theory gets no response that says whether it is right or wrong. Only sufficient valid evidence unlocks the marker. Actual lineage relationships and historical role records do not change when a mystery is solved; only knowledge/discovery changes.
 
 For time-navigation views, distinguish the engine's record of when the role existed from when it was discovered. Avoid using past-year views or historical filters to leak identities that Origin has not yet discovered. A retrospective view may annotate a now-confirmed former Singularity within the proper historical period; distinguish retrospective knowledge from what was known at the selected past time if the UI supports both modes.
 
@@ -107,6 +111,8 @@ A witness may die naturally, die unexpectedly in an unrelated event, disappear, 
 
 ### Investigation outcomes
 
+**PROPOSED (2026-12-26):** "Misidentified" and "Permanently unresolved" are for the engine and developers. Showing them to the player would answer a theory (S-006).
+
 | Outcome | Meaning |
 |---|---|
 | Open/unsolved | Origin has not identified the person; the available evidence is absent, incomplete, conflicting or not yet investigated. |
@@ -116,3 +122,18 @@ A witness may die naturally, die unexpectedly in an unrelated event, disappear, 
 | Permanently unresolved | Necessary evidence cannot be recovered through actual world means; the truth may remain undiscovered for the rest of the simulation. |
 
 A cold case may reopen later if real new evidence becomes available, including after decades or centuries. Truly irretrievable evidence need not become recoverable and may keep a case unsolved forever. Do not force all mysteries into solvable or permanently unresolved labels before their actual history determines the outcome, and do not expose an engine-only impossibility flag as an omniscient hint to the player.
+
+## S-008 — Knowing what they are (CONFIRMED 2026-12-26)
+Singularities do not automatically know what they are. Each is at one of three levels:
+
+1. They have noticed nothing.
+2. They know that they can do something strange.
+3. They believe that they are a Singularity.
+
+**PROPOSED:**
+
+- A level changes only through real events in that person's life.
+- The third level is a belief and can be wrong. Someone who is not a Singularity can hold it too.
+- A soul examination does not reveal a role that the person does not know about ([guardian.md](guardian.md), G-012). A belief that they hold may show as a belief, never as confirmation.
+
+**OPEN:** whether a level can fall again, and which events raise it.
