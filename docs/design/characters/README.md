@@ -4,8 +4,6 @@ Concept art for how people in Origin might look and move. It gives design discus
 
 **Status: provisional.** These are references for review, not production assets or a specification. Nothing in the engine or the browser observer uses them, and their presence here does not authorize implementation. The canonical rules for appearance, inheritance and aging are in [N-014](../../npc-system.md); if this folder disagrees with a domain doc, the domain doc wins.
 
-**The artwork is not in version control.** Only this README is. If the folders below are missing, their links will not work until you [restore the packages](#restoring-the-packages).
-
 ## Contents
 
 | Folder | What it holds | Start with |
@@ -89,27 +87,15 @@ The notes list these as the owner's choices. They have not been added to a domai
 - Workwear sheets do not define the profession list. That is in the [NPC catalogs](../../npc-catalogs.md).
 - Appearance never indicates morality, competence or destiny (N-014).
 
-## Restoring the packages
+## Original packages
 
-The original zips are in the owner's `Downloads` folder on the development computer. They are not in the repository, so another clone needs copies from the owner.
+The extracted files in this folder are in version control, so a clone needs no extra steps. They came from these zips, which are not in the repository:
 
-| Package | Extract into | SHA-256 |
+| Package | Extracted into | SHA-256 of the zip |
 |---|---|---|
-| `Origin-Character-References-v2.0.zip` (20.6 MB) | `references-v2.0/` | `6a205643051ca36971d36e2656133d04c3948c679fb7cb587ebd991e3d262e18` |
-| `Origin-Maya-Walk-v1.0.zip` (1.6 MB) | `maya-walk-v1.0/` | `2303a4c49fb0fe60deb6c61b29215e5aa3fac57f4d3d7e46ebe76714ffc08c87` |
-
-In PowerShell, from the repository root. Change `$packages` if the zips have moved:
-
-```powershell
-$packages = "$HOME\Downloads"
-$art = 'docs\design\characters'
-Get-FileHash "$packages\Origin-Character-References-v2.0.zip", "$packages\Origin-Maya-Walk-v1.0.zip"   # compare with the table
-Expand-Archive "$packages\Origin-Character-References-v2.0.zip" "$art\references-v2.0"
-Expand-Archive "$packages\Origin-Maya-Walk-v1.0.zip" "$art\maya-walk-v1.0"
-```
-
-The character zip contains its own top folder, which is why that path has two levels. `Expand-Archive` stops with an error rather than overwriting files that are already there.
+| `Origin-Character-References-v2.0.zip` | `references-v2.0/` | `6a205643051ca36971d36e2656133d04c3948c679fb7cb587ebd991e3d262e18` |
+| `Origin-Maya-Walk-v1.0.zip` | `maya-walk-v1.0/` | `2303a4c49fb0fe60deb6c61b29215e5aa3fac57f4d3d7e46ebe76714ffc08c87` |
 
 ## Updating this folder
 
-Add a revised pack as a new versioned folder rather than overwriting an old one. Add that folder to `.gitignore`, keep its original zip, and update this page. When the owner settles an open point, record the rule in its domain doc and link to it from here.
+Add a revised pack as a new versioned folder rather than overwriting an old one. Update this page when you do. When the owner settles an open point, record the rule in its domain doc and link to it from here.

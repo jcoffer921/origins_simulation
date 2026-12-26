@@ -1,0 +1,85 @@
+﻿Reference,Sheet file,Category,Row,Column from left,Printed number,Outfit
+S11-01,Wardrobe/11-Casual-Masculine.png,Casual,Top,1,1,Crewneck
+S11-02,Wardrobe/11-Casual-Masculine.png,Casual,Top,2,2,Overshirt
+S11-03,Wardrobe/11-Casual-Masculine.png,Casual,Top,3,3,Polo
+S11-04,Wardrobe/11-Casual-Masculine.png,Casual,Top,4,4,Denim
+S11-05,Wardrobe/11-Casual-Masculine.png,Casual,Top,5,5,Stripes
+S11-06,Wardrobe/11-Casual-Masculine.png,Casual,Top,6,6,Cardigan
+S11-07,Wardrobe/11-Casual-Masculine.png,Streetwear,Bottom,1,7,Varsity
+S11-08,Wardrobe/11-Casual-Masculine.png,Streetwear,Bottom,2,8,Cargos
+S11-09,Wardrobe/11-Casual-Masculine.png,Streetwear,Bottom,3,9,Tracksuit
+S11-10,Wardrobe/11-Casual-Masculine.png,Streetwear,Bottom,4,10,Layers
+S11-11,Wardrobe/11-Casual-Masculine.png,Streetwear,Bottom,5,11,Puffer
+S11-12,Wardrobe/11-Casual-Masculine.png,Streetwear,Bottom,6,12,Utility
+S12-01,Wardrobe/12-Casual-Feminine.png,Casual,Top,1,1,Jacket
+S12-02,Wardrobe/12-Casual-Feminine.png,Casual,Top,2,2,Blouse
+S12-03,Wardrobe/12-Casual-Feminine.png,Casual,Top,3,3,Overalls
+S12-04,Wardrobe/12-Casual-Feminine.png,Casual,Top,4,4,Midi skirt
+S12-05,Wardrobe/12-Casual-Feminine.png,Casual,Top,5,5,Sundress
+S12-06,Wardrobe/12-Casual-Feminine.png,Casual,Top,6,6,Knit
+S12-07,Wardrobe/12-Casual-Feminine.png,Streetwear,Bottom,1,7,Bomber
+S12-08,Wardrobe/12-Casual-Feminine.png,Streetwear,Bottom,2,8,Parachute
+S12-09,Wardrobe/12-Casual-Feminine.png,Streetwear,Bottom,3,9,Hoodie
+S12-10,Wardrobe/12-Casual-Feminine.png,Streetwear,Bottom,4,10,Jersey
+S12-11,Wardrobe/12-Casual-Feminine.png,Streetwear,Bottom,5,11,Denim
+S12-12,Wardrobe/12-Casual-Feminine.png,Streetwear,Bottom,6,12,Windbreaker
+S13-01,Wardrobe/13-Workwear-01.png,Office & education,Top,1,1,Suit
+S13-02,Wardrobe/13-Workwear-01.png,Office & education,Top,2,2,Blazer
+S13-03,Wardrobe/13-Workwear-01.png,Office & education,Top,3,3,Business casual
+S13-04,Wardrobe/13-Workwear-01.png,Office & education,Top,4,4,Reception
+S13-05,Wardrobe/13-Workwear-01.png,Office & education,Top,5,5,Teacher
+S13-06,Wardrobe/13-Workwear-01.png,Office & education,Top,6,6,Librarian
+S13-07,Wardrobe/13-Workwear-01.png,Healthcare & emergency services,Bottom,1,7,Physician
+S13-08,Wardrobe/13-Workwear-01.png,Healthcare & emergency services,Bottom,2,8,Nurse
+S13-09,Wardrobe/13-Workwear-01.png,Healthcare & emergency services,Bottom,3,9,Surgeon
+S13-10,Wardrobe/13-Workwear-01.png,Healthcare & emergency services,Bottom,4,10,Paramedic
+S13-11,Wardrobe/13-Workwear-01.png,Healthcare & emergency services,Bottom,5,11,Firefighter
+S13-12,Wardrobe/13-Workwear-01.png,Healthcare & emergency services,Bottom,6,12,Dispatcher
+S14-13,Wardrobe/14-Workwear-02.png,Trades & maintenance,Top,1,13,Construction
+S14-14,Wardrobe/14-Workwear-02.png,Trades & maintenance,Top,2,14,Mechanic
+S14-15,Wardrobe/14-Workwear-02.png,Trades & maintenance,Top,3,15,Electrician
+S14-16,Wardrobe/14-Workwear-02.png,Trades & maintenance,Top,4,16,Carpenter
+S14-17,Wardrobe/14-Workwear-02.png,Trades & maintenance,Top,5,17,Groundskeeper
+S14-18,Wardrobe/14-Workwear-02.png,Trades & maintenance,Top,6,18,Custodian
+S14-19,Wardrobe/14-Workwear-02.png,Food service & retail,Bottom,1,19,Chef
+S14-20,Wardrobe/14-Workwear-02.png,Food service & retail,Bottom,2,20,Barista
+S14-21,Wardrobe/14-Workwear-02.png,Food service & retail,Bottom,3,21,Server
+S14-22,Wardrobe/14-Workwear-02.png,Food service & retail,Bottom,4,22,Baker
+S14-23,Wardrobe/14-Workwear-02.png,Food service & retail,Bottom,5,23,Cashier
+S14-24,Wardrobe/14-Workwear-02.png,Food service & retail,Bottom,6,24,Stock clerk
+S15-01,Wardrobe/15-Athletic-Wear.png,Court & field,Top,1,1,Basketball
+S15-02,Wardrobe/15-Athletic-Wear.png,Court & field,Top,2,2,Tennis
+S15-03,Wardrobe/15-Athletic-Wear.png,Court & field,Top,3,3,Soccer
+S15-04,Wardrobe/15-Athletic-Wear.png,Court & field,Top,4,4,Softball
+S15-05,Wardrobe/15-Athletic-Wear.png,Court & field,Top,5,5,Football
+S15-06,Wardrobe/15-Athletic-Wear.png,Court & field,Top,6,6,Volleyball
+S15-07,Wardrobe/15-Athletic-Wear.png,Training & outdoors,Bottom,1,7,Running
+S15-08,Wardrobe/15-Athletic-Wear.png,Training & outdoors,Bottom,2,8,Gym
+S15-09,Wardrobe/15-Athletic-Wear.png,Training & outdoors,Bottom,3,9,Cycling
+S15-10,Wardrobe/15-Athletic-Wear.png,Training & outdoors,Bottom,4,10,Yoga
+S15-11,Wardrobe/15-Athletic-Wear.png,Training & outdoors,Bottom,5,11,Hiking
+S15-12,Wardrobe/15-Athletic-Wear.png,Training & outdoors,Bottom,6,12,Walking
+S16-13,Wardrobe/16-Formal-Wear.png,Evening wear,Top,1,13,Tuxedo
+S16-14,Wardrobe/16-Formal-Wear.png,Evening wear,Top,2,14,Gala gown
+S16-15,Wardrobe/16-Formal-Wear.png,Evening wear,Top,3,15,Dinner jacket
+S16-16,Wardrobe/16-Formal-Wear.png,Evening wear,Top,4,16,Cocktail dress
+S16-17,Wardrobe/16-Formal-Wear.png,Evening wear,Top,5,17,Three-piece
+S16-18,Wardrobe/16-Formal-Wear.png,Evening wear,Top,6,18,Jumpsuit
+S16-19,Wardrobe/16-Formal-Wear.png,Weddings & celebrations,Bottom,1,19,Groom
+S16-20,Wardrobe/16-Formal-Wear.png,Weddings & celebrations,Bottom,2,20,Bride
+S16-21,Wardrobe/16-Formal-Wear.png,Weddings & celebrations,Bottom,3,21,Groomsman
+S16-22,Wardrobe/16-Formal-Wear.png,Weddings & celebrations,Bottom,4,22,Bridesmaid
+S16-23,Wardrobe/16-Formal-Wear.png,Weddings & celebrations,Bottom,5,23,Garden suit
+S16-24,Wardrobe/16-Formal-Wear.png,Weddings & celebrations,Bottom,6,24,Evening suit
+S17-01,Wardrobe/17-At-Home.png,Sleepwear,Top,1,1,Tee & plaid
+S17-02,Wardrobe/17-At-Home.png,Sleepwear,Top,2,2,Pajama set
+S17-03,Wardrobe/17-At-Home.png,Sleepwear,Top,3,3,Sleep shorts
+S17-04,Wardrobe/17-At-Home.png,Sleepwear,Top,4,4,Sleep shirt
+S17-05,Wardrobe/17-At-Home.png,Sleepwear,Top,5,5,Henley
+S17-06,Wardrobe/17-At-Home.png,Sleepwear,Top,6,6,Nightgown
+S17-07,Wardrobe/17-At-Home.png,Loungewear,Bottom,1,7,Crewneck
+S17-08,Wardrobe/17-At-Home.png,Loungewear,Bottom,2,8,Wrap robe
+S17-09,Wardrobe/17-At-Home.png,Loungewear,Bottom,3,9,Joggers
+S17-10,Wardrobe/17-At-Home.png,Loungewear,Bottom,4,10,Lounge set
+S17-11,Wardrobe/17-At-Home.png,Loungewear,Bottom,5,11,Hoodie
+S17-12,Wardrobe/17-At-Home.png,Loungewear,Bottom,6,12,Cardigan
