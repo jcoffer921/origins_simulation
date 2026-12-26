@@ -19,6 +19,8 @@ deciding  The same rounds with the deciding case alone, at three seeds.
 century   2,000 people for a century with each year's load, between two M1 references.
 existing  Three runs each of a world without working lives: the revision before this step, this
           code, and this code in Python only, in turn.
+lives     A quarter of a year at 100,000 people with none, 125 or 250 deaths and 250 births, in
+          both versions, one run each.
 profile   Where a year goes. Not a timing.
 
 tenth, timed, deciding, century and existing need mains power and a computer left alone. A session does
@@ -37,6 +39,7 @@ import json
 import os
 import pathlib
 import pstats
+import random
 import shutil
 import statistics
 import subprocess
@@ -52,7 +55,7 @@ import m2a_report  # noqa: E402
 import m2b_measure  # noqa: E402
 from origin.bench import jobs, measure  # noqa: E402
 from origin.config import default_config  # noqa: E402
-from origin.engine import versions  # noqa: E402
+from origin.engine import lifecycle, scheduler, versions  # noqa: E402
 from origin.engine.clock import DAY, YEAR  # noqa: E402
 from origin.engine.population import check_invariants  # noqa: E402
 from origin.engine.scheduler import advance  # noqa: E402
@@ -157,12 +160,14 @@ def run(out: str, name: str, *, seed: int = 2026, size: int = SIZE, looks: int =
     return found
 
 
-def alone(out: pathlib.Path, name: str, engine: str | None = None, **options) -> dict:
+def alone(out: pathlib.Path, name: str, engine: str | None = None, task: str = "run",
+          **options) -> dict:
     """In a process of its own, so memory and caches are never shared between runs."""
     code = ("import json, sys; sys.path[:0] = json.loads(sys.argv[1]); import m2b_first_step as m;"
-            " print(json.dumps(m.run(sys.argv[2], sys.argv[3], **json.loads(sys.argv[4]))))")
+            " print(json.dumps(getattr(m, sys.argv[5])(sys.argv[2], sys.argv[3],"
+            " **json.loads(sys.argv[4]))))")
     done = subprocess.run([sys.executable, "-c", code, json.dumps(sys.path[:2]), str(out), name,
-                           json.dumps(options)], capture_output=True, text=True,
+                           json.dumps(options), task], capture_output=True, text=True,
                           env=os.environ | ({"ORIGIN_ENGINE": engine} if engine else {}))
     if done.returncode:
         raise SystemExit(done.stderr)
@@ -452,6 +457,65 @@ discard(path)
 """
 
 
+def vital(out: str, name: str, *, deaths: int = 0, births: int = 0, profile: bool = False) -> dict:
+    """A quarter of a year at 100,000 people, with so many single deaths and births spread over
+    it at random moments, each on its own. Only moving forward is timed."""
+    path = pathlib.Path(out) / f"vital-{name}.save"
+    discard(path)
+    shutil.copyfile(base(pathlib.Path(out), 2026), path)
+    store, config, end = open_save(path), default_config(), YEAR // 4
+    chance = random.Random(1)
+    living = [row[0] for row in store.conn.execute(
+        "SELECT id FROM npc WHERE death_time IS NULL ORDER BY id")]
+    adults = [row[0] for row in store.conn.execute(
+        "SELECT id FROM npc WHERE death_time IS NULL AND birth_time BETWEEN ? AND ? ORDER BY id",
+        (-40 * YEAR, -20 * YEAR))]
+    with store.transaction():
+        for npc_id in chance.sample(living, deaths):
+            scheduler.schedule(store, due_time=chance.randrange(1, end), kind="death",
+                               priority=scheduler.DEMOGRAPHIC, subject_id=npc_id,
+                               payload={"reversible": False})
+        parents = chance.sample(adults, 2 * births)
+        for number in range(births):
+            done = lifecycle.conceive(
+                store, command_key=f"measure:{number}", gestating_id=parents[2 * number],
+                other_id=parents[2 * number + 1], expected=1, due_time=chance.randrange(1, end))
+            assert done.entity_ids, done
+    profiler = cProfile.Profile() if profile else None
+    before = store.conn.execute("SELECT COUNT(*) FROM npc").fetchone()[0]
+    start = time.perf_counter()
+    if profiler:
+        profiler.enable()
+    advance(store, config, end)
+    if profiler:
+        profiler.disable()
+    found = {"seconds": round(time.perf_counter() - start, 2)}
+    found["born"] = store.conn.execute("SELECT COUNT(*) FROM npc").fetchone()[0] - before
+    found["died"] = store.conn.execute(
+        "SELECT COUNT(*) FROM npc WHERE death_time > 0").fetchone()[0]
+    found |= {"digest": world_digest(store), "failed_checks": check_invariants(store)}
+    if profiler:
+        text = io.StringIO()
+        pstats.Stats(profiler, stream=text).sort_stats("tottime").print_stats(16)
+        found["profile"] = text.getvalue()
+    store.close()
+    discard(path)
+    return found
+
+
+def lives(out: pathlib.Path) -> None:
+    m2b_measure.mains()
+    for case in ({}, {"deaths": 125}, {"deaths": 250}, {"births": 250},
+                 {"deaths": 250, "births": 250}):
+        digests = set()
+        for engine in ("rust", "python"):
+            row = alone(out, "vital", engine, "vital", **case)
+            digests.add(row["digest"])
+            print(case or "neither", engine, row["seconds"], "s, born", row["born"], "died",
+                  row["died"], row["failed_checks"] or "SOUND", flush=True)
+        print("  ", "ONE WORLD" if len(digests) == 1 else f"DIFFERENT {digests}", flush=True)
+
+
 def existing(out: pathlib.Path) -> None:
     m2b_measure.mains()
     folder = out / "before-source"
@@ -486,7 +550,7 @@ def profile(out: pathlib.Path) -> None:
 
 
 TASKS = {task.__name__: task for task in (
-    bases, balance, same, killed, decade, tenth, timed, deciding, century, existing, profile)}
+    bases, balance, same, killed, decade, tenth, timed, deciding, century, existing, lives, profile)}
 
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in TASKS:

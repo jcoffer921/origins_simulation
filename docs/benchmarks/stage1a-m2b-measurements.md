@@ -1,6 +1,6 @@
 # M2B measurements: timers with age rates B, and the job search
 
-2026-12-25, tasks 1 and 2 of the [M2B plan](../superpowers/specs/2026-12-25-m2b-plan.md), under the owner's performance revision v1.1. The engine was unchanged since M2A when they ran. **Both tasks are complete, and their timings count.** The owner has accepted both and authorized the first step. **The estimates below are out of date: the first step now exists and has been measured. Start with [The first step after the owner's review](#the-first-step-after-the-owners-review), then [the performance experiment](#performance-experiment-and-minimum-age).** Earlier work is under [Preparing the first step](#preparing-the-first-step) and [Engine work for the first step](#engine-work-for-the-first-step).
+2026-12-25, tasks 1 and 2 of the [M2B plan](../superpowers/specs/2026-12-25-m2b-plan.md), under the owner's performance revision v1.1. The engine was unchanged since M2A when they ran. **Both tasks are complete, and their timings count.** The owner has accepted both and authorized the first step. **The estimates below are out of date: the first step now exists and has been measured. Start with [The Rust part in the project](#the-rust-part-in-the-project).** Earlier work is under [Preparing the first step](#preparing-the-first-step) and [Engine work for the first step](#engine-work-for-the-first-step).
 
 ## Result
 
@@ -644,7 +644,7 @@ The ten-year run, repeated with this rule. It replaces the earlier figures; it i
 
 ## The Rust part in the project
 
-2026-12-26, uncommitted, on top of `3db50c5`. **Correctness is done. No timing counts yet.**
+2026-12-26, committed by the owner as `04ab677`. **Correctness is accepted, and the times pass.**
 
 | Checked | Result |
 |---|---|
@@ -658,17 +658,42 @@ The ten-year run, repeated with this rule. It replaces the earlier figures; it i
 | Six kills at fixed moments inside a Rust page, carried on by either version | One world each |
 | An error at each of five steps, and a crash inside Rust | The page is rolled back whole |
 
-**The timing sessions do not count.** Every M1 reference was far slower than the 13.53 s allowed. The cause was probably Windows holding back background programs while the computer was in use: a fixed calculation took 0.42 to 0.78 s in these sessions, against 0.31 to 0.37 s the day before. The raw figures, as a record only:
+### Time
 
-| Measured | Seconds | M1 references |
-|---|---|---|
-| Year one, median at seeds 2026, 2027, 2028 | 9.79, 10.05, 10.43 | 17.70 to 20.89 |
-| Year two, the same | 10.77, 10.71, 10.66 | the same |
-| Year ten | 13.68 | 17.11, 18.80 |
-| 2,000 people for a century | 34.0 | 18.45, 18.13 |
-| A world without working lives: before this step, now, now in Python only | 6.25, 4.62, 7.65 | 17.59 to 23.63 |
+At `04ab677`, unchanged, with the Rust part, on mains power and with the computer left alone. **Every session counts, and every limit passes.** The first reference, before the sessions, was 11.05 s. "Stricter" is the time multiplied by 12.3 and divided by the fastest reference, which the owner's rule asks for when a reference is faster than 11.07 s.
 
-Sizes and activity do not depend on speed. The save starts at 289 MB and grows by 5.0 to 6.3 MB a year over ten years. Peak memory is 375 to 396 MB. Applications rise from 53,396 in year one to 74,278 in year ten, so later years take more work.
+| Measured | Seconds | Stricter | Limit | M1 references |
+|---|---|---|---|---|
+| Year one, median of three, seeds 2026, 2027, 2028 | 6.24, 6.38, 6.02 | 7.04, 7.20, 6.79 | 9.3 | 11.67, 11.89, 11.47, 10.90 |
+| Year two, the same | 6.66, **6.82**, 6.79 | 7.52, **7.70**, 7.66 | 9.3 | the same |
+| Year ten, one run | **8.53** | Not needed | 9.3 | 11.39, 11.54 |
+| 2,000 people for a century, one run | **21.4** | 24.1 | 60 | 11.00, 10.93 |
+
+- **The deciding time is 6.8 s, or 7.7 s by the stricter rule.** The slowest single year of the nine runs took 7.07 s, or 7.98 s.
+- **Year ten takes 32% longer than that session's year one,** 8.53 s against 6.44, and each year is slower than the one before. Applications rise 39%.
+- Full M2 would be about 9.0 s, against 12.0: this time plus the 2.2 s projected earlier for the rest of M2. That is an estimate.
+
+**Existing work:** a year without working lives, median of three. References 11.47, 11.59, 11.28 and 11.03 s.
+
+| | Seconds | Runs | Against before |
+|---|---|---|---|
+| Before this step (`aa5afa4`) | 3.92 | 3.79, 4.15, 3.92 | |
+| Now, with the Rust part | 2.75 | 2.76, 2.75, 2.58 | 30% faster |
+| Now, Python only | 4.03 | 4.39, 4.03, 4.01 | 2.8% slower |
+
+The last difference is within the 5% rule, but smaller than the spread between runs, so three runs cannot settle it exactly.
+
+**An earlier attempt the same night does not count:** its references took 17 to 24 s while the computer was in use.
+
+Sizes and activity do not depend on speed. The save starts at 289 MB and grows by 5.0 to 6.3 MB a year over ten years. Peak memory is 375 to 388 MB. Applications rise from 53,396 in year one to 74,278 in year ten, so later years take more work.
+
+### The check at the start
+
+The owner's reviewer found that Origin refused to run on Linux (glibc 2.39), in both versions. The check used averages near 2**52 to show the last bit of a logarithm, and Linux rounds some logarithms differently there. No timer has such an average.
+
+It now uses the seven averages that timers really have. A logarithm that is off by one step in either direction passes, and a wait that differs by one second at any of them is refused. The new check has not been run on Linux itself.
+
+**What remains:** a last-bit difference could still change a real wait by a second, but only if it falls almost exactly on a whole second. That is a few in a billion waits.
 
 ## Earlier session, on battery: NOT COMPARABLE
 

@@ -5,7 +5,9 @@ import types
 from unittest import mock
 
 from origin import __main__ as cli
+from origin.config import default_config
 from origin.engine import processes, rng, versions
+from origin.engine.clock import DAY, YEAR
 from origin.engine.scheduler import advance
 from origin.store.db import RULES_VERSION
 from origin.web import pages
@@ -41,6 +43,32 @@ class Versions(StoreCase):
         for draw, wait in ((one_step_more, processes.wait), (rng.draw, late)):
             with self.assertRaisesRegex(versions.EngineError, "calculates differently"):
                 versions.check(draw, wait, "Python")
+
+    def test_a_logarithm_off_in_its_last_bit_changes_no_real_wait_and_is_accepted(self):
+        """Linux (glibc 2.39) rounds some logarithms differently from Windows. No wait at an
+        average that a timer uses changes by even one second."""
+        real = math.log1p
+        for towards in (-math.inf, math.inf):
+            with mock.patch.object(math, "log1p", lambda x: math.nextafter(real(x), towards)):
+                versions.check(rng.draw, processes.wait, "Python")
+
+    def test_any_real_average_with_different_waits_is_refused(self):
+        for average in versions.AVERAGES:
+            for change in (lambda due: due + 1, lambda due: due - 1,
+                           lambda due: round(due * (1 + 1e-6))):
+                def wait(*key):
+                    due = processes.wait(*key)
+                    return change(due) if key[4] == average else due
+                with self.assertRaises(versions.EngineError):
+                    versions.check(rng.draw, wait, "Python")
+
+    def test_the_averages_checked_are_those_timers_use(self):
+        config = default_config()
+        used = {processes.mean(config, kind, 0, age * YEAR + DAY)
+                for kind in processes.KINDS for age in range(120)}
+        self.assertLessEqual(max(used), max(versions.AVERAGES))
+        self.assertGreaterEqual(min(used), min(versions.AVERAGES))
+        self.assertLessEqual({key[4] for key in versions.WAITS} | used, set(versions.AVERAGES))
 
     def test_without_the_part_python_runs_and_says_so(self):
         with engine("auto"), self.found(error=ModuleNotFoundError("no")):

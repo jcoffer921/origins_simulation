@@ -67,7 +67,10 @@ Saves go to `saves/` and benchmark output to `bench-results/`; neither is commit
 - A save is never silently deleted or overwritten. Append new migrations; never edit a released schema.
 - Player pages are built from allow-lists in `knowledge/`. No internal event ID, or anything computed from one, reaches the player. The one exception to ordering: identical public events are numbered among themselves in creation order.
 - The same seed and rules give the same world, however it is stepped. Key random draws to the person and occurrence, never to when the engine looked.
-- A rule is written in Python first, then in Rust if it runs often. Then compare whole worlds (`tools/m2b_first_step.py same`). Saves must open and continue in both versions.
+- Write and test every new or changed simulation rule in Python first. Python is the complete reference and runs without Rust.
+- Move a rule to Rust only when a recorded benchmark shows it is a real cost. Report the before and after timings.
+- Both versions must give exactly the same world. Change them together and compare whole worlds. If they differ, Python is right until the cause is found, and the Rust version is not used.
+- Saves must open and continue in both versions.
 - Keep the interface separate from the engine.
 
 ## Rule status

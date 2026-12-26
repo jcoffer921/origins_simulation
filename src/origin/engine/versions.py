@@ -4,8 +4,8 @@ Python is complete and is the reference. The Rust part (rust/, built by tools/bu
 gives the same world faster, and is used whenever it is built and fits. ORIGIN_ENGINE chooses:
 "auto", "python", or "rust", which refuses to run without it.
 
-Worlds depend on random draws and timer waits being equal on every computer to the last bit,
-so both versions are checked against known ones before anything moves.
+Worlds depend on random draws and timer waits being equal on every computer, so both versions
+are checked against known ones before anything moves.
 """
 import functools
 import hashlib
@@ -25,13 +25,16 @@ DRAWS = (  # seed, person, purpose, occurrence, the draw
     (4611686018427387904, 99, "rank", 0, "0x1.44a1713bde2c2p-1"),
     (7, 1, "timer:chance:1", 9000, "0x1.c523b5ba214e2p-2"),
 )
+# Seconds, from the age rates in config/prototype-values.json. Waits are whole seconds, so a
+# logarithm that differs only in its last bit, as Linux's does from Windows', changes none here.
+AVERAGES = (10_368_000, 15_552_000, 20_736_000, 25_228_800, 28_669_091, 31_104_000, 31_536_000)
 WAITS = (  # seed, person, timer, occurrence, average, the wait in seconds
     (1, 1, "initiative", 1, 15552000, 9428659),
     (1, 1, "chance", 1, 31536000, 13554535),
-    (2026, 99999, "initiative", 40, 7776000, 3636213),
-    (2028, 5, "chance", 123, 4503599627370496, 9591440634917930),
+    (2026, 99999, "initiative", 40, 10368000, 4848284),
+    (2028, 5, "chance", 123, 31536000, 67163092),
 )
-MANY = "846991b35818e3ffc2c06fb954a8d4d8"
+MANY = "37dabfd7795d80108848f1c75ebb9492"
 
 
 class EngineError(Exception):
@@ -89,18 +92,18 @@ def describe() -> str:
 
 
 def _many(draw, wait) -> str:
-    """A mark of 2,000 draws and 2,000 waits. Averages near 2**52 show the last bit."""
+    """A mark of 2,000 draws and 2,000 waits, at averages that timers really use."""
     mark = hashlib.blake2b(digest_size=16)
     for n in range(2_000):
         value = draw(n * 7919, n * 104_729 + 1, ("work", "want", "rank")[n % 3], n)
         due = wait(n * 31, n * 1009 + 1, ("initiative", "chance")[n % 2], n + 1,
-                   (15_552_000, 31_536_000, 2**52 - n)[n % 3])
+                   AVERAGES[n % len(AVERAGES)])
         mark.update(f"{value.hex()} {due}\n".encode())
     return mark.hexdigest()
 
 
 def check(draw, wait, name: str) -> None:
-    """Refuses a computer whose draws or waits differ from the known ones in any bit."""
+    """Refuses a computer whose draws or waits are not the known ones."""
     if (any(draw(*key).hex() != known for *key, known in DRAWS)
             or any(wait(*key) != known for *key, known in WAITS) or _many(draw, wait) != MANY):
         raise EngineError(

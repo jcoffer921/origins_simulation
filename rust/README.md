@@ -2,7 +2,7 @@
 
 A faster copy of the engine's page loop, timers, job search and hiring. The game runs without it: the same world, only slower. Python stays the complete reference.
 
-**Status (2026-12-26): built, and every world compared so far matches Python** ([results](../docs/benchmarks/stage1a-m2b-measurements.md#the-rust-part-in-the-project)). Its speed in the project has no valid timing yet.
+**Status (2026-12-26): built, and every world compared so far matches Python** ([results](../docs/benchmarks/stage1a-m2b-measurements.md#the-rust-part-in-the-project)). It passes the time limits of the first step.
 
 ## Build it on Windows
 
@@ -29,12 +29,12 @@ The runner, the page server and the foot of every page say so. `ORIGIN_ENGINE` c
 | `rust` | The Rust part, or a refusal to start |
 
 - A part built from other sources, or for another version of the rules, is never used.
-- At the start, both versions are checked against known random draws and timer waits. A computer that calculates differently in even one bit is refused, because worlds would go differently there.
+- At the start, both versions are checked against known random draws and timer waits. A computer that gives any other draw, or a wait that differs by even a second, is refused, because worlds would go differently there. The waits are checked at the averages real timers use.
 
 ## Adding or changing a rule
 
 1. Write it in Python, with its tests.
-2. If it runs often, copy it here. The table at the top of [world.rs](src/world.rs) says which file copies which. If it does not, leave it in Python, as births and deaths are.
+2. Copy it here only when a recorded benchmark shows it is a real cost. The table at the top of [world.rs](src/world.rs) says which file copies which. Otherwise leave it in Python, as births and deaths are.
 3. When `RULES_VERSION` changes, change `RULES` in [lib.rs](src/lib.rs) too.
 4. Build, run `tools/run_tests.py`, then compare whole worlds with `tools/m2b_first_step.py same` and `killed`.
 
