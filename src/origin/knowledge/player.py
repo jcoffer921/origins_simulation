@@ -36,6 +36,10 @@ RULES = {
     "illness": "itself", "injury": "itself",
     "adoption": "death", "carer_change": "death",
 }
+# PROPOSED: only these say that the reason is unknown, because a reader would ask why. A public
+# cause is linked for any kind, and a missing or private one is never told apart from the other.
+SURPRISING = {"left_job", "job_loss", "school_leave", "training_leave", "move", "migration",
+              "adoption", "carer_change"}
 _ROLES = {"born": "child", "parent": "parent", "gestating": "parent", "other_parent": "parent",
           "died": "died", "partner": "partner", "adopted": "child", "carer": "carer",
           "migrant": "mover", "restored": "restored", "subject": "subject"}
@@ -51,11 +55,31 @@ def open_read(path: pathlib.Path) -> sqlite3.Connection:
     return conn
 
 
+def predates_work(path: pathlib.Path) -> bool:
+    """Whether a save is a world from before working lives existed, even one that this version
+    refuses to open. The file is only read, and nothing is written beside it."""
+    try:
+        conn = sqlite3.connect(
+            f"{pathlib.Path(path).resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+        try:
+            conn.execute("SELECT 1 FROM world").fetchone()  # an error here: not a world at all
+            tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master")}
+            return "workplace" not in tables or not conn.execute(
+                "SELECT 1 FROM workplace LIMIT 1").fetchone()
+        finally:
+            conn.close()
+    except sqlite3.DatabaseError:
+        return False
+
+
 class PlayerView:
     def __init__(self, conn: sqlite3.Connection, as_of: int | None = None):
         self.conn = conn
         self.seed, self.now = conn.execute("SELECT seed, sim_time FROM world").fetchone()
         self.as_of = self.now if as_of is None else min(as_of, self.now)
+        self.working_lives = conn.execute("SELECT 1 FROM workplace LIMIT 1").fetchone() is not None
+        self._began = self._last_advance_began()
+        self._named: dict[int, list[tuple[int, str]]] = {}
 
     # Events
 
@@ -70,10 +94,27 @@ class PlayerView:
             sim_time = None if row is None else row[0]
         return sim_time if sim_time is not None and sim_time <= self.as_of else None
 
+    def _load(self, event_ids) -> None:
+        """Read who took part in all these events, and in their causes, at once. The save has no
+        index for that, so each reading goes through everyone's history."""
+        ids = json.dumps(sorted(event_ids))
+        causes = self.conn.execute(
+            "SELECT cause_event_id FROM event WHERE id IN (SELECT value FROM json_each(?))"
+            " AND cause_event_id IS NOT NULL UNION SELECT cause_event_id FROM event_link"
+            " WHERE event_id IN (SELECT value FROM json_each(?))", (ids, ids)).fetchall()
+        missing = {*event_ids, *(row[0] for row in causes)} - self._named.keys()
+        if not missing:
+            return
+        self._named.update((event_id, []) for event_id in missing)
+        for event_id, npc_id, role in self.conn.execute(
+                "SELECT event_id, npc_id, role FROM event_participant WHERE event_id IN"
+                " (SELECT value FROM json_each(?))", (json.dumps(sorted(missing)),)):
+            self._named[event_id].append((npc_id, _ROLES.get(role, "involved")))
+
     def _people(self, event_id: int) -> list[tuple[int, str]]:
         """Who the event names publicly, as the page shows them."""
-        return sorted((npc_id, _ROLES.get(role, "involved")) for npc_id, role in self.conn.execute(
-            "SELECT npc_id, role FROM event_participant WHERE event_id = ?", (event_id,)))
+        self._load([event_id])
+        return sorted(self._named[event_id])
 
     def _key(self, event_id: int, kind: str, when: int) -> str:
         """Built from public content alone, so hidden events cannot show through it.
@@ -136,7 +177,7 @@ class PlayerView:
             for _, key, other, _details in self._causes(event_id, first, when):
                 if rule == "public" or other == "death":
                     return None, key
-            return UNKNOWN, None
+            return UNKNOWN if kind in SURPRISING else None, None
         return None, None
 
     def _workplace(self, workplace_id: int) -> str:
@@ -175,44 +216,125 @@ class PlayerView:
             "SELECT retired_at FROM retirement WHERE npc_id = ?", (npc_id,)) if at not in retired]
         return [record for record in found if record[0] <= self.as_of]
 
-    def timeline(self, npc_id: int) -> list[dict]:
-        if not self._exists(npc_id):
+    def _item(self, event_id: int, kind: str, when: int, payload: str, first: int | None,
+              detail: str | None) -> dict:
+        payload = json.loads(payload)
+        reason, cause = self._explain(event_id, kind, payload, first, when)
+        return {"key": self._key(event_id, kind, when), "kind": kind,
+                "date": calendar.to_date(when).isoformat(), "reason": reason, "cause": cause,
+                "detail": payload.get("name") if RULES[kind] == "itself" else detail,
+                "people": sorted(
+                    ({"id": i, "name": self._name(i), "role": role}
+                     for i, role in self._people(event_id)), key=lambda p: (p["role"] != "child", p["id"]))}
+
+    def timeline(self, npc_id: int, after: int | None = None) -> list[dict]:
+        """Oldest first. With `after`, only what became public later than that moment."""
+        born = self.conn.execute("SELECT birth_time FROM npc WHERE id = ? AND birth_time <= ?",
+                                 (npc_id, self.as_of)).fetchone()
+        if born is None:
             return []
         records = {(at, kind): detail for at, kind, detail in self._records(npc_id)}
         rows = self.conn.execute(
             "SELECT DISTINCT e.id, e.kind, e.sim_time, e.payload, e.cause_event_id"
             " FROM event_participant p JOIN event e ON e.id = p.event_id WHERE p.npc_id = ?",
             (npc_id,)).fetchall()
+        public = [(row, when) for row in rows
+                  if (when := self._public_from(row[0], row[1], row[2])) is not None]
+        self._load([row[0] for row, when in public if after is None or when > after])
         shown = []
-        for event_id, kind, sim_time, payload, first in rows:
-            when = self._public_from(event_id, kind, sim_time)
-            if when is None:
-                continue
-            payload = json.loads(payload)
-            reason, cause = self._explain(event_id, kind, payload, first, when)
-            people = self.conn.execute(
-                "SELECT npc_id, role FROM event_participant WHERE event_id = ?", (event_id,))
+        for (event_id, kind, sim_time, payload, first), when in public:
             detail = records.pop((sim_time, kind), None)  # shown once, with its event
-            shown.append({
-                "key": self._key(event_id, kind, when), "kind": kind,
-                "date": calendar.to_date(when).isoformat(), "reason": reason, "cause": cause,
-                "detail": payload.get("name") if RULES[kind] == "itself" else detail,
-                "people": sorted(
-                    ({"id": i, "name": self._name(i), "role": _ROLES.get(role, "involved")}
-                     for i, role in people), key=lambda p: (p["role"] != "child", p["id"]))})
+            if after is None or when > after:
+                shown.append(self._item(event_id, kind, when, payload, first, detail)
+                             | {"age": calendar.age(born[0], when)})
         for (at, kind), detail in records.items():
+            if after is not None and at <= after:
+                continue
             content = json.dumps([kind, at, [[npc_id, "subject"]], detail])
             shown.append({
                 "key": hashlib.blake2b(content.encode(), digest_size=8).hexdigest(),
                 "kind": kind, "date": calendar.to_date(at).isoformat(),
-                "reason": UNKNOWN if RULES[kind] else None, "cause": None, "detail": detail,
+                "reason": UNKNOWN if kind in SURPRISING else None, "cause": None,
+                "detail": detail, "age": calendar.age(born[0], at),
                 "people": [{"id": npc_id, "name": self._name(npc_id), "role": "subject"}]})
         # Same-day order comes from public content too, never from creation order.
         return sorted(shown, key=lambda item: (item["date"], item["kind"] not in _FIRST,
                                                item["kind"], item["key"]))
 
+    def _last_advance_began(self) -> int | None:
+        """When the viewer's latest run began. Resuming one continues it, so it still counts
+        from where it was first begun. None on a past date, and before any run."""
+        row = self.conn.execute(
+            "SELECT json_extract(result, '$.target') AS target FROM command_record"
+            " WHERE target IS NOT NULL ORDER BY rowid DESC LIMIT 1").fetchone()
+        if row is None or self.as_of != self.now:
+            return None
+        return self.conn.execute("SELECT MIN(json_extract(result, '$.from')) FROM command_record"
+                                 " WHERE json_extract(result, '$.target') = ?", row).fetchone()[0]
+
+    def last_advance(self) -> dict | None:
+        return None if self._began is None else {
+            "from": calendar.to_date(self._began).isoformat(),
+            "to": calendar.to_date(self.now).isoformat()}
+
+    def since_last_advance(self, npc_ids: list[int]) -> dict[int, list[dict]] | None:
+        """What became public about each during the latest run, or None if there was none."""
+        if self._began is None:
+            return None
+        self._load([event_id for npc_id in npc_ids for event_id, kind, sim_time in
+                    self.conn.execute("SELECT DISTINCT e.id, e.kind, e.sim_time FROM"
+                                      " event_participant p JOIN event e ON e.id = p.event_id"
+                                      " WHERE p.npc_id = ?", (npc_id,)).fetchall()
+                    if (self._public_from(event_id, kind, sim_time) or self._began) > self._began])
+        return {npc_id: self.timeline(npc_id, self._began) for npc_id in npc_ids}
+
+    def _first_after(self, time: int) -> int:
+        """The id of the first event later than `time`, which is 0 or more. Everything before
+        the start is recorded first and the rest in order, so halving finds it."""
+        low, high = 1, (self.conn.execute("SELECT MAX(id) FROM event").fetchone()[0] or 0) + 1
+        while low < high:
+            middle = (low + high) // 2
+            at = self.conn.execute("SELECT sim_time FROM event WHERE id >= ? ORDER BY id LIMIT 1",
+                                   (middle,)).fetchone()[0]
+            low, high = (low, middle) if at > time else (middle + 1, high)
+        return low
+
+    def recent(self, limit: int = 10) -> list[dict]:
+        """The newest public events since the world began, newest first. Hidden events change
+        neither the list nor its order."""
+        if self.as_of <= 0:
+            return []
+        kinds = sorted(kind for kind, rule in RULES.items() if rule != "itself")
+        found = [(calendar.to_date(when), *row, when) for *row, when in self.conn.execute(
+            "SELECT e.id, e.kind, e.payload, e.cause_event_id, d.public_from FROM disclosure d"
+            " JOIN event e ON e.id = d.event_id WHERE d.fact = 'event'"
+            " AND d.public_from > 0 AND d.public_from <= ?", (self.as_of,))
+            if RULES.get(row[1]) == "itself"]
+        taken = 0
+        for *row, when in self.conn.execute(
+                "SELECT id, kind, payload, cause_event_id, sim_time FROM event"
+                f" WHERE id >= ? AND id < ? AND kind IN ({', '.join('?' * len(kinds))})"
+                " ORDER BY id DESC",
+                (self._first_after(0), self._first_after(self.as_of), *kinds)):
+            day = calendar.to_date(when)
+            if taken >= limit and day != found[-1][0]:
+                break  # the last day is read whole, so its order can be a public one
+            found.append((day, *row, when))
+            taken += 1
+        self._load([event[1] for event in found])
+        # Twins with nothing public between them keep the order they were published in.
+        found.sort(key=lambda e: (e[0], e[2] not in _FIRST, e[2], self._people(e[1]),
+                                  self._order(e[1], e[2])), reverse=True)
+        shown = []
+        for _, event_id, kind, payload, first, when in found[:limit]:
+            details = {detail for npc_id, _ in self._people(event_id)
+                       for at, what, detail in self._records(npc_id) if (at, what) == (when, kind)}
+            shown.append(self._item(event_id, kind, when, payload, first,
+                                    min(details - {None}, default=None)))
+        return shown
+
     def _school_and_job(self, npc_id: int) -> dict:
-        if not self.conn.execute("SELECT 1 FROM workplace LIMIT 1").fetchone():
+        if not self.working_lives:
             return {"school": NOT_MODELLED, "job": NOT_MODELLED}
         school, job = "Not started", NOT_KNOWN
         for started, occupation, ended, completed in self.conn.execute(
@@ -265,10 +387,6 @@ class PlayerView:
 
     # People
 
-    def _exists(self, npc_id: int) -> bool:
-        return self.conn.execute("SELECT 1 FROM npc WHERE id = ? AND birth_time <= ?",
-                                 (npc_id, self.as_of)).fetchone() is not None
-
     def _name(self, npc_id: int) -> str:
         row = self.conn.execute(
             "SELECT given, family FROM person_name WHERE npc_id = ? AND since <= ?"
@@ -293,7 +411,13 @@ class PlayerView:
                 relation = "guardian" if older else "ward"
             else:
                 relation = f"{kind} {'parent' if older else 'child'}"
-            found.append({"id": other, "name": self._name(other), "relation": relation})
+            born, died = self.conn.execute(
+                "SELECT birth_time, death_time FROM npc WHERE id = ?", (other,)).fetchone()
+            person = self._summary(other, born, died, "")
+            found.append({key: person[key] for key in ("id", "name", "age", "alive")}
+                         | {"relation": relation}
+                         | (self._school_and_job(other) if person["alive"] else
+                            {"school": None, "job": None}))
         return sorted(found, key=lambda r: (r["relation"], r["id"]))
 
     def profile(self, npc_id: int) -> dict | None:
@@ -353,4 +477,6 @@ class PlayerView:
                 "settlements": [{"name": n, "living": people, "households": homes}
                                 for n, people, homes in settlements
                                 if self.as_of == self.now],
-                "births": since_start.get("birth", 0), "deaths": since_start.get("death", 0)}
+                # None recorded: births and deaths are not built, so 0 would claim too much.
+                "births": since_start.get("birth"), "deaths": since_start.get("death"),
+                "working_lives": self.working_lives}

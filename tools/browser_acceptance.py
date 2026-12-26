@@ -189,7 +189,8 @@ def server(saves: pathlib.Path):
         [sys.executable, "-u", "-m", "origin.web", "--saves", str(saves), "--port", "0"],
         stdout=subprocess.PIPE, text=True, env=os.environ | {"PYTHONPATH": str(ROOT / "src")})
     try:
-        line = process.stdout.readline()
+        # The engine names itself first; the address follows.
+        line = next(line for line in process.stdout if line.startswith("Open "))
         yield line.split()[1].rstrip("/")
     finally:
         process.terminate()

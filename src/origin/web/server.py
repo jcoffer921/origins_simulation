@@ -103,14 +103,22 @@ class Handler(BaseHTTPRequestHandler):
     def _get(self, url) -> None:
         query = {key: values[0] for key, values in parse_qs(url.query).items()}
         if url.path == "/":
-            return self._send(200, pages.home(self.saves.list(), self.token))
+            return self._send(200, pages.home(
+                [save | {"predates_work": player.predates_work(self.saves.path(save["name"]))}
+                 for save in self.saves.list()], self.token))
         if url.path == "/style.css":
             return self._send(200, _CSS.read_text("utf-8"), kind="text/css")
         match = re.fullmatch(rf"/w/{_SLOT}(/.*)?", url.path)
         if not match:
             raise _NotFound
         slot, rest = match[1], match[2] or ""
-        conn = player.open_read(self._slot(slot))
+        path = self._slot(slot)
+        try:
+            conn = player.open_read(path)
+        except SaveError as error:
+            if not player.predates_work(path):
+                raise
+            return self._send(400, pages.old_world(str(error)))
         try:
             self._world_page(conn, slot, rest, query)
         finally:
@@ -123,9 +131,11 @@ class Handler(BaseHTTPRequestHandler):
             datetime.date.fromisoformat(as_of)) + DAY - 1 if as_of else None)
         if rest == "":
             marks = [p for p in map(view.profile, self.saves.bookmarks(slot)) if p]
+            changes = view.since_last_advance([p["id"] for p in marks]) or {}
+            marks = [p | {"changes": changes.get(p["id"], [])} for p in marks]
             return self._send(200, pages.world(
-                slot, view.overview(), marks, self.saves.status(slot), self.token,
-                secrets.token_hex(16), self.developer_mode, as_of))
+                slot, view.overview(), marks, view.recent(), view.last_advance(),
+                self.saves.status(slot), self.token, secrets.token_hex(16), self.developer_mode, as_of))
         if rest == "/people":
             wanted, place = query.get("q", ""), query.get("settlement", "")
             ages = query.get("ages", "")

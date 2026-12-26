@@ -42,7 +42,8 @@ class Knowledge(StoreCase):
 
     def everything(self, view):
         """Every response the player view can give, as one string."""
-        return json.dumps([view.overview(), view.people(),
+        return json.dumps([view.overview(), view.people(), view.recent(),
+                           view.since_last_advance(self.ids),
                            [view.profile(i) for i in self.ids],
                            [view.timeline(i) for i in self.ids]])
 
@@ -56,8 +57,8 @@ class Knowledge(StoreCase):
 
     def test_a_private_cause_reads_as_unknown(self):
         offer = self.event("job_offer", 5)
-        self.event("hiring", 10, cause=offer)
-        self.event("hiring", 20, who=self.b)
+        self.event("job_loss", 10, cause=offer)
+        self.event("job_loss", 20, who=self.b)
         hidden = self.view().timeline(self.a)[-1]
         nothing = self.view().timeline(self.b)[-1]
         self.assertEqual(hidden["reason"], "Reason unknown")
@@ -221,9 +222,9 @@ class Knowledge(StoreCase):
 
     def test_a_cause_made_public_later_than_its_effect_is_not_used(self):
         illness = self.event("illness", 50, payload={"name": "lung fever"})
-        self.event("hiring", 100, cause=illness)
+        self.event("job_loss", 100, cause=illness)
         self.publish(illness, 300)
-        change = next(i for i in self.view().timeline(self.a) if i["kind"] == "hiring")
+        change = next(i for i in self.view().timeline(self.a) if i["kind"] == "job_loss")
         self.assertEqual((change["reason"], change["cause"]), ("Reason unknown", None))
 
     def test_an_illness_published_after_the_death_is_not_named(self):
@@ -250,32 +251,32 @@ class Knowledge(StoreCase):
 
     def test_a_private_cause_appears_once_it_and_the_connection_are_public(self):
         illness = self.event("illness", 50, payload={"name": "lung fever"})
-        change = self.event("hiring", 100, cause=illness)
+        change = self.event("job_loss", 100, cause=illness)
         self.publish(illness, 300)
         self.link_public(change, illness, 300)
         for day in (100, 299):
-            self.assertEqual((self.item("hiring", day)["reason"],
-                              self.item("hiring", day)["cause"]), ("Reason unknown", None))
+            self.assertEqual((self.item("job_loss", day)["reason"],
+                              self.item("job_loss", day)["cause"]), ("Reason unknown", None))
             self.assertNotIn("lung fever", self.everything(self.view(day * DAY)))
         for day in (300, 900):
-            self.assertEqual(self.item("hiring", day)["cause"],
+            self.assertEqual(self.item("job_loss", day)["cause"],
                              self.item("illness", day)["key"])
-            self.assertIsNone(self.item("hiring", day)["reason"])
+            self.assertIsNone(self.item("job_loss", day)["reason"])
 
     def test_the_connection_waits_for_its_own_publication(self):
         illness = self.event("illness", 50, payload={"name": "lung fever"})
-        change = self.event("hiring", 100, cause=illness)
+        change = self.event("job_loss", 100, cause=illness)
         self.publish(illness, 300)
         self.link_public(change, illness, 400)
-        self.assertEqual(self.item("hiring", 399)["reason"], "Reason unknown")
-        self.assertEqual(self.item("hiring", 400)["cause"], self.item("illness", 400)["key"])
+        self.assertEqual(self.item("job_loss", 399)["reason"], "Reason unknown")
+        self.assertEqual(self.item("job_loss", 400)["cause"], self.item("illness", 400)["key"])
 
     def test_a_public_connection_never_reveals_a_private_cause(self):
         illness = self.event("illness", 50, payload={"name": "lung fever"})
-        change = self.event("hiring", 100, cause=illness)
+        change = self.event("job_loss", 100, cause=illness)
         self.link_public(change, illness, 100)
         before = self.everything(self.view())
-        self.assertEqual(self.item("hiring", 900)["reason"], "Reason unknown")
+        self.assertEqual(self.item("job_loss", 900)["reason"], "Reason unknown")
         self.assertNotIn("lung fever", before)
 
     def test_publishing_an_older_private_event_changes_no_existing_key(self):
@@ -322,3 +323,148 @@ class Knowledge(StoreCase):
                                 (self.a,))
         self.assertEqual(self.everything(self.view(200 * DAY)), early)
         self.assertEqual(self.view(200 * DAY).people(settlement="Elsewhere")["people"], [])
+
+    # What the overview says has happened
+
+    def advanced(self, *runs):
+        """Runs of (from day, target day, cancelled), as the command service records them."""
+        for number, (start, target, cancelled) in enumerate(runs):
+            result = {"from": start * DAY, "target": target * DAY}
+            self.store.conn.execute("INSERT INTO command_record VALUES (?, 'x', ?)", (
+                f"run{number}", json.dumps(result | ({"cancelled": 1} if cancelled else {}))))
+
+    def changed(self, npc_id=None, at=NOW):
+        found = self.view(at).since_last_advance([npc_id or self.a])
+        return found and [(item["kind"], item["date"]) for item in found[npc_id or self.a]]
+
+    def test_changes_are_those_after_the_last_advance_began(self):
+        self.event("job_loss", 899)
+        self.event("job_loss", 900)  # the moment the last run began: the one before did this
+        self.event("hiring", 901)
+        self.event("hiring", 950, who=self.b)
+        self.advanced((800, 900, False), (900, 1000, False))
+        self.assertEqual(self.changed(), [("hiring", "2028-06-20")])
+        self.assertEqual(self.changed(self.c), [])
+
+    def test_a_resumed_run_counts_from_where_it_was_first_begun(self):
+        self.event("hiring", 850)
+        self.advanced((800, 1000, False), (900, 1000, False))
+        self.assertEqual([kind for kind, _ in self.changed()], ["hiring"])
+
+    def test_a_cancelled_run_still_counts_for_the_time_it_covered(self):
+        self.event("hiring", 850)
+        self.advanced((800, 3000, True))
+        self.store.conn.execute("INSERT INTO command_record VALUES ('cancel', 'x', '{}')")
+        self.assertEqual([kind for kind, _ in self.changed()], ["hiring"])
+
+    def test_nothing_is_claimed_before_the_first_advance_or_on_a_past_date(self):
+        self.assertIsNone(self.changed())
+        self.assertIsNone(self.view().last_advance())
+        self.advanced((900, 1000, False))
+        self.assertEqual(self.view().last_advance(), {"from": "2028-06-19", "to": "2028-09-27"})
+        self.assertIsNone(self.changed(at=950 * DAY))
+        self.assertIsNone(self.view(950 * DAY).last_advance())
+
+    def test_private_events_never_show_as_changes_or_as_recent(self):
+        self.advanced((900, 1000, False))
+        self.event("hiring", 910)
+        before = self.everything(self.view())
+        for day in (905, 910, 999):
+            for kind in ("job_application", "refusal", "level_change", "something_new"):
+                self.event(kind, day, payload={"secret": "zzz"})
+        illness = self.event("illness", 999, payload={"name": "lung fever"})
+        self.publish(illness, 1001)
+        self.assertEqual(self.everything(self.view()), before)
+
+    def test_an_illness_counts_from_the_day_it_became_public(self):
+        illness = self.event("illness", 100, payload={"name": "lung fever"})
+        self.publish(illness, 950)
+        self.advanced((900, 1000, False))
+        self.assertEqual(self.changed(), [("illness", "2028-08-08")])
+        self.assertEqual([(i["kind"], i["date"]) for i in self.view().recent()],
+                         [("illness", "2028-08-08")])
+
+    def test_recent_events_are_the_newest_public_ones_since_the_world_began(self):
+        self.event("job_loss", -50)
+        self.event("hiring", 100)
+        for day in range(700, 760, 10):
+            self.event("level_change", day)
+            self.event("job_loss", day, who=self.b)
+        self.event("hiring", 760, who=self.c)
+        found = self.view().recent(limit=3)
+        self.assertEqual([(i["kind"], i["people"][0]["id"]) for i in found],
+                         [("hiring", self.c), ("job_loss", self.b), ("job_loss", self.b)])
+        self.assertEqual(found, self.view().recent()[:3])
+        self.assertEqual(self.view().recent()[-1]["date"], "2026-04-11")
+        self.assertEqual(len(self.view().recent()), 8)
+        self.assertEqual(self.view(705 * DAY).recent()[0]["date"], "2027-12-02")
+        self.assertEqual(len(self.view(705 * DAY).recent()), 2)
+
+    def test_a_page_reads_the_people_of_all_its_events_at_once(self):
+        """They have no index by event, so at 100,000 people each reading takes a while."""
+        self.advanced((900, 1000, False))
+        for day in range(901, 930):
+            loss = self.event("job_loss", day, who=self.b)
+            self.event("hiring", day, cause=loss)
+        for ask, most in ((lambda v: v.recent(), 1), (lambda v: v.timeline(self.a), 1),
+                          (lambda v: v.since_last_advance(self.ids), 1)):
+            view, asked = self.view(), []
+            view.conn.set_trace_callback(asked.append)
+            self.assertTrue(ask(view))
+            scans = [sql for sql in asked if "FROM event_participant WHERE event_id" in sql]
+            self.assertLessEqual(len(scans), most, scans)
+
+    def test_the_order_of_a_day_never_follows_the_order_of_creation(self):
+        def shown(name, order):
+            store = self.track(create_save(self.directory / name, seed=2, cap=20,
+                                           scheduling="event"))
+            ids, _, _ = build_world(store, 3, birth_time=-30 * 365 * DAY)
+            store.sim_time = NOW
+            for number in order:
+                record_event(store, sim_time=990 * DAY, kind="job_loss", payload={},
+                             participants=[(ids[number], "subject")])
+            conn = player.open_read(store.path)
+            self.addCleanup(conn.close)
+            return player.PlayerView(conn).recent(limit=2)
+
+        self.assertEqual(shown("one.save", (0, 1, 2)), shown("two.save", (2, 0, 1)))
+
+    def test_only_surprising_events_say_that_the_reason_is_unknown(self):
+        for number, kind in enumerate(player.RULES):
+            if kind not in ("death", "illness", "injury"):
+                self.event(kind, 10 + number)
+        said = {i["kind"] for i in self.view().timeline(self.a) if i["reason"]}
+        self.assertEqual(said, {"job_loss", "left_job", "school_leave", "training_leave",
+                                "move", "migration", "adoption", "carer_change"})
+
+    def test_an_unsurprising_event_still_links_to_a_public_cause_and_hides_a_private_one(self):
+        public = self.event("job_loss", 5, who=self.b)
+        self.event("hiring", 10, cause=public)
+        private = self.event("job_offer", 12)
+        self.event("hiring", 20, cause=private)
+        self.event("hiring", 30)
+        linked, hidden, nothing = self.view().timeline(self.a)[-3:]
+        self.assertEqual(linked["cause"], self.view().timeline(self.b)[-1]["key"])
+        self.assertEqual((hidden["reason"], hidden["cause"]), (nothing["reason"], None))
+
+    def test_family_shows_ages_and_only_public_fields(self):
+        self.store.conn.execute("INSERT INTO family_edge VALUES (?, ?, 'partner', 0)",
+                                (self.a, self.b))
+        self.store.conn.execute("UPDATE npc SET death_time = ? WHERE id = ?", (NOW, self.b))
+        relative = self.view().profile(self.a)["relatives"][0]
+        self.assertEqual(set(relative), {"id", "name", "relation", "age", "alive", "school", "job"})
+        self.assertEqual((relative["age"], relative["alive"], relative["job"]), (32, False, None))
+        earlier = self.view(500 * DAY).profile(self.a)["relatives"][0]
+        self.assertEqual((earlier["age"], earlier["alive"]), (31, True))
+
+    def test_events_carry_the_age_they_happened_at(self):
+        self.event("hiring", 500)
+        self.assertEqual([i["age"] for i in self.view().timeline(self.a)],
+                         [29, 31])  # the fixture records births on the first day
+
+    def test_a_world_without_births_says_none_are_recorded(self):
+        found = self.view().overview()
+        self.assertEqual((found["births"], found["deaths"]), (None, None))
+        self.event("birth", 10)
+        self.assertEqual(self.view().overview()["births"], 1)
+        self.assertFalse(found["working_lives"])

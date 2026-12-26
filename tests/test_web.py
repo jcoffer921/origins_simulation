@@ -290,8 +290,8 @@ class Web(StoreCase):
                      participants=[(5, "subject")])
         store.close()
         self.serve()
-        self.assertNotIn("hiring", self.get("/w/home/p/5?as_of=2026-02-09")[1])
-        self.assertIn("hiring", self.get("/w/home/p/5?as_of=2026-02-10")[1])
+        self.assertNotIn("2026-02-10</time>", self.get("/w/home/p/5?as_of=2026-02-09")[1])
+        self.assertIn("2026-02-10</time>", self.get("/w/home/p/5?as_of=2026-02-10")[1])
 
     def unfinished_post(self, host):
         """A form post whose body has been promised and not sent."""
@@ -319,3 +319,124 @@ class Web(StoreCase):
         self.addCleanup(conn.close)
         conn.request("GET", "/", headers={"Host": self.host})
         self.assertEqual(conn.getresponse().status, 200)
+
+    def prepared(self, *events, start=0):
+        """The world a year on, with these (person, kind, day) events in it."""
+        store = open_save(self.directory / "home.save")
+        store.sim_time = 365 * DAY
+        for person, kind, day in events:
+            record_event(store, sim_time=day * DAY, kind=kind, payload={},
+                         participants=[(person, "subject")])
+        store.conn.execute("INSERT INTO command_record VALUES ('run', 'x', ?)",
+                           (json.dumps({"from": start * DAY, "target": 365 * DAY}),))
+        store.close()
+
+    def test_the_overview_says_what_changed_for_each_bookmark(self):
+        self.prepared((5, "job_loss", 40), (6, "refusal", 41), (6, "hiring", 10), start=30)
+        for person in (5, 6):
+            self.saves.set_bookmark("home", person, True)
+        self.serve()
+        page = self.get("/w/home")[1]
+        rows = re.findall(r"<tr>(.*?)</tr>", re.search(
+            r"<caption>Bookmarks</caption>(.*?)</table>", page, re.S)[1], re.S)[1:]
+        self.assertIn("Lost a job", rows[0])
+        self.assertIn("2026-02-10", rows[0])
+        self.assertIn("Nothing public changed", rows[1])
+        self.assertIn("2026-01-31 to 2027-01-01", page)
+        self.assertNotIn("refus", page.lower())
+
+    def test_before_any_advance_no_change_is_claimed(self):
+        self.saves.set_bookmark("home", 5, True)
+        self.serve()
+        page = self.get("/w/home")[1]
+        self.assertNotIn("Nothing public changed", page)
+        self.assertIn("Nothing public has happened since the world began", page)
+
+    def test_the_overview_lists_recent_events_in_the_region(self):
+        self.prepared((7, "job_loss", 300), (8, "refusal", 301))
+        self.serve()
+        page = self.get("/w/home")[1]
+        recent = page[page.index("Recent public events"):]
+        self.assertIn("Lost a job", recent)
+        self.assertIn('href="/w/home/p/7"', recent)
+        self.assertNotIn('href="/w/home/p/8"', recent)
+
+    def test_births_and_deaths_say_not_built_yet(self):
+        self.serve()
+        page = self.get("/w/home")[1]
+        self.assertIn("births since the start: Not built yet", page)
+        self.assertIn("deaths: Not built yet", page)
+
+    def test_a_person_page_opens_with_a_summary_then_the_newest_stage_of_life(self):
+        store = open_save(self.directory / "home.save")
+        person, = store.conn.execute("SELECT npc_id FROM job WHERE ended IS NULL AND started <"
+                                     " -9000000 ORDER BY npc_id LIMIT 1").fetchone()
+        store.close()
+        self.serve()
+        page = self.get(f"/w/home/p/{person}")[1]
+        order = [page.index(mark) for mark in ('class="summary"', "<caption>Family</caption>",
+                                               "Life so far", "Childhood")]
+        self.assertEqual(order, sorted(order))
+        dates = re.findall(r"<time>([\d-]+)</time>", page[page.index("Life so far"):])
+        self.assertGreater(len(dates), 2)
+        self.assertEqual(dates, sorted(dates, reverse=True))
+        self.assertIn("Born", page)
+        self.assertIn("Finished school", page)
+
+    def test_school_that_cannot_happen_yet_is_said_to_be_unbuilt(self):
+        store = open_save(self.directory / "home.save")
+        small, = store.conn.execute("SELECT id FROM npc WHERE id NOT IN (SELECT npc_id FROM"
+                                    " education) AND birth_time > -100000000 LIMIT 1").fetchone()
+        parent, = store.conn.execute("SELECT from_id FROM family_edge WHERE to_id = ? AND"
+                                     " kind != 'partner' LIMIT 1", (small,)).fetchone()
+        store.sim_time = 40 * 365 * DAY
+        store.close()
+        self.serve()
+        for person in (small, parent):
+            page = self.get(f"/w/home/p/{person}")[1]
+            self.assertIn("Starting school is not built yet", page)
+            self.assertNotIn("Not yet at school", page)
+        early = self.get(f"/w/home/p/{small}?as_of=2026-01-01")[1]
+        self.assertNotIn("Starting school is not built yet", early)
+
+    def test_a_birth_names_the_child_once_on_the_page_of_a_parent(self):
+        store = open_save(self.directory / "home.save")
+        parent, = store.conn.execute("SELECT npc_id FROM event_participant WHERE role = 'parent'"
+                                     " LIMIT 1").fetchone()
+        store.close()
+        self.serve()
+        page = self.get(f"/w/home/p/{parent}")[1]
+        self.assertIn("Child born", page)
+        self.assertNotIn("(child ", page)
+
+    def test_viewing_and_bookmarking_never_change_the_world(self):
+        self.prepared((5, "job_loss", 40))
+        before = self.digest()
+        self.serve()
+        mark = self.form("/w/home/p/5", "/w/home/bookmark")
+        self.assertEqual(self.request("POST", "/w/home/bookmark", mark)[0], 303)
+        for path in ("/", "/w/home", "/w/home?as_of=2026-02-01", "/w/home/p/5"):
+            self.assertEqual(self.get(path)[0], 200)
+        self.assertEqual(self.digest(), before)
+
+    def test_a_world_from_before_working_lives_says_so_and_suggests_a_new_one(self):
+        store = open_save(self.directory / "home.save")
+        store.conn.execute("UPDATE world_policy SET rules_version = 2")
+        for table in ("vacancy", "job", "worker", "post", "workplace"):
+            store.conn.execute("PRAGMA foreign_keys = OFF")
+            store.conn.execute(f"DELETE FROM {table}")
+        store.close()
+        before = (self.directory / "home.save").read_bytes()
+        self.serve()
+        for path in ("/w/home", "/w/home/p/5"):
+            status, page = self.get(path)
+            self.assertEqual(status, 400)
+            self.assertIn("before working lives existed", page)
+            self.assertIn("new test world", page)
+        self.assertIn("before working lives existed", self.get("/")[1])
+        self.assertEqual((self.directory / "home.save").read_bytes(), before)
+
+    def test_the_list_of_worlds_adds_no_note_to_a_current_one(self):
+        self.serve()
+        self.assertNotIn("before working lives existed", self.get("/")[1])
+        self.assertNotIn("before working lives existed", self.get("/w/home")[1])

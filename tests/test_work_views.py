@@ -47,7 +47,7 @@ class WorkViews(StoreCase):
         self.assertIn(left, self.events(town, mover))
         self.assertEqual(self.events(town, leaver)[-1], left)
         self.assertEqual(self.events(town, mover)[-2:], [left, (
-            "hiring", "Office clerk (initial), Employer 1", "Reason unknown")])
+            "hiring", "Office clerk (initial), Employer 1", None)])
         self.assertEqual(self.view(town).profile(leaver)["job"], "Not known")
         for who in (mover, leaver):
             text = json.dumps([self.view(town).timeline(who), self.view(town).profile(who)])
@@ -165,6 +165,8 @@ class WorkViews(StoreCase):
         create_world(self.directory / "w.save", seed=6)
         store, config = self.track(open_save(self.directory / "w.save")), default_config()
         jobs.schedule_departures(store, config.work, 72)
+        store.conn.execute("INSERT INTO command_record VALUES ('run', 'x', ?)",
+                           (json.dumps({"from": 0, "target": YEAR // 2}),))
         advance(store, config, YEAR // 2)
         before = world_digest(store)
         conn = player.open_read(store.path)
@@ -172,7 +174,8 @@ class WorkViews(StoreCase):
         people = [row[0] for row in conn.execute("SELECT id FROM npc")]
         for at in (None, -9 * YEAR):
             view = player.PlayerView(conn, at)
-            text = json.dumps([view.overview(), view.notices(limit=10_000), [
+            text = json.dumps([view.overview(), view.notices(limit=10_000), view.recent(200),
+                               view.last_advance(), view.since_last_advance(people), [
                 (view.profile(i), view.timeline(i)) for i in people]]).lower()
             for word in PRIVATE:
                 self.assertNotIn(word, text)
@@ -181,3 +184,18 @@ class WorkViews(StoreCase):
                                 for item in shown))
             self.assertGreater(sum(item["kind"] == "left_job" for item in shown), 100)
         self.assertEqual(world_digest(store), before)
+
+    def test_family_shows_the_job_the_relative_has_that_day(self):
+        town = self.town()
+        parent, child = town.person(age=40), town.person(age=8)
+        town.post(COOK, holder=parent)
+        with town.store.transaction():
+            town.store.conn.execute("INSERT INTO family_edge VALUES (?, ?, 'biological', ?)",
+                                    (parent, child, -8 * YEAR))
+            town.store.conn.execute(PUT["education"], (child, -2 * YEAR, 0, None, None))
+        view = self.view(town)
+        self.assertEqual(view.profile(child)["relatives"][0]["job"],
+                         "Food service worker (initial), Employer 1")
+        self.assertEqual(view.profile(parent)["relatives"][0]["school"], "At school")
+        self.assertEqual(self.view(town, -300).profile(child)["relatives"][0]["job"], "Not known")
+        self.assertTrue(view.overview()["working_lives"])

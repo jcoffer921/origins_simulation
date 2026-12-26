@@ -6,6 +6,27 @@ from urllib.parse import urlencode
 from origin.engine import versions
 
 
+NOT_BUILT = "Not built yet"
+OLD_WORLD = ("This world was made before working lives existed, so nobody in it goes to school or "
+             "works, and none of that can be added now.")
+NEW_WORLD = "To see working lives, make a new test world from the list of saved worlds."
+# (from this age, name). PROPOSED, and only for reading: the names are those of N-014, which
+# sets no ages, and nothing in the world depends on these.
+STAGES = ((65, "Elderhood"), (45, "Later adulthood"), (30, "Adulthood"), (18, "Early adulthood"),
+          (13, "Adolescence"), (3, "Childhood"), (0, "Infancy"))
+_WORDS = {
+    "birth": "Born", "death": "Died", "partnership": "Became partners",
+    "partnership_end": "Partnership ended", "restoration": "Restored to life",
+    "school_start": "Started school", "school_finish": "Finished school",
+    "school_leave": "Left school early", "training_start": "Started training",
+    "training_finish": "Completed training", "training_leave": "Left training",
+    "hiring": "Hired", "grade": "Rose in grade", "left_job": "Left job",
+    "job_loss": "Lost a job", "retirement": "Retired", "move": "Moved", "migration": "Moved away",
+    "illness": "Illness", "injury": "Injury", "adoption": "Adopted",
+    "carer_change": "Change of carer"}
+_CHANGES_SHOWN = 5
+
+
 def e(value) -> str:
     return escape(str(value), quote=True)
 
@@ -26,10 +47,10 @@ def table(caption: str, heads: list[str], rows: list[list[str]], empty: str = "N
     """Cells are HTML already."""
     if not rows:
         return f"<h2>{e(caption)}</h2><p>{e(empty)}</p>"
-    return (f"<table><caption>{e(caption)}</caption><tr>"
+    return (f'<div class="wide"><table><caption>{e(caption)}</caption><tr>'
             + "".join(f'<th scope="col">{e(h)}</th>' for h in heads) + "</tr>"
             + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows)
-            + "</table>")
+            + "</table></div>")
 
 
 def form(action: str, hidden: dict, inside: str) -> str:
@@ -51,6 +72,31 @@ def person_link(slot: str, person: dict, as_of: str = "") -> str:
 def past_notice(path: str, as_of: str) -> str:
     return (f"<p><strong>Viewing as of {e(as_of)}.</strong> {link(path, 'Return to today')}</p>"
             if as_of else "")
+
+
+def happened(slot: str, item: dict, as_of: str = "", viewer: int | None = None) -> str:
+    """One public event in plain words. On someone's own page they are not named again."""
+    own = next((p["role"] for p in item["people"] if p["id"] == viewer), None)
+    words = _WORDS.get(item["kind"], item["kind"].replace("_", " ").capitalize())
+    known = {"subject", "died", "partner"}  # the words already say what these are
+    if own in ("parent", "carer") and item["kind"] in ("birth", "adoption"):
+        words = "Child born" if item["kind"] == "birth" else "Adopted a child"
+        known.add("child")
+    text = f"{words}: {item['detail']}" if item["detail"] else words
+    others = [("" if p["role"] in known else f"{e(p['role'])} ")
+              + person_link(slot, p, as_of) for p in item["people"] if p["id"] != viewer]
+    return f"<strong>{e(text)}</strong>" + (f" ({', '.join(others)})" if others else "")
+
+
+def _changes(slot: str, items: list[dict], person: int) -> str:
+    if not items:
+        return "Nothing public changed"
+    lines = [f"<li><time>{e(i['date'])}</time> {happened(slot, i, viewer=person)}"
+             + (f". {e(i['reason'])}" if i["reason"] else "") + "</li>"
+             for i in items[::-1][:_CHANGES_SHOWN]]
+    if len(items) > _CHANGES_SHOWN:
+        lines.append(f"<li>{len(items) - _CHANGES_SHOWN} earlier, on their own page</li>")
+    return f'<ul class="plain">{"".join(lines)}</ul>'
 
 
 def _run_controls(slot: str, status: dict, token: str, operation: str) -> str:
@@ -75,22 +121,39 @@ def _run_controls(slot: str, status: dict, token: str, operation: str) -> str:
 
 
 def home(saves: list[dict], token: str) -> str:
-    rows = [[f'<a href="/w/{e(s["name"])}">{e(s["name"])}</a>'] for s in saves]
+    rows = [[f'<a href="/w/{e(s["name"])}">{e(s["name"])}</a>',
+             "Made before working lives existed" if s.get("predates_work") else ""]
+            for s in saves]
     create = form("/new", {"token": token},
                   '<label>Name <input name="name" required maxlength="40"></label> '
                   '<label>Seed <input name="seed" type="number" value="1" required></label> '
                   "<button>New test world</button>")
-    return layout("Saved worlds", table("Worlds", ["Name"], rows, "No saved worlds yet") + create)
+    return layout("Saved worlds", table("Worlds", ["Name", "Note"], rows, "No saved worlds yet")
+                  + (f"<p>{e('To see working lives, make a new test world below.')}</p>"
+                     if any(s.get("predates_work") for s in saves) else "") + create)
 
 
-def world(slot: str, data: dict, marks: list[dict], status: dict, token: str,
-          operation: str, developer: bool, as_of: str = "") -> str:
-    facts = (f"<p>Date <strong>{e(data['date'])}</strong> · living {e(data['living'])} · "
-             f"births since the start {e(data['births'])} · deaths {e(data['deaths'])}</p>"
-             "<p>People look for work and change jobs. Births, deaths, school, and losing or "
-             "leaving a job with no other are not yet modelled, so in this version they happen "
-             "only in the past.</p>")
-    run = _run_controls(slot, status, token, operation)
+def old_world(text: str) -> str:
+    """A world from before working lives that this version cannot open, with the reason."""
+    return layout("Made before working lives existed",
+                  f'<p class="note">{e(OLD_WORLD)}</p><p>{e(NEW_WORLD)} '
+                  f'<a href="/">Saved worlds</a></p><p>{e(text)}.</p>')
+
+
+def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dict | None,
+          status: dict, token: str, operation: str, developer: bool, as_of: str = "") -> str:
+    """`marks` are profiles, each with its public `changes` since `run`, the last advance."""
+    def built(number) -> str:
+        return e(NOT_BUILT if number is None else number)
+
+    facts = (f'<p class="facts">Date <strong>{e(data["date"])}</strong> · '
+             f"living {e(data['living'])} · births since the start: {built(data['births'])} · "
+             f"deaths: {built(data['deaths'])}</p>")
+    facts += (("<p>People look for work and change jobs. Births, deaths, school, and losing or "
+               "leaving a job with no other are not built yet, so in this version they happen "
+               "only in the past.</p>") if data["working_lives"] else
+              f'<p class="note">{e(OLD_WORLD)} {e(NEW_WORLD)}</p>')
+    controls = _run_controls(slot, status, token, operation)
     save = form(f"/w/{slot}/copy", {"token": token},
                 '<label>Save a copy as <input name="dest" required maxlength="40"></label> '
                 '<label><input type="checkbox" name="overwrite" value="yes"> '
@@ -99,14 +162,23 @@ def world(slot: str, data: dict, marks: list[dict], status: dict, token: str,
                         [[e(s["name"]), e(s["living"]), e(s["households"])]
                          for s in data["settlements"]],
                         "Not recorded for past dates" if as_of else "None")
-    bookmarks = table("Bookmarks", ["Person"], [[person_link(slot, p, as_of)] for p in marks])
-    links = ("<p>" + link(f"/w/{slot}/people", "Find people", as_of) + " · "
+    heads = ["Person"] + ([f"Last advance, {run['from']} to {run['to']}"] if run else [])
+    bookmarks = table("Bookmarks", heads, [
+        [person_link(slot, p, as_of)] + ([_changes(slot, p["changes"], p["id"])] if run else [])
+        for p in marks], "Nobody yet. Open a person and choose Bookmark to follow them here")
+    news = "<h2>Recent public events</h2>" + (
+        '<ul class="events">' + "".join(
+            f"<li><time>{e(i['date'])}</time> <span>{happened(slot, i, as_of)}</span></li>"
+            for i in recent) + "</ul>" if recent else
+        "<p>Nothing public has happened since the world began.</p>")
+    links = ('<p class="links">' + link(f"/w/{slot}/people", "Find people", as_of) + " · "
              + link(f"/w/{slot}/notices", "Vacancy notices", as_of))
     if developer:
         links += f' · <a href="/w/{e(slot)}/dev">Developer diagnostics</a>'
     if as_of:  # the clock and saves belong to the present
-        run, save = past_notice(f"/w/{slot}", as_of), ""
-    return layout(f"World {slot}", facts + run + save + links + "</p>" + settlements + bookmarks)
+        controls, save = past_notice(f"/w/{slot}", as_of), ""
+    return layout(f"World {slot}", facts + f'<div class="controls">{controls}</div>' + links
+                  + "</p>" + bookmarks + news + settlements + save)
 
 
 def people(slot: str, found: dict, names: list[str], query: str, settlement: str,
@@ -161,28 +233,70 @@ def notices(slot: str, found: dict, names: list[str], settlement: str, as_of: st
                           "No notices") + more)
 
 
+def _work_or_school(person: dict) -> str:
+    """Public facts only. A job that is not public is never said to be missing."""
+    if not person["alive"]:
+        return ""
+    school = _school(person)
+    if school == "Not started":
+        return "Not yet at school"
+    return person["job"] if school.startswith(("Finished", "Completed", "Left")) else school
+
+
+def _school(person: dict) -> str:
+    """Generated lives start school at about 6 and end it by 18. After the start nobody does
+    either yet, so someone too old for what is recorded is not shown as still doing it."""
+    for school, age, words in (("Not started", 8, "Starting school"),
+                               ("At school", 20, "Finishing school"),
+                               ("In training", 30, "Finishing training")):
+        if person["school"].startswith(school) and person["age"] >= age:
+            return f"{words} is not built yet"
+    return person["school"]
+
+
+def _life(slot: str, timeline: list[dict], person: int, as_of: str) -> str:
+    """The newest stage first, and the newest event first within it."""
+    parts = []
+    above = None
+    for start, name in STAGES:
+        items = [i for i in timeline if i["age"] >= start and (above is None or i["age"] < above)]
+        ages = f"from {start}" if above is None else f"ages {start} to {above - 1}"
+        above = start
+        if not items:
+            continue
+        lines = []
+        for item in reversed(items):
+            why = e(item["reason"] or "")
+            if item["cause"]:
+                why = f'<a href="#event-{e(item["cause"])}">Related event</a>'
+            lines.append(f'<li id="event-{e(item["key"])}"><time>{e(item["date"])}</time> <span>'
+                         + happened(slot, item, as_of, person)
+                         + (f' <span class="why">{why}</span>' if why else "") + "</span></li>")
+        parts.append(f"<h3>{e(name)} <small>{e(ages)}</small></h3>"
+                     f'<ul class="events">{"".join(lines)}</ul>')
+    return "<h2>Life so far</h2>" + ("".join(parts) or "<p>Nothing public is recorded</p>")
+
+
 def profile(slot: str, data: dict, timeline: list[dict], marked: bool, token: str,
             as_of: str, developer: bool) -> str:
-    facts = [["Age", e(data["age"])], ["Status", "Living" if data["alive"] else "Died"],
-             ["Settlement", e(data["settlement"])], ["School", e(data["school"])],
-             ["Job", e(data["job"])]]
     household = data["household"]
     household = (e(household) if isinstance(household, str) else
                  ", ".join(person_link(slot, p, as_of) for p in household) or "Lives alone")
-    relatives = table("Family", ["Relation", "Person"],
-                      [[e(r["relation"]), person_link(slot, r, as_of)] for r in data["relatives"]],
-                      "No recorded family")
-    events = []
-    for item in timeline:
-        why = e(item["reason"] or "")
-        if item["cause"]:
-            why = f'<a href="#event-{e(item["cause"])}">Related event</a>'
-        who = ", ".join(f"{e(p['role'])}: {person_link(slot, p, as_of)}" for p in item["people"])
-        what = e(item["kind"].replace("_", " "))
-        if item["detail"]:
-            what += f" ({e(item['detail'])})"
-        events.append([e(item["date"]), f'<span id="event-{e(item["key"])}">{what}</span>',
-                       who, why])
+    facts = [("Age", e(data["age"]) + ("" if data["alive"] else " (died)")),
+             ("Settlement", e(data["settlement"])), ("Job", e(data["job"])),
+             ("School", e(_school(data))), ("Household", household)]
+    if timeline:
+        last = timeline[-1]
+        facts.append(("Latest event", f"{happened(slot, last, as_of, data['id'])}, "
+                                      f"{e(last['date'])}"))
+    summary = '<dl class="summary">' + "".join(
+        f"<div><dt>{e(name)}</dt><dd>{value}</dd></div>" for name, value in facts) + "</dl>"
+    if data["school"] == data["job"] == "Not yet modelled":
+        summary += f'<p class="note">{e(OLD_WORLD)} {e(NEW_WORLD)}</p>'
+    relatives = table("Family", ["Relation", "Person", "Age", "Job or school"],
+                      [[e(r["relation"]), person_link(slot, r, as_of),
+                        e(r["age"]) + ("" if r["alive"] else " (died)"), e(_work_or_school(r))]
+                       for r in data["relatives"]], "No recorded family")
     bookmark = form(f"/w/{slot}/bookmark",
                     {"token": token, "person": data["id"], "marked": "no" if marked else "yes"}
                     | ({"as_of": as_of} if as_of else {}),
@@ -190,16 +304,13 @@ def profile(slot: str, data: dict, timeline: list[dict], marked: bool, token: st
     view = (f'<form method="get" action="/w/{e(slot)}/p/{int(data["id"])}"><label>View as of '
             f'<input type="date" name="as_of" value="{e(as_of)}"></label> '
             "<button>Show</button></form>")
-    links = (f"<p>{link(f'/w/{slot}', 'Overview', as_of)} · "
+    links = (f'<p class="links">{link(f"/w/{slot}", "Overview", as_of)} · '
              f"{link(f'/w/{slot}/people', 'People', as_of)}")
     if developer:
         links += f' · <a href="/w/{e(slot)}/dev/p/{int(data["id"])}">Developer record</a>'
     return layout(data["name"], links + "</p>" + past_notice(f"/w/{slot}/p/{data['id']}", as_of)
-                  + bookmark + view
-                  + table("Profile", ["Field", "Value"], facts)
-                  + f"<p><strong>Household:</strong> {household}</p>" + relatives
-                  + table("Life events", ["Date", "Event", "People", "Reason"], events,
-                          "Nothing public is recorded"))
+                  + summary + f'<div class="controls">{bookmark}{view}</div>' + relatives
+                  + _life(slot, timeline, data["id"], as_of))
 
 
 def developer(slot: str, title: str, data: dict) -> str:
