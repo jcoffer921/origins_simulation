@@ -399,7 +399,7 @@ Earlier placeholder runs are useful context only. The reported ten-year growth o
 | A17 | Compare review policies on controlled exposures | Check repeated opportunities, waiting times and reachable need thresholds. Investigate systematic losses before accepting a faster policy. |
 | A18 | Inspect decade-old records while processing a long run | Reports use consistent revisions, pagination has no gaps or duplicates, and time controls remain reachable. |
 | A19 | Run quiet people for a century with no outside prompting | They still take initiatives, form relationships and meet unexpected events at the expected rates. None goes unprocessed because nothing external happened. |
-| A20 | Run the aspiration scenarios ASP-01 to ASP-21 and the employment scenarios EMP-01 to EMP-24 and the history scenarios HIST-01 to HIST-12 of the [acceptance criteria](../../../qa/design-acceptance.md) | Each passes at the milestone it names. |
+| A20 | Run the aspiration scenarios ASP-01 to ASP-21 and the employment scenarios EMP-01 to EMP-24 and the history scenarios HIST-01 to HIST-19 of the [acceptance criteria](../../../qa/design-acceptance.md) | Each passes at the milestone it names. |
 
 Use controlled fixtures for rare boundary conditions. Keep forced cases separate from natural seed reviews. Existing Stage 0 and Stage 0.5 regression suites must remain green.
 

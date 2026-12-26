@@ -19,6 +19,8 @@ class Config:
     p_escalate: float
     cache_mb: int
     reference_period_seconds: int
+    # 4 KB pages waiting in the log before it is folded into the save. See store/db.py.
+    log_fold_pages: int = 16_000
     initiative_mean_seconds: int = 15_552_000
     chance_mean_seconds: int = 31_536_000
     # [from_age, initiative, chance] in rising age: how many times as often each timer runs

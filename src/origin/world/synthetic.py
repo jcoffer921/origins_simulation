@@ -9,6 +9,7 @@ from origin.engine import processes
 from origin.engine.clock import YEAR
 from origin.engine.population import counts, move
 from origin.engine.scheduler import ROUTINE
+from origin.store import known
 from origin.store.db import Store
 from origin.store.policy import effective_config
 
@@ -59,6 +60,7 @@ def generate(store: Store, *, living: int, dead: int = 0,
     first = _next_id(store, "npc")
     event_id = _next_id(store, "event")
     household_id = _next_id(store, "household")
+    known_id = _next_id(store, "known")
 
     # Everyone oldest first, so parents always exist before their children and the
     # per-region parent pools stay sorted. Birth ranges of the dead and living overlap.
@@ -110,7 +112,9 @@ def generate(store: Store, *, living: int, dead: int = 0,
             for number in range(KNOWLEDGE):
                 subject = first + (index + 1 + number * 3) % total
                 rows["knowledge"].append(
-                    (npc_id, subject, "occupation", "unknown", "observed", v[50 + number], 0))
+                    (known_id, npc_id, subject, "occupation", "unknown", "observed",
+                     v[50 + number], 0))
+                known_id += 1
             end = 0 if alive else death
             for number in range(EVENTS):
                 when = birth + int(v[70 + number] * (end - birth))
@@ -130,8 +134,6 @@ def generate(store: Store, *, living: int, dead: int = 0,
                     ("family_edge", "from_id, to_id, kind, since"),
                     ("relationship", "from_id, to_id, affection, trust, respect, resentment,"
                                      " familiarity"),
-                    ("knowledge", "observer_id, subject_id, fact, value, source, confidence,"
-                                  " observed_at"),
                     ("event", "id, sim_time, kind, payload"),
                     ("event_participant", "event_id, npc_id, role"),
                     ("queue", "due_time, priority, subject_id, kind")):
@@ -140,6 +142,7 @@ def generate(store: Store, *, living: int, dead: int = 0,
                 marks = ", ".join("?" * len(rows[table][0]))
                 target = f"{table} ({columns})" if columns else table
                 conn.executemany(f"INSERT INTO {target} VALUES ({marks})", rows[table])
+            known.record_many(store, rows["knowledge"])
             move(store, living=sum(alive for _, alive in people[chunk_start:chunk_end]))
             if timed:
                 for index in range(chunk_start, chunk_end):

@@ -1,6 +1,6 @@
 # M2B measurements: timers with age rates B, and the job search
 
-2026-12-25, tasks 1 and 2 of the [M2B plan](../superpowers/specs/2026-12-25-m2b-plan.md), under the owner's performance revision v1.1. The engine is unchanged since M2A. **Both tasks are complete, and their timings count.** The owner has accepted both and authorized the first step. What was measured since then is under [Preparing the first step](#preparing-the-first-step).
+2026-12-25, tasks 1 and 2 of the [M2B plan](../superpowers/specs/2026-12-25-m2b-plan.md), under the owner's performance revision v1.1. The engine was unchanged since M2A when they ran. **Both tasks are complete, and their timings count.** The owner has accepted both and authorized the first step. What was measured since then is under [Preparing the first step](#preparing-the-first-step) and, with the newest estimates, [Engine work for the first step](#engine-work-for-the-first-step).
 
 ## Result
 
@@ -301,6 +301,83 @@ Sizes were measured by building each table both ways from the same data.
 
 That takes the benchmark save to about 231 MB, and to about 240 MB with job histories, inside the 250 MB aim. Workplaces, applications and aspirations come on top and are not yet known. The other three changes stay available. Whole numbers would slightly change stored values, so they are a rule change.
 
+## Engine work for the first step
+
+Measured on 2026-12-25 after the owner approved the history plan. On mains power, M1 reference 11.82, 11.52 and 11.63 s before the engine timings (median **11.63, valid**) and 12.30, 11.31 and 11.79 s before the look rates (median **11.79, valid**). Background load was 1.1 to 4.1% for the references and 0.6 to 4.5% for the look rates. **This section replaces the figures above where they differ.**
+
+### Folding the log less often: adopted
+
+A year at 100,000 people, three runs each. "Total" includes the final fold when the save closes.
+
+| Fold after | Writing | Total, seconds | Median | Largest log | Reopening after a kill | Looking at the world during a run |
+|---|---|---|---|---|---|---|
+| 1,000 pages (before) | NORMAL | 4.60, 4.40, 4.42 | 4.42 | 17 MB | 0.84 s | 0.84 s |
+| 4,000 | NORMAL | 4.44, 4.33, 4.32 | 4.33 | 32 MB | 0.89 s | 0.87 s |
+| 16,000 | NORMAL | 3.93, 4.17, 3.75 | 3.93 | 79 MB | 1.06 s | 1.03 s |
+| **16,000 (now)** | **FULL** | 3.92, 4.13, 3.81 | **3.92** | **79 MB** | **1.05 s** | 1.02 s |
+| 64,000 | NORMAL | 3.69, 3.81, 3.63 | 3.69 | 210 MB | 1.60 s | 1.46 s |
+| 64,000 | FULL | 3.81, 3.81, 3.64 | 3.81 | 210 MB | 1.62 s | 1.42 s |
+
+- **It saves 0.5 s a year.** 64,000 pages would save another 0.1 s for nearly three times the log.
+- **FULL writing was added with it.** Under NORMAL a power cut can lose every commit since the last fold, so rarer folding would lose more. FULL writes each commit to disk. That is safer than before, and costs nothing measurable at 100,000. Neither can lose work when only the program is killed.
+- A century at 2,000 people takes 7.0 to 7.6 s, against 7.0 to 7.3 before. The log reaches 66 MB there.
+- **Checks passed:** the existing crash, reopen, copied-save and competing-process tests, six new ones in `tests/test_folding.py`, and 25 rounds of real processes competing for one world while some were killed. The new ones cover kills before and after a fold, hand-made and saved copies with a large log, a log beside a copy that went its own way, and a killed run resumed to the same world. **A real power cut was not tested.**
+- Whole worlds were identical for folds of 1,000, 4,000, 16,000 and 64,000 pages and for page limits of 500 to 100,000: 2,000 people for a century, and 100,000 and 200,000 for a year.
+
+### Smaller records
+
+| | MB before | MB now |
+|---|---|---|
+| Knowledge, with its index | 108.0 | 52.3 |
+| Index of causes | 15.4 | 0 |
+| **Whole benchmark save** | **323** | **251.5** |
+
+- **Nothing is lost.** An upgraded save gives the same facts, texts, dates, confidences and causes, and the same fingerprint as before.
+- Knowledge is larger than the 31.6 MB projected, because that figure turned confidences into whole numbers and dropped the row numbers. Both are kept.
+- One row for each generated job is approved but not in the schema yet: a row points to a workplace, and workplaces arrive with the starting world. Measured on invented data, 320,000 jobs take 9.6 MB, against 53.0 MB as events. **That makes about 261 MB, slightly over the 250 MB aim** and far below the 500 MB at which to investigate. School, workplaces, applications and aspirations come on top.
+- Saves from schema 4 need `python -m origin upgrade OLD NEW`, as with earlier versions.
+
+### Page limit and scaling, repeated with the smaller records
+
+| People | 20,000 items | 50,000 (now) | 100,000 |
+|---|---|---|---|
+| 100,000 | 4.82 s | **4.43** | 4.43 |
+| 200,000 | 12.51 s | **9.47** | 9.16 |
+
+Scaling, with the final fold included. "As before" folds after 1,000 pages:
+
+| Microseconds a person | 10,000 | 50,000 | 100,000 | Rise |
+|---|---|---|---|---|
+| Folding as before | 35.7 | 43.1 | 45.1 | 26% |
+| Not during the run | 33.5 | 35.1 | 37.2 | 11% |
+
+The last 11% is still spread over writing pages and reading and ordering work, and I have not found its cause.
+
+### How often employed people look: 11,000, 30,000 and 55,000
+
+Four weighed, one application a look, unsorted, three seeds.
+
+| Employed | Departures | Looks | Seconds | Median | Direct moves | Applications | Without a job, of those working or looking |
+|---|---|---|---|---|---|---|---|
+| 49,400 | 3,600 | 11,000 | 1.21, 1.27, 1.25 | 1.25 | 1.9% | 41,397 | 5.3–5.5% |
+| 49,400 | 3,600 | **30,000** | 2.01, 1.92, 1.86 | **1.92** | **5.3%** | 51,977 | 5.1–5.3% |
+| 49,400 | 3,600 | 55,000 | 2.94, 2.94, 2.99 | 2.94 | 9.6% | 68,814 | 5.3–5.5% |
+| 49,400 | 6,000 | 30,000 | 2.45, 2.52, 2.45 | 2.45 | 7.9% | 52,160 | 5.2–5.4% |
+| 38,260 | 3,600 | 23,000 | 1.63, 1.64, 1.50 | 1.63 | 6.1% | 41,574 | 5.3–5.6% |
+| 38,260 | 3,600 | 30,000 | 1.77, 1.81, 1.87 | 1.81 | 7.8% | 45,880 | 5.3–5.6% |
+
+The last two rows use the shares proposed in [M2B job mobility](../superpowers/specs/2026-12-25-m2b-job-mobility.md), where 22% of people aged 18 to 64 neither work nor look. Single regions reached 6.0% at 6,000 departures and 6.2% with those shares.
+
+**Estimates in seconds.** Only the timers and the fixture's job search are measured; the rest is projected as before. The 0.5 s from folding is included.
+
+| Case | First step | Full M2 |
+|---|---|---|
+| 49,400 employed, 30,000 looks, 3,600 departures | **8.9** | 11.0 |
+| The same, 6,000 departures (cautious) | 9.7 | |
+| 38,260 employed, 23,000 looks, 3,600 departures | 8.6 | |
+
+The first step's own measurement on the real system replaces these.
+
 ## Earlier session, on battery: NOT COMPARABLE
 
 Kept as a record and used in no estimate. The M1 reference was far outside its window.
@@ -326,4 +403,11 @@ py -3.14 tools/m2b_measure.py search <same folder>
 py -3.14 tools/m2b_measure.py looks <same folder>
 ```
 
-The page, cache, scaling and record-size comparisons came from throwaway scripts that are not in the repository.
+Pages, folding, scaling and record sizes:
+
+```powershell
+py -3.14 tools/m2b_engine.py bases <empty folder>       # first; then any of the others
+py -3.14 tools/m2b_engine.py worlds <same folder>       # also: folding, pages, rise, sizes, records
+```
+
+The cache comparison of the first session came from a throwaway script that is not in the repository.

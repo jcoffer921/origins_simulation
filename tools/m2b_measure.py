@@ -9,8 +9,9 @@ timers     M2A with age rates B: three runs at each of 10,000, 50,000, 100,000 a
 search     The job search on invented people: 25 and 50 notices, four and eight weighed, and
            1, 2 and 4 applications a look. Three seeds, sorted and unsorted, then a profile.
 outcomes   The same runs side by side, for choices and balance only. Not for timing.
-looks      How often employed people look: 11,000, 22,000 and 55,000 a year for 100,000 people,
-           at 3,600 and 6,000 departures. Four weighed, one application a look, unsorted.
+looks      How often employed people look: 11,000, 30,000 and 55,000 a year for 100,000 people,
+           at 3,600 departures, and 30,000 at 6,000. Then with the shares proposed for real
+           worlds. Four weighed, one application a look, unsorted.
 probe      One small, quick search configuration, to check the code.
 
 All but outcomes and probe refuse to run on battery. Leave the computer alone meanwhile.
@@ -132,8 +133,11 @@ NOTICES = {180: 25, 330: 50}
 EMPTY_AT_START = {180: 38, 330: 78}
 # The same for each rate of looking: (departures, employed looks) a year in each region, and the
 # posts that start empty. More job changes keep more posts empty at once. Found by trial.
-LOOKS = {(180, 550): 38, (180, 1100): 50, (180, 2750): 65,
-         (300, 550): 70, (300, 1100): 85, (300, 2750): 115}
+LOOKS = {(180, 550): 38, (180, 1500): 55, (180, 2750): 65, (300, 1500): 95}
+# The same with the shares proposed for real worlds: about 22% of people aged 18 to 64 neither
+# work nor look, so fewer are employed. In each region: (looking, employed).
+FULL_MIX, REAL_MIX = (SEEKERS, EMPLOYED), (106, 1_913)
+REAL_LOOKS = {(180, 1150): 58, (180, 1500): 64}
 
 
 class Person:
@@ -228,13 +232,16 @@ class Market:
     """All regions for one span of days. Regions never touch each other."""
 
     def __init__(self, folder: pathlib.Path, regions: int, vacancies: int, rate: float,
-                 ordered: bool, limit: int, seed: int, looks: int, empty: int):
+                 ordered: bool, limit: int, seed: int, looks: int, empty: int,
+                 mix: tuple = FULL_MIX):
         self.limit, self.seed, self.looks, self.empty = limit, seed, looks, empty
+        seekers, self.employed = mix
+        self.people = sum(mix)
         self.rnd = [random.Random(f"{seed}:{r}") for r in range(regions)]
         self.regions, self.vacancies, self.ordered = regions, vacancies, ordered
         self.rate, self.chance, self.number, self.post = rate, rate / 2, 0, 0
-        self.seekers = [[self._person(r, False, 0) for _ in range(SEEKERS)] for r in range(regions)]
-        self.workers = [[self._person(r, True, 0) for _ in range(EMPLOYED)] for r in range(regions)]
+        self.seekers = [[self._person(r, False, 0) for _ in range(seekers)] for r in range(regions)]
+        self.workers = [[self._person(r, True, 0) for _ in range(self.employed)] for r in range(regions)]
         self.notices: list[list[Notice]] = [[] for _ in range(regions)]
         self.waiting: list[list[Notice]] = [[] for _ in range(regions)]
         for region, rnd in enumerate(self.rnd):  # posts already empty, their notices staggered
@@ -276,10 +283,10 @@ class Market:
                 self._look(region, day)
                 self._hire(region, day)
             without = [len(people) for people in self.seekers]
-            self.shares.append(100 * sum(without) / WORKING_AGE / self.regions)
-            self.region_shares += (100 * min(without) / WORKING_AGE, 100 * max(without) / WORKING_AGE)
+            self.shares.append(100 * sum(without) / self.people / self.regions)
+            self.region_shares += (100 * min(without) / self.people, 100 * max(without) / self.people)
             self.looking.append(100 * sum(p.accepted is None for people in self.seekers
-                                          for p in people) / WORKING_AGE / self.regions)
+                                          for p in people) / self.people / self.regions)
             if (day + 1) % PAGE_DAYS == 0:
                 self._save()
         self._save()
@@ -449,7 +456,7 @@ class Market:
             people = len(self.seekers[region]) + len(self.workers[region])
             empty = len(self.notices[region]) + len(self.waiting[region])
             posts = len(self.workers[region]) + empty
-            if (people, posts) != (WORKING_AGE, EMPLOYED + self.empty):
+            if (people, posts) != (self.people, self.employed + self.empty):
                 raise SystemExit(f"region {region} is out of balance: {people} people, {posts} posts")
 
     def _save(self) -> None:
@@ -469,9 +476,10 @@ class Market:
 
 def one_year(folder: pathlib.Path, regions: int, vacancies: int, rate: float,
              ordered: bool, limit: int, seed: int, profiler=None,
-             looks: int = EMPLOYED_LOOKS, empty: int | None = None) -> dict:
+             looks: int = EMPLOYED_LOOKS, empty: int | None = None,
+             mix: tuple = FULL_MIX) -> dict:
     market = Market(folder, regions, vacancies, rate, ordered, limit, seed, looks,
-                    EMPTY_AT_START[vacancies] if empty is None else empty)
+                    EMPTY_AT_START[vacancies] if empty is None else empty, mix)
     for _ in range(3):  # settle first: hiring reaches its usual level, and so does the rate
         market.reset()
         market.run(getattr(market, "day", 0), YEAR)
@@ -506,7 +514,7 @@ def one_year(folder: pathlib.Path, regions: int, vacancies: int, rate: float,
         "applicants_per_notice_median": statistics.median(market.per_notice),
         "refused_percent": round(100 * count["refusals"] / applications, 1),
         "refusals_per_completed_search": round(statistics.mean(refusals), 1),
-        "working_age": WORKING_AGE * regions,
+        "working_age": sum(mix) * regions,
         "without_job_percent": [round(min(market.shares), 2), round(max(market.shares), 2)],
         "without_job_percent_one_region": [round(min(market.region_shares), 2),
                                            round(max(market.region_shares), 2)],
@@ -563,12 +571,15 @@ def looks(out: pathlib.Path) -> None:
     mains()
     found = collections.defaultdict(list)
     for seed in SEEDS:
-        for (departures, rate), empty in LOOKS.items():
-            found[departures, rate].append(one_year(out, 20, departures, 1, False, 4, seed,
-                                                    looks=rate, empty=empty))
+        for mix, table in ((FULL_MIX, LOOKS), (REAL_MIX, REAL_LOOKS)):
+            for (departures, rate), empty in table.items():
+                found[mix, departures, rate].append(one_year(
+                    out, 20, departures, 1, False, 4, seed, looks=rate, empty=empty, mix=mix))
     mains()
-    for (departures, rate), rows in found.items():
-        print(json.dumps({"departures": 20 * departures, "employed_looks": 20 * rate,
+    for (mix, departures, rate), rows in found.items():
+        print(json.dumps({"employed": 20 * mix[1], "departures": 20 * departures,
+                          "employed_looks": 20 * rate, "direct_moves_percent": [
+                              round(5 * row["hired_employed"] / mix[1], 1) for row in rows],
                           "median": statistics.median(row["total"] for row in rows)}))
         for row in rows:
             print("  ", json.dumps({k: v for k, v in row.items() if k != "choices"}), flush=True)

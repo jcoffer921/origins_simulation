@@ -325,7 +325,7 @@ Rules are in [M2B history](../docs/superpowers/specs/2026-12-25-m2b-history.md).
 |---|---|---|---|
 | HIST-01 | Generate starting adults, including quiet ones. | Each life is consistent and ends at the present job, skills, means, beliefs and aspirations. | M2B first step for jobs; step A for the rest |
 | HIST-02 | Look for anyone in an occupation before its earliest year. | Nobody. | M2B first step |
-| HIST-03 | Measure autonomy and run the Overseer's limits on a new world. | Generated history counts in neither. | M2B first step; step C for the Overseer |
+| HIST-03 | Measure autonomy and run the Overseer's limits on a new world. | Generated history counts in neither. | M2B first step for autonomy; step C for the Overseer |
 | HIST-04 | An event affects a whole household. | It is stored once. Members are exposed, not participants, and no player page links them to it. | M2B first step |
 | HIST-05 | A person makes many choices after one experience. | It changed them once. Later choices read only their present state. | M2B step B |
 | HIST-06 | One closure leads to a job loss, lower means and a missed training place. | One chain of causes gets one response. | M2B step B |
@@ -333,8 +333,15 @@ Rules are in [M2B history](../docs/superpowers/specs/2026-12-25-m2b-history.md).
 | HIST-08 | View a past date after refusals have been summarized. | Developer view shows exactly the state on that date. | M2B first step |
 | HIST-09 | One job search brings many refusals. | They count as one setback. | M2B step B |
 | HIST-10 | Refusals fall just below and at 2 years of preparation, and at importance 69 and 70. Then more follow in the same job search. | Only the ones at the limit get their own event, and at most one for each job search and aspiration. | M2B first step |
-| HIST-11 | Compare the last generated year with the first simulated one. | Rates are within 25%, and seekers, job losses, leavers and hirings balance. | M2B first step for hirings; step A for the balance |
+| HIST-11 | Compare the last generated year with the first simulated one, at 100,000 and at 2,000 people. | At 100,000, rates are within 25%, and seekers, job losses, leavers and hirings balance. At 2,000, counts are reported and nothing fails. | M2B first step for hirings; step A for the balance |
 | HIST-12 | A child lives through a household's hardship. | They are exposed to it, but their beliefs do not change because of it in M2. | M2B step A |
+| HIST-13 | Three gaps: one with a reason, one with nothing recorded but that there was no job, and one with search dates for part of it. For the last, Maya's job ends on 2023-06-30, her search runs from 2023-11-01, her child is born in July and she starts work on 2024-01-01. | All three stay distinct, and every date has a known employment status. Maya has six months without work and two of search, July to October stay unrecorded, and the birth explains nothing. The player sees only the public dates. | M2B first step |
+| HIST-14 | Lose a job and start another with no gap. From step A, do it through a closure that affects several people. | One loss for each occupied post, one departure linked to both records, no invented search and no second response. The closure is stored once. Before step A the cause is "not recorded". | M2B first step; step A for closures |
+| HIST-15 | Try a job before its required qualification and before the occupation's earliest year. Leave training early. | Both jobs are rejected. The training may add skill but not the qualification. | M2B first step |
+| HIST-16 | Generate a quiet career and someone who never worked. | Both are complete and consistent, with no invented turning point or first employer. | M2B first step |
+| HIST-17 | Someone joins a household after its hardship. | They are not exposed to it. Exposure stays private for everyone. | M2B step A |
+| HIST-18 | A person has a qualification and no aspirations. Later, end an aspiration in the simulation. | No ambition, motive or ended aspiration is invented. The simulated ending stays traceable. | M2B first step; step B for the ending |
+| HIST-19 | Generate twice from one seed, then reopen, resume and view people repeatedly, on past dates too. | Identical records and dates. Nothing private or later than the date appears, and viewing changes nothing. | M2B first step |
 
 ## Progression, lifespan and investigation scenarios
 

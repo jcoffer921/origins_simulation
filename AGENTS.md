@@ -8,7 +8,7 @@ Origin is a single-player, 2D civilization simulation set from 2026 to 3026. The
 
 The Simulation Agent and Overseer Agent in [docs/simulation.md](docs/simulation.md) are parts of the game design, not instructions for coding agents.
 
-**Status: prototype.** Alongside the design documents the repository holds a Python engine and a local browser observer, built through Stage 1A M2A. Lives do not yet change: no births, deaths, work, school or moves in the test region. The owner accepted M1 and M2A; **M2B is not authorized**. Each further milestone needs its own authorization for runtime code.
+**Status: prototype.** Alongside the design documents the repository holds a Python engine and a local browser observer, built through Stage 1A M2A. Lives do not yet change: no births, deaths, work, school or moves in the test region. The owner accepted M1 and M2A. **Only the first step of M2B is authorized** ([plan](docs/superpowers/specs/2026-12-25-m2b-plan.md)). Each further milestone needs its own authorization for runtime code.
 
 Python 3.14 and SQLite, standard library only; there is no build step or dependency manifest. Both are provisional: benchmarks decide whether to keep them.
 
@@ -36,7 +36,7 @@ Python 3.14 and SQLite, standard library only; there is no build step or depende
 | `src/origin/web/` | Loopback-only page server |
 | `src/origin/bench/` | Benchmark harness |
 | `tests/` | `unittest` suite |
-| `tools/` | Coverage, M1 and M2A measurements and the real-browser acceptance run |
+| `tools/` | Test runner, coverage, measurements for M1 to M2B, sample lives and the real-browser acceptance run |
 
 ## Commands
 
@@ -45,6 +45,7 @@ PowerShell, from the repository root:
 ```powershell
 $env:PYTHONPATH = 'src'
 py -3.14 -m unittest discover -s tests -t .                 # all tests
+py -3.14 tools/run_tests.py 8                               # the same tests, 8 files at a time
 py -3.14 tools/coverage.py                                  # line coverage
 py -3.14 -m origin new NAME --seed 1                        # headless: new, advance, status, resume, cancel
 py -3.14 -m origin upgrade OLD NEW                          # current copy of an older save

@@ -12,7 +12,7 @@ from origin.store import log_check
 from origin.store.ownership import SUFFIX, Ownership
 
 APPLICATION_ID = 0x4F52474E  # "ORGN"
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 RULES_VERSION = 2
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
@@ -24,7 +24,7 @@ _SCHEMA = pathlib.Path(__file__).with_name("schema.sql")
 # MIGRATIONS[i] upgrades version i + 1 to i + 2. Append only.
 MIGRATIONS: list[str] = [
     pathlib.Path(__file__).with_name(f"schema_v{number}.sql").read_text(encoding="utf-8")
-    for number in (2, 3, 4)]
+    for number in (2, 3, 4, 5)]
 
 
 class SaveError(Exception):
@@ -121,7 +121,10 @@ def _connect(path: pathlib.Path) -> sqlite3.Connection:
     conn = sqlite3.connect(path, isolation_level=None)
     try:
         conn.execute("PRAGMA journal_mode = WAL")
-        conn.execute("PRAGMA synchronous = NORMAL")
+        # Folding the log into the save is slow, so it is done rarely. FULL writes each commit
+        # to disk; otherwise a power cut would lose everything since the last folding.
+        conn.execute("PRAGMA synchronous = FULL")
+        conn.execute(f"PRAGMA wal_autocheckpoint = {default_config().log_fold_pages}")
         conn.execute("PRAGMA foreign_keys = ON")
         conn.execute(f"PRAGMA cache_size = {-default_config().cache_mb * 1024}")
     except BaseException:
@@ -338,6 +341,7 @@ def upgrade(source: pathlib.Path, dest: pathlib.Path) -> None:
             _migrate(target, version)
             if version < 2:  # schema 1 never stored its settings
                 _record_policy(target, "quarterly", default_config(), assumed=True)
+            target.execute("VACUUM")  # give back the room that larger records left
         finally:
             target.close()
         set_aside(dest)

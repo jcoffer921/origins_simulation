@@ -359,7 +359,7 @@ Steps A, B and C are listed in the [M2B plan](2026-12-25-m2b-plan.md), section 2
 - Adding an unrelated vacancy elsewhere does not change who wins a tie.
 - Swapping sex, orientation or ancestry between two applicants does not change the ranking.
 - Every aspiration, belief and means change points to its recorded causes.
-- The aspiration scenarios ASP-01 to ASP-21 and the employment scenarios EMP-01 to EMP-24 and the history scenarios HIST-01 to HIST-12 in the [acceptance criteria](../../../qa/design-acceptance.md), each at the milestone it names.
+- The aspiration scenarios ASP-01 to ASP-21 and the employment scenarios EMP-01 to EMP-24 and the history scenarios HIST-01 to HIST-19 in the [acceptance criteria](../../../qa/design-acceptance.md), each at the milestone it names.
 - Each Overseer limit opens one case when crossed and none when met, and the world is the same with the log on or off.
 - Nobody is retired without a recorded choice.
 
