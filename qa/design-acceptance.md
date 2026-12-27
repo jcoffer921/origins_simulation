@@ -325,6 +325,7 @@ Milestones as above. Details are in [M2B employment](../docs/superpowers/specs/2
 | EMP-29 | Follow everyone who is a child when the world begins until they are 25, with no added load. | All finish school. Their training, searches and hirings are reported beside generated people of 25. | M2B step A, part 1 |
 | EMP-30 | Someone starts a job at midnight on a birthday from the 60th on. | They do not give it up in that same second. They may think of retiring on the next birthday. | M2B step A, part 1 |
 | EMP-31 | A post is cut, a workplace announces its closure, and a new one opens. | The cut is private and the lost job reads "Reason unknown". The closure is public from that day, and so is the new workplace. | M2B step A, part 2 |
+| EMP-32 | Change only the number of people without work near a workplace, then who is looking, their identities and how long they have looked. Then change only the ages of the people within reach. | The first four changes leave its demand exactly as it was. The last one can change it. | M2B step A, part 2 |
 
 ## History scenarios (M2B)
 

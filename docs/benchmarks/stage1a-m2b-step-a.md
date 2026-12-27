@@ -1,6 +1,6 @@
 # M2B step A: results
 
-2026-12-26, part 1 of the [step A plan](../superpowers/specs/2026-12-26-m2b-step-a-plan.md): school, training, first jobs, leaving work and the simple choice to retire. **It awaits the owner's review. The times are not measured yet.** Every world here is an ordinary one, with nothing added.
+2026-12-26, part 1 of the [step A plan](../superpowers/specs/2026-12-26-m2b-step-a-plan.md): school, training, first jobs, leaving work and the simple choice to retire. **Accepted by the owner on 2026-12-26. Year ten is within its limit, but part 1 costs more than its own limit ([times](#times)).** Every world here is an ordinary one, with nothing added.
 
 ## Result
 
@@ -80,7 +80,7 @@ Without anything added. Seekers are a share of people working or looking, of any
 
 - **Why the test region is worse:** it has about 60 children for each year of age under 4, but only about 11 people for each year from 16 to 19. In year one 4 to 13 people finish their education. In year ten 39 to 46 do, while 14 to 20 retire and the number of posts stays the same.
 - **Why the 10,000 are worse than the 100,000:** they live in 20 small towns, where a post that needs training often has nobody qualified within reach.
-- Seekers pass the 4 to 6% range at every size. Part 2 is meant to correct this, with posts that follow the people served. If it does not, the demand rule needs another look.
+- Seekers pass the 4 to 6% range at every size. Part 2 is meant to correct this, with posts that follow the ages of the people served ([job mobility](../superpowers/specs/2026-12-25-m2b-job-mobility.md), section 5).
 
 ## The first year beside the last generated one
 
@@ -160,11 +160,26 @@ From one test world, seed 1, after 15 years. "Reason unknown" is what the page s
 
 - People out of work consider retiring at the same average rates as people in work. The owner decided that they may choose it, not how often.
 - Whoever is refused by a course may try up to three.
-- Adults do not return to training, and nobody works while training. Both are OPEN in the plan.
+- Adults do not return to training, and nobody works while training. The first is considered with step B. The second is OPEN.
 
 ## Times
 
-**Not measured yet.** Years one, two and ten need a computer that is doing nothing else.
+100,000 people, 2026-12-26, on mains power with nothing else running, with the Rust part. The five M1 references took 11.42, 10.56, 10.53, 10.51 and 10.56 s. The computer was faster than the usual window, so a pass must also hold by the stricter figure (the result times 12.3 / 10.51).
+
+| | Seconds | Stricter figure | Limit | |
+|---|---|---|---|---|
+| Year one, middle of three runs, seeds 2026, 2027, 2028 | 6.35, 6.36, 6.32 | 7.44 | 12.0 | Pass |
+| Year two, the same | 6.76, 6.70, 6.70 | 7.91 | 12.0 | Pass |
+| **Year ten, one run** | **8.02** | **9.39** | 12.0 | **Pass** |
+| **What part 1 adds** | **0.77 in year one, 0.82 in year two** | 0.90, 0.96 | 0.5 | **Missed** |
+
+**What part 1 adds** compares it with the version before it (5a38678) in the same session, seed 2026, three runs each. The older version had its benchmark load of departures and school leavers, and part 1 had about as many job losses added, so both did similar work. Middle times: 5.98 and 6.43 s before, 6.75 and 7.25 s after. The three rounds differed by 0.24 to 0.82 s, so the figure is rough. In processor time the difference is 0.8 s in both years.
+
+**As the player runs it, with no losses added,** part 1 is 0.3 to 0.4 s slower than the older version with its load.
+
+**Where it goes,** from a profile of one year, which is only a guide: no single rule. The largest parts are working out dates and ages (about 0.3 s), choosing courses (about 0.3 s) and loading more people one at a time (about 0.2 s). These overlap.
+
+**Year ten** is 27% slower than year one. Empty posts are advertised again and again: rounds with nobody hired go from 1,863 to 6,442 a year.
 
 ## Reproduce
 

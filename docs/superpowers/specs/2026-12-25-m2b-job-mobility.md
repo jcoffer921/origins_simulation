@@ -237,13 +237,15 @@ DEVELOPER adds
 
 **Purpose:** job losses must not shrink the number of jobs every year, and nothing may steer people towards a target.
 
-1. **Demand.** Each workplace serves the people within reach. Its demand is that population multiplied by a fixed need for each occupation, and by a level of its own that drifts slowly around 1.
+1. **Demand.** Each workplace serves the people within reach. Its demand is the number of them in each age group, multiplied by a fixed need of that group for each occupation, and by a level of its own that drifts slowly around 1. For example, children need teachers, and older people need more care.
 2. **Review.** Twice a year, on its own keyed date, each workplace compares its posts with its demand.
 3. **Growing.** If demand is at least one full post higher, it opens one post, or up to 5% of its posts if that is more. The post becomes an ordinary public vacancy.
 4. **Shrinking.** If demand is at least one full post lower, it closes empty posts first. Only then does it cut held ones, under the job loss rules.
 5. **Closing.** A closed workplace's demand passes to the others within reach. If none can serve it for 180 days, a new workplace opens.
 
-- **The rule never sees unemployment.** It reads people served, not people without jobs, so it cannot rescue anyone.
+- **Needs by age (CONFIRMED, owner, 2026-12-26)** replace one need for everyone. That could not react before M3, because the number of people living is fixed until then. The needs themselves are PROPOSED in [needs by age](2026-12-26-m2b-demand-by-age.md), with sources and labelled guesses.
+- **The rule never sees unemployment, seekers, identity or how long anyone has looked (CONFIRMED).** It reads people served, not people without jobs, so it cannot rescue anyone. It is never tuned to reach a level of employment.
+- **The age mix (CONFIRMED):** the test region starts with an uneven one, so a smoother mix is to be proposed for new worlds only, with valid families. Existing saves are not changed.
 - **One cause of cuts.** This would replace the separate yearly draw for cutting posts. Closures keep theirs.
 - **Tests:** over a century at 2,000 people, posts for each person of working age show no lasting trend, and a closure in one settlement leaves its need served within a year. A shrinking population loses posts.
 

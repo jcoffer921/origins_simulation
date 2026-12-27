@@ -4,7 +4,7 @@ Nothing here is authorized for code. Mysteries about Singularities also follow [
 
 ## MYS-001 — What a mystery is
 
-**CONFIRMED (owner, 2026-12-26):** mysteries range from simple to complex and from innocent to violent. Examples: friends falling out, a child running away, a theft, a murder. A child running away belongs in M3, once relationships and moves work.
+**CONFIRMED (owner, 2026-12-26):** mysteries range from simple to complex and from innocent to violent. Examples: friends falling out, a child running away, a theft, a murder. A child running away belongs in M3, which includes simple moves.
 
 **PROPOSED:**
 

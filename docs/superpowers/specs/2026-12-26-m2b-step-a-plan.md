@@ -1,8 +1,8 @@
 # M2B step A: complete plan
 
-**Approved by the owner on 2026-12-26 (CONFIRMED), with one change: part 4, how to leave, moves to after M3 with the rest of M2.** The order is parts 1, 2, 3, then 5. **Only part 1 is authorized for code.** Every later part needs its own yes. Every number is a prototype value.
+**Approved by the owner on 2026-12-26 (CONFIRMED), with one change: part 4, how to leave, moves to after M3 with the rest of M2.** The order is parts 1, 2, 3, then 5. Part 1 is accepted. **Part 2 is approved in scope, but its code waits until the owner has reviewed the demand rule** (section 3, New posts and demand). Every later part needs its own yes. Every number is a prototype value.
 
-Part 1 is built and awaits the owner's review ([report](../../benchmarks/stage1a-m2b-step-a.md)). The owner's answers are in [section 12](#12-the-owners-answers-confirmed-2026-12-26). Sections 5 and 6 are the measurements and estimates made before part 1.
+The results of part 1 are in the [report](../../benchmarks/stage1a-m2b-step-a.md). The owner's answers are in [section 12](#12-the-owners-answers-confirmed-2026-12-26). Sections 5 and 6 are the measurements and estimates made before part 1.
 
 Rules that already have a home are linked, not repeated: [employment](2026-12-25-m2b-employment.md), [job mobility](2026-12-25-m2b-job-mobility.md), [history](2026-12-25-m2b-history.md), [M2 proposal](2026-12-25-m2-architecture-proposal.md), and [what the player sees](2026-12-24-stage1a-ordinary-life-design.md) (section 6.2).
 
@@ -52,7 +52,8 @@ Rules that already have a home are linked, not repeated: [employment](2026-12-25
 | **Saved** | One row for each course, skill gained, the strongest reasons, and a refusal as a dated row |
 | **Public** | Start, completion and leaving early. Never an application or a refusal |
 | **First guess (CONFIRMED)** | Places: 1.2 times the usual yearly intake of each course, fixed when the world is made, so that it never reacts to shortages |
-| **OPEN** | How often adults return to training. Working while training, which happens in generated lives but is not in part 1 |
+| **Adults returning (CONFIRMED)** | Considered with step B, when aspirations change |
+| **OPEN** | Working while training, which happens in generated lives but is not in part 1 |
 
 Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looking at once in 80% of cases, as approved.
 
@@ -82,14 +83,16 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 
 | | |
 |---|---|
-| **Rule** | Each workplace compares its posts with the demand of the people within reach, twice a year ([job mobility](2026-12-25-m2b-job-mobility.md), section 5, approved in direction). It never sees unemployment |
+| **Rule** | Each workplace compares its posts with the demand of the people within reach, twice a year. Demand follows the ages of those people, not only their number, and never sees unemployment ([job mobility](2026-12-25-m2b-job-mobility.md), section 5) |
 | **Who decides** | The workplace, by rule |
 | **Saved** | The post, the date it was created and the workplace's drifting level |
 | **Public** | Only the vacancy notice, as for any other post |
 | **New workplaces (CONFIRMED)** | Public |
 | **OPEN** | The size and speed of the drift |
 
-**A limit until M3.** Demand counts everyone living, but without births or deaths the people of working age shrink from 52% of the world today to 50% in year 20 and 28% in year 40. The century test in section 5 of job mobility would then fail for a reason that is not this rule. **Proposal:** check posts for each person of working age over ten years now, and over a century in M3.
+**Corrected on 2026-12-26 (CONFIRMED).** Demand that counts everyone living cannot react before M3, because that number is fixed. Three cases were compared before any engine code: the first rule, needs by age, and needs by age with a smoother age mix in new worlds. The results and the proposal await the owner's review ([needs by age](2026-12-26-m2b-demand-by-age.md)).
+
+**A limit until M3.** Without births or deaths the people of working age shrink from 52% of the world today to 50% in year 20 and 28% in year 40. The century test in section 5 of job mobility would then fail for a reason that is not this rule. **Proposal:** check posts for each person of working age over ten years now, and over a century in M3.
 
 ### Job loss (part 2)
 
@@ -207,7 +210,7 @@ Seconds for each simulated year at 100,000 people. The 6.8 s already measured in
 | Years one and two, which decide | 6.8 | 9.0 | 10.5 |
 | Year ten, which also decides | 9.1 | 11.3 | **12.8** |
 
-**Each part has a limit:** if it costs more than its cautious figure, work stops and it is profiled before the next.
+**Each part has a limit:** if it costs more than its cautious figure, work stops and it is profiled before the next. **Part 1 missed its limit:** about 0.8 s against 0.5 ([times](../../benchmarks/stage1a-m2b-step-a.md#times)).
 
 ### Does year ten still get slower?
 

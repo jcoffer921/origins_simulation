@@ -164,7 +164,7 @@ The draw belongs to one vacancy, so losing a tie says nothing about the next. It
 - School runs on known dates from 6 to 16. After that a person chooses: continue, train, work or stop.
 - Capacity, distance, earlier results and means limit what is open. A capable student may still choose something else.
 - Training takes months to years and raises proficiency. Leaving early keeps what was learned.
-- Adults can return to training, for example after losing a job.
+- Adults can return to training, for example after losing a job. This is considered with step B (CONFIRMED, 2026-12-26).
 
 ### 4.8 Work, job loss and retirement
 
