@@ -361,6 +361,27 @@ Rules are in [M2B history](../docs/superpowers/specs/2026-12-25-m2b-history.md).
 | HIST-19 | Generate twice from one seed, then reopen, resume and view people repeatedly, on past dates too. | Identical records and dates. Nothing private or later than the date appears, and viewing changes nothing. | M2B first step |
 | HIST-20 | A child who was under 13 when the world began turns 13, and later leaves school and looks for work. | They get beliefs on that birthday, the same however the world is stepped, and can look for work like anyone else. Nobody dead gets any. | M2B first step |
 
+## Relationship scenarios (M3)
+
+Rules are in the [M3 design](../docs/superpowers/specs/2026-12-27-m3-how-people-affect-each-other.md) and [N-012](../docs/npc-system.md). Its parts are not authorized yet.
+
+| ID | Scenario | Expected result | From M3 |
+|---|---|---|---|
+| REL-01 / Stage 1A 6.2 | Two pairs do the same thing in the same public place, for different private reasons. | Identical pages, links, bookmark summary, news, counts and exports. | Part 1 |
+| REL-02 / Stage 1A 6.2 | A small moment happens in public, then the same act happens at home. | The first is on both people's pages and in the bookmark summary, and never in the news, counts or search. The second shows nowhere. | Part 1 |
+| REL-03 / N-012 | Follow a retired person, an adult out of work, a pupil and someone living alone. | Each has occasions with family, neighbors, schoolmates or their household. No event is added to make this so. | Part 1 |
+| REL-04 / N-009 | Repeat an even choice many times with one strongly relevant trait, one quality at its strongest, and everything together. | PROPOSED: about 67%, about 60%, and at most 75%. Every possible option is sometimes chosen. | Part 1 |
+| REL-05 / N-009 | Change only an unrelated trait, then only demographic identity. | No choice changes, except where attraction to another adult depends on that adult's sex. | Every part |
+| REL-06 / Stage 1A 6.2 | A public routine starts in 2027 and stops in 2029. View 2028, then 2030. | Two records. 2028 does not show the stop. 2030 reads "Often seen together, 2027 to 2029", with no reason and no claim that contact ended. | Part 2 |
+| REL-07 / Stage 1A 6.2 | Two people last had a public moment in 2029 and then meet privately. Repeat for two who share a household or workplace. | "Last recorded together in 2029" does not change. The second pair has no such line. | Part 2 |
+| REL-08 / N-012 | Someone turns 18. Look on the day before and on the day. | Before it: no preference, attraction, courtship or partnership in any record. On the day they get a private preference. | Part 3 |
+| REL-09 / N-012 | Change only one adult's attraction preference in a matched world. | Only attraction, courtship and what follows from them can differ. No page, search, count or export shows or implies it. | Part 3 |
+| REL-10 / N-012 | One person wants to court or become partners and the other does not. One partner wants to separate and the other does not. | The first does not happen. The second does. | Part 3 |
+| REL-11 / N-012 | Parents separate and one moves out within the region. Later they become partners again. | Children stay in one home and both remain parents. The two partnerships have their own dates, and an earlier date shows the old household. | Part 3 |
+| REL-12 / N-012 | Nothing happens for 20 years after a serious hurt. | Resentment has not fallen by itself. Every fall has a dated decision or experience behind it. | Part 4 |
+| REL-13 / N-012 | Count serious grievances still held after 20 years. | PROPOSED: fewer than 1 in 10 is expected. A check, not a quota: no grievance is removed to meet it. | Part 4 |
+| REL-14 / N-012 | A household moves within the region. | It joins a neighbor group where it now lives. No group appears on any player page. | Part 3 |
+
 ## Progression, lifespan and investigation scenarios
 
 | ID | Scenario | Expected result |

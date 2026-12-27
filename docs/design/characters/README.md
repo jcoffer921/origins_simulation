@@ -42,7 +42,7 @@ Refer to an outfit by sheet and printed number, as in the [wardrobe index](refer
 **Confirmed prototype direction**
 
 - Everyone shares one universal walking cycle, played at different movement speeds. The rule, including what is still proposed, is in [N-014](../../npc-system.md#walking-animation).
-- Mood may influence walking speed and expressions, but neither confirms what a person privately feels. The rule, including a proposed extension to other visible behavior, is in [N-012](../../npc-system.md#outward-behavior-and-private-feelings).
+- Mood may influence walking speed and expressions, but neither confirms what a person privately feels. The rule, including its extension to other visible behavior, is in [N-012](../../npc-system.md#outward-behavior-and-private-feelings).
 
 **Confirmed in the pack notes**
 

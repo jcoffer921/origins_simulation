@@ -109,6 +109,8 @@ Every NPC has **exactly three defining personality traits** sampled from an exte
 - Traits affect decisions, not direct eligibility classifications. An aggressive person may act protectively; a charismatic person can abuse influence; a compassionate person may make a selfish decision.
 - Through significant accumulated life experiences, a trait may be replaced. Keep exactly three active defining traits. Record the observed developmental causes and prior traits in history; do not arbitrarily re-roll the entire profile.
 - Examples: Reckless becomes Cautious; Pessimistic becomes Optimistic; Selfish becomes Generous.
+- **CONFIRMED 2026-12-27:** all 72 traits need a reviewed effect before M3 is accepted. An effect may be on work or learning, tested against the job balance first.
+- In the Stage 1A prototype the player never sees the three traits. **PROPOSED:** decide which opposing pairs to exclude when all 72 are reviewed. Existing people keep theirs.
 
 For newborns, the three-trait system must coexist with the principle of unformed moral character and inherited predispositions. **PROPOSED implementation:** initialize three provisional defining predispositions/traits, refine their expression with maturation and experience, and avoid attaching adult moral conduct labels as facts about an infant. The exact age-dependent presentation scheme is an implementation detail; do not treat inherited predispositions as actions or offenses.
 
@@ -232,6 +234,14 @@ Track affection, trust, respect, loyalty, attraction where age/context appropria
 
 **PROPOSED implementation:** use typed objective relationship edges plus directed, independently updated relationship-state records; sparse storage for meaningful relationships rather than all-pairs matrices. Do not apply forced emotional reciprocity or equate biology with attachment.
 
+**CONFIRMED 2026-12-27**, for the prototype from M3 ([M3 design](superpowers/specs/2026-12-27-m3-how-people-affect-each-other.md)):
+
+- **Attraction and courtship are between adults only.** Each adult has a private attraction preference, drawn at 18. Some feel none. It is never shown, hinted at or counted, and affects nothing else. Starting couples get one that fits. **OPEN:** the shares, which the owner sets.
+- **Separating:** one partner may move out within the region. Children stay in one home both parents agree on, or with the parent who stays. Both remain parents.
+- Marriage is not separate from partnership yet.
+- Forgiveness can coexist with lasting distrust. Elapsed time alone never settles a grudge, and a lifelong one is possible but rare.
+- **Neighbors** are fixed, invisible groups of about ten households. A household that moves joins a group where it now lives.
+
 ### Needs and temporary emotions
 
 Separate persistent personality traits from current needs and temporary psychological state. Individual needs include:
@@ -251,7 +261,7 @@ NPCs vary in resilience and stress thresholds. Prolonged hardship and unmet need
 
 ### Outward behavior and private feelings
 
-**CONFIRMED 2026-12-25:** this covers facial expressions and walking speed.
+**CONFIRMED 2026-12-25:** this covers facial expressions and walking speed. **From 2026-12-27 it also covers what people do toward each other in public** ([M3 design](superpowers/specs/2026-12-27-m3-how-people-affect-each-other.md)). They may keep up appearances, so a true observation can mislead, but the simulation never fabricates a clue.
 
 - Mood may influence both, but never through a fixed one-to-one link. The same mood can look different, and the same behavior can have different causes.
 - Personality, urgency, circumstances and individual habits may also contribute.
@@ -260,7 +270,7 @@ NPCs vary in resilience and stress thresholds. Prolonged hardship and unmet need
 
 **PROPOSED:**
 
-- Apply the same principle to all other observable behavior, including future body language, gestures and posture.
+- Apply the same principle to the observable behavior that remains, including future body language, gestures and posture.
 - Limit this rule to what observation reveals. What a player can learn by other means, such as a soul examination or mental powers, stays under the existing rules for those.
 - How these influences are calculated, pending graphical testing.
 

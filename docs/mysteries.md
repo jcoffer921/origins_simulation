@@ -36,3 +36,5 @@ Supernatural eligibility is separate: E-002 covers murder, and E-005 covers thef
 - Saved truth is not evidence available to Origin. Origin learns only through evidence that exists in the world (S-007).
 
 **OPEN:** what counts as notable, and which milestone starts saving it.
+
+**CONFIRMED (owner, 2026-12-27):** small public moments between people need no witness in the prototype ([M3 design](superpowers/specs/2026-12-27-m3-how-people-affect-each-other.md)). **PROPOSED:** such a moment records only the people involved. It does not establish who else was present.

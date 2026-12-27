@@ -1,6 +1,6 @@
 # Births and deaths without reloading the job market
 
-**CONFIRMED by the owner, 2026-12-26, as the first task of M3, with an aim of 0.5 s a quarter. Above 1 s, work stops. No code is authorized yet.** It covers speed. What a death does to someone's job is a separate rule, under [Found on the way](#found-on-the-way).
+**CONFIRMED by the owner, 2026-12-26, as the first task of M3 (since 2026-12-27 one of its first tasks, [M3 design](2026-12-27-m3-how-people-affect-each-other.md), section 7), with an aim of 0.5 s a quarter. Above 1 s, work stops. No code is authorized yet.** It covers speed. What a death does to someone's job is a separate rule, under [Found on the way](#found-on-the-way).
 
 ## The problem
 
@@ -78,7 +78,7 @@ If they are restored after that date was dropped, they would be looking for work
 - **This changes the table above.** A death then touches the person, their vacancies and their post, so the command must name all three as changed.
 - **OPEN:** what a restored person gets back.
 
-**The limit and the yearly budget do not fit yet.** 1 s a quarter is up to 4 s a year. Full M2 is expected at about 9.0 s, so M2 with births and deaths could take 13.0 s. Whether 12.0 s covers M3 is decided after the speed check ([step A plan](2026-12-26-m2b-step-a-plan.md), section 9).
+**The limit and the yearly budget did not fit.** 1 s a quarter is up to 4 s a year. Full M2 is expected at about 9.0 s, so M2 with births and deaths could take 13.0 s. **Decided on 2026-12-27:** 12.0 s covers M2 only, and M3 gets its own limits after measurement ([step A plan](2026-12-26-m2b-step-a-plan.md), section 9).
 
 ## Reproduce
 

@@ -1,27 +1,28 @@
 # How people affect each other
 
-**Origin, Stage 1A, M3 design, v1.1, 2026-12-27. Awaiting the owner's review.** It replaces v1.0 and any earlier message with this title.
+**Origin, Stage 1A, M3 design, v1.2, 2026-12-27. Awaiting the owner's review.** Jay accepted v1.1 as the direction, with the changes made here.
 
 **The question:** can a player notice a change between two people without being told what either of them feels?
 
 **Status**
 
-- Jay's eleven decisions below are CONFIRMED. Everything else is PROPOSED unless marked, including every number, example, test and part.
-- Design only. It authorizes no code, measurement, commit or push. It neither holds up nor authorizes part 3 of step A.
-- The speed work is finished: year ten takes 7.89 s, or 9.07 s by the stricter figure, against 9.4 s ([speed plan](2026-12-26-m2b-speed-plan.md)).
+- Jay's nineteen decisions below are CONFIRMED. Everything else is PROPOSED unless marked, including every number, example, test and part.
+- Design only. It authorizes no code, measurement, commit or push, and does not authorize part 3 of step A.
+- The speed work is accepted (2026-12-27): year ten takes 7.89 s, or 9.07 s by the stricter figure ([speed plan](2026-12-26-m2b-speed-plan.md)).
 - Nothing was run for this document. Its estimates are arithmetic on stated guesses.
 
-**What changed from v1.0**
+**What changed from v1.1**
 
 | Subject | Now | Section |
 |---|---|---|
-| Four new decisions | Outward acts, wording, bookmark summary, routines | Decisions 8 to 11 |
-| Friendship, courtship, partnership, separation | Added, with choices on both sides | 3 and 4 |
-| Personality | One strong trait moves an even choice to 67%, not 52% | 2 |
-| Old hurts | People reconsider them on their own initiative | 5 |
-| Part 1 | Works for family, neighbors and coworkers, in places that exist | 7 |
-| How much happens | About 3 public moments for each person in ten years, against about 1.4 | 9 |
-| Costs | Higher: 1.8 to 5.7 s and 17 to 33 MB a year | 10 |
+| Eight new decisions | Neighbors, public places, frequency, attraction, separating, marriage, traits at work, limits | Decisions 12 to 19 |
+| Order | Partners are part 3 and births follow. Promises and old hurts are part 4 | 7 |
+| Deeper qualities | One at its strongest moves an even choice to 60%, not 56% | 2 |
+| Two people with none of the first 12 traits | Compared in one situation, with the odds | 2 |
+| Attraction | Proposed shares, with sources | 4 |
+| M3's first tasks | They now include partnership end dates and dated households | 7 |
+| Costs | M2 and M3 are judged separately, and 2,000 people are shown beside 100,000 | 10 |
+| Building parts 1 and 2 earlier | What stands in the way | 13 |
 
 ## Jay's decisions (CONFIRMED)
 
@@ -36,6 +37,17 @@
 9. **Wording (2026-12-27).** "Last recorded together in 2029", not "Last seen together". The line is left out for people who share a household or workplace.
 10. **Bookmark summary (2026-12-27).** Small observable moments also appear there, because they are already on that person's page. They stay out of the news feed, counts and search.
 11. **Public routines (2026-12-27).** A public routine, such as regular lunches, is saved once when it starts and once when it stops. The player may read "Often seen together, 2027 to 2029". Never say why it stopped or that contact ended. Private visits never show.
+
+**Added on 2026-12-27, with the acceptance of v1.1:**
+
+12. **Neighbors** are fixed, invisible groups of about ten households. A household that moves joins a group where it now lives. Groups are never shown.
+13. **Inside a Trading or Kitchen is public,** for what others there could see or hear.
+14. **Three small moments and one routine in ten years** is a first guess to judge by play. It is not a target or quota.
+15. **Attraction.** Each adult has a private preference, drawn at 18. Some feel none. It is never shown, hinted at or counted, and affects nothing else. Starting couples get one that fits. Jay sets the shares.
+16. **Separating.** One partner may move out within the region. Children stay in one home both parents agree on, or with the parent who stays. Both remain parents.
+17. **Marriage** is not separate from partnership yet.
+18. **Traits.** A trait's reviewed effect may be on work or learning, tested against the job balance first.
+19. **Limits.** The 12.0 s limit covers M2. M3 gets its own time and save-size limits, set by Jay after measurement. A limit is never met by reducing activity or history.
 
 ## 1. What the player can read
 
@@ -53,7 +65,7 @@ These already exist in the world. There are no recorded streets, parks, homes or
 
 | Place | Public? |
 |---|---|
-| Inside a Trading or a Kitchen, such as Millbrook Trading 3 | Yes. Every settlement has both |
+| Inside a Trading or a Kitchen, such as Millbrook Trading 3 | Yes, for what others there could see or hear (decision 13). Every settlement has both |
 | Outside any other open workplace, such as Harbour School 1 | Yes |
 | Inside a school, workshop, farm, depot, office or any other workplace | No |
 | At a Clinic, Law office or Care office | Only for people who both work there. For anyone else, the place would hint at a private matter |
@@ -102,20 +114,42 @@ A choice starts from a real occasion: a request, a shared task, a missed promise
 
 1. Give each possible option a weight from the person's circumstances, needs, aspirations and relationship.
 2. Multiply it for personality: a **strongly relevant** trait by 2, a **mildly relevant** one by 1.4. A trait that works against an option divides instead.
-3. A deeper quality multiplies by up to 1.25, or divides by as much, depending on how high it is. If a trait already describes the same tendency, only the trait counts.
+3. A deeper quality multiplies by up to 1.5 at its highest, and divides by as much at its lowest. In the middle it does nothing. If a trait already describes the same tendency, only the trait counts.
 4. **Limit:** personality never makes one option more than 3 times as likely, beside another, as circumstances alone would. If it would, all its effects shrink in proportion.
 5. Draw among the options, keyed to the person and the occasion.
 
-| Two options, for example help or decline | No trait | One strong trait | Strong and mild | All of personality, at most |
-|---|---|---|---|---|
-| Even | 50% | **67%** | 74% | **75%** |
-| Help starts at 1 in 3, because it is costly | 33% | 50% | 58% | 60% |
-| Help starts at 1 in 10 | 10% | 18% | 24% | 25% |
+| Two options, for example help or decline | No effect | One quality at its strongest | One strong trait | Strong and mild trait | All of personality, at most |
+|---|---|---|---|---|---|
+| Even | 50% | **60%** | **67%** | 74% | **75%** |
+| Help starts at 1 in 3, because it is costly | 33% | 43% | 50% | 58% | 60% |
+| Help starts at 1 in 10 | 10% | 14% | 18% | 24% | 25% |
 
 - **Nothing is forced.** Every possible option keeps some chance. Personality cannot make an impossible one possible.
-- **I read "everything together" as all of personality.** Circumstances can still move a choice further: a heavy cost can make declining far likelier than 75%.
+- The 75% covers all of personality. Circumstances can still move a choice further: a heavy cost can make declining far likelier than 75%.
 - Two strong traits that disagree cancel out.
 - **One choice proves nothing.** Someone Generous helps in about 67% of even choices and someone Selfish in about 33%. The player sees that over several occasions, not one.
+- **Half of all people are within 45 to 55% on any one quality,** because these values are spread evenly. Only the extremes reach 40 or 60%.
+
+### Two people without any of the first 12 traits
+
+Both are asked to stay and finish unloading outside Millbrook Trading 3. It costs an hour. Circumstances make the three options equally likely, so any difference is personality.
+
+| | Person A | Person B |
+|---|---|---|
+| Traits, none in use yet | Curious, Athletic, Traditional | Analytical, Humorous, Pragmatic |
+| Empathy | 0.90 | 0.20 |
+| Aggression | 0.20 | 0.85 |
+| Integrity | 0.80 | 0.35 |
+
+| Choice | Decided by | Person A | Someone average | Person B |
+|---|---|---|---|---|
+| Stays and helps | Empathy | **44%** | 33% | **25%** |
+| Challenges the request | Aggression | **25%** | 33% | **43%** |
+| Leaves | Nothing here | 32% | 33% | 32% |
+| Later apologizes, if they did challenge and the choice is even | Empathy and integrity | **64%** | 50% | **41%** |
+
+- **They differ without any trait,** but both can still do anything. Person B helps one time in four.
+- These two are far apart on purpose. Two people near the middle would look alike until more traits are in use.
 
 ### The first 12 traits
 
@@ -125,8 +159,8 @@ A choice starts from a real occasion: a request, a shared task, a missed promise
 | Selfish | Declining help that costs time | Dropping a promise when something better comes | Yes |
 | Compassionate | Helping someone who is visibly struggling | Admitting that the other was hurt | Yes |
 | Loyal | Standing by family or a friend | Keeping a routine going | Yes, for family |
-| Forgiving | Letting go of an old hurt | Accepting an apology | Yes, mild only |
-| Vindictive | Holding on to a hurt, or a small payback | Refusing an apology | Yes, mild only |
+| Forgiving | Letting go of an old hurt, from part 4 | Accepting an apology | Yes, mild only |
+| Vindictive | Holding on to a hurt, or a small payback, from part 4 | Refusing an apology | Yes, mild only |
 | Stubborn | Keeping to a refusal | Not being the first to apologize | Yes |
 | Diplomatic | A quiet reply instead of a challenge | Apologizing | Yes |
 | Impulsive | Answering at once, including in anger | Apologizing soon after | Yes |
@@ -145,9 +179,9 @@ Twelve traits do not reach everybody. Each person has three of 72, so:
 | 60 | 99.6% | Part 5 |
 | 72 | 100% | Part 6. All reviewed before M3 is accepted |
 
-- **Until about part 3, many people differ only through their deeper qualities.** The review of part 1 should follow people who have one of the 12.
+- **Until about part 3, many people differ only through their deeper qualities.** The review of part 1 should follow people with and without one of the 12.
 - Each trait needs a stated situation and direction. A whole category is never one effect, and an unrelated trait adds nothing.
-- Some traits, such as Artistic or Studious, may have little to do with other people. Their reviewed effect may belong to training or work (question 6).
+- Some traits, such as Artistic or Studious, may have little to do with other people. Their reviewed effect may be on work or learning, tested against the job balance first (decision 18).
 - Demographic identity gives no weight and suggests no trait.
 
 ### Deeper qualities
@@ -223,13 +257,45 @@ The same action can happen in public or in private. Only section 1 decides what 
 - Each step needs both to agree. Ending needs one.
 - Nobody has to have friends or a partner. A life without either is complete. No rate is adjusted to pair people up.
 - In these parts a person with a partner does not court anyone else. Affairs are left for later.
-- **Marriage has no record of its own in the prototype.** Partnerships are the public event (question 7).
-- Partners may move in together, which is a simple move already approved for M3. Separating needs one more (question 2).
+- **Marriage is not separate from partnership yet (CONFIRMED).** Becoming partners is the public event.
+- Partners may move in together, which is a simple move already approved for M3.
+- **When they separate, one may move out within the region (CONFIRMED).** Children stay in one home both parents agree on, or with the parent who stays. Both remain parents. If neither moves out, they are former partners in one household.
+- **Trying again** after a separation is a new courtship. The first partnership keeps its own dates, and a second one gets its own.
 - Friendship is open to anyone from 6. Up to 12 it grows from school and home, without the full set of actions. From 13, when beliefs form, a person has all of them except courtship and partnership.
+
+### Who can be attracted to whom
+
+**CONFIRMED:** a private preference for each adult, drawn at 18. Some feel none. It affects attraction and nothing else, and starting couples get one that fits.
+
+**Proposed shares, for Jay to set:**
+
+| Attracted to | Women | Men | Survey: women | Survey: men |
+|---|---|---|---|---|
+| Only the other sex | 77% | 90.5% | 76.8 | 90.6 |
+| Mostly the other sex | 14% | 4.5% | 14.2 | 4.7 |
+| Both equally | 5% | 1% | 4.8 | 1.1 |
+| Mostly the same sex | 1.5% | 1% | 1.4 | 0.8 |
+| Only the same sex | 1.5% | 2% | 1.5 | 1.9 |
+| **Nobody** | **1%** | **1%** | Not asked | Not asked |
+| Not sure | Not used | Not used | 1.3 | 0.9 |
+
+- **Survey:** the US [National Survey of Family Growth](https://www.cdc.gov/nchs/nsfg/key-statistics/s.html), ages 18 to 49, 2015 to 2019. It asks about attraction itself, so it fits better than surveys of identity, such as [Gallup](https://news.gallup.com/poll/702206/lgbtq-identification-holds.aspx).
+- **Nobody, 1%:** a British survey of 1990 to 1991, as [reported by Bogaert](https://files.acearchive.lgbt/artifacts/bogaert-asexuality-prevalence/bogaert-asexuality-prevalence.pdf). It is old, and I read only a summary of it. It takes the place of "not sure", which is a different answer.
+- **Weak points:** the survey stops at 49, and these shares would apply at every age. It covers one country. The world records two sexes, so the table does too.
+- **"Mostly" needs a number.** First guess: attraction to the less usual sex starts a quarter as often.
+
+**How it works**
+
+- Nobody knows another person's preference. Someone may court a person who cannot return it, and learns only that they were turned down.
+- Someone who feels none never starts or returns a courtship. Friendship, family, work and everything else are untouched.
+- A starting couple's two preferences are drawn from those that allow the partner they have. The 2% share of same-sex starting couples stays as it is. For comparison, same-sex couples were [about 1.0% of all US households in 2024](https://www.census.gov/library/stories/2026/04/same-sex-couples.html), a different measure.
+- The draw is keyed to the person alone. It never depends on family, settlement, traits or anything else about them.
+- **No page shows, implies or counts it.** A public partnership says only that those two are partners. Being turned down reads the same whatever the cause. I read "counted" as any count a player can see: the developer record still holds the value, and an automated test checks the shares.
+- **In 2,000 people the numbers are small:** about 12 women and 15 men attracted only to their own sex, with about two of each in Fernhollow. Some will never meet anyone suited to them. Nothing is adjusted for that.
 
 ## 5. What sticks, and who knows
 
-**Feelings, separately in each direction:** trust (would I rely on you?), affection (do I want to be close to you?) and resentment (does this still weigh on how I treat you?). Familiarity joins in part 2, because friendship needs it, and attraction in part 4. Respect, loyalty and fear come later. Values run from 0 to 100. Nobody can read another person's values.
+**Feelings, separately in each direction:** trust (would I rely on you?), affection (do I want to be close to you?) and resentment (does this still weigh on how I treat you?). Familiarity joins in part 2, because friendship needs it, and attraction in part 3. Respect, loyalty and fear come later. Values run from 0 to 100. Nobody can read another person's values.
 
 | Question | What is kept |
 |---|---|
@@ -245,11 +311,11 @@ The same action can happen in public or in private. Only section 1 decides what 
 
 ### Reconsidering an old hurt
 
-**From time to time, someone thinks about an old hurt again on their own.** It uses the initiative each person already has, about twice a year on average.
+**From part 4, someone thinks about an old hurt again on their own from time to time.** It uses the initiative each person already has, about twice a year on average.
 
 | | First guess |
 |---|---|
-| How often | At about 15% of these moments, so roughly once in three years, and one hurt at a time |
+| How often | At about 15% of these moments, so roughly once in three years, and one hurt at a time. Hurts from parts 1 to 3 are included |
 | Other occasions | An apology, a kindness, a request, a new explanation, or a loss in the family |
 | What they may choose | Hold on to it, ease it, forgive it, try to make up, or think worse of it |
 | What makes letting go likelier | Forgiving, resilience, fair treatment since, a shared family or friend, or learning it was not deliberate |
@@ -294,8 +360,8 @@ Dana tells her sister she has accepted a job and asks her to keep it private. He
 | Now | Needed |
 |---|---|
 | Every kind on the player's allow-list also reaches the news | A second list for small moments, read only by a person's page and the bookmark summary |
-| Family links have a start but no end | An end date for partnerships, so that a former partner can be shown |
-| Households and settlements are not kept for past dates | Dated households, so that decision 9 also holds when viewing an earlier year. M3's moves need them too |
+| Family links have a start but no end, and one couple can have only one | Partnerships with a start and an end, and more than one for the same couple. **One of M3's first tasks (CONFIRMED)** |
+| Households and settlements are not kept for past dates | Dated households, so that decision 9 also holds when viewing an earlier year. **One of M3's first tasks (CONFIRMED).** Today's members count from the start of the world. Before that it stays "Not recorded" |
 | The bookmark summary says "N earlier, on their own page" | That number counts only the larger changes |
 
 ## 7. Playable parts
@@ -306,15 +372,27 @@ These are the social parts of M3 only, played in the ordinary region of 2,000 pe
 |---|---|---|
 | **1. Two accounts of one encounter** | Help, argue, apologize. Trust, affection and resentment. The first 12 traits | The same public act on two people's pages and not in the news, and two different private reactions. It works for people without jobs |
 | **2. Friends** | Invitations, friendship, drifting, public routines, familiarity | A pair often seen together, then no longer. One may stay attached |
-| **3. A promise comes due** | Promises, avoiding, forgiving, payback, making up, memories, reconsidering old hurts | Someone helps again in public while privately refusing to rely on the other |
-| **4. Partners** | Attraction, courtship, partnership, moving in, separating | A courtship that looks like a friendship, and a refusal. Then partners, and a separation nobody explains |
+| **3. Partners** | Preferences, attraction, courtship, partnership, moving in, separating, moving out | A courtship that looks like a friendship, and a refusal. Then partners, and a separation nobody explains |
 | *Births are switched on* | *Existing M3 work, with its own conditions* | |
+| **4. Promises and old hurts** | Promises, avoiding, forgiving, payback, making up, memories, reconsidering old hurts | Someone helps again in public while privately refusing to rely on the other |
 | **5. A confidence travels** | Confide, keep, tell, ask directly | Two cases that look identical, only one with a betrayal |
 | **6. A family responds** | A parent's example, hopes or pressure, through existing aspirations | Siblings who agree, differ or choose neither. No copied aspiration and no public sign of pressure |
 
-- **Why friendship is second, not first:** it grows from feelings, and part 1 creates them. Nothing else comes between.
-- **Order within M3:** the privacy audit and the confirmed first task ([births and deaths without reloading](2026-12-26-births-deaths-memory.md)) still come first. That task makes births fast. It does not have to switch them on.
-- Each part ends with a report and waits for Jay.
+**The order is CONFIRMED.** Friendship is second because it grows from feelings, and part 1 creates them.
+
+**Do partners need anything from promises? No.** Every step of a partnership takes effect when both agree, so nothing is left outstanding.
+
+- **Part 4 needs something from parts 1 to 3:** each serious hurt must keep its link to the event that caused it. Otherwise an old hurt from a separation could not be reconsidered later. This is saved from part 1.
+- **Until part 4, resentment falls only through new experience,** such as an apology or real help. A separation in part 3 therefore stays raw for longer, and former partners seldom try again. The review of part 3 should expect that.
+
+**M3's first tasks, before part 1:**
+
+1. The privacy audit (CONFIRMED).
+2. Partnerships with end dates, and dated households (CONFIRMED). They come before births and deaths, which write to the same records.
+3. [Births and deaths without reloading](2026-12-26-births-deaths-memory.md) (CONFIRMED). This makes them fast. It does not switch them on.
+4. The measurement of section 10, after which Jay sets M3's limits.
+
+Each part ends with a report and waits for Jay.
 
 ### Part 1 in detail
 
@@ -328,7 +406,7 @@ These are the social parts of M3 only, played in the ordinary region of 2,000 pe
 | Coworkers | People at one workplace on that date | A delivery to unload, and who stays to finish | Outside that workplace |
 | Schoolmates | Pupils from 13 of one settlement who started school within a year of each other | Carrying things for a school event | Outside that settlement's school |
 
-- **Neighbors:** the world stores no addresses. Each settlement's households would be split into fixed groups of about ten by a keyed draw, and a new household joins one. The groups are never shown to the player and follow no other fact about people (question 3).
+- **Neighbors (CONFIRMED):** fixed, invisible groups of about ten households. A keyed draw forms them, because the world stores no addresses. A household that moves, or a new one, joins a group where it now lives. The groups follow no other fact about people.
 - **People without a job** meet family, neighbors and their household. The review follows at least one retired person, one adult out of work, one pupil and one person living alone.
 - Many older people have no recorded parents or siblings, so neighbors matter most for them.
 
@@ -359,7 +437,7 @@ These are the social parts of M3 only, played in the ordinary region of 2,000 pe
 
 **v1.0 implied 0.6 consequential moments for each person a year:** 30,000 moments, two people each, among 100,000. With the public share below, that is about 1.4 public moments in ten years, and at least a quarter of people would have none.
 
-**The estimate for one person aged 13 or over, in ten years.** Every input is a guess to be tested by play.
+**The estimate for one person aged 13 or over, in ten years.** Every input is a guess. **It is judged by play and is not a target or quota (CONFIRMED).**
 
 | | Low | Expected | High |
 |---|---|---|---|
@@ -392,55 +470,70 @@ These are the social parts of M3 only, played in the ordinary region of 2,000 pe
 
 ### The expected year
 
-About 85,000 people are 13 or over. That gives 106,000 occasions and 180,000 decisions a year: about 1.6 for each occasion, plus 10,000 for old hurts. It also gives 53,000 consequential moments, against 30,000 in v1.0.
+The test region is worked out as a fiftieth of 100,000 people. Its true cost may differ a little, because some costs do not shrink with size.
 
-| Added time | Basis | Seconds a year |
+| In a year | 100,000 people | 2,000 people |
 |---|---|---|
-| Finding contacts and weighing options | 180,000 × 4–12 microseconds | 0.72–2.16 |
-| Deciding and saving results | 53,000 × 15–45 microseconds | 0.80–2.39 |
-| Routines starting and stopping | 8,500 × 15–45 microseconds | 0.13–0.38 |
-| Writing to disk | Allowance, unchanged from v1.0 | 0.20–0.80 |
-| **Total** | | **1.8–5.7** |
+| People aged 13 or over | 85,000 | 1,700 |
+| Occasions | 106,000 | 2,100 |
+| Decisions: 1.6 for each occasion, and some for old hurts | 180,000 | 3,600 |
+| **Consequential moments** | **53,000** | **1,060** |
+| Of these, public | 13,000 | 260 |
+| Routines starting or stopping | 8,500 | 170 |
 
-| Added size | Basis | MB a year |
-|---|---|---|
-| Moments, reasons and outward acts | 53,000 × 240–480 bytes | 12.8–25.5 |
-| New feelings toward someone | 20,000 × 64–128 bytes | 1.3–2.6 |
-| Memories and knowledge | 27,000 × 64–128 bytes | 1.7–3.4 |
-| Routines | 8,500 × 100–200 bytes | 0.9–1.7 |
-| **Total** | | **17–33** |
-| Starting relationships, once | 4 for each person × 64–128 bytes | 26–51 MB |
+| Added time, seconds a year | Basis | 100,000 people | 2,000 people |
+|---|---|---|---|
+| Finding contacts and weighing options | 4–12 microseconds a decision | 0.72–2.16 | 0.01–0.04 |
+| Deciding and saving results | 15–45 microseconds a moment | 0.80–2.39 | 0.02–0.05 |
+| Routines starting and stopping | 15–45 microseconds each | 0.13–0.38 | under 0.01 |
+| Writing to disk | Allowance | 0.20–0.80 | under 0.02 |
+| **Total** | | **1.8–5.7** | **0.04–0.12** |
 
-| Case from section 9 | Moments a year | Seconds a year | MB a year | v1.0 |
-|---|---|---|---|---|
-| Low | 25,500 | 1.2–3.7 | 8–17 | |
-| **Expected** | **53,000** | **1.8–5.7** | **17–33** | 1.05–3.35 s, 8.8–17.6 MB |
-| High | 102,000 | 3.0–9.2 | 31–62 | |
+| Added size, MB a year | Basis | 100,000 people | 2,000 people |
+|---|---|---|---|
+| Moments, reasons and outward acts | 53,000 × 240–480 bytes | 12.8–25.5 | 0.26–0.51 |
+| New feelings toward someone | 20,000 × 64–128 bytes | 1.3–2.6 | 0.03–0.05 |
+| Memories and knowledge | 27,000 × 64–128 bytes | 1.7–3.4 | 0.03–0.07 |
+| Routines | 8,500 × 100–200 bytes | 0.9–1.7 | 0.02–0.03 |
+| **Total** | | **17–33** | **0.3–0.7** |
+| Starting relationships, once | 4 for each person × 64–128 bytes | 26–51 MB | 0.5–1.0 MB |
 
-### Beside what is already there
+| Case from section 9 | Moments a year: 100,000 / 2,000 | Seconds a year: 100,000 / 2,000 | MB a year: 100,000 / 2,000 |
+|---|---|---|---|
+| Low | 25,500 / 510 | 1.2–3.7 / 0.02–0.07 | 8–17 / 0.2–0.3 |
+| **Expected** | **53,000 / 1,060** | **1.8–5.7 / 0.04–0.12** | **17–33 / 0.3–0.7** |
+| High | 102,000 / 2,040 | 3.0–9.2 / 0.06–0.18 | 31–62 / 0.6–1.2 |
+
+**A century for 2,000 people,** which is what Jay plays, would add about 4 to 12 s and 33 to 66 MB in the expected case. The first step of M2B took 21.4 s for a century with the Rust part, and up to 30 s is excellent under the benchmark rules. Step A's century was not timed.
+
+### M2 and M3 separately (100,000 people)
+
+**CONFIRMED:** 12.0 s covers M2. M3 gets its own limits, set by Jay after measurement.
 
 | Year ten, seconds | Measured basis | Stricter basis |
 |---|---|---|
 | Now | 7.89 | 9.07 |
 | The rest of M2, expected ([step A plan](2026-12-26-m2b-step-a-plan.md), section 6) | 1.7 | 1.7 |
-| Births and deaths at their aim of 0.5 s a quarter | 2.0 | 2.0 |
-| **Before any social part** | **11.6** | **12.8** |
-| With the expected social parts | 13.4–17.3 | 14.6–18.5 |
+| **M2, against 12.0** | **9.6** | **10.8** |
+| M3: births and deaths, at their aim of 0.5 s a quarter | 2.0 | 2.0 |
+| M3: the social parts | 1.8–5.7 | 1.8–5.7 |
+| **M3, no limit yet** | **3.8–7.7** | **3.8–7.7** |
+| **A whole year in play** | **13.4–17.3** | **14.6–18.5** |
 
-- **M3 as designed would not fit in 12.0 s.** By the stricter figure, M2 with births and deaths already passes it. Whether 12.0 s covers M3 is still to be decided after the speed check.
-- **Size:** saves grew by 5.0 to 6.3 MB a year before step A. Steps A and B should add 4 to 5. With the social parts that is **26 to 45 MB a year,** against an aim of 25 and 50 as the point to investigate. The high case would pass 50.
-- A century of the expected case alone would add 1.7 to 3.3 GB.
-- The starting save was 289 MB, already above its aim of 250. Starting relationships would bring it to 315 to 340.
-- **What moves the cost most is the number of moments:** each 10,000 more a year costs 0.15 to 0.45 s and about 2.4 to 4.8 MB.
-- Not counted: births, deaths, other systems, backups and temporary files.
+- **M2 is expected to fit.** M3 would add between two fifths and four fifths of M2's time.
+- **Size:** saves grew by 5.0 to 6.3 MB a year before step A, and steps A and B should add 4 to 5. The social parts would add 17 to 33 on top. The old aim of 25 MB a year was set before M3 had a limit of its own.
+- A century of the expected case would add 1.7 to 3.3 GB at 100,000 people.
+- The starting save was 289 MB. Starting relationships would bring it to 315 to 340.
+- **What moves the cost most is the number of moments:** at 100,000 people, each 10,000 more a year costs 0.15 to 0.45 s and about 2.4 to 4.8 MB.
+- Not counted: the size of births and deaths, dated households, other systems, backups and temporary files.
 
 ### Measuring before building (needs its own approval)
 
-1. After births and deaths are fast, take copies of a 100,000-person world near year ten.
+1. After M3's first tasks, take copies of a 100,000-person world near year ten, and of a test region.
 2. Compare the unchanged world with invented social work at the expected level, and again at twice that. Include quiet people and busy ones.
 3. Three runs of each in alternating order, under the [benchmark rules](2026-12-25-m2b-plan.md) in force. Report time, memory, and size by kind of record.
 4. Check that stepping, skipping, reopening and interrupting give one world.
-5. Bring the results to Jay, who then sets the limits. Savings come first from smaller records and fewer writes, never from less activity, lost history or favoring people who are watched.
+5. Bring the results to Jay, who then sets M3's limits. Savings come first from smaller records and fewer writes, **never from less activity or history (CONFIRMED)**, or from favoring people who are watched.
 
 ## 11. Checks
 
@@ -454,7 +547,13 @@ About 85,000 people are 13 or over. That gives 106,000 occasions and 180,000 dec
 | Two people who share a household or workplace on the viewed date | No "Last recorded together" line |
 | A routine starts and stops | Two records. The line gives years only, on both pages, and an earlier date does not show the stop |
 | Many even choices with one strong trait | About 67%. Never above 75% from all of personality, and every possible option is sometimes chosen |
+| Many even choices with one quality at its highest or lowest | About 60% or 40% |
 | Unrelated traits and demographic identity | No effect |
+| Change only someone's attraction preference | Nothing differs except attraction, courtship and what follows from them |
+| Two people turned down for different private reasons, one of them preference | Identical in player view. No page, search, count or export holds a preference |
+| Partners separate and one moves out | Children live in one home, both are still their parents, and an earlier date shows the old household |
+| A couple separates and becomes partners again | Two partnerships, each with its own dates |
+| A household moves | It joins a neighbor group where it now lives. No group appears on any page |
 | Someone under 18 | No attraction, courtship or partnership, in any record |
 | One person wants to court, partner or make up, and the other does not | It does not happen |
 | One partner wants to separate | It happens |
@@ -466,48 +565,67 @@ About 85,000 people are 13 or over. That gives 106,000 occasions and 180,000 dec
 
 ## 12. Conflicts
 
-**Between Jay's decisions and existing documents.** The decisions win. After approval, these documents need the change. None has been edited yet.
+**Updated on 2026-12-27, as Jay asked:**
 
-| Existing text | Conflict | Change after approval |
+| Document | Change |
+|---|---|
+| [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md) 6.2 | Rows for small moments, routines and "Last recorded together". What the neighbor sees now depends on the act and the place. Friendship, courtship and the quarrel itself stay private |
+| Stage 1A 8 | The order and first tasks of M3, what the 12.0 s limit covers, and moving out after a separation as a fourth simple move |
+| Stage 1A 11 | The attraction decision, and a link to Jay's decisions |
+| [N-009](../../npc-system.md) | The prototype hides the three traits. Opposing pairs are decided with the review of all 72 |
+| [N-012](../../npc-system.md) | The rule on outward behavior now covers public social behavior. Attraction preference and separation are added |
+| [MYS-003](../../mysteries.md) | Still open for incidents. A small moment records only the people involved |
+| [Step A plan](2026-12-26-m2b-step-a-plan.md) 9 and 12, [births and deaths](2026-12-26-births-deaths-memory.md), [M2B plan](2026-12-25-m2b-plan.md), [roadmap](../../roadmap.md) | 12.0 s covers M2, and M3 gets its own limits. The quiet-lives check counts small moments apart |
+| [Acceptance criteria](../../../qa/design-acceptance.md) | REL-01 to REL-14 |
+
+**Still to settle**
+
+| Conflict | Proposal |
+|---|---|
+| All 72 traits before M3 is accepted, but some would affect work, whose balance is accepted | Those come after step A part 5, which changes that balance (section 13) |
+| The generator avoids repeated traits, not opposing ones, so about 2 people in 2,000 are both Forgiving and Vindictive | They cancel in a choice. Decide the pairs with the review of all 72. Existing people keep their traits |
+| Stage 1A 4.1 lists respect too | Later in M3 |
+| N-012 allows imperfect memory, and decision 7 defers distorted gossip | People may doubt a report but pass it on unchanged |
+
+## 13. Could parts 1 and 2 follow step A part 3 directly?
+
+**Jay asked this without changing the order. Nothing technical prevents it.** Parts 1 and 2 need people, households, jobs, school and family, which exist. They need no births, deaths, moves, trainee posts, or changing beliefs and aspirations.
+
+**What stands in the way**
+
+| Obstacle | Why | What it would take |
 |---|---|---|
-| Stage 1A 6.2: friendship, courtship and quarrels are private, and any kind without a row is hidden | Decisions 1, 8 and 11 show outward acts and routines | Keep the relationships and the quarrel private. Add rows for outward acts, routines and "Last recorded together" |
-| Stage 1A 6.2: the neighbor "witnesses nothing private", and what it sees is fixed by the kind of event | The same act may now happen in public or in private | Visibility follows the kind of act and the place |
-| N-012: only facial expressions and walking speed are confirmed | Decisions 1 and 4 extend it to public social behavior | Record the extension as confirmed for this |
-| MYS-003: who was present is open | Decision 8 needs no witness | Stays open for incidents. A small moment records only the people involved |
-| v1.0: small moments stay out of bookmark summaries | Decision 10 | Changed here |
-| Decision 1 names marriage as public | The prototype records partnerships only | Question 7 |
+| **The order is CONFIRMED** | Step A part 5, step B and the speed check come before M3 | Jay's decision |
+| **The privacy audit** | It must come first, because part 1 adds a new kind of public line. It checks today's pages, so it can be done at any time | Do it before part 1, then a short second look after part 5 and step B |
+| **The speed check** | It judges M2 alone. With social parts running, M2's time could not be told apart | A setting that turns the social parts off for M2's timing. Year ten is timed after part 3 anyway, which gives an early warning |
+| **M3's limits** | Jay sets them after the relationship measurement, so part 1 has no limit until then | Do that measurement first. It would run without step B |
+| **One rule for initiative** | Work already uses a person's own initiative. Step B and part 1 would both need it too | Settle the order once, before either: work, then step B's reconsidering, then other people |
+| **Other first tasks** | Fast births and deaths, and the dated records, are confirmed as first | Parts 1 and 2 do not need them, because nobody is born, dies, moves or changes partner yet. They could wait until part 3, if Jay agrees |
 
-**Between the proposals and existing plans**
+**What would have to be redone**
 
-| Existing plan | Conflict | Proposal |
+| Work | Why | Size |
 |---|---|---|
-| Step A plan, section 9: build births and deaths first, then measure relationships | Partnership is to come before births | Do the confirmed speed task first and switch births on after part 4. Relationships are measured before part 1 |
-| M3's simple moves are partners moving in, grown children leaving and a child running away | A separation often needs someone to move out | Question 2 |
-| All 72 traits before M3 is accepted | Some affect work or learning, whose rules are accepted and balanced | Question 6 |
-| N-009: directly contradictory traits should generally be avoided | The generator only avoids repeats, so about 2 people in 2,000 are both Forgiving and Vindictive | They cancel in the choice. Decide which pairs to exclude when all 72 are reviewed. Existing people keep their traits |
-| N-009 calls the three traits "displayed" | Stage 1A hides them | Stay hidden |
-| Stage 1A 4.1 lists respect and familiarity | Part 1 uses three feelings | Familiarity in part 2, respect later in M3 |
-| N-012 allows imperfect memory | Decision 7 defers distorted gossip | People may doubt a report but pass it on unchanged |
-| The 2% share of same-sex couples "says nothing about how relationships form later" | Part 4 needs a rule | Question 1 |
-| The quiet-lives check counts public events that a page would show | Small moments would make lives look busier | Count them apart |
-| 12.0 s and 25 MB a year | Section 10 | Decide after measurement |
+| The numbers of parts 1 and 2: moments, routines, choices | Part 5 changes who works where. Step B changes what people want | Run the reports again |
+| The relationship measurement and M3's limits | Step B adds work to the same moments | Repeat in part |
+| The `silence` check | Turning to people means fewer people are left unreached | Already planned for the speed check. Run it with the social parts off and on |
+| Jay's played worlds | Part 5 and step B change the rules, so older worlds would probably be refused, as in earlier steps | New worlds each time |
+| The privacy audit | Part 5 changes public notices | A short second look |
+| The design or code of parts 1 and 2 | Should not change, if the initiative rule is settled first | None expected |
 
-## 13. Questions for Jay
+- **One cost comes in either order.** Today the engine quickly passes over moments of initiative that cannot lead to work. If about half of the others turn to people, that shortcut saves much less, in Python and in Rust. The measurement must include this.
+- **Traits that affect work should wait for part 5,** or they would be tested against a job balance that is about to change. None of the first 12 needs to.
+- **What it would gain:** Jay sees people affect each other two steps sooner. **What it would risk:** if M2 then misses 12.0 s, the repair may touch new social code as well.
 
-Questions 3 to 5 are needed before part 1, and 1, 2 and 7 before part 4.
+**My recommendation, if Jay wants it:** after part 3, do the privacy audit, settle the initiative rule and take the measurement. Then build parts 1 and 2, return to part 5, step B and the speed check, and continue with part 3 of M3.
 
-1. **Who can be attracted to whom?** I recommend a private preference for each adult, drawn once at 18 and never shown or used for anything else. Starting couples would get one that fits them. The shares would be your prototype values.
-2. **When partners separate, may one move out within the region?** I recommend yes, as a fourth simple move. Children would stay in one home that both parents agree on, or with the parent who stays if they cannot agree. Both remain parents.
-3. **Are fixed, invisible groups of about ten households acceptable as neighbors?**
-4. **Does the inside of a Trading or Kitchen count as public?** I recommend yes. Otherwise meals and shopping never show.
-5. **Is about three small public moments and one routine in ten years a good first aim to test?** It costs about 1.7 to 1.9 times the v1.0 estimate, in time and size.
-6. **May a trait's reviewed effect be on work or learning?** I recommend yes for traits that have little to do with other people. Their effects would be tested against the accepted job balance first.
-7. **Should marriage be separate from partnership in the prototype?** I recommend not yet.
+## 14. Questions for Jay
 
-**Still open from before:** the limits for M3's time and size, after measurement, and how Origin discovers small moments in the full game.
+1. **Are the attraction shares in section 4 right,** including 1% who feel none, and a quarter for "mostly"?
+2. **Should parts 1 and 2 come earlier,** as in section 13, or does the order stay? It stays unless Jay says otherwise.
 
-**Settled since v1.0:** its questions 1 to 3 by decisions 8, 9 and 11, and its question 4 by the proposals in sections 2 and 5.
+**Still open from before:** M3's limits, after measurement, and how Origin discovers small moments in the full game.
 
-**Sources:** [N-009, N-010, N-012 and N-015](../../npc-system.md), [C-001](../../npc-catalogs.md), [mysteries](../../mysteries.md), [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), [M2B plan](2026-12-25-m2b-plan.md), [step A plan](2026-12-26-m2b-step-a-plan.md), [part 2 results](../../benchmarks/stage1a-m2b-step-a-part-2.md), [speed plan](2026-12-26-m2b-speed-plan.md), and the present code on `phase1/stage1a-m2a`, which was read but not run.
+**Sources in the repository:** [N-009, N-010, N-012 and N-015](../../npc-system.md), [C-001](../../npc-catalogs.md), [mysteries](../../mysteries.md), [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), [M2B plan](2026-12-25-m2b-plan.md), [step A plan](2026-12-26-m2b-step-a-plan.md), [part 2 results](../../benchmarks/stage1a-m2b-step-a-part-2.md), [speed plan](2026-12-26-m2b-speed-plan.md), and the present code on `phase1/stage1a-m2a`, which was read but not run. Outside sources are linked in section 4.
 
 **Stop for review. Nothing here is authorized for code.**

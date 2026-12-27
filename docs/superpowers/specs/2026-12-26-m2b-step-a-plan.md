@@ -270,7 +270,9 @@ In the starting world of 100,000 people, 3,775 of 27,074 retirement dates fall b
 
 ## 9. Setting speed and size targets for M3
 
-**The numbers so far do not fit together:**
+**CONFIRMED (owner, 2026-12-27): 12.0 s covers M2 only. M3 gets its own time and save-size limits, set by the owner after measurement, and never met by reducing activity or history.** The table and method below are from before that.
+
+**The numbers did not fit together:**
 
 | Seconds a year at 100,000 people | |
 |---|---|
@@ -280,18 +282,18 @@ In the starting world of 100,000 people, 3,775 of 27,074 retirement dates fall b
 
 **Proposed method, after the speed check:**
 
-1. Take the measured time, plus the estimate for step C. What is left below 12.0 s is all that M3 can use.
-2. Build births and deaths first, as decided, and measure them.
+1. ~~What is left below 12.0 s is all that M3 can use.~~ Replaced on 2026-12-27.
+2. Make births and deaths fast first, as decided, and measure them. They are switched on after partners exist ([M3 design](2026-12-27-m3-how-people-affect-each-other.md), section 7).
 3. Measure relationships on invented data before building them, as was done for the job search.
-4. Set one limit for each part of M3 and a total, from those results. The owner decides whether 12.0 s covers M3 or M3 gets its own limit.
+4. Set one limit for each part of M3 and a total, from those results. The owner sets them.
 
-**CONFIRMED:** births and deaths aim for 0.5 s a quarter. Above 1 s, work stops. Whether 12.0 s covers M3 is decided after the speed check.
+**CONFIRMED:** births and deaths aim for 0.5 s a quarter. Above 1 s, work stops.
 
 **Save size.** The starting save is 289 MB and grows by 5.0 to 6.3 MB a year. Step A should add about 1 to 2 MB and step B about 3, against an aim of 25. For M3:
 
 1. Measure the bytes for one more person, one relationship and one death.
 2. Multiply by the yearly numbers from a century in the test region.
-3. Set a target for each decade, by record type. The 25 MB aim stays, with 50 MB as the point to investigate.
+3. Set a target for each decade, by record type. The 25 MB aim and the 50 MB point were set for M2; M3's are the owner's to set.
 4. The dead are kept for good, so the target must hold in year 100, not only in year two.
 
 ## 10. Tests that matter most
@@ -326,7 +328,7 @@ Besides the tests named in the [acceptance criteria](../../../qa/design-acceptan
 4. Cuts are private. Closures are public from their announcement, and so are new workplaces.
 5. Three first guesses are accepted: 1% of workplaces closing a year, the shortest-serving person going first, and 1.2 times the usual intake for training places.
 6. Year ten also decides the speed check, at the same 12.0 s.
-7. Whether 12.0 s covers M3 is decided after the speed check.
+7. Whether 12.0 s covers M3 was left until after the speed check. **Decided on 2026-12-27: it does not** (section 9).
 
 The other OPEN points in section 3 can be settled when their part begins.
 

@@ -1,6 +1,6 @@
 # M2B speed plan, before part 3 of step A
 
-**Approved by the owner on 2026-12-27 (CONFIRMED). Step 1 is done and is enough: year ten takes 7.89 s, or 9.07 s by the stricter figure, against 9.4 s.** So steps 2 and 3 are not done. They stay here for later. Part 3 does not start until the owner has played part 2.
+**Approved by the owner on 2026-12-27 (CONFIRMED). Step 1 is accepted (owner, 2026-12-27) and is enough: year ten takes 7.89 s, or 9.07 s by the stricter figure, against 9.4 s.** So steps 2 and 3 are not done. They stay here for later. Part 3 does not start until the owner has played part 2.
 
 The owner asked for this plan because year ten took 9.88 s, or 11.16 s by the stricter figure ([times](../../benchmarks/stage1a-m2b-step-a-part-2.md#times)). Sections 1 to 6 are the plan as approved. Section 7 has the decisions and section 8 the results.
 

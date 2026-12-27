@@ -208,14 +208,18 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 | How does search work? | Search permitted records and fields only | Search all appropriate world records |
 | What if an event is private? | Omit it entirely if its existence is private. Show uncertainty only when the event itself is known. | Display its actual visibility rule and source. |
 
-**Proposed viewpoint** — A well-informed neighbour who is not a person in the world. It sees public facts, including names, kinship and who shares a household. It witnesses nothing private and nobody tells it anything, so what it sees is fixed by the event type. A bookmark grants no special knowledge and changes no NPC behavior.
+**Proposed viewpoint** — A well-informed neighbour who is not a person in the world. It sees public facts, including names, kinship and who shares a household. It witnesses nothing private and nobody tells it anything, so what it sees is fixed by the event type. For small moments between people it is fixed by the act and the place ([M3 design](2026-12-27-m3-how-people-affect-each-other.md), section 1; owner, 2026-12-27). A bookmark grants no special knowledge and changes no NPC behavior.
 
 | Event | Player sees the event | Player sees a reason |
 |---|---|---|
 | Birth | Public | No |
 | Death | Public | A broad cause only: old age, illness, injury or unknown. The illness is named only if it was already public |
 | Partnership formed or ended | Public | No |
-| Friendship, courtship, quarrel, trying for a child | Private | No |
+| Friendship, courtship, quarrel, trying for a child | Private. An outward act in a public place is a small moment of its own (below) | No |
+| Small moment, from M3: a real outward act in a public setting, which needs no witness. Inside a Trading or Kitchen is public (owner, 2026-12-27) | Public on the pages of the people involved and in the bookmark summary. Never in the news, counts or search | Never, not even "Reason unknown" |
+| Public routine, from M3, such as regular lunches (owner, 2026-12-27) | As a small moment: "Often seen together, 2027 to 2029". Private visits never show | Never why it stopped, or that contact ended |
+| The newest public moment of two people, from M3 (owner, 2026-12-27) | "Last recorded together in 2029". Left out for people who share a household or workplace | No |
+| Attraction preference, neighbor groups (owner, 2026-12-27) | Private: never shown, hinted at or counted | No |
 | School start, finish, leaving | Public | Only a public earlier event |
 | Hiring, retirement, job loss | Public | Only a public earlier event, such as a closure |
 | Leaving a job, for another or for none | Public, always as "Left job". The wording never tells which, and never says that there was no new job | Only a public earlier event |
@@ -302,7 +306,7 @@ The later Unity client could reuse these operations and data definitions. Whethe
 1. Step A, parts 1, 2, 3 and 5 ([plan](2026-12-26-m2b-step-a-plan.md)).
 2. Step B.
 3. M2 speed check. It decides timing only. The `silence` check is brought forward to it.
-4. M3, starting with the privacy audit.
+4. M3, starting with the privacy audit. Its social parts, in order: encounters, friends, partners, then births are switched on, promises and old hurts, confidences, family influence (owner, 2026-12-27, [M3 design](2026-12-27-m3-how-people-affect-each-other.md)).
 5. Crime.
 6. M4.
 7. The rest of M2: how to leave a job (step A, part 4) and step C, with which the full M2 gate finishes.
@@ -310,7 +314,7 @@ The later Unity client could reuse these operations and data definitions. Whethe
 
 - **CONFIRMED:** M3 comes before the parts of M2 that it does not need.
 - **CONFIRMED:** a small Crime milestone follows M3 ([mysteries.md](../../mysteries.md), MYS-002).
-- The speed check includes the expected cost of what comes later. The limit of 12.0 s is unchanged, and year ten decides as well as years one and two. Whether it covers M3 is decided after the check.
+- The speed check includes the expected cost of what comes later. The limit of 12.0 s is unchanged, and year ten decides as well as years one and two. It covers M2 only: M3 gets its own time and save-size limits, set by the owner after measurement (owner, 2026-12-27).
 
 ### M0 · Finish Stage 0.5 and obtain Gate B
 
@@ -335,9 +339,11 @@ Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-a
 
 ### M3 · Relationships and generations
 
-- **First task (CONFIRMED, 2026-12-26):** births and deaths without reloading the job market, aiming for 0.5 s a quarter. Above 1 s, work stops ([plan](2026-12-26-births-deaths-memory.md)).
+- **How people affect each other:** [M3 design](2026-12-27-m3-how-people-affect-each-other.md). Its direction is accepted (owner, 2026-12-27). No code is authorized.
+- **Among the first tasks (CONFIRMED, 2026-12-27):** partnerships with end dates, and dated households.
+- **Among the first tasks (CONFIRMED, 2026-12-26):** births and deaths without reloading the job market, aiming for 0.5 s a quarter. Above 1 s, work stops ([plan](2026-12-26-births-deaths-memory.md)).
 - Death is permanent in the prototype, ends a person's working life at once and holds no place under the cap ([N-016](../../npc-system.md)).
-- **Simple moves (CONFIRMED, 2026-12-26):** partners moving in together, grown children leaving home, and a child running away ([mysteries.md](../../mysteries.md), MYS-001). Larger moves and migration stay in M4.
+- **Simple moves (CONFIRMED, 2026-12-26):** partners moving in together, grown children leaving home, and a child running away ([mysteries.md](../../mysteries.md), MYS-001). **Added 2026-12-27:** one partner moving out within the region when they separate ([N-012](../../npc-system.md)). Larger moves and migration stay in M4.
 - Implement encounters, directed relationships, mutual commitments, separation, households, parenting decisions, care, adoption and approved pregnancy outcomes.
 - Before births are enabled: make person IDs in page addresses non-sequential, refuse a second conception during a pregnancy, and settle the least time between one mother's births (300 days is a fixture value). Multiple births, half-siblings through a father, adopted children and wards are exempt from that spacing.
 - Implement the confirmed gestating-parent rule (section 3.2) and settle when a pregnancy can medically survive before enabling births. Establish safe handling of existing deaths and guardianship before creating new dependants.
@@ -486,6 +492,7 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Public person IDs | The redesign stays in M3, before births are enabled. |
 | M2B first step | Accepted on 2026-12-26, with the pages, the "Reason unknown" list and the ages of the life stages as they stand at `9a39fd6`. |
 | Life stages on a person's page | Infancy from 0, childhood 3, adolescence 13, early adulthood 18, adulthood 30, later adulthood 45, elderhood 65. For reading only: N-014 still sets no ages for the simulation. |
+| Relationships in M3 | The owner's decisions are listed in the [M3 design](2026-12-27-m3-how-people-affect-each-other.md). |
 | Deliberate harm | Theft, robbery and murder come in a Crime milestone after M3. Violence, theft and justice systems stay excluded until then ([mysteries.md](../../mysteries.md), MYS-002). |
 | M2 direction | Meaningful needs progression and consequences, circumstance-dependent rates, education, employment, competition and performance. The owner proposes distinct urban, suburban and rural opportunity structures, numbers configurable and tested. |
 
@@ -496,7 +503,7 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | A hard limit on any single initiative wait | The owner has ruled none for now. The measured waits are in the [M2A report](../../benchmarks/stage1a-m2a-report.md). | Not set |
 | Gaps in the M2B decisions | [M2B plan](2026-12-25-m2b-plan.md), section 7. | M2B first step |
 | Two-way migration or the departure-only shortcut | Test separately from the closed baseline. | M4 external movement |
-| Loyalty, fear, attraction and temporary emotions (N-012) | Not in M2 (decided). Proposed milestones are in the [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.12. | M3 |
+| Loyalty, fear and temporary emotions (N-012). Attraction is decided (N-012, 2026-12-27), except for its shares | Not in M2 (decided). Proposed milestones are in the [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.12. | M3 |
 | Surviving a parent's death | The reservation rule is decided (section 3.2). Settle when a pregnancy can medically survive the parent. | M3 births |
 | Care and estates | Verify N-016 covers the no-carer case and simplified estate handling. | M3 dependants, M4 estates |
 

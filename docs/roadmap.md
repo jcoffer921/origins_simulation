@@ -89,7 +89,7 @@ Full text: [first-playable plan](superpowers/specs/2026-12-24-first-playable-pla
 
 - **Order inside 1A** (the parts of M2, M3, Crime, M4 and M5): [Stage 1A design](superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 8.
 - **Inference:** rule-only and model-assisted are saved, explicit modes. Budgets follow simulated time; switching or reloading never refills them.
-- **Target:** 12 seconds of runtime per simulated year at 100,000 living, rule-only (20 minutes a century); 6 is a stretch.
+- **Target:** 12 seconds of runtime per simulated year at 100,000 living, rule-only (20 minutes a century); 6 is a stretch. In Stage 1A, 12 seconds covers M2, and M3 gets its own limits after measurement (owner, 2026-12-27).
 
 ## Suggested next phase after owner approval
 Build small reproducible subsets first (core time/state, autonomous sample NPCs, power eligibility and training, then emergence and succession), with explicit tests for each invariant; then add dashboards and more systems. This is a recommendation, not active work. No web app/site was built as part of the documentation freeze.
