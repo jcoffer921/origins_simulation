@@ -82,18 +82,29 @@ class Served:
 
 
 def compare(want: dict[int, float], have: dict[int, int], most: float,
-            not_yet=()) -> list[tuple[int, int]]:
+            not_yet=(), taken_over=None) -> list[tuple[int, int]]:
     """Which posts to open, (occupation, 1), or to close, (occupation, -1). Nothing changes for less
     than one full post in all, and at most `most` of the posts change at once, or one. What is
-    lacking in an occupation that may not be opened yet is left out."""
+    lacking in an occupation that may not be opened yet is left out. The whole posts in the need
+    `taken_over` from closures come on top of `most`, for the occupations it is in."""
     have = {o: have.get(o, 0) for o in sorted({*want, *have})}
     want = {o: min(want.get(o, 0), have[o]) if o in not_yet else want.get(o, 0) for o in have}
     held = sum(have.values())
     gap = round(sum(want.values()) - held, 6)
     towards, found = 1 if gap > 0 else -1, []
-    for _ in range(min(int(abs(gap)), max(1, int(most * held)))):
-        occupation = max((o for o in have if towards > 0 or have[o]),
-                         key=lambda o: (towards * (want[o] - have[o]), -o))
+    taken = {o: need for o, need in (taken_over or {}).items() if o not in not_yet and gap > 0}
+    ordinary, extra = max(1, int(most * held)), int(round(sum(taken.values()), 6))
+    for _ in range(int(abs(gap))):
+        beyond = {o for o in taken if extra and taken[o] > 0 and want[o] > have[o]}
+        choice = [o for o in have if towards > 0 or have[o]] if ordinary else sorted(beyond)
+        if not choice:
+            break
+        occupation = max(choice, key=lambda o: (towards * (want[o] - have[o]), -o))
+        if occupation in beyond:
+            taken[occupation] -= 1
+            extra -= 1
+        else:
+            ordinary -= 1
         have[occupation] += towards
         found.append((occupation, towards))
     return found
@@ -107,14 +118,17 @@ class _Step:
 
     # The need
 
-    def _wants(self, place: int, reach: int, level: float) -> dict[int, float]:
+    def _wants(self, place: int, reach: int, level: float) -> tuple[dict, dict]:
+        """The posts it wants now, and the need taken over from closures since its last review."""
         shares = self._shares(place)
         changed = self.served.changed(reach, [row[0] for row in shares], self.now)
-        return {occupation: share * changed[occupation] * level / WHOLE
-                for occupation, share in shares}
+        return ({occupation: share * changed[occupation] * level / WHOLE
+                 for occupation, share, _ in shares},
+                {occupation: taken * changed[occupation] / WHOLE
+                 for occupation, _, taken in shares if taken})
 
-    def _shares(self, place: int) -> list[tuple[int, int]]:
-        return self.conn.execute("SELECT occupation, share FROM workplace_need"
+    def _shares(self, place: int) -> list[tuple[int, int, int]]:
+        return self.conn.execute("SELECT occupation, share, taken_over FROM workplace_need"
                                  " WHERE workplace_id = ? ORDER BY occupation", (place,)).fetchall()
 
     def _about(self, place: int) -> tuple:
@@ -154,11 +168,13 @@ class _Step:
                 given_up.add(occupation)
             else:
                 kept.setdefault(occupation, []).append(post)
-        reach = self._about(place)[1]
+        wants, taken_over = self._wants(place, self._about(place)[1], max(0.0, level))
+        if taken_over:  # it counts at this review and at no other
+            self.conn.execute("UPDATE workplace_need SET taken_over = 0 WHERE workplace_id = ?",
+                              (place,))
         for number, (occupation, towards) in enumerate(compare(
-                self._wants(place, reach, max(0.0, level)),
-                {occupation: len(own) for occupation, own in kept.items()},
-                self.rules["most"], given_up)):
+                wants, {occupation: len(own) for occupation, own in kept.items()},
+                self.rules["most"], given_up, taken_over)):
             if towards > 0:
                 self._open(place, place, occupation, 100 * turn + number)
             else:
@@ -222,18 +238,17 @@ class _Step:
             "SELECT w.id FROM workplace w JOIN region r ON r.id = w.region_id"
             " WHERE COALESCE(r.parent_id, r.id) = ? AND w.sector = ? AND w.closing_at IS NULL"
             " ORDER BY w.id", (reach, sector))]
-        for occupation, share in self._shares(place) if others else ():
+        for occupation, share, _ in self._shares(place) if others else ():
             part, over = divmod(share, len(others))
-            self._add([(other, occupation, part + (number < over))
-                       for number, other in enumerate(others)])
+            self.conn.executemany(
+                "INSERT INTO workplace_need (workplace_id, occupation, share, taken_over)"
+                " VALUES (?1, ?2, ?3, ?3) ON CONFLICT (workplace_id, occupation) DO UPDATE"
+                " SET share = share + ?3, taken_over = taken_over + ?3",
+                [(other, occupation, part + (number < over))
+                 for number, other in enumerate(others)])
         if others:
             self.conn.execute("DELETE FROM workplace_need WHERE workplace_id = ?", (place,))
         return bool(others)
-
-    def _add(self, rows: list[tuple[int, int, int]]) -> None:
-        self.conn.executemany(
-            "INSERT INTO workplace_need VALUES (?, ?, ?) ON CONFLICT (workplace_id, occupation)"
-            " DO UPDATE SET share = share + excluded.share", rows)
 
     def workplace_missing(self, place: int) -> None:
         """Nobody has served its people for a while. If they still need a whole post, a new
@@ -241,7 +256,7 @@ class _Step:
         if self._pass_on(place):
             return
         region, reach, sector, name = self._about(place)
-        wants = self._wants(place, reach, 1.0)
+        wants, _ = self._wants(place, reach, 1.0)
         if sum(wants.values()) < 1:
             return self._wait(place)
         kind = name.rpartition(" ")[0]
@@ -252,8 +267,8 @@ class _Step:
         self.conn.execute("INSERT INTO workplace VALUES (?, ?, ?, ?, NULL)",
                           (new, region, sector, f"{kind} {number}"))
         self.conn.execute("INSERT INTO workplace_level VALUES (?, 0, 1.0)", (new,))
-        self._add([(new, *row) for row in self._shares(place)])
-        self.conn.execute("DELETE FROM workplace_need WHERE workplace_id = ?", (place,))
+        self.conn.execute("UPDATE workplace_need SET workplace_id = ?, taken_over = 0"
+                          " WHERE workplace_id = ?", (new, place))
         self.out.tell("workplace_opened", None, workplace=new)
         # As many whole posts as the need holds, the largest remainders first.
         posts = {occupation: int(want) for occupation, want in wants.items()}
@@ -281,8 +296,9 @@ def begin(store, rules: dict) -> None:
     conn.executemany("INSERT INTO people_served VALUES (?, ?, ?)", [
         (reach, group, number) for reach in served.reaches()
         for group, number in enumerate(served.groups(reach, now))])
-    conn.execute("INSERT INTO workplace_need SELECT workplace_id, occupation, ? * COUNT(*)"
-                 " FROM post WHERE cut_at IS NULL GROUP BY 1, 2", (WHOLE,))
+    conn.execute("INSERT INTO workplace_need (workplace_id, occupation, share)"
+                 " SELECT workplace_id, occupation, ? * COUNT(*) FROM post WHERE cut_at IS NULL"
+                 " GROUP BY 1, 2", (WHOLE,))
     conn.execute("INSERT INTO workplace_level SELECT id, 0, 1.0 FROM workplace")
     scheduler.schedule_many(store, [
         (now + 1 + draw_int(store.seed, place, "first review", 0, HALF), REVIEWING, KINDS[0], place)

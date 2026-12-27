@@ -332,6 +332,7 @@ Milestones as above. Details are in [M2B employment](../docs/superpowers/specs/2
 | EMP-36 | The only workplace of its kind within reach closes. | After 180 days a new one opens where it was, with a name never used before, if at least one whole post is needed. Otherwise it is looked at again 180 days later. | M2B step A, part 2 |
 | EMP-37 | Move one world forward through cuts, closures and new workplaces in both versions, in one go and in short steps. | One world, and the job market is read once in each advance. | M2B step A, part 2 |
 | EMP-38 | Make new worlds of the test region at many seeds. | Ages follow the life table in every settlement, partners are at most 9 years apart, every child has a possible parent, and the benchmark's ages are as before. | M2B step A, part 2 |
+| EMP-39 | A workplace closes, and another of its kind within reach takes over its need. Then review the other one twice. Repeat where it also lacks posts of its own, and where it recently gave one up. | At the first review it opens the posts taken over, beyond the 5% limit, each as an ordinary public vacancy. At the second only the limit applies. What it lacked besides, and the occupation it gave up, get nothing extra. | M2B step A, part 2 |
 
 ## History scenarios (M2B)
 

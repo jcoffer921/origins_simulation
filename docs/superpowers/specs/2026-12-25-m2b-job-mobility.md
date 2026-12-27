@@ -248,7 +248,7 @@ DEVELOPER adds
 - **The age mix (CONFIRMED):** the test region starts with an uneven one, so new worlds there get [a smoother mix](2026-12-26-m2b-demand-by-age.md#4-a-smoother-age-mix), with valid families. The benchmark's ages and existing saves are not changed.
 - **One cause of cuts.** This replaces the separate yearly draw for cutting posts. Closures keep theirs.
 - **Size of the drift (CONFIRMED):** set from the job loss rate alone, about 3 a year for each 100 employed ([answers](2026-12-26-m2b-demand-by-age.md#7-the-owners-answers-confirmed-2026-12-26)).
-- **Tests:** over a century at 2,000 people, posts for each person of working age show no lasting trend, and a closure in one settlement leaves its need served within a year. A shrinking population loses posts. **The second test conflicts with the limit in points 3 and 4:** others may grow by only one post, or 5%, each half-year. The approved limit was followed, so a closure's need is mostly not taken up within a year ([measured](../../benchmarks/stage1a-m2b-step-a-part-2.md#closures)). For the owner to decide.
+- **Tests:** over a century at 2,000 people, posts for each person of working age show no lasting trend, and a closure in one settlement leaves its need served within a year. A shrinking population loses posts. For the second, need taken over from a closure does not count against the limit in point 3 (CONFIRMED, owner, 2026-12-26; [measured](../../benchmarks/stage1a-m2b-step-a-part-2.md#closures)).
 
 ## 6. Posts that nobody can fill (step A)
 

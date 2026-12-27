@@ -60,7 +60,7 @@ def open_read(path: pathlib.Path) -> sqlite3.Connection:
 
 def made_before(path: pathlib.Path) -> str | None:
     """What a world was made without: "work", "school" in worlds of the first step of M2B, or
-    "demand" in those of part 1 of step A.
+    "demand" in those of part 1 of step A. "closures": by an earlier rule for closed workplaces.
     This also reads one that this version refuses to open. Nothing is written beside it."""
     try:
         conn = sqlite3.connect(
@@ -73,7 +73,7 @@ def made_before(path: pathlib.Path) -> str | None:
                 return "work"
             rules, scheduling = conn.execute(
                 "SELECT rules_version, scheduling FROM world_policy").fetchone()
-            return {3: "school", 4: "demand"}.get(rules) if scheduling == "event" else None
+            return {3: "school", 4: "demand", 5: "closures"}.get(rules) if scheduling == "event" else None
         finally:
             conn.close()
     except sqlite3.DatabaseError:

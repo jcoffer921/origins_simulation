@@ -13,10 +13,13 @@ FIRST_STEP = ("This world was made before school, training, leaving work and ret
               "Nobody in it has a date for any of them, so it cannot be continued.")
 PART_ONE = ("This world was made before workplaces could grow, shrink, close and open. Nothing in it "
             "says whom each workplace served at the start, so it cannot be continued.")
+PART_TWO = ("This world was made before others took over the work of a closed workplace quickly. "
+            "It would go on differently now, so it cannot be continued.")
 NEW_WORLD = "To see working lives, make a new test world from the list of saved worlds."
 _MADE_BEFORE = {"work": "Made before working lives existed",
                 "school": "Made before school and retiring were built",
-                "demand": "Made before jobs were lost and created"}
+                "demand": "Made before jobs were lost and created",
+                "closures": "Made by an earlier rule for closed workplaces"}
 # (from this age, name). CONFIRMED, and only for reading: the names are those of N-014, which
 # sets no ages, and nothing in the world depends on these.
 STAGES = ((65, "Elderhood"), (45, "Later adulthood"), (30, "Adulthood"), (18, "Early adulthood"),
@@ -144,7 +147,8 @@ def home(saves: list[dict], token: str) -> str:
 
 def old_world(before: str, text: str) -> str:
     """An older world that this version cannot open, with the reason."""
-    note = {"work": OLD_WORLD, "school": FIRST_STEP, "demand": PART_ONE}[before]
+    note = {"work": OLD_WORLD, "school": FIRST_STEP, "demand": PART_ONE,
+            "closures": PART_TWO}[before]
     return layout(_MADE_BEFORE[before],
                   f'<p class="note">{e(note)}</p><p>{e(NEW_WORLD)} '
                   f'<a href="/">Saved worlds</a></p><p>{e(text)}.</p>')

@@ -17,11 +17,12 @@
 3. If the total is at least one full post higher than it has, it opens one, or 5% if that is more, in the occupation that is furthest behind. If lower, it closes one in the occupation furthest ahead, empty posts first.
 
 4. After giving up a post, it does not open the same occupation again for 2 years (CONFIRMED as a first guess). What it lacks in that occupation is left out of the comparison meanwhile. This reads only its own history.
+5. Need taken over from a closed workplace does not count against the limit in rule 3. The workplace may open those posts at its next review. The extra allowance equals the need it took over and is used once (CONFIRMED, owner, 2026-12-26). The limit stays for everything else, and rule 4 still applies.
 
 **Details settled while building part 2.** All are prototype values:
 
 - **Drift:** each half-year the level keeps 93% of its distance from 1 and moves by up to 16%. The 16% was chosen from the loss rate alone, once ([how](../../benchmarks/stage1a-m2b-step-a-part-2.md#how-the-drift-was-chosen)), and is not chosen again.
-- **The limit of one post, or 5%, holds both ways,** as in the comparison below.
+- **The limit of one post, or 5%, holds both ways,** as in the comparison below. Need taken over from a closure is the one exception (rule 5).
 - **Which post goes:** the one that has been empty for longest, then one whose new holder has not started, then the holder who has been there for the shortest time. A draw settles ties.
 - **A new post** has the grade of one the workplace has had in that occupation, by a draw.
 - **A closing workplace's need** is shared equally among the open workplaces of its sector within reach on the day it closes. If there are none, a new workplace opens after 180 days, once at least one whole post is needed.
@@ -120,3 +121,4 @@ The owner's answers to these are in section 7.
 3. **Schools may shrink and care may grow until M3.** Part 2 is judged on its first ten years.
 4. **Job losses:** reach about 3 a year for each 100 employed with a larger drift. Set it from the loss rate alone, never from employment or seekers. Choose it once, on worlds other than the ones used to report results, then leave it fixed.
 5. **After giving up a post,** a workplace does not open the same occupation again for 2 years. This is a first guess and reads only its own history.
+6. **Closures (added after part 2 was reviewed):** need taken over from a closure does not count against the 5% limit, once (rule 5). The drift stays at 0.16, and nothing is tuned in answer to the results.

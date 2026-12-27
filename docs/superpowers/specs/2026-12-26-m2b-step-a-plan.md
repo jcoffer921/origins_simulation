@@ -1,6 +1,6 @@
 # M2B step A: complete plan
 
-**Approved by the owner on 2026-12-26 (CONFIRMED), with one change: part 4, how to leave, moves to after M3 with the rest of M2.** The order is parts 1, 2, 3, then 5. Part 1 is accepted. **Part 2, with the approved [demand rule](2026-12-26-m2b-demand-by-age.md), is built and waits for the owner's review.** Every later part needs its own yes. Every number is a prototype value.
+**Approved by the owner on 2026-12-26 (CONFIRMED), with one change: part 4, how to leave, moves to after M3 with the rest of M2.** The order is parts 1, 2, 3, then 5. Part 1 is accepted. **Part 2, with the approved [demand rule](2026-12-26-m2b-demand-by-age.md), is accepted, with one change to closures.** Part 3 waits for the [speed plan](2026-12-26-m2b-speed-plan.md): year ten took more than 9.4 s. Every later part needs its own yes. Every number is a prototype value.
 
 The results are in the reports of [part 1](../../benchmarks/stage1a-m2b-step-a.md) and [part 2](../../benchmarks/stage1a-m2b-step-a-part-2.md). The owner's answers are in [section 12](#12-the-owners-answers-confirmed-2026-12-26). Sections 5 and 6 are the measurements and estimates made before part 1.
 
@@ -109,7 +109,7 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 
 | | |
 |---|---|
-| **Rule** | A yearly keyed draw for each workplace, with 60 days' notice. From the announcement it opens no vacancies, and hirings that have not started are cancelled. Its demand passes to others within reach. If none can serve it for 180 days, a new workplace opens |
+| **Rule** | A yearly keyed draw for each workplace, with 60 days' notice. From the announcement it opens no vacancies, and hirings that have not started are cancelled. Its demand passes to others within reach, who may open posts for it at their next review without the 5% limit, once (CONFIRMED). If none can serve it for 180 days, a new workplace opens |
 | **Who decides** | The engine, by the draw. Each person affected then decides for themselves |
 | **Saved** | One event, stored once, with everyone it touched linked. Generated histories get closures and cuts too, for new worlds only. **Not built in part 2:** the [history](2026-12-25-m2b-history.md) spec has them generated together with household means, so they wait for part 3 |
 | **Public** | The closure, from its announcement (CONFIRMED). "Lost a job" then links to it |
@@ -197,7 +197,7 @@ Seconds for each simulated year at 100,000 people. The 6.8 s already measured in
 | | Expected | Cautious | Basis |
 |---|---|---|---|
 | Part 1 | 0.3 | 0.5 | Estimate: 3,500 school and training dates, 1,700 choices, 3,400 people leaving or retiring |
-| Part 2 | 0.2 | 0.4 | Estimate: 5,100 reviews by 2,540 workplaces. Section 5 shows that losses themselves are cheap |
+| Part 2 | 0.2 | 0.4 | Estimate: 5,100 reviews by 2,540 workplaces. Section 5 shows that losses themselves are cheap. **Measured: 1.6 to 1.75.** The estimate left out the extra hiring, and does not block part 3 by itself (CONFIRMED, owner, 2026-12-26). Year ten decides: 9.4 s or less by the stricter figure where it applies |
 | Part 3 | 0.4 | 0.6 | Estimate: 1,700 rises, and means worked out about 15,000 times |
 | Part 4 | 0.1 | 0.2 | Script, about 3,000 decisions |
 | Part 5 | 0 | 0.1 | It may save time (below) |

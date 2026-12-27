@@ -66,6 +66,31 @@ class Comparing(StoreCase):
     def test_what_it_cannot_open_again_yet_is_left_out(self):
         self.assertEqual(workplaces.compare({1: 4.0, 2: 3.4}, {1: 2, 2: 3}, 0.05, {1}), [])
 
+    def test_need_taken_over_does_not_count_against_the_limit(self):
+        self.assertEqual(workplaces.compare({1: 6.0}, {1: 2}, 0.05), [(1, 1)])
+        self.assertEqual(workplaces.compare({1: 6.0}, {1: 2}, 0.05, (), {1: 2.0}), [(1, 1)] * 3)
+        # Never more than it lacks.
+        self.assertEqual(workplaces.compare({1: 4.5}, {1: 2}, 0.05, (), {1: 9.0}), [(1, 1)] * 2)
+
+    def test_parts_of_posts_taken_over_add_up(self):
+        self.assertEqual(sorted(workplaces.compare(
+            {1: 0.7, 2: 0.7, 3: 0.7, 4: 5}, {4: 5}, 0.05, (), {1: 0.7, 2: 0.7, 3: 0.7})),
+            [(1, 1), (2, 1)])
+
+    def test_the_limit_stays_for_everything_else(self):
+        """What it lacks besides, and what it may not open again yet, get nothing extra."""
+        self.assertEqual(sorted(workplaces.compare(
+            {1: 9.0, 2: 4.0}, {1: 2, 2: 2}, 0.05, (), {2: 2.0})), [(1, 1), (2, 1), (2, 1)])
+        self.assertEqual(workplaces.compare(
+            {1: 9.0, 2: 4.0}, {1: 2, 2: 2}, 0.05, {2}, {2: 2.0}), [(1, 1)])
+        self.assertEqual(sorted(workplaces.compare(  # nor does an older lack of the same kind
+            {1: 9.0, 2: 4.0}, {1: 2, 2: 2}, 0.05, (), {1: 1.0, 2: 1.0})),
+            [(1, 1), (1, 1), (2, 1)])
+        self.assertEqual(workplaces.compare(  # it had enough of these before
+            {1: 9.0, 2: 4.0}, {1: 2, 2: 4}, 0.05, (), {2: 2.0}), [(1, 1)])
+        self.assertEqual(workplaces.compare({1: 50.0}, {1: 60}, 0.05, (), {1: 5.0}),
+                         [(1, -1)] * 3)
+
 
 class Growing(Case):
     def test_more_pupils_bring_another_teacher(self):
@@ -291,6 +316,39 @@ class Closing(Case):
             town.advance(400)
             self.assertEqual(town.one("SELECT COUNT(*) FROM workplace"), (3,))
 
+    def test_what_it_takes_over_opens_at_its_next_review_and_only_once(self):
+        """EMP-39."""
+        for town in self.towns(**self.SURE):
+            self.shop(town)  # three cooks' posts and a clerk's
+            town.post(COOK, workplace=2, holder=town.person())
+            town.trade(first=10 * DAY)
+            self.only_the_first_closes(town)  # the other has its review on day 300
+            town.store.conn.execute("DELETE FROM queue WHERE kind = 'vacancy_close'")
+            took = "SELECT occupation, taken_over FROM workplace_need WHERE workplace_id = 2"
+            town.advance(100)
+            self.assertEqual(town.rows(took + " ORDER BY 1"), sorted([(CLERK, 1000),
+                                                                      (COOK, 3000)]))
+            change_rules(town.store, demand=town.config.work["demand"] | {"closing": 0.0})
+            town.advance(201)
+            self.assertEqual(collections.Counter(town.rows(
+                "SELECT occupation, since FROM post WHERE workplace_id = 2 AND since > 0")),
+                {(COOK, 300 * DAY): 3, (CLERK, 300 * DAY): 1})
+            self.assertEqual(town.one("SELECT COUNT(*) FROM vacancy v JOIN post p"
+                                      " ON p.id = v.post_id WHERE p.workplace_id = 2"
+                                      " AND v.opened_at = ?", 300 * DAY), (4,))
+            self.assertEqual({row[1] for row in town.rows(took)}, {0})
+            self.sound(town)
+
+    def test_an_allowance_that_was_not_needed_is_gone(self):
+        for town in self.towns():
+            town.post(COOK, holder=town.person())
+            town.trade(first=10 * DAY)
+            town.store.conn.execute("UPDATE workplace_need SET taken_over = 5000")
+            town.advance(11)
+            town.store.conn.execute("UPDATE workplace_need SET share = 6000")
+            town.advance(200)
+            self.assertEqual(town.one("SELECT COUNT(*) FROM post"), (2,))
+
     def test_a_new_one_opens_where_nobody_else_can_serve(self):
         for town in self.towns(**self.SURE):
             self.shop(town)
@@ -347,7 +405,7 @@ class Closing(Case):
             town.store.conn.execute("UPDATE workplace SET sector = 'Business' WHERE id = 2")
             town.advance(400)
             self.assertEqual(town.one("SELECT COUNT(*) FROM workplace"), (3,))
-            self.assertEqual(town.rows("SELECT * FROM workplace_need"),
+            self.assertEqual(town.rows("SELECT workplace_id, occupation, share FROM workplace_need"),
                              [(2, CLERK, 1000), (2, COOK, 3000)])
 
     def test_a_job_lost_to_a_cut_before_the_closure_stays_unexplained(self):
@@ -452,14 +510,16 @@ class Beginning(StoreCase):
                             for row in settings["needs"].values()))
         self.assertEqual(settings["needs"]["Teacher"], [0, 1, 0, 0, 0, 0, 0])
 
-    def test_a_world_from_part_one_is_refused_and_not_changed(self):
-        path = self.directory / "old.save"
-        create_world(path, seed=2)
-        store = open_save(path)
-        store.conn.execute("UPDATE world_policy SET rules_version = 4")
-        store.close()
-        before = path.read_bytes()
-        with self.assertRaisesRegex(SaveError, "part 1 of step A.*new world"):
-            open_save(path)
-        self.assertEqual(player.made_before(path), "demand")
-        self.assertEqual(path.read_bytes(), before)
+    def test_older_worlds_of_step_a_are_refused_and_not_changed(self):
+        for rules_version, made_by, note in ((4, "part 1 of step A.*new world", "demand"),
+                                             (5, "part 2 of step A.*new world", "closures")):
+            path = self.directory / f"old{rules_version}.save"
+            create_world(path, seed=2)
+            store = open_save(path)
+            store.conn.execute("UPDATE world_policy SET rules_version = ?", (rules_version,))
+            store.close()
+            before = path.read_bytes()
+            with self.assertRaisesRegex(SaveError, made_by):
+                open_save(path)
+            self.assertEqual(player.made_before(path), note)
+            self.assertEqual(path.read_bytes(), before)
