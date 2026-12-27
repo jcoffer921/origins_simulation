@@ -9,7 +9,7 @@
 - **More young people find work.** In the test region, 58 to 64% of those aged 25 to 27 have been hired, against 28 to 60% in part 1.
 - **The test region still runs short of jobs, though less than before.** Its seekers go from about 5% to 8–11% in ten years. In part 1 it was 17%.
 - **Others now take over a closed workplace's work much sooner** ([closures](#closures)). Skilled trades in seed 1 end at 91 posts after ten years, instead of 55.
-- **Year ten takes 9.88 s, or 11.16 s by the stricter figure.** It passes the 12.0 s limit but is above the 9.4 s that lets part 3 begin, so there is a [speed plan](../superpowers/specs/2026-12-26-m2b-speed-plan.md) ([times](#times)).
+- **Year ten takes 9.88 s, or 11.16 s by the stricter figure.** It passes the 12.0 s limit but is above the 9.4 s that lets part 3 begin, so there is a [speed plan](../superpowers/specs/2026-12-26-m2b-speed-plan.md) ([times](#times)). **Its first step has since brought year ten to 7.89 s, or 9.07 s by the stricter figure.**
 - Python and Rust give the same world in every comparison.
 
 ## Quiet lives

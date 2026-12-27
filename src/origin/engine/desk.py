@@ -124,7 +124,7 @@ class Desk:
         self.notices: dict[int, dict[int, dict[tuple, dict[int, Vacancy]]]] = (
             collections.defaultdict(dict))
         self.known: collections.Counter = collections.Counter()
-        self.idle: set[tuple[int, int]] = set()  # firings this page that lead nowhere
+        self.idle: set[tuple[int, int, int, int]] = set()  # firings this page that lead nowhere
         self.sent: dict[int, dict[int, Application]] = collections.defaultdict(dict)
         self.by_post: dict[int, Vacancy] = {}
         self.marks: dict[tuple[int, int], set[int]] = {}
@@ -366,18 +366,19 @@ class Desk:
             elif item[4] == "timer" and item[5] == "initiative":
                 stands = self.stands(item[2])
                 if stands is None:
-                    self.idle.add((item[2], item[6]))
+                    self.idle.add((item[2], item[6], item[7], item[0]))
                 elif job_rules.may_act(self.rules, stands, item[7], item[0],
                                        draw(self.seed, item[2], "work", item[6])):
                     wanted.append(item[2])
                 elif item[2] not in self.people:
-                    self.idle.add((item[2], item[6]))
+                    self.idle.add((item[2], item[6], item[7], item[0]))
         self.load(wanted)
 
-    def leads_nowhere(self, npc_id: int, occurrence: int) -> bool:
+    def leads_nowhere(self, npc_id: int, occurrence: int, average: int, now: int) -> bool:
         """Nobody changes without being loaded first, so for someone who still has not been,
-        what the page found at its start still holds."""
-        return (npc_id, occurrence) in self.idle and npc_id not in self.people
+        what the page found at its start still holds: for this moment and this average. A
+        birthday on the way may have moved both, and then it says nothing."""
+        return (npc_id, occurrence, average, now) in self.idle and npc_id not in self.people
 
 
 class PlainDesk(Desk):

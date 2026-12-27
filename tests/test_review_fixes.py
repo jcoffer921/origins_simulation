@@ -7,9 +7,11 @@ import sys
 from origin.config import load_config
 from origin.engine import lifecycle
 from origin.engine.clock import DAY, YEAR
+from origin.engine.commands import Saves
 from origin.engine.scheduler import advance
 from origin.store.db import SaveError, open_save, save_copy
 from origin.store.digest import world_digest
+from origin.world.region import create_world
 from origin.world.synthetic import generate
 from tests.helpers import StoreCase, build_world
 
@@ -75,7 +77,31 @@ class SmallWorldSkip(StoreCase):
         first_due = store.conn.execute("SELECT min(due_time) FROM queue").fetchone()[0]
         result = advance(store, config, store.sim_time + 10 * YEAR, should_stop=lambda: True)
         self.assertTrue(result.stopped)
-        self.assertLessEqual(result.reached, first_due + 30 * DAY)
+        self.assertLessEqual(result.reached, first_due + 90 * DAY)
+
+    def test_the_shipped_settings_write_every_three_simulated_months(self):
+        path = self.directory / "region.save"
+        create_world(path, seed=1)
+        store, config = self.track(open_save(path)), load_config()
+        reached = []
+        for _ in range(4):
+            before = store.sim_time
+            advance(store, config, 2 * YEAR, should_stop=lambda: True)
+            reached.append(store.sim_time - before)
+        self.assertLessEqual(max(reached), 91 * DAY)
+        self.assertGreater(min(reached), 89 * DAY)
+
+    def test_single_months_end_on_their_own_days_and_give_the_same_world(self):
+        saves = Saves(self.directory)
+        saves.new_world("whole", seed=1)
+        saves.copy("whole", "months")
+        saves.advance("whole", "year", 0, months=12)
+        dates = [saves.advance("months", f"m{n}", n, months=1)["date"] for n in range(12)]
+        self.assertEqual(dates, [f"2026-{month:02}-01" for month in range(2, 13)]
+                         + ["2027-01-01"])
+        found = [world_digest(self.track(open_save(saves.path(name))))
+                 for name in ("whole", "months")]
+        self.assertEqual(*found)
 
 
 class RestorationBoundary(StoreCase):

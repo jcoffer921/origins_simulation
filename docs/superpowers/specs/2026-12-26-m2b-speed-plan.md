@@ -1,6 +1,8 @@
 # M2B speed plan, before part 3 of step A
 
-**PROPOSED, 2026-12-26. No code is written, and none is authorized.** The owner asked for this plan if year ten took more than 9.4 s. It took 9.88 s, or 11.16 s by the stricter figure ([times](../../benchmarks/stage1a-m2b-step-a-part-2.md#times)).
+**Approved by the owner on 2026-12-27 (CONFIRMED). Step 1 is done and is enough: year ten takes 7.89 s, or 9.07 s by the stricter figure, against 9.4 s.** So steps 2 and 3 are not done. They stay here for later. Part 3 does not start until the owner has played part 2.
+
+The owner asked for this plan because year ten took 9.88 s, or 11.16 s by the stricter figure ([times](../../benchmarks/stage1a-m2b-step-a-part-2.md#times)). Sections 1 to 6 are the plan as approved. Section 7 has the decisions and section 8 the results.
 
 ## 1. Result
 
@@ -74,6 +76,59 @@ Each step is measured before the next one starts. **Stop as soon as the goal is 
 4. Memory is reported. Three months are held at once instead of one.
 5. Years one, two and ten are timed as before, with the reference beside them, on a quiet computer.
 
-## 7. Question for the owner
+## 7. Decisions (CONFIRMED, owner, 2026-12-27)
 
-**May step 1 be done, and steps 2 and 3 only if step 1 falls short of 9.4 s?** Recommended: yes, before part 3.
+- The closure change of part 2 is accepted.
+- Step 1 is done: `page_span_seconds` is 90 days and `page_size` 150,000. An advance of one month still ends on its own day, and worlds made by revision 00c2126 stay playable.
+- At 9.4 s or below in year ten, by the stricter figure where it applies, work stops there and steps 2 and 3 are kept for later. Above it, step 2 follows, then step 3 only if still needed. If all three fall short, stop and report.
+- In any later step, worlds stay exactly the same and the workplace rule stays in Python. Speed never comes from saving less history or reducing activity.
+- Part 3 does not start until the owner has played part 2.
+
+## 8. Results of step 1
+
+### Times
+
+100,000 people, seed 2026, 2026-12-27, one session on mains power with the page servers closed, with the Rust part. The M1 references took 11.69, 10.70, 10.75 and 10.74 s. Three were faster than the usual window, so the stricter figure applies (the result times 12.3 / 10.70).
+
+| Seconds, middle of three runs | Year one | Year two | Year ten | Stricter, year ten |
+|---|---|---|---|---|
+| Before: saved every month | 7.55 | 7.98 | 9.74 | 11.20 |
+| **After: saved every three months** | **6.36** | **6.78** | **7.89** | **9.07** |
+
+- Year ten took 7.87, 7.89 and 8.03 s after the change, and 9.67, 9.78 and 9.74 s before it, in turn.
+- Years one and two before the change come from the ten-year runs. The runs of two years give those after it, and their year two includes closing the save.
+- **The margin is small:** 0.33 s by the stricter figure.
+
+### Memory
+
+| Peak, MB | Before | After |
+|---|---|---|
+| Two years at 100,000 people | 380 | 411 |
+| Ten years at 100,000 people | 465 | 492 |
+| Two years, Python only | 470 | 497 |
+
+### A fault found and corrected
+
+**The Python version could miss someone's decision after a birthday.** At the start of each stretch between two saves, it notes whose next moment of initiative leads nowhere. At 6, 16, 30 and 75 those moments can become more or less frequent, so the next one moves and has a different chance. The old note still silenced it. At 2,000 people one person who should have left a job did not, and the world went on differently from year four.
+
+- **The Rust part never had this fault,** so worlds advanced with it are right. The simple Python version was right too.
+- **The fault is older than step 1.** Longer stretches made it likelier. In 16 test regions over 40 years, 00c2126 saving every month was never affected. The one case found needs the new setting.
+- The note now counts only for the date and frequency it was made for. No rule changed, so older worlds need nothing. A test covers it, and failed before the correction.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| Automated tests | 512 pass in Python only and 512 with the Rust part |
+| The code of 00c2126 against this code, in both versions, at 2,000 people for 10 years, 10,000 for 5 and 100,000 for 2 | The same world at each size |
+| Four page limits, the old settings, Python only, the simple version and stepped | One sound world at 100,000 people, and one at 10,000 |
+| 16 test regions for 40 years, old and new code, both versions | The same world for each |
+| Killed five times in the middle of a stretch at 100,000 people and resumed, by Rust and Python in turn, with short pages and as shipped | One sound world each time |
+| Killed at 100,000 people, then the rest cancelled | The date reached is kept, the save is sound, and it goes on correctly |
+| Twelve advances of one month | Each ends on the first of the next month, and gives the same world as one year |
+| Three worlds made and played by 00c2126, then continued to 2036 by both codes and both versions | The same worlds, and sound |
+| Real browser, including a century one year at a time | Passes |
+
+**Seen on the way, and not changed:** asking for a world's status in the very moment another program closes it can fail once with "file not found". It was provoked by asking 20 times a second. The world is not affected, and asking again works.
+
+The comparison with 00c2126 and the timing came from throwaway scripts outside the repository. `tools/m2b_first_step.py same` and `killed` cover the new settings.

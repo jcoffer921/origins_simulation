@@ -57,6 +57,29 @@ class Leaving(Case):
             item = player.PlayerView(conn).timeline(who)[-1]
             self.assertEqual((item["kind"], item["reason"]), ("left_job", "Reason unknown"))
 
+    def test_a_birthday_in_the_middle_of_a_page_counts_for_leaving(self):
+        """At 30 someone's own moments come less often, so the next one moves and weighs more.
+        What a page noted about the old moment must not silence the new one."""
+        import dataclasses
+        left = {}
+        for reference, span in ((True, 90), (False, 1), (False, 30), (False, 90)):
+            config = dataclasses.replace(
+                rules(reference=reference, **NOBODY | {"leave": [[0, 0.9]]}),
+                age_rates=[[0, 1, 1], [30, 0.5, 1]], initiative_mean_seconds=60 * DAY,
+                page_span_seconds=span * DAY)
+            town = Town(self.directory / f"{reference}{span}.save", config)
+            self.track(town.store)
+            for number in range(80):
+                born = calendar.add_years(5 * DAY + number * DAY // 2, -30)
+                town.post(COOK, holder=town.person(  # with every reason to leave
+                    born=born, means=5, beliefs=(0, 100, 50, 0, 100, 100, 50, 0, 50, 0)))
+            town.advance(90)
+            left[reference, span] = town.rows(
+                "SELECT npc_id, ended FROM job WHERE ended IS NOT NULL ORDER BY npc_id")
+        self.assertGreater(len(left[True, 90]), 5)
+        for case, found in left.items():
+            self.assertEqual(found, left[True, 90], case)
+
     def test_someone_with_a_new_job_arranged_does_not_leave_first(self):
         for town in self.towns(leave=SURE):
             who = town.person()

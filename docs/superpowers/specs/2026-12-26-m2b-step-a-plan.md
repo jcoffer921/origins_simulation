@@ -1,6 +1,6 @@
 # M2B step A: complete plan
 
-**Approved by the owner on 2026-12-26 (CONFIRMED), with one change: part 4, how to leave, moves to after M3 with the rest of M2.** The order is parts 1, 2, 3, then 5. Part 1 is accepted. **Part 2, with the approved [demand rule](2026-12-26-m2b-demand-by-age.md), is accepted, with one change to closures.** Part 3 waits for the [speed plan](2026-12-26-m2b-speed-plan.md): year ten took more than 9.4 s. Every later part needs its own yes. Every number is a prototype value.
+**Approved by the owner on 2026-12-26 (CONFIRMED), with one change: part 4, how to leave, moves to after M3 with the rest of M2.** The order is parts 1, 2, 3, then 5. Part 1 is accepted. **Part 2, with the approved [demand rule](2026-12-26-m2b-demand-by-age.md), is accepted, with one change to closures.** The [speed plan](2026-12-26-m2b-speed-plan.md) then brought year ten below 9.4 s. Part 3 waits until the owner has played part 2 (CONFIRMED, 2026-12-27). Every later part needs its own yes. Every number is a prototype value.
 
 The results are in the reports of [part 1](../../benchmarks/stage1a-m2b-step-a.md) and [part 2](../../benchmarks/stage1a-m2b-step-a-part-2.md). The owner's answers are in [section 12](#12-the-owners-answers-confirmed-2026-12-26). Sections 5 and 6 are the measurements and estimates made before part 1.
 

@@ -8,7 +8,7 @@ balance   Do people leaving, looking, being hired and giving up balance? Years o
 same      One world at every page limit, stepped, and simple against fast, and Python
           only against the Rust part. Side by side.
 killed    The running program is killed five times at 100,000 people and resumed, by the Rust
-          part and by Python in turn.
+          part and by Python in turn: once with short pages, once as shipped.
 decade    Ten years at 2,000, 10,000 and 100,000 people. Not for timing.
 tenth     Ten years at 100,000 people, alone and between two M1 references, for year ten.
 timed     Three rounds of one run each, one at a time: 11,000, 19,000 and 30,000 looks a year,
@@ -65,6 +65,7 @@ from origin.world.synthetic import generate  # noqa: E402
 MIDDLE = 12.3  # the usual M1 reference, for a computer that runs faster than the window
 LIMITS = 12.0,  # the most any year may take, year ten included
 PAUSE = 30  # seconds before each timed run, so that heat from the last one has gone
+MONTHLY = {"page_size": 50_000, "page_span_seconds": 30 * DAY}  # as until 2026-12-26
 BEFORE = "aa5afa4"  # the last revision before this step's engine work
 SIZE, SEEDS, RUNS, LOOKS = 100_000, (2026, 2027, 2028), 3, 19_000
 CASES = {
@@ -226,9 +227,11 @@ def balance(out: pathlib.Path) -> None:
 
 
 def same(out: pathlib.Path) -> None:
-    large = {f"limit {limit}": {"page_size": limit} for limit in (5_000, 20_000, 50_000, 100_000)}
+    large = {f"limit {limit}": {"page_size": limit} for limit in (5_000, 20_000, 50_000, 150_000)}
+    large["written every month"] = MONTHLY
     large["python only"] = {"engine": "python"}
-    small = {"small fast": {}, "small python only": {"engine": "python"}, "small simple": {"hiring_reference": True},
+    small = {"small fast": {}, "small python only": {"engine": "python"}, "small, written every month": MONTHLY,
+             "small simple": {"hiring_reference": True},
              "small simple, short pages": {"hiring_reference": True, "page_size": 777},
              "small stepped": {"step": 11 * DAY + 7}}
     found = together(out, large | {"stepped": {"step": 45 * DAY + 13}}
@@ -275,7 +278,8 @@ from origin.engine.scheduler import advance
 from origin.store.db import open_save
 store = open_save(pathlib.Path(sys.argv[2]))
 import dataclasses
-advance(store, dataclasses.replace(default_config(), page_size=5000), YEAR,
+advance(store, dataclasses.replace(default_config(), **json.loads(sys.argv[3])),
+        int(sys.argv[4]) * YEAR,
         should_stop=lambda: print(store.sim_time, flush=True))
 store.close()
 """
@@ -283,21 +287,31 @@ store.close()
 
 def killed(out: pathlib.Path) -> None:
     """Killed without warning at different moments, inside a page and not only between two."""
-    path = out / "killed.save"
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        for line in pool.map(lambda job: _killed(out, *job), (
+                ("short pages", {"page_size": 5000}, 1, lambda n: (8 + 3 * n, 0.031 * (n + 1))),
+                ("as shipped", {}, 2, lambda n: (1, 0.35 * (n + 1))))):
+            print(line, flush=True)
+
+
+def _killed(out: pathlib.Path, name: str, config: dict, years: int, moment) -> str:
+    """moment(n): how many finished pages the n-th kill waits for, and seconds after that."""
+    path = out / f"killed-{name.replace(' ', '-')}.save"
     discard(path)
     shutil.copyfile(base(out, 2026), path)
-    control = out / "control.save"
+    control = path.with_name(f"control-{path.name}")
     shutil.copyfile(path, control)
     reached = []
     turns = ("rust" if versions.chosen() == "rust" else "python", "python")
     for number in range(6):
         process = subprocess.Popen([sys.executable, "-c", KILLED, json.dumps(sys.path[:2]),
-                                    str(path)], stdout=subprocess.PIPE, text=True,
+                                    str(path), json.dumps(config), str(years)], stdout=subprocess.PIPE, text=True,
                                    env=os.environ | {"ORIGIN_ENGINE": turns[number % 2]})
         if number < 5:
-            for _ in range(8 + 3 * number):
+            pages, wait = moment(number)
+            for _ in range(pages):
                 line = process.stdout.readline()
-            time.sleep(0.031 * (number + 1))
+            time.sleep(wait)
             process.kill()
             reached.append(round(int(line) / DAY))
         process.communicate()
@@ -307,13 +321,13 @@ def killed(out: pathlib.Path) -> None:
     for save in (path, control):
         store = open_save(save)
         if save == control:
-            advance(store, default_config(), YEAR)
+            advance(store, default_config(), years * YEAR)
         digests.append((world_digest(store), check_invariants(store)))
         store.close()
         discard(save)
-    print("killed after day", reached, "and resumed:",
-          turns, "ONE SOUND WORLD" if digests[0] == digests[1] and not digests[0][1] else
-          f"DIFFERENT OR UNSOUND {digests}")
+    return (f"{name}: killed after day {reached} and resumed: {turns} " + (
+        "ONE SOUND WORLD" if digests[0] == digests[1] and not digests[0][1] else
+        f"DIFFERENT OR UNSOUND {digests}"))
 
 
 def speed() -> float:

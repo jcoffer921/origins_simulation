@@ -34,9 +34,10 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [M2B aspirations](superpowers/specs/2026-12-25-m2b-aspirations.md) | approved prototype values and list for N-010, proposed details and costs |
 | [M2B employment](superpowers/specs/2026-12-25-m2b-employment.md) | withdrawal, leaving a job, vacancies, progression and costs for N-011; decisions recorded |
 | [Births and deaths without reloading](superpowers/specs/2026-12-26-births-deaths-memory.md) | approved plan: keep the job market in memory through a birth or death; the first task of M3 |
+| [How people affect each other](superpowers/specs/2026-12-27-m3-how-people-affect-each-other.md) | M3 design v1.1, awaiting review: the owner's eleven decisions, then proposals for what the player can see, personality, friends, partners, old hurts, playable parts and costs |
 | [M2B step A plan](superpowers/specs/2026-12-26-m2b-step-a-plan.md) | approved plan; parts 1 and 2 accepted: school, training, leaving and losing jobs, new posts, closures, grades, household means and posts nobody can fill; retirement at 60; targets for M3 |
 | [Needs by age](superpowers/specs/2026-12-26-m2b-demand-by-age.md) | approved rule for part 2 of step A: what each age needs, a smoother age mix, three cases compared over 20 years, and the owner's answers |
-| [M2B speed plan](superpowers/specs/2026-12-26-m2b-speed-plan.md) | proposal, before part 3 of step A: where year ten's time goes, settings tried, and three steps to 9.4 s |
+| [M2B speed plan](superpowers/specs/2026-12-26-m2b-speed-plan.md) | approved; step 1 done and enough: saving every three simulated months, its checks and times. Steps 2 and 3 kept for later |
 | [Stage 1A M1 report](benchmarks/stage1a-m1-report.md) | M1 results, limits and measurements |
 | [Step A results](benchmarks/stage1a-m2b-step-a.md) | part 1 in ordinary worlds: quiet lives, children, seekers and posts over ten years, three lives |
 | [Step A results, part 2](benchmarks/stage1a-m2b-step-a-part-2.md) | posts that open and close, closures and new workplaces: lost jobs, empty posts, quiet lives, times, three lives. Accepted |

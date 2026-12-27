@@ -607,7 +607,8 @@ def on_initiative(store: Store, config, npc_id: int, occurrence: int, average: i
     if config.hiring_reference:
         with store.page.outside():
             Hiring(store, _desk(store, config)).initiative(npc_id, occurrence, average)
-    elif (desk := _desk(store, config)).leads_nowhere(npc_id, occurrence):
+    elif (desk := _desk(store, config)).leads_nowhere(
+            npc_id, occurrence, average, store.sim_time):
         if store.tally is not None and npc_id in desk.standing:
             store.tally["considered"] += 1
     else:
