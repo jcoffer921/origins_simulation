@@ -101,6 +101,10 @@ def work(conn: sqlite3.Connection, npc_id: int, at: int | None = None) -> dict:
     now = conn.execute("SELECT sim_time FROM world").fetchone()[0]
     jobs = _rows(conn, "SELECT j.*, w.name AS workplace FROM job j JOIN workplace w"
                        " ON w.id = j.workplace_id WHERE j.npc_id = ? ORDER BY started", npc_id)
+    causes = dict(conn.execute(
+        "SELECT e.sim_time, c.kind FROM event_participant p JOIN event e ON e.id = p.event_id"
+        " JOIN event c ON c.id = e.cause_event_id WHERE p.npc_id = ? AND e.kind = 'job_loss'",
+        (npc_id,)))
     searches = _rows(conn, "SELECT started, ended, result FROM search WHERE npc_id = ?"
                            " ORDER BY started", npc_id)
     retired = [row["retired_at"] for row in _rows(
@@ -119,7 +123,9 @@ def work(conn: sqlite3.Connection, npc_id: int, at: int | None = None) -> dict:
                   "experienced": _date(j["experienced_at"]), "senior": _date(j["senior_at"]),
                   "from": _date(j["started"]), "to": _date(j["ended"]),
                   "ended_because": codes.WHY.get(j["why"]),
-                  **({"cause": "not recorded"} if j["why"] in (codes.LOST, codes.LEFT) else {})}
+                  **({"cause": {"post_cut": "post cut", "closure": "workplace closed"}.get(
+                      causes.get(j["ended"]), "not recorded")}
+                     if j["why"] in (codes.LOST, codes.LEFT) else {})}
                  for j in jobs],
         "gaps": _gaps(conn, npc_id, jobs, searches, retired, now),
         "applications": applications_on(conn, npc_id, now if at is None else at),

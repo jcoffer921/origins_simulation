@@ -1,4 +1,4 @@
-"""The labelled job losses that tests add, until the world has its own."""
+"""The labelled job losses that tests add to the ones the world has of its own."""
 import dataclasses
 
 from origin.bench import jobs

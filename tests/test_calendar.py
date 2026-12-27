@@ -52,3 +52,15 @@ class Calendar(unittest.TestCase):
     def test_stepping_months_from_a_fixed_anchor_equals_years(self):
         anchor = at(2028, 2, 29)
         self.assertEqual(calendar.add_months(anchor, 48), calendar.add_years(anchor, 4))
+
+    def test_ages_and_anniversaries_over_every_kind_of_year(self):
+        """Counted the long way: month by month, and birthday by birthday."""
+        for born in (at(1923, 12, 31), at(1996, 2, 29), at(2000, 2, 29), at(2000, 3, 1),
+                     at(2001, 2, 28), at(2026, 1, 1), at(2027, 8, 31)):
+            for years in range(0, 110):
+                self.assertEqual(calendar.add_years(born + 7, years),
+                                 calendar.add_months(born + 7, 12 * years))
+                birthday = calendar.add_months(born, 12 * years)
+                self.assertEqual(calendar.age(born, birthday), years)
+                self.assertEqual(calendar.age(born + 50, birthday), years)
+                self.assertEqual(calendar.age(born, birthday - 1), years - 1)

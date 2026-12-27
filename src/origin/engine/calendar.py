@@ -8,12 +8,15 @@ from origin.engine.clock import DAY
 EPOCH = datetime.date(2026, 1, 1)
 
 
+_FIRST = EPOCH.toordinal()
+
+
 def to_date(time: int) -> datetime.date:
-    return EPOCH + datetime.timedelta(days=time // DAY)
+    return datetime.date.fromordinal(_FIRST + time // DAY)
 
 
 def to_time(date: datetime.date) -> int:
-    return (date - EPOCH).days * DAY
+    return (date.toordinal() - _FIRST) * DAY
 
 
 def _weekday(year: int, month: int, day: int, step: int) -> int:
@@ -50,10 +53,17 @@ def add_months(anchor: int, months: int) -> int:
 
 
 def add_years(anchor: int, years: int) -> int:
-    return add_months(anchor, 12 * years)
+    """`add_months` for whole years. Only 29 February can be missing from another year."""
+    date = to_date(anchor)
+    if date.day == 29 and date.month == 2:
+        return add_months(anchor, 12 * years)
+    return to_time(date.replace(year=date.year + years)) + anchor % DAY
 
 
 def age(born: int, at: int) -> int:
     """Completed birthdays."""
-    years = to_date(at).year - to_date(born).year
-    return years if to_date(add_years(born, years)) <= to_date(at) else years - 1
+    birth, today = to_date(born), to_date(at)
+    years = today.year - birth.year
+    if (birth.month, birth.day) == (2, 29):
+        return years if to_date(add_years(born, years)) <= today else years - 1
+    return years if (birth.month, birth.day) <= (today.month, today.day) else years - 1

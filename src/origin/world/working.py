@@ -6,7 +6,7 @@ simpler lives than a real world has. Everything is keyed to the person or the pl
 import math
 
 from origin.config import Config
-from origin.engine import aspirations, beliefs, calendar, education, scheduler
+from origin.engine import aspirations, beliefs, calendar, education, scheduler, workplaces
 from origin.engine.clock import DAY, YEAR
 from origin.engine.hiring import CLOSING, LEAVING, SEEKING, STARTING
 from origin.engine.job_rules import RETIRES_FROM, held_grade
@@ -155,7 +155,8 @@ class Economy:
                 post = len(self.posts) + 1
                 # A post asks for what its holder was hired at, or for the senior grade.
                 grade = 2 if job.senior is not None else job.grade
-                present = (post, job.workplace, job.occupation, grade, npc_id, 0, None)
+                present = (post, job.workplace, job.occupation, grade, npc_id, 0, None,
+                           at(job.start), None, None)
                 self.posts.append(present)
                 rows["post"].append(present)
             rows["job"].append((
@@ -271,10 +272,10 @@ class Economy:
             here = by_place[place]
             for number in range(round(rules["empty_posts"] * len(here))):
                 like = here[draw_int(self.seed, place, "empty post", number, len(here))]
-                post = (len(self.posts) + 1, *like[1:4], None, 1, None)
-                self.posts.append(post)
                 opened = -draw_int(self.seed, place, "empty since", number,
                                    rules["open_days"] * DAY)
+                post = (len(self.posts) + 1, *like[1:4], None, 1, None, opened, None, None)
+                self.posts.append(post)
                 closes = opened + rules["open_days"] * DAY
                 vacancies.append((len(vacancies) + 1, post[0], 1, opened, closes, 0, None, None,
                                   None, None))
@@ -283,4 +284,5 @@ class Economy:
         conn.executemany(PUT["vacancy"], vacancies)
         scheduler.schedule_many(self.store, closing)
         self._courses()
+        workplaces.begin(self.store, rules)
 

@@ -107,7 +107,8 @@ def run(out: str, name: str, *, seed: int = 2026, size: int = SIZE, looks: int =
         if not hiring:  # the same people and timers, with nobody able to work
             store.conn.execute("DELETE FROM queue WHERE kind IN ('seek', 'vacancy_close', 'retire',"
                                " 'work_entry', 'school_start', 'school_year', 'intake',"
-                               " 'training_start', 'training_doubt', 'training_end')")
+                               " 'training_start', 'training_doubt', 'training_end', 'workplace_review',"
+                               " 'workplace_closed', 'workplace_missing')")
             store.conn.execute("DELETE FROM worker")
     rules, found = rules | changes, {"case": name, "years": []}
     settings = dataclasses.replace(default_config(), **config)

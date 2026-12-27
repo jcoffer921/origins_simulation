@@ -10,24 +10,22 @@ Everything here runs on a desk (desk.py), fast or plain, with the same result.
 import json
 import math
 
-from origin.engine import aspirations, beliefs, calendar, education, job_rules, scheduler
+from origin.engine import aspirations, beliefs, calendar, education, job_rules, scheduler, workplaces
 from origin.engine.clock import DAY
 from origin.engine.desk import Application, Desk, PlainDesk, Vacancy
 from origin.engine.job_rules import Person
 from origin.engine.occupations import OCCUPATIONS
-from origin.engine.results import Result, accepted, once, rejected
 from origin.engine.rng import draw
 from origin.store import work
 from origin.store.db import Store
 from origin.store.events import record_event
-from origin.store.policy import effective_config
 from origin.store.work import (
     ACCEPTED, CHOOSING, CUT, DECLINED, FILLED, GAVE_UP, HIRED, LAPSED, LEFT, LOOKING, LOST, MOVED,
     OFFERED, OPEN, OUT, RESERVED, RETIRED, SENT, STOPPED, UNFILLED, WITHDREW, WORKING)
 
-# Order within one second: cuts, departures, new jobs, notices, closings and passed-on offers,
+# Order within one second: workplaces (11), departures, new jobs, notices, closings and passed-on offers,
 # answers. Timers (40) come after all of them, then people who look every 28 days.
-CUTTING, LEAVING, STARTING, NOTICE, CLOSING, ANSWER, SEEKING = 11, 12, 13, 14, 15, 16, 45
+LEAVING, STARTING, NOTICE, CLOSING, ANSWER, SEEKING = 12, 13, 14, 15, 16, 45
 MARK = 30 * DAY  # a post is advertised again only at a fixed 30-day mark
 _SOURCE = "public notice"  # household word of mouth adds nothing in M2, and is not recorded
 _EVENT = {MOVED: "left_job", LEFT: "left_job", LOST: "job_loss", STOPPED: "retirement"}
@@ -43,13 +41,17 @@ class Hiring:
         if self.store.tally is not None:
             self.store.tally[name] += number
 
-    def _event(self, kind: str, npc_id: int, payload: dict, cause: int | None = None) -> int:
+    def _event(self, kind: str, npc_id: int | None, payload: dict, cause: int | None = None,
+               staff=()) -> int:
+        people = [] if npc_id is None else [(npc_id, "subject")]
         return record_event(self.store, sim_time=self.now, kind=kind, payload=payload,
-                            participants=[(npc_id, "subject")], cause_event_id=cause)
+                            participants=people + [(who, "staff") for who in staff],
+                            cause_event_id=cause)
 
-    def _later(self, when: int, priority: int, kind: str, subject_id: int) -> None:
+    def _later(self, when: int, priority: int, kind: str, subject_id: int,
+               payload: dict | None = None) -> None:
         scheduler.schedule(self.store, due_time=when, priority=priority, kind=kind,
-                           subject_id=subject_id)
+                           subject_id=subject_id, payload=payload)
 
     # Someone's own initiative
 
@@ -161,11 +163,10 @@ class Hiring:
 
     def open(self, post_id: int, cause: int | None = None) -> None:
         post = self.desk.post(post_id)
-        if (post[4] is not None or post[6] is not None or post[9] is not None
-                or self.desk.going_on(post_id)):
-            return  # held, cut, at a closing workplace, or advertised already
+        if post[4] is not None or post[6] is not None or self.desk.going_on(post_id):
+            return  # held, at its end, or advertised already
         post[5] += 1
-        self.desk.put("post", tuple(post[:7]))
+        self.desk.save_post(post)
         vacancy = self.desk.new_vacancy(post, self.now, cause)
         self._count("opened")
         self._later(vacancy.closes, CLOSING, "vacancy_close", vacancy.id)
@@ -384,8 +385,8 @@ class Hiring:
             self._leave(person, MOVED)
         self._end_search(person, HIRED)
         post = self.desk.post(vacancy.post)
-        post[4] = person.id
-        self.desk.put("post", tuple(post[:7]))
+        post[4], post[7] = person.id, self.now
+        self.desk.save_post(post)
         job = (person.id, self.now, post[1], post[0], post[2], post[3], None, None, None, None)
         person.job = [*job, vacancy.place]
         self.desk.put("job", job)
@@ -409,8 +410,9 @@ class Hiring:
 
     def _leave(self, person: Person, why: int, note: str | None = None,
                reasons: str | None = None) -> int:
-        """A job ends. The post opens at once, and those at home are touched by it."""
-        job = person.job
+        """A job ends. Those at home are touched by it, and the post opens at once, unless it is
+        at its end too. A lost job names the cut or the closure behind it."""
+        job, post = person.job, self.desk.post(person.job[3])
         job[8], job[9] = self.now, why
         self.desk.put("job", tuple(job[:-1]))
         skill = person.skills.setdefault(job[4], [0, 0, 0])
@@ -420,21 +422,21 @@ class Hiring:
         person.forget()
         payload = ({"why": work.WHY[why]} | ({"load": note} if note else {})
                    | ({} if reasons is None else {"reasons": reasons}))
-        event = self._event(_EVENT[why], person.id, payload)
+        event = self._event(_EVENT[why], person.id, payload, post[9] if why == LOST else None)
         if why != MOVED:
             self._touched(event, person.id)
-        post = self.desk.post(job[3])
-        post[4] = None
-        self.desk.put("post", tuple(post[:7]))
+        post[4], post[7] = None, self.now
+        self.desk.save_post(post)
         self.open(post[0], event)
         return event
 
-    def depart(self, npc_id: int, why: int, note: str | None = None,
+    def depart(self, npc_id: int, why: int, note: str | None = None, post: int | None = None,
                reasons: str | None = None) -> None:
-        """Leave with no new job. Looking at once follows the approved shares. Until part 2 only
-        a prepared case or the benchmark makes anyone lose a job."""
+        """Leave with no new job. Looking at once follows the approved shares. `post` is one that
+        ends today: whoever has left it meanwhile loses nothing."""
         person = self.desk.person(npc_id)
-        if (person is None or person.job is None or person.accepted is not None or (
+        if (person is None or person.job is None or (
+                person.accepted is not None if post is None else person.job[3] != post) or (
                 why == STOPPED and not self._may_retire(person))):
             self._count("departures_skipped")
             return
@@ -445,6 +447,11 @@ class Hiring:
             self.desk.put("retirement", (person.id, self.now))
             person.state = RETIRED
         else:
+            if person.accepted is not None:  # between two jobs, with the next one arranged
+                person.state, person.searching = LOOKING, self.now
+                self.desk.put("search", (person.id, self.now, None, None))
+                self._count("searches_started")
+                return self.desk.save_person(person)
             person.state = OUT
             if why == LOST and self._may_retire(person) and self._retires(
                     person, f"retire on losing a job {self.now}"):
@@ -532,13 +539,34 @@ class Hiring:
             self._count("searches_after_education")
             self._start_looking(self.desk.person(npc_id))
 
-    # Posts that disappear
+    # Workplaces, whose rules are in workplaces.py
 
-    def cut(self, post_id: int) -> None:
-        """An empty post is given up. A hiring that has not started is cancelled today."""
+    def workplace(self, kind: str, place: int) -> None:
+        self.desk.settle(place)
+        found = workplaces.step(self.store.conn, self.seed, self.rules, self.now,
+                                self.desk.served(), kind, place)
+        events = [self._event(name, npc_id, json.loads(payload), staff=staff)
+                  for name, npc_id, payload, staff in found.events]
+        for post_id, why, event in found.cut:
+            self.cut(post_id, why, None if event is None else events[event])
+        for post_id, holder, ends, why, event in found.notices:
+            post = self.desk.post(post_id)
+            post[6], post[8], post[9] = ends, why, events[event]
+            self.desk.save_post(post)
+            self._count("notices_given")
+            self._later(ends, LEAVING, "job_end", holder, {"post": post_id, "why": work.WHY[LOST]})
+        for post_id in found.opened:
+            self._count("posts_opened")
+            self.open(post_id)
+        for when, priority, following, subject in found.later:
+            self._later(when, priority, following, subject)
+
+    def cut(self, post_id: int, why: int, event: int | None) -> None:
+        """An empty post ends. A hiring that has not started is cancelled today."""
+        self._count("empty_posts_cut")
         post = self.desk.post(post_id)
-        post[6] = self.now
-        self.desk.put("post", tuple(post[:7]))
+        post[6], post[8], post[9] = self.now, why, event
+        self.desk.save_post(post)
         vacancy = self.desk.going_on(post_id)
         if vacancy is None:
             return
@@ -590,6 +618,12 @@ def on_sixtieth_birthday(store: Store, config, npc_id: int) -> None:
     handle(store, config, (store.sim_time, scheduler.CIRCUMSTANCE, npc_id, 0, "retire", None))
 
 
+def told(payload: str) -> tuple[int, str | None, int | None]:
+    """What a dated end of a job says: (why, the label of a test's load, the post that ends)."""
+    found = json.loads(payload)
+    return work.WHY_CODE[found["why"]], found.get("load"), found.get("post")
+
+
 KINDS = {
     "seek": lambda hiring, item: hiring.seek(item[2]),
     "vacancy_close": lambda hiring, item: hiring.close(item[2]),
@@ -597,13 +631,11 @@ KINDS = {
     "post_open": lambda hiring, item: hiring.open(item[2]),
     "reply": lambda hiring, item: hiring.reply(item[2]),
     "job_start": lambda hiring, item: hiring.start(item[2]),
-    "job_end": lambda hiring, item: hiring.depart(
-        item[2], *(lambda told: (work.WHY_CODE[told["why"]], told.get("load")))(
-            json.loads(item[5]))),
+    "job_end": lambda hiring, item: hiring.depart(item[2], *told(item[5])),
     "work_entry": lambda hiring, item: hiring.enter(item[2]),
     "retire": lambda hiring, item: hiring.birthday(item[2]),
-    "post_cut": lambda hiring, item: hiring.cut(item[2]),
-} | {kind: lambda hiring, item: hiring.study(item[4], item[2]) for kind in education.KINDS}
+} | {kind: lambda hiring, item: hiring.study(item[4], item[2]) for kind in education.KINDS
+     } | {kind: lambda hiring, item: hiring.workplace(item[4], item[2]) for kind in workplaces.KINDS}
 
 
 def handle(store: Store, config, item: tuple) -> None:
@@ -612,28 +644,3 @@ def handle(store: Store, config, item: tuple) -> None:
             KINDS[item[4]](Hiring(store, _desk(store, config)), item)
     else:
         KINDS[item[4]](Hiring(store, _desk(store, config)), item)
-
-
-# ---------------------------------------------------------------- commands
-
-def announce_closure(store: Store, config, *, command_key: str, workplace_id: int,
-                     closing_at: int) -> Result:
-    """A workplace says it will close: no new vacancies, and those it has end today. What
-    becomes of the people working there belongs to step A."""
-    def action():
-        row = store.conn.execute("SELECT closing_at FROM workplace WHERE id = ?",
-                                 (workplace_id,)).fetchone()
-        if row is None or row[0] is not None or closing_at <= store.sim_time:
-            return rejected("only an open workplace can announce that it will close")
-        store.conn.execute("UPDATE workplace SET closing_at = ? WHERE id = ?",
-                           (closing_at, workplace_id))
-        hiring = Hiring(store, PlainDesk(store, effective_config(store, config).work))
-        for post_id, in store.conn.execute(
-                "SELECT id FROM post WHERE workplace_id = ? AND holder_id IS NULL"
-                " AND cut_at IS NULL ORDER BY id", (workplace_id,)).fetchall():
-            hiring.cut(post_id)
-        return accepted(record_event(
-            store, sim_time=store.sim_time, kind="closure_announced",
-            payload={"workplace": workplace_id, "closing_at": closing_at}))
-
-    return once(store, command_key, action)

@@ -3,7 +3,7 @@ import collections
 import dataclasses
 
 from origin.config import default_config
-from origin.engine import calendar, education, scheduler
+from origin.engine import calendar, education, scheduler, workplaces
 from origin.engine.clock import DAY, YEAR
 from origin.engine.hiring import CLOSING, LEAVING, SEEKING
 from origin.store.db import create_save
@@ -12,7 +12,7 @@ from origin.store.work import LOOKING, PUT, WORKING
 
 QUIET = 10**12  # an average wait so long that nobody's own initiative interferes
 BASE = default_config()
-CLERK, COOK, NURSE, ELECTRICIAN, PHYSICIAN, SOFTWARE = 34, 35, 2, 15, 1, 30
+CLERK, COOK, NURSE, ELECTRICIAN, PHYSICIAN, SOFTWARE, TEACHER = 34, 35, 2, 15, 1, 30, 5
 
 
 def rules(*, reference=False, **work):
@@ -82,13 +82,15 @@ class Town:
             scheduler.schedule(self.store, due_time=self.store.sim_time + after,
                                priority=priority, kind=kind, subject_id=subject, payload=payload)
 
-    def post(self, occupation=CLERK, *, grade=0, workplace=1, holder=None, closes=None):
+    def post(self, occupation=CLERK, *, grade=0, workplace=1, holder=None, closes=None,
+             since=None):
         """Held, or advertised until `closes` seconds from now, or empty with no notice."""
         self.posts += 1
         now = self.store.sim_time
-        self.put("post", self.posts, workplace, occupation, grade, holder, int(bool(closes)), None)
+        started = now - YEAR // 2 if since is None else since
+        self.put("post", self.posts, workplace, occupation, grade, holder, int(bool(closes)), None,
+                 started if holder or since is not None else now, None, None)
         if holder:
-            started = now - YEAR // 2
             self.put("job", holder, started, workplace, self.posts, occupation, grade,
                      None, None, None, None)
             self.put("worker", holder, WORKING, started, None, None)
@@ -120,3 +122,20 @@ class Town:
         """At school since September of `since`, with the next summer it may end waiting."""
         self.put("education", who, calendar.first_day(since) * DAY, 0, None, None)
         self.queue(calendar.last_day(max(2026, since + 10)) * DAY, LEAVING, "school_year", who)
+
+    def announce_closure(self, workplace):
+        """This workplace's next review, tomorrow, is the one at which it closes."""
+        from origin.bench.jobs import change_rules
+        self.trade()
+        change_rules(self.store, demand=BASE.work["demand"] | {"closing": 2.0})
+        self.store.conn.execute("UPDATE queue SET due_time = ? WHERE subject_id != ?"
+                                " AND kind = 'workplace_review'", (QUIET, workplace))
+        self.advance(1)
+
+    def trade(self, first=DAY):
+        """From here on, workplaces follow the ages of the people here. The first review of each
+        is `first` seconds away."""
+        with self.store.transaction():
+            workplaces.begin(self.store, self.config.work)
+            self.store.conn.execute("UPDATE queue SET due_time = ? WHERE kind = 'workplace_review'",
+                                    (self.store.sim_time + first,))

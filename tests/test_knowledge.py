@@ -431,7 +431,7 @@ class Knowledge(StoreCase):
 
     def test_only_surprising_events_say_that_the_reason_is_unknown(self):
         for number, kind in enumerate(player.RULES):
-            if kind not in ("death", "illness", "injury"):
+            if kind not in {"death", "illness", "injury"} | player.OF_A_WORKPLACE:
                 self.event(kind, 10 + number)
         said = {i["kind"] for i in self.view().timeline(self.a) if i["reason"]}
         self.assertEqual(said, {"job_loss", "left_job", "school_leave", "training_leave",

@@ -226,7 +226,7 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 | Rising from the initial to the experienced grade | Public | No |
 | Being exposed to an event through one's household | Private | No |
 | Advertised vacancy: workplace, settlement, occupation, grade, requirements, pay band when disclosed, opening date, deadline | Public; shown only as open or closed | No |
-| Workplace closure (owner, 2026-12-26) | Public, from its announcement | No |
+| Workplace closure (owner, 2026-12-26) | Public, from its announcement, with the day it closes | No |
 | New workplace (owner, 2026-12-26) | Public | No |
 | A post being cut (owner, 2026-12-26) | Private. The lost job itself is public | No |
 | Job application, applicant, ranking, score or number of applicants | Private | No |
@@ -326,7 +326,7 @@ Gate B is accepted with a temporary exception through M2 ([Phase 1 design, secti
 
 ### M2 · School, work and household resources
 
-Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-architecture-proposal.md). M2A is accepted. The first step of M2B is accepted. Part 1 of step A is accepted (2026-12-26, [report](../../benchmarks/stage1a-m2b-step-a.md)). The rest of M2B is in the [M2B plan](2026-12-25-m2b-plan.md) and is not authorized for code. FP-27 and the deferred Overseer case log are M2 requirements.
+Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-architecture-proposal.md). M2A is accepted. The first step of M2B is accepted. Part 1 of step A is accepted (2026-12-26, [report](../../benchmarks/stage1a-m2b-step-a.md)). Part 2 is built and waits for review ([report](../../benchmarks/stage1a-m2b-step-a-part-2.md)). The rest of M2B is in the [M2B plan](2026-12-25-m2b-plan.md) and is not authorized for code. FP-27 and the deferred Overseer case log are M2 requirements.
 
 - Implement education choices, training, qualifications, vacancies, job competition, job loss and retirement. Add a minimal household means rule and settlement comparisons.
 - Display changes in work and schooling together with their causes. Test one vacancy with multiple applicants and a closing workplace.

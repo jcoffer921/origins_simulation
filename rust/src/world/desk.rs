@@ -119,6 +119,7 @@ impl World {
         ];
         let (state, post, reach, occupation, grade, place) =
             (v.state, v.post, v.reach, v.occupation, v.grade, v.place);
+        self.unwritten.entry(v.workplace).or_default()[1].insert(id);
         self.put(VACANCY, [id, 0, 0], row);
         if state != OPEN {
             if let Some(kinds) = self.notices.get_mut(&(reach, occupation)) {
@@ -157,8 +158,12 @@ impl World {
 
     pub(super) fn post(&mut self, py: Python, id: i64) -> PyResult<&mut Post> {
         if !self.posts.contains_key(&id) {
-            let r: (i64, i64, i64, Option<i64>, i64, Option<i64>, i64, i64, Option<i64>) =
-                self.ask(py, "post", (id,))?.extract()?;
+            type Row = (
+                (i64, i64, i64, Option<i64>, i64),
+                (Option<i64>, i64, Option<i64>, Option<i64>),
+                (i64, i64),
+            );
+            let (r, end, at): Row = self.ask(py, "post", (id,))?.extract()?;
             self.posts.insert(
                 id,
                 Post {
@@ -167,10 +172,12 @@ impl World {
                     grade: r.2,
                     holder: r.3,
                     openings: r.4,
-                    cut_at: r.5,
-                    place: r.6,
-                    reach: r.7,
-                    closing: r.8,
+                    cut_at: end.0,
+                    since: end.1,
+                    cut_why: end.2,
+                    cut_event: end.3,
+                    place: at.0,
+                    reach: at.1,
                 },
             );
         }
@@ -178,7 +185,19 @@ impl World {
     }
     pub(super) fn save_post(&mut self, id: i64) {
         let p = &self.posts[&id];
-        let row = row![id, p.workplace, p.occupation, p.grade, p.holder, p.openings, p.cut_at];
+        let row = row![
+            id,
+            p.workplace,
+            p.occupation,
+            p.grade,
+            p.holder,
+            p.openings,
+            p.cut_at,
+            p.since,
+            p.cut_why,
+            p.cut_event
+        ];
+        self.unwritten.entry(p.workplace).or_default()[0].insert(id);
         self.put(POST, [id, 0, 0], row);
     }
 }

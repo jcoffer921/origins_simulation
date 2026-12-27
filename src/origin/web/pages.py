@@ -11,9 +11,12 @@ OLD_WORLD = ("This world was made before working lives existed, so nobody in it 
              "works, and none of that can be added now.")
 FIRST_STEP = ("This world was made before school, training, leaving work and retiring were built. "
               "Nobody in it has a date for any of them, so it cannot be continued.")
+PART_ONE = ("This world was made before workplaces could grow, shrink, close and open. Nothing in it "
+            "says whom each workplace served at the start, so it cannot be continued.")
 NEW_WORLD = "To see working lives, make a new test world from the list of saved worlds."
 _MADE_BEFORE = {"work": "Made before working lives existed",
-                "school": "Made before school and retiring were built"}
+                "school": "Made before school and retiring were built",
+                "demand": "Made before jobs were lost and created"}
 # (from this age, name). CONFIRMED, and only for reading: the names are those of N-014, which
 # sets no ages, and nothing in the world depends on these.
 STAGES = ((65, "Elderhood"), (45, "Later adulthood"), (30, "Adulthood"), (18, "Early adulthood"),
@@ -27,7 +30,8 @@ _WORDS = {
     "hiring": "Hired", "new_post": "Moved to", "grade": "Rose in grade", "left_job": "Left job",
     "job_loss": "Lost a job", "retirement": "Retired", "move": "Moved", "migration": "Moved away",
     "illness": "Illness", "injury": "Injury", "adoption": "Adopted",
-    "carer_change": "Change of carer"}
+    "carer_change": "Change of carer", "closure": "Workplace announced that it will close",
+    "workplace_opened": "New workplace"}
 _CHANGES_SHOWN = 5
 
 
@@ -140,7 +144,7 @@ def home(saves: list[dict], token: str) -> str:
 
 def old_world(before: str, text: str) -> str:
     """An older world that this version cannot open, with the reason."""
-    note = OLD_WORLD if before == "work" else FIRST_STEP
+    note = {"work": OLD_WORLD, "school": FIRST_STEP, "demand": PART_ONE}[before]
     return layout(_MADE_BEFORE[before],
                   f'<p class="note">{e(note)}</p><p>{e(NEW_WORLD)} '
                   f'<a href="/">Saved worlds</a></p><p>{e(text)}.</p>')
@@ -156,9 +160,9 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
              f"living {e(data['living'])} · births since the start: {built(data['births'])} · "
              f"deaths: {built(data['deaths'])}</p>")
     facts += (("<p>Children go to school, and some train for a job. People look for work, change "
-               "jobs, stop working and retire. Not built yet, so they happen only in the past: "
-               "births, deaths, moving home, promotions at work and losing a job. No workplace "
-               "opens or closes yet.</p>") if data["working_lives"] else
+               "jobs, stop working and retire. Workplaces add posts, cut them, close and open, and "
+               "people can lose a job. Not built yet, so they happen only in the past: "
+               "births, deaths, moving home and promotions at work.</p>") if data["working_lives"] else
               f'<p class="note">{e(OLD_WORLD)} {e(NEW_WORLD)}</p>')
     controls = _run_controls(slot, status, token, operation)
     save = form(f"/w/{slot}/copy", {"token": token},

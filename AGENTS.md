@@ -8,7 +8,7 @@ Origin is a single-player, 2D civilization simulation set from 2026 to 3026. The
 
 The Simulation Agent and Overseer Agent in [docs/simulation.md](docs/simulation.md) are parts of the game design, not instructions for coding agents.
 
-**Status: prototype.** Alongside the design documents the repository holds a Python engine and a local browser observer, built through Stage 1A M2A, the first step of M2B and part 1 of step A. In the test region children go to school and may train, and people look for work, change jobs, leave and retire; there are no births, deaths, moves, grade rises or job losses yet, and no workplace opens or closes. The owner accepted M1, M2A and the first step of M2B ([plan](docs/superpowers/specs/2026-12-25-m2b-plan.md)), and approved the [step A plan](docs/superpowers/specs/2026-12-26-m2b-step-a-plan.md). Its part 1 is [accepted](docs/benchmarks/stage1a-m2b-step-a.md). Part 2 is approved in scope, but its code waits until the owner has reviewed the demand rule. **No further runtime code is authorized.** Each further part needs its own authorization.
+**Status: prototype.** Alongside the design documents the repository holds a Python engine and a local browser observer, built through Stage 1A M2A, the first step of M2B and parts 1 and 2 of step A. In the test region children go to school and may train, people look for work, change jobs, lose them, leave and retire, and workplaces grow, shrink, close and open; there are no births, deaths, moves or grade rises yet. The owner accepted M1, M2A and the first step of M2B ([plan](docs/superpowers/specs/2026-12-25-m2b-plan.md)), and approved the [step A plan](docs/superpowers/specs/2026-12-26-m2b-step-a-plan.md). Its part 1 is [accepted](docs/benchmarks/stage1a-m2b-step-a.md). Part 2 is built and [waits for the owner's review](docs/benchmarks/stage1a-m2b-step-a-part-2.md). **No further runtime code is authorized.** Part 3 and every later part need their own authorization.
 
 Python 3.14 and SQLite, standard library only. An optional Rust part makes the engine faster ([rust/README.md](rust/README.md)); without it the same world runs in Python. pyo3 and blake2 are its only approved dependencies: ask before adding any other.
 
@@ -56,7 +56,7 @@ py -3.14 tools/browser_acceptance.py <empty folder>         # needs Edge or Chro
 py -3.14 tools/ownership_stress.py <empty folder>           # processes competing for one world
 py -3.14 tools/m2a_report.py same <empty folder>            # also: timed, activity
 py -3.14 tools/m2b_first_step.py bases <empty folder>       # then: balance, same, killed, timed, deciding
-py -3.14 tools/step_a.py quiet <empty folder>                # quiet lives; also: forty, usual
+py -3.14 tools/step_a.py quiet <empty folder>                # quiet lives, lost jobs, posts; also: forty, large, usual
 py -3.14 -m origin.bench --size N --workload events --out <folder>
 ```
 

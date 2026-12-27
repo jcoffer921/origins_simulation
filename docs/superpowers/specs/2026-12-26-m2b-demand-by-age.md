@@ -1,6 +1,6 @@
 # M2B step A, part 2: needs by age and a smoother age mix
 
-**PROPOSED, 2026-12-26. It awaits the owner's review, and no engine code is written.** The owner's direction is CONFIRMED in [job mobility](2026-12-25-m2b-job-mobility.md), section 5. All numbers here are first guesses unless a source is named.
+**Approved by the owner on 2026-12-26 (CONFIRMED), with the answers in [section 7](#7-the-owners-answers-confirmed-2026-12-26).** The owner's direction is in [job mobility](2026-12-25-m2b-job-mobility.md), section 5. All numbers here are first guesses unless a source is named, and may be tuned as prototype values.
 
 ## 1. Result
 
@@ -16,13 +16,25 @@
 2. Twice a year it multiplies that share, for each occupation, by how much the need of the people within reach has changed since the start, and by its own slow drift.
 3. If the total is at least one full post higher than it has, it opens one, or 5% if that is more, in the occupation that is furthest behind. If lower, it closes one in the occupation furthest ahead, empty posts first.
 
-**It reads only the ages of the people living within reach.** It has no access to who works, who looks, for how long, or who anyone is (acceptance EMP-32).
+4. After giving up a post, it does not open the same occupation again for 2 years (CONFIRMED as a first guess). What it lacks in that occupation is left out of the comparison meanwhile. This reads only its own history.
+
+**Details settled while building part 2.** All are prototype values:
+
+- **Drift:** each half-year the level keeps 93% of its distance from 1 and moves by up to 16%. The 16% was chosen from the loss rate alone, once ([how](../../benchmarks/stage1a-m2b-step-a-part-2.md#how-the-drift-was-chosen)), and is not chosen again.
+- **The limit of one post, or 5%, holds both ways,** as in the comparison below.
+- **Which post goes:** the one that has been empty for longest, then one whose new holder has not started, then the holder who has been there for the shortest time. A draw settles ties.
+- **A new post** has the grade of one the workplace has had in that occupation, by a draw.
+- **A closing workplace's need** is shared equally among the open workplaces of its sector within reach on the day it closes. If there are none, a new workplace opens after 180 days, once at least one whole post is needed.
+
+**The rule reads only the ages of the people living within reach.** It has no access to who works, who looks, for how long, or who anyone is (acceptance EMP-32).
 
 **Why start from the present posts:** one need for all places would open or cut many posts on the first day, because generated workplaces do not match it exactly. The cost is that a place which starts with too few posts keeps too few.
 
 **Limits:** farms, software and freight really serve people far away, but here they follow the people within reach. A place with no workplace of some kind never asks for one.
 
 ## 3. Needs by age
+
+**CONFIRMED as first guesses, 2026-12-26.**
 
 One person aged 25 to 44 counts as 1. Schools count pupils instead.
 
@@ -55,7 +67,7 @@ One person aged 25 to 44 counts as 1. Schools count pupils instead.
 
 ## 4. A smoother age mix
 
-**Proposal, for new worlds only:** ages follow the [official US life table for 2022](https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/NVSR/74-02/Table01.xlsx), as in a population with steady births. Existing saves are not changed.
+**CONFIRMED, 2026-12-26, for new worlds of the test region only, with partners at most 9 years apart.** The benchmark's ages stay as they are. Ages follow the [official US life table for 2022](https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/NVSR/74-02/Table01.xlsx), as in a population with steady births. Existing saves are not changed.
 
 | People for each year of age, 2,000 people | 0–4 | 5–9 | 10–14 | 15–19 | 20–24 | 25–44 | 45–54 | 55–64 | 65–74 | 75–88 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -93,15 +105,18 @@ Three cases over 20 years: **A** counts everyone living, **B** uses needs by age
 
 ## 6. Problems this found for part 2
 
+The owner's answers to these are in section 7.
+
 1. **Schools empty before M3.** Nobody is born, so no child is left by year 18. In B, test region seed 1, education posts go from 39 to 50, then to 6 by year 20. Teachers lose their jobs for a reason that is only in the prototype.
 2. **Care grows too much before M3.** Nobody dies either: in C at 2,000 people, those of 80 and over go from 97 to 484. At 100,000 people, healthcare posts in C grow by 38%.
 3. **With births and deaths the smoother mix holds steady.** Arithmetic with the same life table and no engine gives 84 posts for each 100 people of 18 to 64 from year 10 to 40. With today's mix it falls from 81 to 62 by year 20.
 4. **Giving up a post hardly removes it.** Demand has not changed, so a like post opens at the next review: about 200 a year at 100,000 people. Empty posts still grow, from 1,268 to 3,215 in B. Until part 5, giving up is mostly paperwork.
 5. **Too few jobs are lost.** About 1.5 a year for each 100 employed, against the approved 3. The drift I guessed is too small, or closures too rare.
 
-## 7. Questions for the owner
+## 7. The owner's answers (CONFIRMED, 2026-12-26)
 
-1. **Are the needs in section 3 accepted as first guesses?** Recommended: yes.
-2. **Is the smoother mix accepted, for the test region only?** Recommended: yes, with partners at most 9 years apart.
-3. **May schools shrink and care grow until M3 adds births and deaths?** Recommended: yes, and judge part 2 by its first ten years. Holding them still would be a special rule to remove later.
-4. **What should make up the missing job losses?** Recommended: a larger drift, set to reach about 3 for each 100 employed. That sets how much workplaces change, not how many people work.
+1. **The needs in section 3** are accepted as first guesses.
+2. **The smoother age mix** applies to new worlds in the test region only, with partners at most 9 years apart. The benchmark's ages stay as they are.
+3. **Schools may shrink and care may grow until M3.** Part 2 is judged on its first ten years.
+4. **Job losses:** reach about 3 a year for each 100 employed with a larger drift. Set it from the loss rate alone, never from employment or seekers. Choose it once, on worlds other than the ones used to report results, then leave it fixed.
+5. **After giving up a post,** a workplace does not open the same occupation again for 2 years. This is a first guess and reads only its own history.

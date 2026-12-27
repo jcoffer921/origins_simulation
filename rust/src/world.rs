@@ -17,7 +17,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyList, PyTuple};
 use std::borrow::Cow;
 use std::cmp::Reverse;
-use std::collections::{BTreeMap, BinaryHeap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap, HashSet};
 use std::sync::Arc;
 
 const DAY: i64 = 86_400;
@@ -75,7 +75,7 @@ const EXPOSURE: usize = 11;
 const TABLES: usize = 12;
 
 type Kind = Cow<'static, str>;
-const KINDS: [&str; 19] = [
+const KINDS: [&str; 21] = [
     "seek",
     "vacancy_close",
     "offer_next",
@@ -84,7 +84,9 @@ const KINDS: [&str; 19] = [
     "job_start",
     "job_end",
     "work_entry",
-    "post_cut",
+    "workplace_review",
+    "workplace_closed",
+    "workplace_missing",
     "routine",
     "age_rate",
     "beliefs",
@@ -96,6 +98,8 @@ const KINDS: [&str; 19] = [
     "training_doubt",
     "training_end",
 ];
+/// What workplaces.py records. Its rules exist only there.
+const OF_WORKPLACES: [&str; 3] = ["post_cut", "closure", "workplace_opened"];
 /// What education.py records. Its rules, dates and choices exist only there.
 const LEARNING: [&str; 5] =
     ["school_start", "school_finish", "training_start", "training_finish", "training_leave"];
@@ -255,6 +259,8 @@ impl Person {
     }
 }
 
+type Rows = BTreeMap<[i64; 3], Option<Vec<Value>>>;
+
 struct Vacancy {
     post: i64,
     opening: i64,
@@ -269,6 +275,7 @@ struct Vacancy {
     grade: i64,
     place: i64,
     reach: i64,
+    workplace: i64,
     key: String,
     applicants: Vec<i64>,
 }
@@ -292,9 +299,11 @@ struct Post {
     holder: Option<i64>,
     openings: i64,
     cut_at: Option<i64>,
+    since: i64,
+    cut_why: Option<i64>,
+    cut_event: Option<i64>,
     place: i64,
     reach: i64,
-    closing: Option<i64>,
 }
 
 /// The settings of config "work" and the catalogue, all handed over by Python.
@@ -374,7 +383,8 @@ pub struct World {
     queued: BTreeMap<i64, Item>,
     by_subject: HashMap<(Kind, i64), Vec<i64>>,
     finished: Vec<i64>,
-    events: Vec<(i64, i64, &'static str, String, Option<i64>, i64)>,
+    events: Vec<(i64, i64, &'static str, String, Option<i64>, Option<i64>)>,
+    staff: Vec<(i64, i64)>, // of a workplace that an event is about
     last_place: i64,
     last_event: i64,
     tally: HashMap<&'static str, i64>,
@@ -390,7 +400,9 @@ pub struct World {
     sent: HashMap<i64, Vec<i64>>,
     marks: HashMap<(i64, i64), HashSet<i64>>,
     last_vacancy: i64,
-    pending: [BTreeMap<[i64; 3], Option<Vec<Value>>>; TABLES],
+    pending: [Rows; TABLES],
+    /// workplace -> its (posts, vacancies) that changed and are not written yet
+    unwritten: HashMap<i64, [BTreeSet<i64>; 2]>,
     source: Arc<str>,
 }
 
@@ -420,6 +432,7 @@ impl World {
             by_subject: HashMap::new(),
             finished: vec![],
             events: vec![],
+            staff: vec![],
             last_place: 0,
             last_event: 0,
             tally: HashMap::new(),
@@ -438,6 +451,7 @@ impl World {
             marks: HashMap::new(),
             last_vacancy,
             pending: std::array::from_fn(|_| BTreeMap::new()),
+            unwritten: HashMap::new(),
             source: "public notice".into(),
         }
     }
@@ -452,7 +466,7 @@ impl World {
         closes: i64,
         state: i64,
         more: (Option<i64>, Option<i64>, Option<i64>, Option<i64>),
-        kind: (i64, i64, i64, i64),
+        kind: (i64, i64, i64, i64, i64),
     ) {
         self.keep(
             id,
@@ -470,6 +484,7 @@ impl World {
                 grade: kind.1,
                 place: kind.2,
                 reach: kind.3,
+                workplace: kind.4,
                 key: format!("{post}:{opening}"),
                 applicants: vec![],
             },
@@ -581,7 +596,9 @@ impl World {
                 "retire" => self.birthday(py, subject)?,
                 "school_start" | "school_year" | "intake" | "training_start" | "training_doubt"
                 | "training_end" => self.study(py, &kind, subject)?,
-                "post_cut" => self.cut(py, subject)?,
+                "workplace_review" | "workplace_closed" | "workplace_missing" => {
+                    self.workplace(py, &kind, subject)?
+                }
                 "routine" => self.review(py, subject)?,
                 "age_rate" => self.age_rate(py, subject)?,
                 "beliefs" => {
@@ -684,6 +701,17 @@ impl World {
         kind: &'static str,
         subject: i64,
     ) -> PyResult<()> {
+        self.later_with(when, priority, kind, subject, None)
+    }
+
+    fn later_with(
+        &mut self,
+        when: i64,
+        priority: i64,
+        kind: &'static str,
+        subject: i64,
+        payload: Option<Arc<str>>,
+    ) -> PyResult<()> {
         if when <= self.now {
             return Err(PyValueError::new_err("work can only be scheduled in the future"));
         }
@@ -691,7 +719,7 @@ impl World {
         let kind: Kind = Cow::Borrowed(kind);
         let item = Item {
             key: (when, priority, subject, id),
-            what: What::Queued { kind: kind.clone(), payload: None },
+            what: What::Queued { kind: kind.clone(), payload },
         };
         self.queued.insert(id, item.clone());
         self.by_subject.entry((kind, subject)).or_default().push(id);
@@ -721,7 +749,14 @@ impl World {
 
     fn event(&mut self, kind: &'static str, npc: i64, payload: String, cause: Option<i64>) -> i64 {
         self.last_event += 1;
-        self.events.push((self.last_event, self.now, kind, payload, cause, npc));
+        self.events.push((self.last_event, self.now, kind, payload, cause, Some(npc)));
+        self.last_event
+    }
+    /// Of a workplace, with everyone who works there.
+    fn event_at(&mut self, kind: &'static str, payload: String, staff: Vec<i64>) -> i64 {
+        self.last_event += 1;
+        self.events.push((self.last_event, self.now, kind, payload, None, None));
+        self.staff.extend(staff.into_iter().map(|npc| (self.last_event, npc)));
         self.last_event
     }
 
@@ -734,26 +769,56 @@ impl World {
         });
     }
 
-    fn write(&mut self, py: Python) -> PyResult<()> {
+    fn write_events(&mut self, py: Python) -> PyResult<()> {
+        if self.events.is_empty() {
+            return Ok(());
+        }
         let events = PyList::empty(py);
         let subjects = PyList::empty(py);
         for (id, at, kind, payload, cause, npc) in self.events.drain(..) {
             events.append((id, at, kind, payload, cause))?;
-            subjects.append((id, npc))?;
+            if let Some(npc) = npc {
+                subjects.append((id, npc))?
+            }
         }
-        self.ask(py, "write_events", (events, subjects))?;
+        let staff = std::mem::take(&mut self.staff);
+        self.ask(py, "write_events", (events, subjects, staff))?;
+        Ok(())
+    }
+
+    fn write_rows(&self, py: Python, table: usize, rows: Rows) -> PyResult<()> {
+        if rows.is_empty() {
+            return Ok(());
+        }
+        let (puts, drops) = (PyList::empty(py), PyList::empty(py));
+        for (key, row) in rows {
+            match row {
+                Some(row) => puts.append(tuple(py, &row)?)?,
+                None => drops.append((key[0], key[1]))?,
+            }
+        }
+        self.ask(py, "write_table", (table, puts, drops))?;
+        Ok(())
+    }
+
+    /// Writes down what this workplace may read of its own: its posts and their vacancies.
+    fn settle(&mut self, py: Python, workplace: i64) -> PyResult<()> {
+        let Some(changed) = self.unwritten.remove(&workplace) else { return Ok(()) };
+        self.write_events(py)?; // which posts and vacancies name
+        for (table, ids) in [POST, VACANCY].into_iter().zip(changed) {
+            let pending = &mut self.pending[table];
+            let rows = ids.into_iter().filter_map(|id| pending.remove_entry(&[id, 0, 0])).collect();
+            self.write_rows(py, table, rows)?
+        }
+        Ok(())
+    }
+
+    fn write(&mut self, py: Python) -> PyResult<()> {
+        self.write_events(py)?;
+        self.unwritten.clear();
         for table in 0..TABLES {
-            if self.pending[table].is_empty() {
-                continue;
-            }
-            let (puts, drops) = (PyList::empty(py), PyList::empty(py));
-            for (key, row) in std::mem::take(&mut self.pending[table]) {
-                match row {
-                    Some(row) => puts.append(tuple(py, &row)?)?,
-                    None => drops.append((key[0], key[1]))?,
-                }
-            }
-            self.ask(py, "write_table", (table, puts, drops))?;
+            let rows = std::mem::take(&mut self.pending[table]);
+            self.write_rows(py, table, rows)?
         }
         let timers = PyList::empty(py);
         for ((npc, initiative), (occurrence, mean, place, due)) in std::mem::take(&mut self.timers)

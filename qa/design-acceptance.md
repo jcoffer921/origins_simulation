@@ -326,6 +326,12 @@ Milestones as above. Details are in [M2B employment](../docs/superpowers/specs/2
 | EMP-30 | Someone starts a job at midnight on a birthday from the 60th on. | They do not give it up in that same second. They may think of retiring on the next birthday. | M2B step A, part 1 |
 | EMP-31 | A post is cut, a workplace announces its closure, and a new one opens. | The cut is private and the lost job reads "Reason unknown". The closure is public from that day, and so is the new workplace. | M2B step A, part 2 |
 | EMP-32 | Change only the number of people without work near a workplace, then who is looking, their identities and how long they have looked. Then change only the ages of the people within reach. | The first four changes leave its demand exactly as it was. The last one can change it. | M2B step A, part 2 |
+| EMP-33 | A workplace gives up a post that stood empty for 2 years, and still needs one. | It opens no post in that occupation for 2 years, and may after that. Its other occupations are not affected. | M2B step A, part 2 |
+| EMP-34 | Someone loses a job in a closure, and someone else through a cut. | The first "Lost a job" links to the closure. The second reads "Reason unknown". Both had 60 days' notice, and a notice shows nowhere before the job ends. | M2B step A, part 2 |
+| EMP-35 | Someone with notice leaves, retires or starts elsewhere before the day comes. | They leave once, for their own reason, and never lose the job as well. | M2B step A, part 2 |
+| EMP-36 | The only workplace of its kind within reach closes. | After 180 days a new one opens where it was, with a name never used before, if at least one whole post is needed. Otherwise it is looked at again 180 days later. | M2B step A, part 2 |
+| EMP-37 | Move one world forward through cuts, closures and new workplaces in both versions, in one go and in short steps. | One world, and the job market is read once in each advance. | M2B step A, part 2 |
+| EMP-38 | Make new worlds of the test region at many seeds. | Ages follow the life table in every settlement, partners are at most 9 years apart, every child has a possible parent, and the benchmark's ages are as before. | M2B step A, part 2 |
 
 ## History scenarios (M2B)
 

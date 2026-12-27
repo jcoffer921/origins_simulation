@@ -95,13 +95,19 @@ class Page:
 
     # The database
 
-    def write(self) -> None:
+    def write_events(self) -> None:
         many = self.store.conn.executemany
         many("INSERT INTO event (id, sim_time, kind, payload, cause_event_id)"
              " VALUES (?, ?, ?, ?, ?)", self._events)
         many("INSERT INTO event_participant (event_id, npc_id, role) VALUES (?, ?, ?)",
              self._participants)
         many("INSERT INTO event_meta VALUES (?, ?, ?)", self._meta)
+        for memory in (self._events, self._participants, self._meta):
+            memory.clear()
+
+    def write(self) -> None:
+        many = self.store.conn.executemany
+        self.write_events()
         if self.store.desk:
             self.store.desk.write()
         # In key order, so neighbours are written together.
@@ -116,8 +122,8 @@ class Page:
              sorted((item for items in self._queued.values() for item in items.values()),
                     key=lambda item: item[3]))
         set_last_id(self.store, "queue", self._place)
-        for memory in (self._events, self._participants, self._meta, self._timers,
-                       self._levels, self._changed_levels, self._finished, self._queued):
+        for memory in (self._timers, self._levels, self._changed_levels, self._finished,
+                       self._queued):
             memory.clear()
 
     @contextlib.contextmanager

@@ -26,7 +26,7 @@ impl World {
             let chance =
                 self.leaves(stands, average, self.now) * tilt(&why, self.rules.leave_usual);
             if roll >= 1.0 - chance {
-                self.go(py, npc, LEFT, None, Some(strongest(why)))?
+                self.go(py, npc, LEFT, None, None, Some(strongest(why)))?
             }
             return Ok(());
         }
@@ -145,12 +145,13 @@ impl World {
         let now = self.now;
         let busy = self.by_post.contains_key(&id);
         let post = self.post(py, id)?;
-        if post.holder.is_some() || post.cut_at.is_some() || post.closing.is_some() || busy {
+        if post.holder.is_some() || post.cut_at.is_some() || busy {
             return Ok(());
         }
         post.openings += 1;
         let (opening, occupation, grade, place, reach) =
             (post.openings, post.occupation, post.grade, post.place, post.reach);
+        let workplace = post.workplace;
         self.save_post(id);
         self.last_vacancy += 1;
         let (vacancy, closes) = (self.last_vacancy, now + self.rules.open_days * DAY);
@@ -170,6 +171,7 @@ impl World {
                 grade,
                 place,
                 reach,
+                workplace,
                 key: format!("{id}:{opening}"),
                 applicants: vec![],
             },
@@ -484,7 +486,7 @@ impl World {
         }
         self.end_search(py, npc, HIRED)?;
         let post = self.post(py, post_id)?;
-        post.holder = Some(npc);
+        (post.holder, post.since) = (Some(npc), now);
         let job = Job {
             started: now,
             workplace: post.workplace,
@@ -582,11 +584,13 @@ impl World {
         let load = note.map_or(String::new(), |note| format!(r#""load": "{note}", "#));
         let reasons = reasons.map_or(String::new(), |found| format!(r#""reasons": "{found}", "#));
         let payload = format!(r#"{{{load}{reasons}"why": "{name}"}}"#);
-        let event = self.event(kind, npc, payload, None);
+        let cause = self.post(py, job.post)?.cut_event.filter(|_| why == LOST);
+        let event = self.event(kind, npc, payload, cause);
         if why != MOVED {
             self.touched(py, event, npc)?
         }
-        self.post(py, job.post)?.holder = None;
+        let post = self.post(py, job.post)?;
+        (post.holder, post.since) = (None, now);
         self.save_post(job.post);
         self.open(py, job.post, Some(event))?;
         Ok(event)
@@ -598,9 +602,9 @@ impl World {
         npc: i64,
         payload: Option<Arc<str>>,
     ) -> PyResult<()> {
-        let (why, note): (i64, Option<String>) =
+        let (why, note, post): (i64, Option<String>, Option<i64>) =
             self.ask(py, "told", (payload.as_deref(),))?.extract()?;
-        self.go(py, npc, why, note, None)
+        self.go(py, npc, why, note, post, None)
     }
 
     /// Leave with no new job (`depart` in hiring.py).
@@ -610,11 +614,16 @@ impl World {
         npc: i64,
         why: i64,
         note: Option<String>,
+        ends: Option<i64>,
         reasons: Option<Arc<str>>,
     ) -> PyResult<()> {
+        let stays = |p: &Person| match (&p.job, ends) {
+            (None, _) => true,
+            (Some(_), None) => p.accepted.is_some(),
+            (Some(job), Some(post)) => job.post != post,
+        };
         if !self.known(py, npc)?
-            || self.person(npc).job.is_none()
-            || self.person(npc).accepted.is_some()
+            || stays(self.person(npc))
             || (why == STOPPED && !self.may_retire(py, npc)?)
         {
             self.count("departures_skipped", 1);
@@ -635,6 +644,16 @@ impl World {
             self.put(RETIREMENT, [npc, self.now, 0], row![npc, self.now]);
             self.change(npc).state = RETIRED;
         } else {
+            let now = self.now;
+            if self.person(npc).accepted.is_some() {
+                // between two jobs, with the next one arranged
+                let p = self.change(npc);
+                (p.state, p.searching) = (LOOKING, Some(now));
+                self.put(SEARCH, [npc, now, 0], row![npc, now, None, None]);
+                self.count("searches_started", 1);
+                self.save_person(npc);
+                return Ok(());
+            }
             self.change(npc).state = OUT;
             if why == LOST && self.may_retire(py, npc)? {
                 let purpose = format!("retire on losing a job {}", self.now);
@@ -692,7 +711,7 @@ impl World {
         }
         let reasons = strongest(why);
         if self.person(npc).state == WORKING {
-            self.go(py, npc, STOPPED, None, Some(reasons))?;
+            self.go(py, npc, STOPPED, None, None, Some(reasons))?;
             return Ok(true);
         }
         if self.person(npc).state == LOOKING {
@@ -729,10 +748,10 @@ impl World {
     }
 
     pub(super) fn enter(&mut self, py: Python, npc: i64) -> PyResult<()> {
-        if self.known(py, npc)? {
+        if matches!(self.people.get(&npc), Some(Some(_))) {
             return Ok(());
         }
-        // Python writes them down, and says when anyone under 16 may begin.
+        // Python writes down whoever is not there yet, and says when anyone under 16 may begin.
         let (admitted, wait): (bool, Option<i64>) =
             self.ask(py, "enter", (npc, self.now))?.extract()?;
         if let Some(birthday) = wait {
@@ -751,9 +770,53 @@ impl World {
         Ok(())
     }
 
-    pub(super) fn cut(&mut self, py: Python, post_id: i64) -> PyResult<()> {
+    /// Workplaces that grow, shrink, close and open. workplaces.py reads and decides, from what
+    /// is written down here first. What touches a job or a vacancy is done here.
+    pub(super) fn workplace(&mut self, py: Python, kind: &str, place: i64) -> PyResult<()> {
+        type Found = (
+            Vec<(String, Option<i64>, String, Vec<i64>)>,
+            Vec<(i64, i64, Option<usize>)>,
+            Vec<(i64, i64, i64, i64, usize)>,
+            Vec<i64>,
+            Vec<(i64, i64, String, i64)>,
+        );
+        self.settle(py, place)?;
+        let (told, cut, notices, opened, later): Found =
+            self.ask(py, "workplace", (kind, place, self.now))?.extract()?;
+        let mut events = vec![];
+        for (name, npc, payload, staff) in told {
+            let name = listed(&OF_WORKPLACES, &name)?;
+            events.push(match npc {
+                Some(npc) => self.event(name, npc, payload, None),
+                None => self.event_at(name, payload, staff),
+            })
+        }
+        for (post, why, event) in cut {
+            self.cut(py, post, why, event.map(|at| events[at]))?
+        }
+        for (id, holder, ends, why, event) in notices {
+            let post = self.post(py, id)?;
+            (post.cut_at, post.cut_why, post.cut_event) = (Some(ends), Some(why), Some(events[event]));
+            self.save_post(id);
+            self.count("notices_given", 1);
+            let payload = format!(r#"{{"post": {id}, "why": "lost"}}"#);
+            self.later_with(ends, ENDING, "job_end", holder, Some(payload.into()))?;
+        }
+        for post in opened {
+            self.count("posts_opened", 1);
+            self.open(py, post, None)?
+        }
+        for (when, priority, name, subject) in later {
+            self.later(when, priority, listed(&KINDS, &name)?, subject)?
+        }
+        Ok(())
+    }
+
+    fn cut(&mut self, py: Python, post_id: i64, why: i64, event: Option<i64>) -> PyResult<()> {
         let now = self.now;
-        self.post(py, post_id)?.cut_at = Some(now);
+        self.count("empty_posts_cut", 1);
+        let post = self.post(py, post_id)?;
+        (post.cut_at, post.cut_why, post.cut_event) = (Some(now), Some(why), event);
         self.save_post(post_id);
         let Some(id) = self.by_post.get(&post_id).copied() else { return Ok(()) };
         let (applicants, holder) =

@@ -1,8 +1,14 @@
-"""The M1 test region: one region, three settlements, 2,000 people.
+"""The test region: one region, three settlements, 2,000 people.
+
+Each settlement gets a list of ages first, spread as in a population with steady births. Its adults
+form households, and then every child joins a family whose ages allow it.
 
 A PROTOTYPE fixture. It sets no global population, limit or player spawn point. Every
 value comes from keyed draws, so a seed and preset version always give the same world.
 """
+import bisect
+import dataclasses
+import itertools
 import json
 import pathlib
 
@@ -16,7 +22,7 @@ from origin.store.events import record_event
 from origin.store.policy import effective_config
 from origin.world.working import Economy
 
-PRESET, PRESET_VERSION = "three-settlements", 4
+PRESET, PRESET_VERSION = "three-settlements", 5
 REGION = "Test Region"
 SETTLEMENTS = (("Millbrook", 1100), ("Harbour", 600), ("Fernhollow", 300))
 CAP = 2600
@@ -27,6 +33,13 @@ _SUBURBAN = ("Skilled trades", "Education", "Public safety", "Business", "Transp
 SECTORS_FOUND = {"Millbrook": tuple(s for s in SECTORS if s != "Agriculture"),
                  "Harbour": _SUBURBAN, "Fernhollow": _RURAL}
 _NAMES = pathlib.Path(__file__).with_name("names_v1.json")
+_AGES = pathlib.Path(__file__).with_name("ages_v1.json")
+_OLDEST = 88
+_WITH_PARENTS = 22  # younger people live with the family they were born into
+_ELDER = 55
+_APART = 8  # the most whole years between partners
+_PAIRED = {True: 0.6, False: 0.65}  # the share of households with two partners, elders and others
+_CHILDREN = 5  # the most that live in one household
 _PSYCHOLOGY = 10
 _NEEDS = 6
 _SIBLING_GAP = 300 * 86_400  # between two births by one mother; a fixture value
@@ -34,6 +47,23 @@ _SIBLING_GAP = 300 * 86_400  # between two births by one mother; a fixture value
 
 def _names() -> dict:
     return json.loads(_NAMES.read_text(encoding="utf-8"))
+
+
+def spread(size: int) -> list[int]:
+    """`size` whole ages, as close to the life table as whole people allow."""
+    lived = json.loads(_AGES.read_text(encoding="utf-8"))["lived"][:_OLDEST + 1]
+    total = list(itertools.accumulate(lived))
+    return [bisect.bisect_left(total, (number + 0.5) / size * total[-1])
+            for number in range(size)]
+
+
+@dataclasses.dataclass
+class _Home:
+    household: int
+    adults: tuple[int, ...]
+    family: str
+    births: list[int] = dataclasses.field(default_factory=list)  # of those who live here
+    grown: int = 0  # children with a household of their own
 
 
 class _Builder:
@@ -53,10 +83,10 @@ class _Builder:
     def chance(self, subject: int, purpose: str) -> float:
         return draw(self.store.seed, subject, f"region:{purpose}", 0)
 
-    def born(self, subject: int, low: int, high: int) -> int:
-        """A birth date giving an age from low to high at the start."""
-        newest = calendar.add_years(0, -low)
-        oldest = calendar.add_years(0, -(high + 1))
+    def born(self, subject: int, age: int) -> int:
+        """A birth date giving this age at the start."""
+        newest = calendar.add_years(0, -age)
+        oldest = calendar.add_years(0, -(age + 1))
         days = (newest - oldest) // 86_400
         return oldest + (1 + self.roll(subject, "birth", days)) * 86_400
 
@@ -146,87 +176,91 @@ class _Builder:
         people.add_family_edge(self.store, one, two, "partner", since)
         self.event("partnership", since, [(one, "partner"), (two, "partner")])
 
+    def shuffled(self, settlement: int, purpose: str, ages: list[int]) -> list[int]:
+        return [age for _, _, age in sorted(
+            (draw(self.store.seed, settlement, f"region:{purpose}", number), number, age)
+            for number, age in enumerate(ages))]
+
     def settlement(self, settlement: int, size: int) -> None:
-        end = self.count + size
-        grown: list[int] = []  # children of elders, not yet in a household of their own
-        couples: list[tuple] = []  # elders, whose partnerships are dated once their children are
-        number = 0
-        while self.count < end:
-            number += 1
-            key = settlement * 100_000 + number
-            household = people.add_household(self.store, settlement)
-            room = end - self.count
-            # The first fifth of households are elders, so later adults can be their children.
-            if self.count < end - size + size // 5:
-                self.elders(settlement, household, key, room, grown, couples)
-            else:
-                self.younger(settlement, household, key, room, grown)
-        for couple in couples:
-            self.partners(*couple, self.first_shared.get(couple, 0))
+        ages = spread(size)
+        number = itertools.count(1)
+        homes: list[_Home] = []
+        elders = self.shuffled(settlement, "elders", [a for a in ages if a >= _ELDER])
+        while elders:
+            homes.append(self.home(settlement, settlement * 100_000 + next(number), elders, ()))
+        parents = tuple(homes)
+        adults = self.shuffled(settlement, "adults",
+                               [a for a in ages if _WITH_PARENTS <= a < _ELDER])
+        while adults:
+            homes.append(self.home(settlement, settlement * 100_000 + next(number), adults,
+                                   parents))
+        for age in self.shuffled(settlement, "children", [a for a in ages if a < _WITH_PARENTS]):
+            self.child(settlement, settlement * 100_000 + next(number), age, homes)
+        for home in homes:
+            if len(home.adults) == 2:  # dated once their children are known
+                self.partners(*home.adults, min(
+                    [self.first_shared.get(home.adults, 0), *home.births]))
 
-    def elders(self, settlement: int, household: int, key: int, room: int, grown,
-               couples) -> None:
-        family = self.surname(key)
-        adults = [self.person(settlement, household,
-                              self.born(self.count + 1, 55, 88), family)]
-        if room > 1 and self.chance(key, "pair") < 0.6:
-            born = self.born(self.count + 1, 55, 88)
-            adults.append(self.person(settlement, household, born, family,
-                                      self.partner_sex(adults[0])))
-            couples.append(tuple(adults))
-        for _ in range(self.roll(key, "grown", 3)):
-            grown.append(adults[0] if len(adults) == 1 else tuple(adults))
-
-    def younger(self, settlement: int, household: int, key: int, room: int, grown) -> None:
-        family = self.surname(key)
-        adults = []
-        parents = grown.pop(0) if grown and self.chance(key, "from_elders") < 0.7 else None
-        if parents is not None:
-            parents = parents if isinstance(parents, tuple) else (parents,)
-            latest = min(calendar.add_years(self.births[p], 45) for p in parents)
-            earliest = max(calendar.add_years(self.births[p], 20) for p in parents)
-            latest = min(latest, calendar.add_years(0, -19))
-            born = None
-            if earliest < latest:
-                born = self.birth_date(key, "child_of", earliest, latest,
-                                       self.lineage(parents)[0])
-            if born is not None:
-                family = self.family[parents[0]]
-                child = self.person(settlement, household, born, family)
-                self.born_into(child, born, parents)
-                adults.append(child)
+    def home(self, settlement: int, key: int, ages: list[int], parents) -> _Home:
+        """One household of one or two adults, who take their ages from the end of `ages`."""
+        household, family = people.add_household(self.store, settlement), self.surname(key)
+        first, second, adults = ages.pop(), None, []
+        if self.chance(key, "pair") < _PAIRED[first >= _ELDER]:
+            near = [place for place, age in enumerate(ages) if abs(first - age) <= _APART]
+            if near:
+                second = ages.pop(near[self.roll(key, "partner", len(near))])
+        if parents and self.chance(key, "from_elders") < 0.7:
+            found = self.family_for(key, first, parents, 20, 4)
+            if found:
+                home, born = found
+                family = home.family
+                adults.append(self.person(settlement, household, born, family))
+                self.born_into(adults[0], born, home.adults)
+                home.grown += 1
         if not adults:
-            adults.append(self.person(settlement, household,
-                                      self.born(self.count + 1, 19, 54), family))
-        children = []
-        if room > 1 and self.chance(key, "pair") < 0.65:
-            born = self.born(self.count + 1, 19, 54)
-            adults.append(self.person(settlement, household, born, family,
-                                      self.partner_sex(adults[0])))
-        wanted = min(room - len(adults), (0, 0, 1, 1, 2, 2, 3, 4)[self.roll(key, "children", 8)])
-        # Each parent must have been 18 to 45 at a child's birth, and the child under 18 now.
-        first = max(max(calendar.add_years(self.births[a], 19) for a in adults),
-                    calendar.add_years(0, -17))
-        last = min(min(calendar.add_years(self.births[a], 45) for a in adults), -86_400)
-        adopted = None
-        if wanted > 0 and first < last:
-            for index in range(wanted):
-                born = self.birth_date(key, "child", first, last, self.lineage(adults)[0], index)
-                if born is None:
-                    continue
-                child = self.person(settlement, household, born, family)
-                children.append((born, child))
-                if self.chance(child, "adopted") < 0.03:
-                    adopted = born + (0 - born) // 2
-                    for parent in adults:
-                        people.add_family_edge(self.store, parent, child, "adoptive", adopted)
-                    self.event("birth", born, [(child, "born")])
-                    self.event("adoption", adopted,
-                               [(child, "adopted")] + [(a, "carer") for a in adults])
-                else:
-                    self.born_into(child, born, adults)
-        if len(adults) == 2:
-            self.partners(adults[0], adults[1], min([born for born, _ in children] or [0]))
+            adults.append(self.person(settlement, household, self.born(self.count + 1, first),
+                                      family))
+        if second is not None:
+            adults.append(self.person(settlement, household, self.born(self.count + 1, second),
+                                      family, self.partner_sex(adults[0])))
+        return _Home(household, tuple(adults), family)
+
+    def family_for(self, key: int, age: int, homes, youngest: int,
+                   most: int) -> tuple[_Home, int] | None:
+        """(a home where someone of this age could have been born, a birth date clear of the
+        others there). Each parent was `youngest` to 45 then. Couples and small families are
+        likelier."""
+        earliest = calendar.add_years(0, -(age + 1)) + 86_400
+        latest = min(calendar.add_years(0, -age), -86_400)
+        fit = [home for home in homes if home.grown + len(home.births) < most and all(
+            calendar.add_years(self.births[adult], youngest) <= earliest
+            and latest <= calendar.add_years(self.births[adult], 45) for adult in home.adults)]
+        fit.sort(key=lambda home: (draw(self.store.seed, key, "region:family", home.household)
+                                   * (1 + len(home.births)) * (1 if len(home.adults) == 2 else 2.5),
+                                   home.household))
+        for home in fit:
+            born = self.birth_date(key, "child", earliest, latest, self.lineage(home.adults)[0],
+                                   home.household)
+            if born is not None:
+                return home, born
+        return None
+
+    def child(self, settlement: int, key: int, age: int, homes: list[_Home]) -> None:
+        found = self.family_for(key, age, homes, 19, _CHILDREN)
+        if found is None:
+            raise RuntimeError(f"no family could have had a child of {age}")
+        home, born = found
+        child = self.person(settlement, home.household, born, home.family)
+        home.births.append(born)
+        if self.chance(child, "adopted") < 0.03:
+            adopted = born + (0 - born) // 2
+            for parent in home.adults:
+                people.add_family_edge(self.store, parent, child, "adoptive", adopted)
+            self.event("birth", born, [(child, "born")])
+            self.event("adoption", adopted,
+                       [(child, "adopted")] + [(adult, "carer") for adult in home.adults])
+        else:
+            self.born_into(child, born, home.adults)
 
 
 def close_births(conn) -> list[tuple[int, int, int]]:

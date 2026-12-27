@@ -430,7 +430,7 @@ class Web(StoreCase):
         self.serve()
         page = self.get("/w/home")[1]
         for words in ("Children go to school", "stop working and retire", "births, deaths",
-                      "No workplace opens or closes yet"):
+                      "Workplaces add posts, cut them, close and open"):
             self.assertIn(words, page)
 
     def test_a_world_from_the_first_step_is_refused_with_a_reason_and_left_alone(self):
@@ -444,6 +444,20 @@ class Web(StoreCase):
         status, page = self.get("/w/home")
         self.assertEqual(status, 400)
         for words in ("made before school, training", "new test world", "was not changed"):
+            self.assertIn(words, page)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_a_world_from_part_one_is_refused_with_a_reason_and_left_alone(self):
+        path = self.directory / "home.save"
+        store = open_save(path)
+        store.conn.execute("UPDATE world_policy SET rules_version = 4")
+        store.close()
+        before = path.read_bytes()
+        self.serve()
+        self.assertIn("Made before jobs were lost and created", self.get("/")[1])
+        status, page = self.get("/w/home")
+        self.assertEqual(status, 400)
+        for words in ("before workplaces could grow", "new test world", "was not changed"):
             self.assertIn(words, page)
         self.assertEqual(path.read_bytes(), before)
 

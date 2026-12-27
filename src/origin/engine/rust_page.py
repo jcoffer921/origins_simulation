@@ -4,10 +4,11 @@ world.rs works through a page and calls `Helper` for what it needs. A birth, dea
 command comes back here and runs as before. Everything happens inside the page's transaction, so
 an error on either side leaves the save as it was before the page.
 """
+import functools
 import json
 
 from origin.engine import (
-    aspirations, beliefs, calendar, education, job_rules, processes, versions)
+    aspirations, beliefs, calendar, education, hiring, job_rules, processes, versions, workplaces)
 from origin.engine.desk import _PERSON, _VACANCY
 from origin.engine.occupations import GRADE_YEARS, OCCUPATIONS
 from origin.engine.page import last_id, set_last_id
@@ -15,8 +16,22 @@ from origin.store import work
 from origin.store.db import RULES_VERSION
 
 _BATCH = 500
+_READS = (
+    "SELECT * FROM proficiency WHERE npc_id IN ({0})",
+    "SELECT npc_id, number, entry, target, importance, commitment FROM aspiration"
+    " WHERE status = 'active' AND npc_id IN ({0}) ORDER BY npc_id, number",
+    "SELECT j.npc_id, j.started, j.workplace_id, j.post_id, j.occupation, j.grade,"
+    " j.experienced_at, j.senior_at, w.region_id FROM job j JOIN workplace w"
+    " ON w.id = j.workplace_id WHERE j.ended IS NULL AND j.npc_id IN ({0})",
+    "SELECT npc_id, started FROM search WHERE ended IS NULL AND npc_id IN ({0})", _PERSON)
 _ALL = (None, *OCCUPATIONS.values())
 _KINDS = ("chance", "initiative")
+
+
+@functools.cache
+def _reads(count: int) -> list[str]:
+    """What it takes to load `count` people. Most are loaded one at a time, so the text is kept."""
+    return [text.format(", ".join("?" * count)) for text in _READS]
 
 
 class Settings:
@@ -53,6 +68,7 @@ class Settings:
 class Helper:
     def __init__(self, store, config):
         self.store, self.conn, self.config = store, store.conn, config
+        self._served = None
 
     # Reading
 
@@ -60,25 +76,17 @@ class Helper:
         found = []
         for start in range(0, len(wanted), _BATCH):
             ids = wanted[start:start + _BATCH]
-            marks, find = ", ".join("?" * len(ids)), self.conn.execute
+            find, (skill_of, aim_of, job_of, search_of, person_of) = (
+                self.conn.execute, _reads(len(ids)))
             skills, held, jobs, searching = {}, {}, {}, {}
-            for npc_id, *skill in find(
-                    f"SELECT * FROM proficiency WHERE npc_id IN ({marks})", ids):
+            for npc_id, *skill in find(skill_of, ids):
                 skills.setdefault(npc_id, []).append(tuple(skill))
-            for npc_id, *row in find(
-                    "SELECT npc_id, number, entry, target, importance, commitment FROM aspiration"
-                    f" WHERE status = 'active' AND npc_id IN ({marks}) ORDER BY npc_id, number",
-                    ids):
+            for npc_id, *row in find(aim_of, ids):
                 held.setdefault(npc_id, []).append(tuple(row))
-            for npc_id, *row in find(
-                    "SELECT j.npc_id, j.started, j.workplace_id, j.post_id, j.occupation, j.grade,"
-                    " j.experienced_at, j.senior_at, w.region_id FROM job j JOIN workplace w"
-                    f" ON w.id = j.workplace_id WHERE j.ended IS NULL AND j.npc_id IN ({marks})",
-                    ids):
+            for npc_id, *row in find(job_of, ids):
                 jobs[npc_id] = tuple(row)
-            searching.update(find("SELECT npc_id, started FROM search WHERE ended IS NULL"
-                                  f" AND npc_id IN ({marks})", ids))
-            for row in find(_PERSON.format(marks), ids):
+            searching.update(find(search_of, ids))
+            for row in find(person_of, ids):
                 npc_id = row[0]
                 found.append((row[:8], row[8:11], row[11:], list(
                     job_rules.aptitude(self.store.seed, npc_id)), skills.get(npc_id, []),
@@ -86,11 +94,12 @@ class Helper:
         return found
 
     def post(self, post_id):
-        return self.conn.execute(
+        row = self.conn.execute(
             "SELECT p.workplace_id, p.occupation, p.grade, p.holder_id, p.openings, p.cut_at,"
-            " w.region_id, COALESCE(r.parent_id, r.id), w.closing_at FROM post p JOIN workplace w"
-            " ON w.id = p.workplace_id JOIN region r ON r.id = w.region_id WHERE p.id = ?",
-            (post_id,)).fetchone()
+            " p.since, p.cut_why, p.cut_event, w.region_id, COALESCE(r.parent_id, r.id)"
+            " FROM post p JOIN workplace w ON w.id = p.workplace_id JOIN region r"
+            " ON r.id = w.region_id WHERE p.id = ?", (post_id,)).fetchone()
+        return row[:5], row[5:9], row[9:]
 
     def level(self, npc_id):
         return self.conn.execute("SELECT level, level_since FROM npc WHERE id = ?",
@@ -121,8 +130,7 @@ class Helper:
 
     @staticmethod
     def told(payload):
-        told = json.loads(payload)
-        return work.WHY_CODE[told["why"]], told.get("load")
+        return hiring.told(payload)
 
     def age_rate(self, npc_id, now):
         born = processes._born(self.store, npc_id)
@@ -147,12 +155,19 @@ class Helper:
         found = education.step(self.conn, self.store.seed, self.config.work, now, kind, subject)
         return found.events, found.later, found.entering
 
+    def workplace(self, kind, place, now):
+        if self._served is None:
+            self._served = workplaces.Served(self.conn, self.config.work["demand"])
+        found = workplaces.step(self.conn, self.store.seed, self.config.work, now, self._served,
+                                kind, place)
+        return found.events, found.cut, found.notices, found.opened, found.later
+
     def enter(self, npc_id, now):
         """(whether they join those who could work today, when to come back instead)."""
         execute = self.conn.execute
         found = execute("SELECT birth_time FROM npc WHERE id = ? AND death_time IS NULL",
                         (npc_id,)).fetchone()
-        if not found:
+        if not found or execute("SELECT 1 FROM worker WHERE npc_id = ?", (npc_id,)).fetchone():
             return False, None
         if not job_rules.old_enough(found[0], now):
             return False, job_rules.first_working_time(found[0])
@@ -160,14 +175,17 @@ class Helper:
         execute(work.PUT["worker"], (npc_id, work.OUT, now, None, None))
         return True, None
 
-    def write_events(self, events, subjects):
+    def write_events(self, events, subjects, staff):
         many = self.conn.executemany
         many("INSERT INTO event (id, sim_time, kind, payload, cause_event_id)"
              " VALUES (?, ?, ?, ?, ?)", events)
         many("INSERT INTO event_participant (event_id, npc_id, role) VALUES (?, ?, 'subject')",
              subjects)
+        if staff:
+            many("INSERT INTO event_participant (event_id, npc_id, role) VALUES (?, ?, 'staff')",
+                 staff)
         many(f"INSERT INTO event_meta VALUES (?, {RULES_VERSION}, 'simulation')",
-             [row[:1] for row in subjects])
+             [row[:1] for row in events])
 
     def write_table(self, table, puts, drops):
         name = _TABLES[table]

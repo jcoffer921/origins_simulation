@@ -243,11 +243,12 @@ DEVELOPER adds
 4. **Shrinking.** If demand is at least one full post lower, it closes empty posts first. Only then does it cut held ones, under the job loss rules.
 5. **Closing.** A closed workplace's demand passes to the others within reach. If none can serve it for 180 days, a new workplace opens.
 
-- **Needs by age (CONFIRMED, owner, 2026-12-26)** replace one need for everyone. That could not react before M3, because the number of people living is fixed until then. The needs themselves are PROPOSED in [needs by age](2026-12-26-m2b-demand-by-age.md), with sources and labelled guesses.
+- **Needs by age (CONFIRMED, owner, 2026-12-26)** replace one need for everyone. That could not react before M3, because the number of people living is fixed until then. The needs themselves are CONFIRMED as first guesses in [needs by age](2026-12-26-m2b-demand-by-age.md), with sources and labelled guesses.
 - **The rule never sees unemployment, seekers, identity or how long anyone has looked (CONFIRMED).** It reads people served, not people without jobs, so it cannot rescue anyone. It is never tuned to reach a level of employment.
-- **The age mix (CONFIRMED):** the test region starts with an uneven one, so a smoother mix is to be proposed for new worlds only, with valid families. Existing saves are not changed.
-- **One cause of cuts.** This would replace the separate yearly draw for cutting posts. Closures keep theirs.
-- **Tests:** over a century at 2,000 people, posts for each person of working age show no lasting trend, and a closure in one settlement leaves its need served within a year. A shrinking population loses posts.
+- **The age mix (CONFIRMED):** the test region starts with an uneven one, so new worlds there get [a smoother mix](2026-12-26-m2b-demand-by-age.md#4-a-smoother-age-mix), with valid families. The benchmark's ages and existing saves are not changed.
+- **One cause of cuts.** This replaces the separate yearly draw for cutting posts. Closures keep theirs.
+- **Size of the drift (CONFIRMED):** set from the job loss rate alone, about 3 a year for each 100 employed ([answers](2026-12-26-m2b-demand-by-age.md#7-the-owners-answers-confirmed-2026-12-26)).
+- **Tests:** over a century at 2,000 people, posts for each person of working age show no lasting trend, and a closure in one settlement leaves its need served within a year. A shrinking population loses posts. **The second test conflicts with the limit in points 3 and 4:** others may grow by only one post, or 5%, each half-year. The approved limit was followed, so a closure's need is mostly not taken up within a year ([measured](../../benchmarks/stage1a-m2b-step-a-part-2.md#closures)). For the owner to decide.
 
 ## 6. Posts that nobody can fill (step A)
 
@@ -261,7 +262,7 @@ DEVELOPER adds
 |---|---|---|
 | **A. Ask for less experience** | The post is advertised one grade lower, at the lower grade's pay, and later perhaps one lower again. It never drops the qualification | After 3 notices in a row with nobody hired |
 | **B. Train someone** | The post is advertised as a trainee post, open to anyone from 16. The person works and trains there for as long as the training normally takes, one pay band lower, and then holds the qualification | After 3 more notices at the lowest grade, if the work may be taught on the job, its training takes 3 years or less and someone experienced in that work is employed there. One trainee for each such person |
-| **C. Give the post up** | It closes. The demand rule in section 5 may open another later | After 2 years empty, if neither A nor B filled it |
+| **C. Give the post up** | It closes. That workplace does not open the same occupation again for 2 years (CONFIRMED, a first guess). After that the demand rule in section 5 may | After 2 years empty, if neither A nor B filled it |
 
 - **Eight occupations are never taught on the job (CONFIRMED):** physician, pharmacist, attorney, teacher, nurse, paramedic, social worker and police officer. Only schools can supply them, so those posts may stay empty for a long time. That is a true shortage, not a fault. The first four also train for longer than 3 years; the others are excluded by name.
 - **A trainee decides like anyone else.** They may leave early, and then keep what they learned but not the qualification.

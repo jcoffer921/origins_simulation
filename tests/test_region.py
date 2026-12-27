@@ -38,7 +38,7 @@ class Region(StoreCase):
                          [(1,)])
         policy = read_policy(store)
         self.assertEqual((policy.scheduling, policy.preset, policy.preset_version),
-                         ("event", "three-settlements", 4))
+                         ("event", "three-settlements", 5))
         self.assertEqual(check_invariants(store), [])
 
     def test_households_stay_inside_one_settlement(self):
@@ -81,6 +81,34 @@ class Region(StoreCase):
         names = self.rows(store, "SELECT given, family FROM person_name")
         self.assertEqual(len(names), 2000)
         self.assertLess(len(set(names)), 2000)  # duplicates are allowed, ids stay distinct
+
+    def test_ages_follow_the_life_table_in_every_settlement(self):
+        """As in a population with steady births: no bulge anywhere."""
+        store = self.world(seed=4)
+        for name, size in region.SETTLEMENTS:
+            ages = sorted(calendar.age(row[0], 0) for row in store.conn.execute(
+                "SELECT birth_time FROM npc n JOIN region r ON r.id = n.region_id"
+                " WHERE r.name = ?", (name,)))
+            self.assertEqual(ages, region.spread(size))
+        found = region.spread(2000)
+        each = [sum(low <= age < high for age in found) / (high - low)
+                for low, high in ((0, 18), (18, 45), (45, 65), (65, 89))]
+        self.assertTrue(26 <= each[0] <= 27 and each[0] > each[1] > each[2] > each[3] > 12, each)
+
+    def test_partners_are_at_most_nine_years_apart_and_every_child_has_a_home(self):
+        for seed in (1, 2, 3):
+            store = self.world(seed=seed, name=f"{seed}.save")
+            gaps = [abs(one - two) for one, two in self.rows(
+                store, "SELECT a.birth_time, b.birth_time FROM family_edge e JOIN npc a"
+                       " ON a.id = e.from_id JOIN npc b ON b.id = e.to_id"
+                       " WHERE e.kind = 'partner'")]
+            self.assertGreater(len(gaps), 300)
+            self.assertLess(max(gaps), 9 * 31_557_600)
+            self.assertEqual(self.rows(
+                store, f"SELECT 1 FROM npc n WHERE n.birth_time > {calendar.add_years(0, -18)}"
+                       " AND NOT EXISTS (SELECT 1 FROM family_edge e JOIN npc p"
+                       " ON p.id = e.from_id WHERE e.to_id = n.id AND e.kind != 'partner'"
+                       " AND p.household_id = n.household_id)"), [])
 
     def test_history_before_the_start_is_marked_generated(self):
         store = self.world()

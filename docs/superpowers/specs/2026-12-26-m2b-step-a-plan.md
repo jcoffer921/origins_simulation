@@ -1,8 +1,8 @@
 # M2B step A: complete plan
 
-**Approved by the owner on 2026-12-26 (CONFIRMED), with one change: part 4, how to leave, moves to after M3 with the rest of M2.** The order is parts 1, 2, 3, then 5. Part 1 is accepted. **Part 2 is approved in scope, but its code waits until the owner has reviewed the demand rule** (section 3, New posts and demand). Every later part needs its own yes. Every number is a prototype value.
+**Approved by the owner on 2026-12-26 (CONFIRMED), with one change: part 4, how to leave, moves to after M3 with the rest of M2.** The order is parts 1, 2, 3, then 5. Part 1 is accepted. **Part 2, with the approved [demand rule](2026-12-26-m2b-demand-by-age.md), is built and waits for the owner's review.** Every later part needs its own yes. Every number is a prototype value.
 
-The results of part 1 are in the [report](../../benchmarks/stage1a-m2b-step-a.md). The owner's answers are in [section 12](#12-the-owners-answers-confirmed-2026-12-26). Sections 5 and 6 are the measurements and estimates made before part 1.
+The results are in the reports of [part 1](../../benchmarks/stage1a-m2b-step-a.md) and [part 2](../../benchmarks/stage1a-m2b-step-a-part-2.md). The owner's answers are in [section 12](#12-the-owners-answers-confirmed-2026-12-26). Sections 5 and 6 are the measurements and estimates made before part 1.
 
 Rules that already have a home are linked, not repeated: [employment](2026-12-25-m2b-employment.md), [job mobility](2026-12-25-m2b-job-mobility.md), [history](2026-12-25-m2b-history.md), [M2 proposal](2026-12-25-m2-architecture-proposal.md), and [what the player sees](2026-12-24-stage1a-ordinary-life-design.md) (section 6.2).
 
@@ -85,12 +85,13 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 |---|---|
 | **Rule** | Each workplace compares its posts with the demand of the people within reach, twice a year. Demand follows the ages of those people, not only their number, and never sees unemployment ([job mobility](2026-12-25-m2b-job-mobility.md), section 5) |
 | **Who decides** | The workplace, by rule |
-| **Saved** | The post, the date it was created and the workplace's drifting level |
+| **Saved** | The post, when it was last taken or fell empty, and the workplace's drifting level |
 | **Public** | Only the vacancy notice, as for any other post |
 | **New workplaces (CONFIRMED)** | Public |
-| **OPEN** | The size and speed of the drift |
+| **Drift (CONFIRMED)** | Its size is set once from the loss rate alone, about 3 a year for each 100 employed, on worlds other than the reported ones ([answers](2026-12-26-m2b-demand-by-age.md#7-the-owners-answers-confirmed-2026-12-26)). It was set to 0.16 and is not chosen again |
+| **OPEN** | The speed of the drift |
 
-**Corrected on 2026-12-26 (CONFIRMED).** Demand that counts everyone living cannot react before M3, because that number is fixed. Three cases were compared before any engine code: the first rule, needs by age, and needs by age with a smoother age mix in new worlds. The results and the proposal await the owner's review ([needs by age](2026-12-26-m2b-demand-by-age.md)).
+**Corrected on 2026-12-26 (CONFIRMED).** Demand that counts everyone living cannot react before M3, because that number is fixed. Three cases were compared before any engine code: the first rule, needs by age, and needs by age with a smoother age mix in new worlds. The owner approved [needs by age and the smoother mix](2026-12-26-m2b-demand-by-age.md).
 
 **A limit until M3.** Without births or deaths the people of working age shrink from 52% of the world today to 50% in year 20 and 28% in year 40. The century test in section 5 of job mobility would then fail for a reason that is not this rule. **Proposal:** check posts for each person of working age over ten years now, and over a century in M3.
 
@@ -110,7 +111,7 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 |---|---|
 | **Rule** | A yearly keyed draw for each workplace, with 60 days' notice. From the announcement it opens no vacancies, and hirings that have not started are cancelled. Its demand passes to others within reach. If none can serve it for 180 days, a new workplace opens |
 | **Who decides** | The engine, by the draw. Each person affected then decides for themselves |
-| **Saved** | One event, stored once, with everyone it touched linked. Generated histories get closures and cuts too, for new worlds only |
+| **Saved** | One event, stored once, with everyone it touched linked. Generated histories get closures and cuts too, for new worlds only. **Not built in part 2:** the [history](2026-12-25-m2b-history.md) spec has them generated together with household means, so they wait for part 3 |
 | **Public** | The closure, from its announcement (CONFIRMED). "Lost a job" then links to it |
 | **First guess (CONFIRMED)** | 1% of workplaces a year. That is about 25 closures and 420 lost jobs at 100,000 people, a third of all losses, and one closure in about two years in the test region |
 
@@ -185,7 +186,7 @@ Every world was sound, and where both versions ran they gave the same one. The P
 
 **What keeps it that way:**
 
-1. Everything in step A is queued work done in page memory, never a command. **Today's `announce_closure` is a command, so part 2 must replace it for closures during an advance.**
+1. Everything in step A is queued work done in page memory, never a command. The command `announce_closure` is gone since part 2: closures are queued work too.
 2. The market remembers each person's household means. Part 3 must update that for the members concerned.
 3. **A test for each part:** a year with every kind of step A event reads the job market once.
 

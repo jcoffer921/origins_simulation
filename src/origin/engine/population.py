@@ -155,6 +155,19 @@ _WORK = {
         WHERE r.retired_at < n.birth_time + 60 * 31557600 - 2 * 86400
         UNION ALL SELECT 1 FROM worker w WHERE w.state = 4
             AND NOT EXISTS (SELECT 1 FROM retirement r WHERE r.npc_id = w.npc_id)""",
+    "a post outlives its end, or has one without a reason": """
+        SELECT 1 FROM post JOIN world WHERE (holder_id IS NOT NULL AND cut_at <= sim_time)
+            OR (cut_at IS NULL) != (cut_why IS NULL)""",
+    "someone with notice has no dated end of the job": """
+        SELECT 1 FROM post WHERE holder_id IS NOT NULL AND cut_at IS NOT NULL AND NOT EXISTS
+            (SELECT 1 FROM queue WHERE kind = 'job_end' AND subject_id = holder_id)""",
+    "a closing workplace has a post without an end": """
+        SELECT 1 FROM post p JOIN workplace w ON w.id = p.workplace_id
+        WHERE w.closing_at IS NOT NULL AND (p.cut_at IS NULL OR p.cut_at > w.closing_at)""",
+    "an open workplace has no date for its next review, or a closing one has": """
+        SELECT 1 FROM workplace w JOIN workplace_level l ON l.workplace_id = w.id
+        WHERE (w.closing_at IS NULL) != ((SELECT COUNT(*) FROM queue
+            WHERE kind = 'workplace_review' AND subject_id = w.id) = 1)""",
     "someone was hired without the requirements": """
         SELECT 1 FROM job j LEFT JOIN proficiency s ON s.npc_id = j.npc_id
             AND s.occupation = j.occupation JOIN post p ON p.id = j.post_id

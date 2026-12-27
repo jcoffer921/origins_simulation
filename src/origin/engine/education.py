@@ -23,6 +23,7 @@ from origin.store.work import PUT
 ENDING, STARTING = 12, 13  # the order within one second: hiring.py
 KINDS = ("school_start", "school_year", "intake", "training_start", "training_doubt",
          "training_end")
+_COMMON = {o.id: math.log(o.weight) for o in OCCUPATIONS.values() if o.training}
 PULL = 0.15  # how much one point changes the odds of a course
 _PERSON = """
     SELECT n.id, n.region_id, COALESCE(r.parent_id, r.id), n.birth_time, 3, 0, NULL, NULL,
@@ -115,6 +116,10 @@ class _Step:
             " WHERE status = 'active' AND npc_id = ? ORDER BY number", (npc_id,)).fetchall()
         return person
 
+    def _lives(self, npc_id: int) -> bool:
+        return self.conn.execute("SELECT 1 FROM npc WHERE id = ? AND death_time IS NULL",
+                                 (npc_id,)).fetchone() is not None
+
     def _open(self, npc_id: int, school: bool) -> tuple | None:
         """(started, occupation) of the school or training they are in now."""
         row = self.conn.execute("SELECT started, occupation FROM education WHERE npc_id = ?"
@@ -127,7 +132,7 @@ class _Step:
     # School
 
     def school_start(self, npc_id: int) -> None:
-        if self._person(npc_id) is None:
+        if not self._lives(npc_id):
             return
         self.conn.execute(PUT["education"], (npc_id, self.now, 0, None, None))
         self.out.tell("school_start", npc_id)
@@ -165,18 +170,18 @@ class _Step:
 
     # Places in training
 
-    def _choices(self, person: Person, courses, year: int) -> list[tuple[int, str]]:
-        """Courses from the one they want most, each with its reasons. How common each kind of
+    def _choices(self, person: Person, courses, year: int) -> list[tuple[int, list]]:
+        """Courses from the one they want most, each with the points for it. How common each kind of
         work is sets the usual shares; who they are, and a draw, move them."""
         ranked = []
         for occupation in courses:
             points = _drawn_to(person, occupation)
             roll = max(1e-18, draw(self.seed, person.id, f"course {occupation}", year))
-            ranked.append((-(math.log(OCCUPATIONS[occupation].weight)
+            ranked.append((-(_COMMON[occupation]
                              + PULL * sum(found for found, _ in points)
                              - math.log(-math.log(roll))), occupation, points))
-        return [(occupation, job_rules.strongest(points))
-                for _, occupation, points in sorted(ranked, key=lambda row: row[:2])]
+        ranked.sort(key=lambda row: row[:2])
+        return [row[1:] for row in ranked]
 
     def intake(self, reach: int) -> None:
         """Everyone applies for the course they want most. The best get its places; the others
@@ -208,10 +213,11 @@ class _Step:
                         *(draw(self.seed, npc_id, purpose, year) for purpose in key),
                         npc_id, choice[1]))
             for occupation in sorted(wanting):
-                for place, (*_, npc_id, reasons) in enumerate(sorted(wanting[occupation])):
+                for place, (*_, npc_id, points) in enumerate(sorted(
+                        wanting[occupation], key=lambda row: row[:4])):
                     if place < left[occupation]:
                         self.conn.execute("UPDATE applicant SET occupation = ?, reasons = ?"
-                                          " WHERE npc_id = ?", (occupation, reasons, npc_id))
+                                          " WHERE npc_id = ?", (occupation, job_rules.strongest(points), npc_id))
                         self._later(calendar.first_day(year), STARTING, "training_start", npc_id)
                         del waiting[npc_id]
                     else:
@@ -227,7 +233,7 @@ class _Step:
     def training_start(self, npc_id: int) -> None:
         place = self.conn.execute("DELETE FROM applicant WHERE npc_id = ?"
                                   " RETURNING occupation, reasons", (npc_id,)).fetchone()
-        if place is None or self._person(npc_id) is None:
+        if place is None or not self._lives(npc_id):
             return
         occupation, reasons = place
         self.conn.execute(PUT["education"], (npc_id, self.now, occupation, None, None))
@@ -250,7 +256,7 @@ class _Step:
 
     def training_end(self, npc_id: int) -> None:
         course = self._open(npc_id, False)
-        if course and self._person(npc_id):
+        if course and self._lives(npc_id):
             self._end(npc_id, *course, True)
             self.out.tell("training_finish", npc_id)
 

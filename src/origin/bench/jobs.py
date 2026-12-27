@@ -1,8 +1,8 @@
 """Counts of who works and looks, and a labelled load of job losses for the tests.
 
-School, training, leaving and retiring happen by the world's own rules. Losing a job does not
-yet, so the tests add losses to reach the rules for whoever loses one: 80% look at once, less
-often from 45, and everyone else only when their own initiative says so.
+People lose jobs by the world's own rules, about three a year for each hundred in work. The tests
+add more, to reach the rules for whoever loses one sooner: 80% look at once, less often from 45,
+and everyone else only when their own initiative says so.
 """
 import collections
 import json

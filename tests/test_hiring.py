@@ -8,7 +8,7 @@ import random
 from origin.engine import aspirations, job_rules, lifecycle
 from origin.engine.clock import DAY, YEAR
 from origin.engine.desk import Desk, PlainDesk
-from origin.engine.hiring import CLOSING, LEAVING, Hiring, announce_closure
+from origin.engine.hiring import CLOSING, LEAVING, Hiring
 from origin.engine.population import check_invariants
 from origin.store.people import add_region
 from origin.store.work import (
@@ -185,10 +185,7 @@ class Withdrawn(Case):
     def test_a_closure_cancels_a_hiring_that_has_not_started(self):
         """EMP-04, EMP-22: a seeker goes on looking."""
         town, expert, other = self.accepted()
-        for closing in (90, 91):  # the second time it has already been announced
-            result = announce_closure(town.store, town.config, command_key=f"close{closing}",
-                                      workplace_id=1, closing_at=closing * DAY)
-        self.assertEqual(result.status, "rejected")
+        town.announce_closure(1)
         self.assertEqual(self.vacancy(town)[0], CUT)
         self.assertEqual(self.state(town, expert), LOOKING)
         self.assertEqual(town.rows("SELECT outcome FROM refusal ORDER BY npc_id"),
@@ -210,8 +207,7 @@ class Withdrawn(Case):
             hiring.look(hiring.desk.person(mover))
         town.advance(13)
         self.assertEqual(self.vacancy(town, 2), (2, mover))
-        announce_closure(town.store, town.config, command_key="c", workplace_id=1,
-                         closing_at=90 * DAY)
+        town.announce_closure(1)
         town.advance(30)
         self.assertEqual(town.rows("SELECT post_id, ended FROM job"), [(old, None)])
         self.assertEqual(self.state(town, mover), WORKING)

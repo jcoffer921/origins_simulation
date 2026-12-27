@@ -1,4 +1,4 @@
-"""Codes and rows for school, work and hiring (schema 6)."""
+"""Codes and rows for school, work and hiring (schemas 6 to 8)."""
 # worker.state
 WORKING, LOOKING, OUT, RETIRED = 1, 2, 3, 4
 STATES = {WORKING: "working", LOOKING: "looking for work", OUT: "not working or looking",
@@ -7,6 +7,8 @@ STATES = {WORKING: "working", LOOKING: "looking for work", OUT: "not working or 
 MOVED, LOST, LEFT, STOPPED = 1, 2, 3, 4
 WHY = {MOVED: "moved", LOST: "lost", LEFT: "left", STOPPED: "retired"}
 WHY_CODE = {name: code for code, name in WHY.items()}
+# post.cut_why: its workplace needed fewer, closed, or gave it up after years without anyone
+SHRANK, SHUT, GIVEN_UP = 1, 2, 3
 # search.result
 HIRED, GAVE_UP = 1, 2
 RESULTS = {HIRED: "hired", GAVE_UP: "stopped looking"}
@@ -21,7 +23,8 @@ APPLICATION = {SENT: "refused", OFFERED: "offered", DECLINED: "declined", ACCEPT
 
 # table -> (columns, how many of them are the key)
 TABLES = {
-    "post": (("id", "workplace_id", "occupation", "grade", "holder_id", "openings", "cut_at"), 1),
+    "post": (("id", "workplace_id", "occupation", "grade", "holder_id", "openings", "cut_at",
+              "since", "cut_why", "cut_event"), 1),
     "vacancy": (("id", "post_id", "opening", "opened_at", "closes_at", "state", "ended_at",
                  "holder_id", "starts_at", "cause_event_id"), 1),
     "education": (("npc_id", "started", "occupation", "ended", "completed"), 2),

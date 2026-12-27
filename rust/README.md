@@ -2,7 +2,7 @@
 
 A faster copy of the engine's page loop, timers, job search and hiring. The game runs without it: the same world, only slower. Python stays the complete reference.
 
-**Status (2026-12-26): built, and every world compared so far matches Python** ([results](../docs/benchmarks/stage1a-m2b-measurements.md#the-rust-part-in-the-project)). It passes the time limits of the first step. Part 1 of step A is in it too: leaving and retiring change people whom it holds in memory, and doing that from Python would mean reading the whole job market again each time. School and training rules exist only in Python (`src/origin/engine/education.py`), and the Rust part asks for them.
+**Status (2026-12-26): built, and every world compared so far matches Python** ([results](../docs/benchmarks/stage1a-m2b-measurements.md#the-rust-part-in-the-project)). It passes the time limits of the first step. Part 1 of step A is in it too: leaving and retiring change people whom it holds in memory, and doing that from Python would mean reading the whole job market again each time. School and training rules exist only in Python (`src/origin/engine/education.py`), and so do the reviews, closures and openings of workplaces since part 2 (`src/origin/engine/workplaces.py`). The Rust part asks for both, and itself does what touches a job or a vacancy.
 
 ## Build it on Windows
 

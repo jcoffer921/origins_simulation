@@ -35,7 +35,10 @@ RULES = {
     "retirement": "public", "move": "public", "migration": "public",
     "illness": "itself", "injury": "itself",
     "adoption": "death", "carer_change": "death",
+    "closure": None, "workplace_opened": None,
 }
+# Of a workplace, not of a person. Whoever works there reads it too, but the event names nobody.
+OF_A_WORKPLACE = {"closure", "workplace_opened"}
 # CONFIRMED: only these say that the reason is unknown, because a reader would ask why. A public
 # cause is linked for any kind, and a missing or private one is never told apart from the other.
 SURPRISING = {"left_job", "job_loss", "school_leave", "training_leave", "move", "migration",
@@ -56,7 +59,8 @@ def open_read(path: pathlib.Path) -> sqlite3.Connection:
 
 
 def made_before(path: pathlib.Path) -> str | None:
-    """What a world was made without: "work", or "school" in worlds of the first step of M2B.
+    """What a world was made without: "work", "school" in worlds of the first step of M2B, or
+    "demand" in those of part 1 of step A.
     This also reads one that this version refuses to open. Nothing is written beside it."""
     try:
         conn = sqlite3.connect(
@@ -69,7 +73,7 @@ def made_before(path: pathlib.Path) -> str | None:
                 return "work"
             rules, scheduling = conn.execute(
                 "SELECT rules_version, scheduling FROM world_policy").fetchone()
-            return "school" if rules == 3 and scheduling == "event" else None
+            return {3: "school", 4: "demand"}.get(rules) if scheduling == "event" else None
         finally:
             conn.close()
     except sqlite3.DatabaseError:
@@ -113,7 +117,8 @@ class PlayerView:
         for event_id, npc_id, role in self.conn.execute(
                 "SELECT event_id, npc_id, role FROM event_participant WHERE event_id IN"
                 " (SELECT value FROM json_each(?))", (json.dumps(sorted(missing)),)):
-            self._named[event_id].append((npc_id, _ROLES.get(role, "involved")))
+            if role != "staff":
+                self._named[event_id].append((npc_id, _ROLES.get(role, "involved")))
 
     def _people(self, event_id: int) -> list[tuple[int, str]]:
         """Who the event names publicly, as the page shows them."""
@@ -124,6 +129,11 @@ class PlayerView:
         """Built from public content alone, so hidden events cannot show through it.
         Identical public events are numbered among themselves, in the order they became
         public, so publishing another never changes a key already given out."""
+        if kind in OF_A_WORKPLACE:
+            payload, = self.conn.execute("SELECT payload FROM event WHERE id = ?",
+                                         (event_id,)).fetchone()
+            content = json.dumps([kind, when, self._of_workplace(json.loads(payload))])
+            return hashlib.blake2b(content.encode(), digest_size=8).hexdigest()
         people = self._people(event_id)
         order = self._order(event_id, kind)
         twins = self.conn.execute(
@@ -188,6 +198,12 @@ class PlayerView:
         return self.conn.execute("SELECT name FROM workplace WHERE id = ?",
                                  (workplace_id,)).fetchone()[0]
 
+    def _of_workplace(self, payload: dict) -> str:
+        """Its name, and the day it closes if that has been announced."""
+        closes = payload.get("closes")
+        return self._workplace(payload["workplace"]) + (
+            "" if closes is None else f", on {calendar.to_date(closes).isoformat()}")
+
     def _records(self, npc_id: int) -> list[tuple[int, str, str | None]]:
         """(date, kind, detail) of the public dates in the short rows of school, work and
         retirement, up to the viewed date. A job left for another reads exactly like one left
@@ -246,6 +262,8 @@ class PlayerView:
         reason, cause = self._explain(event_id, kind, payload, first, when)
         if moved:
             detail = moved
+        if kind in OF_A_WORKPLACE:
+            detail = self._of_workplace(payload)
         return {"key": self._key(event_id, kind, when), "kind": "new_post" if moved else kind,
                 "date": calendar.to_date(when).isoformat(), "reason": reason, "cause": cause,
                 "detail": payload.get("name") if RULES[kind] == "itself" else detail,

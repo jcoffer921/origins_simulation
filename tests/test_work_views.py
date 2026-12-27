@@ -190,12 +190,10 @@ class WorkViews(StoreCase):
         self.assertEqual(self.view(quiet).notices()["notices"], found)
 
     def test_a_cut_post_closes_its_notice_early(self):
-        from origin.engine.hiring import announce_closure
         town = self.town()
         town.post(closes=20 * DAY)
         town.advance(2)
-        announce_closure(town.store, town.config, command_key="c", workplace_id=1,
-                         closing_at=90 * DAY)
+        town.announce_closure(1)
         self.assertEqual(self.view(town).notices()["notices"][0]["status"], "closed")
         self.assertEqual(self.view(town, 1).notices()["notices"][0]["status"], "open")
 

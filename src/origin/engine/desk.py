@@ -9,7 +9,7 @@ import bisect
 import collections
 import operator
 
-from origin.engine import aspirations, job_rules
+from origin.engine import aspirations, job_rules, workplaces
 from origin.engine.job_rules import Person
 from origin.engine.occupations import ENTRY, GRADE_YEARS, OCCUPATIONS, pay
 from origin.engine.rng import draw
@@ -26,7 +26,7 @@ _PERSON = """
         LEFT JOIN household_means m ON m.household_id = n.household_id
     WHERE n.death_time IS NULL AND n.id IN ({})"""
 _VACANCY = """
-    SELECT v.*, p.occupation, p.grade, w.region_id, COALESCE(r.parent_id, r.id)
+    SELECT v.*, p.occupation, p.grade, w.region_id, COALESCE(r.parent_id, r.id), w.id
     FROM vacancy v JOIN post p ON p.id = v.post_id JOIN workplace w ON w.id = p.workplace_id
         JOIN region r ON r.id = w.region_id WHERE """
 _BATCH = 500
@@ -83,13 +83,13 @@ def _worth(person: Person, occupation: int, grade: int, away: bool, now: int) ->
 
 class Vacancy:
     __slots__ = ("id", "post", "opening", "opened", "closes", "state", "ended", "holder",
-                 "starts", "cause", "occupation", "grade", "place", "reach", "kind", "key",
-                 "applications")
+                 "starts", "cause", "occupation", "grade", "place", "reach", "workplace", "kind",
+                 "key", "applications")
 
     def __init__(self, row: tuple):
         (self.id, self.post, self.opening, self.opened, self.closes, self.state, self.ended,
          self.holder, self.starts, self.cause, self.occupation, self.grade, self.place,
-         self.reach) = row
+         self.reach, self.workplace) = row
         self.kind = self.occupation, self.grade, self.place
         self.key = job_rules.opening_key(self.post, self.opening)
         self.applications: list[Application] = []
@@ -129,6 +129,10 @@ class Desk:
         self.by_post: dict[int, Vacancy] = {}
         self.marks: dict[tuple[int, int], set[int]] = {}
         self.pending: dict[str, dict[tuple, tuple | None]] = {table: {} for table in TABLES}
+        # workplace -> its (posts, vacancies) that changed and are not written yet
+        self.unwritten: dict[int, tuple[set, set]] = collections.defaultdict(
+            lambda: (set(), set()))
+        self._served: workplaces.Served | None = None
         self._open()
 
     # Reading
@@ -211,10 +215,11 @@ class Desk:
         return self.vacancies.get(vacancy_id)
 
     def post(self, post_id: int) -> list:
-        """[id, workplace, occupation, grade, holder, openings, cut_at, place, reach, closing]"""
+        """[id, workplace, occupation, grade, holder, openings, cut_at, since, cut_why, cut_event,
+        place, reach]"""
         if post_id not in self.posts:
             self.posts[post_id] = list(self.conn.execute(
-                "SELECT p.*, w.region_id, COALESCE(r.parent_id, r.id), w.closing_at FROM post p"
+                "SELECT p.*, w.region_id, COALESCE(r.parent_id, r.id) FROM post p"
                 " JOIN workplace w ON w.id = p.workplace_id JOIN region r ON r.id = w.region_id"
                 " WHERE p.id = ?", (post_id,)).fetchone())
         return self.posts[post_id]
@@ -281,13 +286,14 @@ class Desk:
         self._last_vacancy += 1
         vacancy = Vacancy((
             self._last_vacancy, post[0], post[5], now, now + self.rules["open_days"] * 86_400,
-            OPEN, None, None, None, cause, post[2], post[3], post[7], post[8]))
+            OPEN, None, None, None, cause, post[2], post[3], post[10], post[11], post[1]))
         self._keep(vacancy)
         self.save(vacancy)
         return vacancy
 
     def save(self, vacancy: Vacancy) -> None:
         self.put("vacancy", vacancy.row())
+        self.unwritten[vacancy.workplace][1].add((vacancy.id,))
         if vacancy.state != OPEN:
             kinds = self.notices[vacancy.reach].get(vacancy.occupation, {})
             if vacancy.id in kinds.get(vacancy.kind, ()):
@@ -298,6 +304,10 @@ class Desk:
         if vacancy.state >= FILLED:
             self.vacancies.pop(vacancy.id, None)
             self.by_post.pop(vacancy.post, None)
+
+    def save_post(self, post: list) -> None:
+        self.put("post", tuple(post[:10]))
+        self.unwritten[post[1]][0].add((post[0],))
 
     def save_person(self, person: Person) -> None:
         self.put("worker", (person.id, person.state, person.since, person.last_post,
@@ -321,9 +331,24 @@ class Desk:
         self.drop("application", application.vacancy, application.npc_id)
         self.sent[application.npc_id].pop(application.vacancy, None)
 
+    def served(self) -> workplaces.Served:
+        """Whom workplaces serve, by age alone."""
+        if self._served is None:
+            self._served = workplaces.Served(self.conn, self.rules["demand"])
+        return self._served
+
+    def settle(self, workplace: int) -> None:
+        """Write down what this workplace may read of its own: its posts and their vacancies."""
+        if changed := self.unwritten.pop(workplace, None):
+            self.store.page.write_events()  # which posts and vacancies name
+            for table, keys in zip(("post", "vacancy"), changed):
+                rows = self.pending[table]
+                self.conn.executemany(PUT[table], [rows.pop(key) for key in sorted(keys)])
+
     def write(self) -> None:
         """Everything that changed, in key order. Events are already written."""
         self.idle.clear()
+        self.unwritten.clear()
         many = self.conn.executemany
         for table, rows in self.pending.items():
             if rows:
@@ -366,6 +391,9 @@ class PlainDesk(Desk):
         return self.conn.execute(
             "SELECT w.state, w.since, n.birth_time, w.accepted FROM worker w"
             " JOIN npc n ON n.id = w.npc_id WHERE w.npc_id = ?", (npc_id,)).fetchone()
+
+    def settle(self, workplace: int) -> None:
+        pass  # everything is written already
 
     def _applications(self, npc_id: int) -> dict[int, Application]:
         """The same object for the person and the vacancy, whichever was read first."""

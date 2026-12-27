@@ -28,11 +28,14 @@ HELPING = {o.id for o in OCCUPATIONS.values() if o.sector in (
     "Healthcare", "Education", "Social services", "Public safety")}
 
 
+_PERCENT = bytes(value * 100 // 256 for value in range(256))
+
+
 @functools.lru_cache(maxsize=200_000)
 def aptitude(seed: int, npc_id: int) -> bytes:
     """What comes easily, 0 to 99 for each occupation. Inborn, so it is never stored."""
-    digest = hashlib.shake_128(f"{seed}:{npc_id}:aptitude".encode()).digest(len(OCCUPATIONS) + 1)
-    return bytes(value * 100 // 256 for value in digest)
+    return hashlib.shake_128(f"{seed}:{npc_id}:aptitude".encode()).digest(
+        len(OCCUPATIONS) + 1).translate(_PERCENT)
 
 
 def first_working_time(born: int, years: int = YOUNGEST) -> int:
