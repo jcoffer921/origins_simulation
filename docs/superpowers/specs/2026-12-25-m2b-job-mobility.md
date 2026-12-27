@@ -20,7 +20,7 @@
 | School dates | One shared calendar. Training may start later than the day school ends |
 | Reporting | Direct moves, re-employment within a year, and the total, each separately |
 
-- **One rate for generated history and the simulation.** Nobody is made to change jobs: people look, and changes follow. If the real system lands outside 4 to 6%, work stops for the owner, and neither rate is quietly adjusted.
+- **One rate for generated history and the simulation.** Nobody is made to change jobs: people look, and changes follow. If the real system lands outside 4 to 6%, work stops for the owner, and neither rate is quietly adjusted. The owner may set a game value ([SIM-011](../../simulation.md)).
 - **Looking is not leaving.** Most looks end with no application, or with one that is refused.
 - **What was adjusted.** Looks follow age: 0.90 a year below 30, 0.63 from 30 and 0.28 from 45. At 19,000 looks, direct changes first came out at 6.6% in year one and 9.1% in year two. A new job must now be worth 12 points more than the present one, instead of 4, which gives 4.6 to 5.8%. That number has no source of its own. The owner accepted it as a prototype, to be rechecked in step A.
 
@@ -244,7 +244,7 @@ DEVELOPER adds
 5. **Closing.** A closed workplace's demand passes to the others within reach. If none can serve it for 180 days, a new workplace opens.
 
 - **Needs by age (CONFIRMED, owner, 2026-12-26)** replace one need for everyone. That could not react before M3, because the number of people living is fixed until then. The needs themselves are CONFIRMED as first guesses in [needs by age](2026-12-26-m2b-demand-by-age.md), with sources and labelled guesses.
-- **The rule never sees unemployment, seekers, identity or how long anyone has looked (CONFIRMED).** It reads people served, not people without jobs, so it cannot rescue anyone. It is never tuned to reach a level of employment.
+- **The rule never sees unemployment, seekers, identity or how long anyone has looked (CONFIRMED).** It reads people served, not people without jobs, so it cannot rescue anyone. It is never tuned to reach a level of employment. That still holds under [SIM-011](../../simulation.md).
 - **The age mix (CONFIRMED):** the test region starts with an uneven one, so new worlds there get [a smoother mix](2026-12-26-m2b-demand-by-age.md#4-a-smoother-age-mix), with valid families. The benchmark's ages and existing saves are not changed.
 - **One cause of cuts.** This replaces the separate yearly draw for cutting posts. Closures keep theirs.
 - **Size of the drift (CONFIRMED):** set from the job loss rate alone, about 3 a year for each 100 employed ([answers](2026-12-26-m2b-demand-by-age.md#7-the-owners-answers-confirmed-2026-12-26)).

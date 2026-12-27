@@ -236,7 +236,7 @@ Track affection, trust, respect, loyalty, attraction where age/context appropria
 
 **CONFIRMED 2026-12-27**, for the prototype from M3 ([M3 design](superpowers/specs/2026-12-27-m3-how-people-affect-each-other.md)):
 
-- **Attraction and courtship are between adults only.** Each adult has a private attraction preference, drawn at 18. Some feel none. It is never shown, hinted at or counted, and affects nothing else. Starting couples get one that fits. **OPEN:** the shares, which the owner sets.
+- **Attraction and courtship are between adults only.** Each adult has a private attraction preference, drawn at 18. Some feel none. It is never shown, hinted at or counted, and affects nothing else. Starting couples get one that fits. The shares are in the M3 design, section 4.
 - **Separating:** one partner may move out within the region. Children stay in one home both parents agree on, or with the parent who stays. Both remain parents.
 - Marriage is not separate from partnership yet.
 - Forgiveness can coexist with lasting distrust. Elapsed time alone never settles a grudge, and a lifelong one is possible but rare.

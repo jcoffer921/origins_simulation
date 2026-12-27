@@ -217,5 +217,5 @@ Stage 0.5 optimized and measured again: [Stage 0.5 report](../../benchmarks/stag
 - Event-driven processing replaces the quarterly review of quiet NPCs, provided individual autonomy, spontaneous opportunities, progression, deterministic replay and historical continuity are preserved. Stepping and skipping give identical outcomes.
 - The M2 performance gate uses the new life systems at 100,000 living NPCs: three comparable runs, with a median target of 12 seconds per simulated year.
 - The original adaptive benchmark is kept and reported separately as a regression comparison. It does not decide the gate.
-- If the gate is missed, the work returns for architectural review before M3.
+- If the gate is missed, the work returns for architectural review before the rest of M3 (parts 1 and 2 of M3 come before the speed check since 2026-12-27).
 - The architectural direction of the Stage 1A design (version 1.2) is conditionally approved. The design and its open decisions are not. Stage 1A runtime implementation is not authorized.

@@ -212,3 +212,15 @@ Agent roles: SIM-001 to SIM-003.
 **PROPOSED interfaces:** structured proposal -> schema/authorization/rule validation -> accepted/rejected transition with reason -> persistent event -> knowledge-scoped projections. Escalate failures and ambiguity to the external Overseer without making its suggestions automatic law. Retain event/version/provenance records and regression fixtures. Measure inference costs, latency, long-horizon storage, replay consistency and automatic scheduling. A seeded baseline should run without expensive inference for routine activity.
 
 Provide read-only internal-state inspection, deterministic seeded scenarios, controlled time advancement, event/cause traces, validator rejection reasons, queue/inference metrics, population statistics, and save/load/replay tools. Developer testing can inspect hidden values, but gameplay/Origin views cannot. Do not give this interface to normal in-world agents or allow debug changes to masquerade as organic simulated events. If debug mutation is necessary, use an explicit isolated test run and record it.
+
+## SIM-011 — Tuning rates (CONFIRMED, 2026-12-27)
+- **Starting point.** Real-world figures come first. The owner may change any rate to make a better game, and gameplay wins when the two clash.
+- **Odds, never outcomes.** Change the odds for a whole world, never the outcome for a person, a moment or someone being watched. No rate reacts to boredom, bookmarks or what the player is doing.
+- **Real causes.** Every event still comes from the ordinary rules, with its real cause saved.
+- **Identity** never decides ability, hiring or morality.
+- **Record** the realistic value, the game value and the reason for each tuned rate ([list of rates](superpowers/specs/2026-12-27-liveliness-rates.md)).
+- **Saved with the world.** A change applies to new worlds only.
+- **The owner sets game values.** Others propose them. Tests are reported against both values.
+- **Older wording.** "Never tuned" or "no rate is adjusted" means: never without the owner's decision, and never to hide a fault. Demand for jobs still never reads unemployment.
+
+This does not change SIM-002: the Overseer never changes probabilities.

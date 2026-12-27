@@ -417,7 +417,7 @@ A is the simplest and hides life stages. C shows them most clearly, but makes ab
 
 **Limits, years measured and size targets:** the [M2B plan](2026-12-25-m2b-plan.md), section 4.
 
-If the gate is missed, work stops for architectural review before M3, as already decided.
+If the gate is missed, work stops for architectural review before the rest of M3 (parts 1 and 2 of M3 come before the speed check since 2026-12-27).
 
 **These do not count as optimizations:** longer average waits, fewer chances, treating people as groups, skipping quiet people, or dropping history that explains a life. Any change to a rate is a design change, reported as one.
 

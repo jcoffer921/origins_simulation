@@ -301,18 +301,20 @@ The later Unity client could reuse these operations and data definitions. Whethe
 
 ## 8. Build order and review points
 
-**Order of what remains (CONFIRMED, owner, 2026-12-26):**
+**Order of what remains (CONFIRMED, owner, 2026-12-27).** Parts 1 and 2 of step A are accepted.
 
-1. Step A, parts 1, 2, 3 and 5 ([plan](2026-12-26-m2b-step-a-plan.md)).
-2. Step B.
-3. M2 speed check. It decides timing only. The `silence` check is brought forward to it.
-4. M3, starting with the privacy audit. Its social parts, in order: encounters, friends, partners, then births are switched on, promises and old hurts, confidences, family influence (owner, 2026-12-27, [M3 design](2026-12-27-m3-how-people-affect-each-other.md)).
-5. Crime.
-6. M4.
-7. The rest of M2: how to leave a job (step A, part 4) and step C, with which the full M2 gate finishes.
-8. M5.
+1. Step A, part 3 ([plan](2026-12-26-m2b-step-a-plan.md)), once the owner has played part 2.
+2. M3, parts 1 and 2: encounters and friends ([M3 design](2026-12-27-m3-how-people-affect-each-other.md)). Before part 1: the [privacy audit](../../benchmarks/stage1a-privacy-audit.md), [one rule for sharing a person's initiative](2026-12-27-sharing-initiative.md), and the cost measurement, after which the owner sets M3's limits.
+3. Step A, part 5.
+4. Step B, then a short second privacy check.
+5. M2 speed check, with the social parts switched off, so it times M2 alone. It decides timing only. The `silence` check is brought forward to it.
+6. The rest of M3: partners, then births are switched on, promises and old hurts, confidences, family influence. Before partners: fast births and deaths, partnership end dates and dated households.
+7. Crime.
+8. M4.
+9. The rest of M2: how to leave a job (step A, part 4) and step C, with which the full M2 gate finishes.
+10. M5.
 
-- **CONFIRMED:** M3 comes before the parts of M2 that it does not need.
+- **CONFIRMED:** the parts of M2 that M3 does not need come after it.
 - **CONFIRMED:** a small Crime milestone follows M3 ([mysteries.md](../../mysteries.md), MYS-002).
 - The speed check includes the expected cost of what comes later. The limit of 12.0 s is unchanged, and year ten decides as well as years one and two. It covers M2 only: M3 gets its own time and save-size limits, set by the owner after measurement (owner, 2026-12-27).
 
@@ -334,14 +336,14 @@ Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-a
 
 - Implement education choices, training, qualifications, vacancies, job competition, job loss and retirement. Add a minimal household means rule and settlement comparisons.
 - Display changes in work and schooling together with their causes. Test one vacancy with multiple applicants and a closing workplace.
-- Build a benchmark that generates 100,000 living people with the M2 life systems. At the end of M2, its median of three comparable runs decides the 12-second gate. Run the original adaptive benchmark too, as a separate regression comparison (section 9.1). If the speed check misses its limit, return for architectural review before M3.
+- Build a benchmark that generates 100,000 living people with the M2 life systems. At the end of M2, its median of three comparable runs decides the 12-second gate. Run the original adaptive benchmark too, as a separate regression comparison (section 9.1). If the speed check misses its limit, return for architectural review before the rest of M3.
 - **Demonstration** — Follow two people who had different opportunities. Explain the outcome from actual records and verify the public account separately.
 
 ### M3 · Relationships and generations
 
-- **How people affect each other:** [M3 design](2026-12-27-m3-how-people-affect-each-other.md). Its direction is accepted (owner, 2026-12-27). No code is authorized.
-- **Among the first tasks (CONFIRMED, 2026-12-27):** partnerships with end dates, and dated households.
-- **Among the first tasks (CONFIRMED, 2026-12-26):** births and deaths without reloading the job market, aiming for 0.5 s a quarter. Above 1 s, work stops ([plan](2026-12-26-births-deaths-memory.md)).
+- **How people affect each other:** [M3 design](2026-12-27-m3-how-people-affect-each-other.md). Accepted (owner, 2026-12-27). No code is authorized. Parts 1 and 2 come earlier than the rest (the order above).
+- **Before part 3 (CONFIRMED, 2026-12-27):** partnerships with end dates, and dated households.
+- **Also before part 3 (CONFIRMED, 2026-12-26 and 27):** births and deaths without reloading the job market, aiming for 0.5 s a quarter. Above 1 s, work stops ([plan](2026-12-26-births-deaths-memory.md)).
 - Death is permanent in the prototype, ends a person's working life at once and holds no place under the cap ([N-016](../../npc-system.md)).
 - **Simple moves (CONFIRMED, 2026-12-26):** partners moving in together, grown children leaving home, and a child running away ([mysteries.md](../../mysteries.md), MYS-001). **Added 2026-12-27:** one partner moving out within the region when they separate ([N-012](../../npc-system.md)). Larger moves and migration stay in M4.
 - Implement encounters, directed relationships, mutual commitments, separation, households, parenting decisions, care, adoption and approved pregnancy outcomes.
@@ -379,7 +381,7 @@ Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-a
 |---|---|---|
 | Stage 0.5 performance review | 100,000 living people, approved saved review policy, headless, no inference, three comparable runs on an idle machine | Gate B and whether the planned review strategy is fast enough |
 | Stage 1A life simulation | About 2,000 initial living people, 100 simulated years, complete life systems and history | Whether a real family story can run, be reconstructed and remain consistent |
-| M2 performance gate | 100,000 living NPCs with the M2 life systems, three comparable runs, median target 12 seconds per simulated year | Whether the Gate B exception can end; if not, architectural review before M3 |
+| M2 performance gate | 100,000 living NPCs with the M2 life systems, three comparable runs, median target 12 seconds per simulated year | Whether the Gate B exception can end; if not, architectural review before the rest of M3 |
 | M2 regression comparison | The original adaptive benchmark, reported separately | Whether the engine has slowed or sped up; it does not decide the gate |
 | Observer overhead | Matched runs with no browser, browser idle and browser actively inspecting the same family at defined checkpoints | Whether observation slows processing, blocks controls or changes the world |
 
@@ -492,6 +494,7 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Public person IDs | The redesign stays in M3, before births are enabled. |
 | M2B first step | Accepted on 2026-12-26, with the pages, the "Reason unknown" list and the ages of the life stages as they stand at `9a39fd6`. |
 | Life stages on a person's page | Infancy from 0, childhood 3, adolescence 13, early adulthood 18, adulthood 30, later adulthood 45, elderhood 65. For reading only: N-014 still sets no ages for the simulation. |
+| Tuning rates | Real figures first, the owner may change any rate for a better game, odds never outcomes: SIM-011 in [simulation.md](../../simulation.md) (2026-12-27). |
 | Relationships in M3 | The owner's decisions are listed in the [M3 design](2026-12-27-m3-how-people-affect-each-other.md). |
 | Deliberate harm | Theft, robbery and murder come in a Crime milestone after M3. Violence, theft and justice systems stay excluded until then ([mysteries.md](../../mysteries.md), MYS-002). |
 | M2 direction | Meaningful needs progression and consequences, circumstance-dependent rates, education, employment, competition and performance. The owner proposes distinct urban, suburban and rural opportunity structures, numbers configurable and tested. |
@@ -503,7 +506,7 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | A hard limit on any single initiative wait | The owner has ruled none for now. The measured waits are in the [M2A report](../../benchmarks/stage1a-m2a-report.md). | Not set |
 | Gaps in the M2B decisions | [M2B plan](2026-12-25-m2b-plan.md), section 7. | M2B first step |
 | Two-way migration or the departure-only shortcut | Test separately from the closed baseline. | M4 external movement |
-| Loyalty, fear and temporary emotions (N-012). Attraction is decided (N-012, 2026-12-27), except for its shares | Not in M2 (decided). Proposed milestones are in the [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.12. | M3 |
+| Loyalty, fear and temporary emotions (N-012). Attraction and its shares are decided (N-012, 2026-12-27) | Not in M2 (decided). Proposed milestones are in the [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.12. | M3 |
 | Surviving a parent's death | The reservation rule is decided (section 3.2). Settle when a pregnancy can medically survive the parent. | M3 births |
 | Care and estates | Verify N-016 covers the no-carer case and simplified estate handling. | M3 dependants, M4 estates |
 

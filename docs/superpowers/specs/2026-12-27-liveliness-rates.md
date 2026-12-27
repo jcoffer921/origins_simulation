@@ -1,0 +1,63 @@
+# The rates that make a world feel lively
+
+2026-12-27. For Jay to use while playing. **No game value is recommended here.** Jay sets them after playing, under [SIM-011](../../simulation.md).
+
+**How to read it.** "Happens now" is the average of three ordinary worlds of 2,000 people over ten years (seeds 11 to 13), with about 880 people in work. A real figure is a comparison, not a target. Most are for the whole United States, and none is for a small town.
+
+## In play now
+
+| Rate | Real figure | Present value | Happens now, 2,000 people | Raising it would |
+|---|---|---|---|---|
+| **1. Looking for a better job** | 7.2% of workers change jobs in a year, Australia, all changes [1]. Looks themselves: no figure | 0.90 looks a year below 30, 0.63 from 30, 0.28 from 45 | 420 looks and 39 direct moves a year | More moves between workplaces. Each move also opens a post for someone else |
+| **2. Preference for staying put** | None. Invented | A new job must be worth 12 points more | The same 39 moves | **Fewer** moves. Lowering it brings more. At 4 points, direct moves were 6.6 to 9.1% a year instead of about 5% |
+| **3. Leaving a job with no other** | About 25 people quit for each 100 jobs a year, US [2]. That includes those who already have another job, and very short jobs | 13% a year below 25, then 4 to 6% | 44 a year | More "Left job" lines, gaps and open posts. Also more people out of work |
+| **4. How much a workplace's need drifts** | Losing a long-held or short job to cuts or closures: about 1.5 for each 100 workers a year, US [3]. All layoffs, including short jobs: about 13 [2] | 16% each half-year, which gives about 3 losses for each 100 workers a year | 27 lost jobs and 41 new posts a year | More cuts and more new posts together. More people looking for work |
+| **5. Workplaces closing** | A little under 11.6% a year, US [4] | 1% a year | One about every two years | The biggest single events in town: many people lose jobs on one day, and others grow to replace it. **This is the furthest from the real figure** |
+| **6. Going back to work** | 68% of those who lost a job have one again within three years, US [3] | 80% look at once after losing a job, 35% after leaving. Later: 75% in the first year away, then less | 86 hired a year from no job | Shorter gaps and more hirings. It helps only if posts exist: about 60% of notices already end with nobody hired |
+| **7. How often people act on their own** | None. Invented | About twice a year, 1.5 times as often from 16 to 29 | 19 moments each in ten years, 3 of them used for work | More free moments for M3 to use. **It does not bring more job searches,** because those rates are yearly |
+
+## Coming next
+
+| Rate | Real figure | Planned value | For 2,000 people | Raising it would |
+|---|---|---|---|---|
+| **8. Rising in grade** (step A part 3) | About 7 to 9% of employees promoted a year, US company surveys [5] | After 2 to 6 years in the work | None now | More good news on quiet pages. Part 1's report found it the largest missing kind of change, about 0.3 a person in ten years |
+| **9. Turning to other people** (M3 part 1) | 30% of people socialize on an average day, US [6]. The game keeps only moments that matter, so the two cannot be compared | Half of the free moments | None now | More small moments and routines. It costs the most time and save size of any rate here |
+| **10. Partnering and separating** (M3 part 3) | 6.3 marriages and 2.4 divorces a year for each 1,000 people, US [7] | Not set | Real rates would give about 13 and 5 a year | More news, moves and changed households |
+| **11. Births and deaths** (M3) | 10.7 births a year for each 1,000 people, US [8]. For deaths I found only an age-adjusted figure, which does not compare | Not set. The cost plan assumes about 10 of each for each 1,000 people | About 20 of each a year | Families that visibly change. Births above deaths make the town grow towards its limit of 2,600 |
+
+## What limits them
+
+- **Work rates pull on each other.** Rates 3 and 4 put people out of work, and rates 5 and 6 only help if posts can be filled. After ten years 7.6 to 11.4% of the test region is already looking for work, against the wanted 4 to 6%.
+- **More activity costs time,** mostly at 100,000 people. A world of 2,000 takes about two seconds for ten years.
+- **Rates 1, 3 and 6 also shape the generated past.** A new world would start with livelier histories too.
+- **None of them adds an event to one person.** They change the odds for everyone.
+
+**Left out because they show nothing or little today:** chance events (one a year each, and nothing yet comes of them), moving home (about 11% of people a year in the US [9]; only simple moves are planned for M3), and the share who train (62%).
+
+**To test a value without waiting:** three worlds of ten years take under ten seconds, so any set Jay wants to try can be compared at once.
+
+## Recording a game value
+
+Each tuned rate gets one row here: realistic value, game value, reason, date.
+
+| Rate | Realistic value | Game value | Reason | Set by Jay on |
+|---|---|---|---|---|
+| None yet | | | | |
+
+The present values are saved inside each world when it is made, so a later change reaches new worlds only. That is already built.
+
+**Question for Jay, when the first game value is set:** should the generated past use the game value or the realistic one? Today both share one rate, so that nobody's life changes pace on 1 January 2026. I would keep that.
+
+## Sources
+
+All were read through search results, not on the original pages, except [1], which is explained in [job mobility](2026-12-25-m2b-job-mobility.md).
+
+1. [Job mobility, Australian Bureau of Statistics](https://www.abs.gov.au/statistics/labour/jobs/job-mobility/latest-release)
+2. [Job openings and labor turnover, US, 2024](https://www.bls.gov/news.release/archives/jolts_03112025.htm): 39.2 million quits and 20.2 million layoffs. The share for each 100 jobs is my division by about 158 million jobs
+3. [Displaced workers, US, 2023 to 2025](https://www.bls.gov/news.release/archives/disp_08272026.htm): 7.4 million in three years. The yearly share is my division by about 160 million workers. Back at work: 67.6% in the newest survey
+4. [US establishments opening and closing, Congressional Research Service](https://www.everycrsreport.com/reports/IF12792.html): 11.6% opened in 2022, with closings slightly lower. I did not find the exact closing rate
+5. [ADP Research, 2019](https://mediacenter.adp.com/2019-04-16-ADP-Research-Institute-Releases-2019-State-of-the-Workforce-Report-Pay-Promotions-and-Retention-Providing-Unprecedented-View-of-the-Organization-of-U-S-Firms): 8.9%. [SHRM](https://www.shrm.org/topics-tools/news/benefits-compensation/promotions-see-uptick-not-related-pay-increases): 7 to 9%. Company data, not national statistics
+6. [American Time Use Survey, 2024](https://www.bls.gov/news.release/archives/atus_06262025.htm)
+7. [Marriages, 2024](https://www.cdc.gov/nchs/data/dvs/marriage-divorce/national-marriage-divorce-rates-00-24.pdf) and [divorces, 2023](https://www.cdc.gov/nchs/fastats/marriage-divorce.htm). Divorces cover 45 states and D.C. Partnerships without marriage are not counted
+8. [Births, US, 2023](https://cdc.gov/nchs/fastats/births.htm)
+9. [Point2Homes, from Census data, 2024](https://www.point2homes.com/news/research/us-mobility-rates-reach-historical-low.html)

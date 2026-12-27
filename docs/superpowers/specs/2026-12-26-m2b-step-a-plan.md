@@ -8,6 +8,7 @@ Rules that already have a home are linked, not repeated: [employment](2026-12-25
 
 ## 1. Summary
 
+- **Order since 2026-12-27 (CONFIRMED):** part 3, then parts 1 and 2 of M3, then part 5 ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8).
 - **Five parts, four of them before the speed check, each playable and each followed by a review.** The first lets children grow up and people leave work. The second makes jobs appear and disappear.
 - **Expected result:** about 26% of working-age people with no public change in ten years, instead of 98 to 99% of people today. This is what the approved rates already give in generated lives.
 - **Losses, closures and new posts do not reload the job market.** Measured: it is read once for each advance, whatever happens.
@@ -88,7 +89,7 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 | **Saved** | The post, when it was last taken or fell empty, and the workplace's drifting level |
 | **Public** | Only the vacancy notice, as for any other post |
 | **New workplaces (CONFIRMED)** | Public |
-| **Drift (CONFIRMED)** | Its size is set once from the loss rate alone, about 3 a year for each 100 employed, on worlds other than the reported ones ([answers](2026-12-26-m2b-demand-by-age.md#7-the-owners-answers-confirmed-2026-12-26)). It was set to 0.16 and is not chosen again |
+| **Drift (CONFIRMED)** | Its size is set once from the loss rate alone, about 3 a year for each 100 employed, on worlds other than the reported ones ([answers](2026-12-26-m2b-demand-by-age.md#7-the-owners-answers-confirmed-2026-12-26)). It was set to 0.16. Only the owner may change it, and never to hide a fault ([SIM-011](../../simulation.md)) |
 | **OPEN** | The speed of the drift |
 
 **Corrected on 2026-12-26 (CONFIRMED).** Demand that counts everyone living cannot react before M3, because that number is fixed. Three cases were compared before any engine code: the first rule, needs by age, and needs by age with a smoother age mix in new worlds. The owner approved [needs by age and the smoother mix](2026-12-26-m2b-demand-by-age.md).
@@ -164,7 +165,7 @@ The checks and their details are CONFIRMED ([plan](2026-12-25-m2b-plan.md), sect
 **Children:** of people aged 25 when the world begins, all finished school, 60% began training and 92% had been hired at least once.
 
 - **"Most people of working age" is therefore a fair expectation:** about three in four.
-- A result far from this table is reported and its cause is found. No rate is adjusted to hide it, and no event is forced.
+- A result far from this table is reported and its cause is found. No rate is adjusted to hide it, and no event is forced. The owner may set a game value ([SIM-011](../../simulation.md)).
 - **Forty years will look worse for a reason outside step A.** Nobody is born or dies, so by year 20 no child is left at school, and by year 40 only 28% of people are of working age. The report shows each age group alone, so this cannot hide a real fault.
 
 ## 5. The job market is not reloaded
@@ -263,10 +264,10 @@ In the starting world of 100,000 people, 3,775 of 27,074 retirement dates fall b
 | `silence` mode, which lists people whom nothing reaches | Speed check, to prove that speed does not come from skipping people. Quiet-lives checks | Bring forward to the speed check (CONFIRMED) |
 | Overseer log: limits every three months, and conflict checks | Speed check, for its cost | Stays in step C. The check uses 0.3 s, or 0.5 cautious, as its cost |
 | Generated history left out of the Overseer's limits | Nobody before the log exists | Stays in step C |
-| Privacy audit | M3, before births | Bring forward to the start of M3 (CONFIRMED), with the non-sequential person numbers that M3 already requires |
+| Privacy audit | M3 part 1 | Before part 1, with a short second check after step B (CONFIRMED, 2026-12-27). [Report](../../benchmarks/stage1a-privacy-audit.md). The non-sequential person numbers come before births |
 | Occupation filter, settlement comparison | Nobody | Stays in step C |
 
-**A conflict:** the full M2 gate asks for "every M2 system on, including the FP-27 case log", but the new order puts that log after M3. **CONFIRMED:** the speed check decides timing only. The full M2 gate finishes with step C.
+**A conflict:** the full M2 gate asks for "every M2 system on, including the FP-27 case log", but the order puts that log after M3. **CONFIRMED:** the speed check decides timing only. The full M2 gate finishes with step C.
 
 ## 9. Setting speed and size targets for M3
 
@@ -280,10 +281,10 @@ In the starting world of 100,000 people, 3,775 of 27,074 retirement dates fall b
 | Births and deaths at their confirmed limit, 1 s a quarter | 4.0 |
 | **Together, before any relationship exists** | **13.0, against 12.0** |
 
-**Proposed method, after the speed check:**
+**Proposed method.** Since 2026-12-27 relationships are measured before M3 part 1, and the rest before M3 part 3:
 
 1. ~~What is left below 12.0 s is all that M3 can use.~~ Replaced on 2026-12-27.
-2. Make births and deaths fast first, as decided, and measure them. They are switched on after partners exist ([M3 design](2026-12-27-m3-how-people-affect-each-other.md), section 7).
+2. Make births and deaths fast before M3 part 3, and measure them. They are switched on after partners exist ([M3 design](2026-12-27-m3-how-people-affect-each-other.md), section 7).
 3. Measure relationships on invented data before building them, as was done for the job search.
 4. Set one limit for each part of M3 and a total, from those results. The owner sets them.
 

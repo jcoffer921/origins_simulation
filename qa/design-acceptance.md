@@ -380,6 +380,9 @@ Rules are in the [M3 design](../docs/superpowers/specs/2026-12-27-m3-how-people-
 | REL-11 / N-012 | Parents separate and one moves out within the region. Later they become partners again. | Children stay in one home and both remain parents. The two partnerships have their own dates, and an earlier date shows the old household. | Part 3 |
 | REL-12 / N-012 | Nothing happens for 20 years after a serious hurt. | Resentment has not fallen by itself. Every fall has a dated decision or experience behind it. | Part 4 |
 | REL-13 / N-012 | Count serious grievances still held after 20 years. | PROPOSED: fewer than 1 in 10 is expected. A check, not a quota: no grievance is removed to meet it. | Part 4 |
+| REL-15 / SIM-011 | Run matched worlds with someone bookmarked, watched often, or never viewed. | The same rates and the same world. No rate reacts to boredom, bookmarks or the player. | Every part |
+| REL-16 / SIM-011 | Change one rate, then make a new world and continue an old one. | Only the new world uses it. Results are reported against the realistic and the game value. | Every part |
+| REL-17 / M3 design | Run one world with the social parts off, beside the same world without them built. | Identical. | Part 1 |
 | REL-14 / N-012 | A household moves within the region. | It joins a neighbor group where it now lives. No group appears on any player page. | Part 3 |
 
 ## Progression, lifespan and investigation scenarios

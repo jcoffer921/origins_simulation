@@ -1,13 +1,13 @@
 # How people affect each other
 
-**Origin, Stage 1A, M3 design, v1.2, 2026-12-27. Awaiting the owner's review.** Jay accepted v1.1 as the direction, with the changes made here.
+**Origin, Stage 1A, M3 design, v1.2, 2026-12-27. Accepted by the owner that day.** Jay's answers and the new order are recorded here.
 
 **The question:** can a player notice a change between two people without being told what either of them feels?
 
 **Status**
 
-- Jay's nineteen decisions below are CONFIRMED. Everything else is PROPOSED unless marked, including every number, example, test and part.
-- Design only. It authorizes no code, measurement, commit or push, and does not authorize part 3 of step A.
+- Jay's twenty-three decisions below are CONFIRMED. Everything else is PROPOSED unless marked, including every number, example, test and part.
+- Design only. It authorizes no code, measurement, commit or push. Part 3 of step A still waits until Jay has played part 2.
 - The speed work is accepted (2026-12-27): year ten takes 7.89 s, or 9.07 s by the stricter figure ([speed plan](2026-12-26-m2b-speed-plan.md)).
 - Nothing was run for this document. Its estimates are arithmetic on stated guesses.
 
@@ -20,9 +20,9 @@
 | Deeper qualities | One at its strongest moves an even choice to 60%, not 56% | 2 |
 | Two people with none of the first 12 traits | Compared in one situation, with the odds | 2 |
 | Attraction | Proposed shares, with sources | 4 |
-| M3's first tasks | They now include partnership end dates and dated households | 7 |
+| Work before part 3 | It now includes partnership end dates and dated households | 7 |
 | Costs | M2 and M3 are judged separately, and 2,000 people are shown beside 100,000 | 10 |
-| Building parts 1 and 2 earlier | What stands in the way | 13 |
+| Building parts 1 and 2 earlier | Decided: they follow step A part 3 | 13 |
 
 ## Jay's decisions (CONFIRMED)
 
@@ -48,6 +48,13 @@
 17. **Marriage** is not separate from partnership yet.
 18. **Traits.** A trait's reviewed effect may be on work or learning, tested against the job balance first.
 19. **Limits.** The 12.0 s limit covers M2. M3 gets its own time and save-size limits, set by Jay after measurement. A limit is never met by reducing activity or history.
+
+**Added on 2026-12-27, with the acceptance of v1.2:**
+
+20. **Attraction shares.** The shares in section 4 are accepted. "Mostly" starts at a quarter as often.
+21. **"Never counted"** means never in anything the player can see or export. Developer records may hold it.
+22. **Order.** Parts 1 and 2 follow step A part 3. The rest of M3 follows the speed check ([full order](2026-12-24-stage1a-ordinary-life-design.md), section 8). The social parts can be switched off.
+23. **Tuning.** Jay may change any rate for a better game. Odds change, never outcomes ([SIM-011](../../simulation.md)).
 
 ## 1. What the player can read
 
@@ -255,7 +262,7 @@ The same action can happen in public or in private. Only section 1 decides what 
 - **Attraction and courtship are between adults only (CONFIRMED).** Both must be 18 or over. Attraction is never worked out, stored or generated for anyone younger. When someone turns 18, nothing from before counts towards it.
 - Attraction is never possible between close relatives by birth or adoption, or between someone and a person who was their guardian or carer.
 - Each step needs both to agree. Ending needs one.
-- Nobody has to have friends or a partner. A life without either is complete. No rate is adjusted to pair people up.
+- Nobody has to have friends or a partner. A life without either is complete. No outcome is steered to pair people up. Jay may change the odds for a whole world ([SIM-011](../../simulation.md)).
 - In these parts a person with a partner does not court anyone else. Affairs are left for later.
 - **Marriage is not separate from partnership yet (CONFIRMED).** Becoming partners is the public event.
 - Partners may move in together, which is a simple move already approved for M3.
@@ -267,7 +274,7 @@ The same action can happen in public or in private. Only section 1 decides what 
 
 **CONFIRMED:** a private preference for each adult, drawn at 18. Some feel none. It affects attraction and nothing else, and starting couples get one that fits.
 
-**Proposed shares, for Jay to set:**
+**Shares (CONFIRMED, 2026-12-27):**
 
 | Attracted to | Women | Men | Survey: women | Survey: men |
 |---|---|---|---|---|
@@ -282,7 +289,7 @@ The same action can happen in public or in private. Only section 1 decides what 
 - **Survey:** the US [National Survey of Family Growth](https://www.cdc.gov/nchs/nsfg/key-statistics/s.html), ages 18 to 49, 2015 to 2019. It asks about attraction itself, so it fits better than surveys of identity, such as [Gallup](https://news.gallup.com/poll/702206/lgbtq-identification-holds.aspx).
 - **Nobody, 1%:** a British survey of 1990 to 1991, as [reported by Bogaert](https://files.acearchive.lgbt/artifacts/bogaert-asexuality-prevalence/bogaert-asexuality-prevalence.pdf). It is old, and I read only a summary of it. It takes the place of "not sure", which is a different answer.
 - **Weak points:** the survey stops at 49, and these shares would apply at every age. It covers one country. The world records two sexes, so the table does too.
-- **"Mostly" needs a number.** First guess: attraction to the less usual sex starts a quarter as often.
+- **"Mostly" (CONFIRMED):** attraction to the less usual sex starts a quarter as often.
 
 **How it works**
 
@@ -290,8 +297,8 @@ The same action can happen in public or in private. Only section 1 decides what 
 - Someone who feels none never starts or returns a courtship. Friendship, family, work and everything else are untouched.
 - A starting couple's two preferences are drawn from those that allow the partner they have. The 2% share of same-sex starting couples stays as it is. For comparison, same-sex couples were [about 1.0% of all US households in 2024](https://www.census.gov/library/stories/2026/04/same-sex-couples.html), a different measure.
 - The draw is keyed to the person alone. It never depends on family, settlement, traits or anything else about them.
-- **No page shows, implies or counts it.** A public partnership says only that those two are partners. Being turned down reads the same whatever the cause. I read "counted" as any count a player can see: the developer record still holds the value, and an automated test checks the shares.
-- **In 2,000 people the numbers are small:** about 12 women and 15 men attracted only to their own sex, with about two of each in Fernhollow. Some will never meet anyone suited to them. Nothing is adjusted for that.
+- **No page shows, implies or counts it.** A public partnership says only that those two are partners. Being turned down reads the same whatever the cause. "Counted" means in anything the player can see or export (CONFIRMED). The developer record may hold the value, and an automated test checks the shares.
+- **In 2,000 people the numbers are small:** about 12 women and 15 men attracted only to their own sex, with about two of each in Fernhollow. Some will never meet anyone suited to them. Nobody is helped one by one. Only the odds for a whole world may change, by Jay's decision.
 
 ## 5. What sticks, and who knows
 
@@ -360,8 +367,8 @@ Dana tells her sister she has accepted a job and asks her to keep it private. He
 | Now | Needed |
 |---|---|
 | Every kind on the player's allow-list also reaches the news | A second list for small moments, read only by a person's page and the bookmark summary |
-| Family links have a start but no end, and one couple can have only one | Partnerships with a start and an end, and more than one for the same couple. **One of M3's first tasks (CONFIRMED)** |
-| Households and settlements are not kept for past dates | Dated households, so that decision 9 also holds when viewing an earlier year. **One of M3's first tasks (CONFIRMED).** Today's members count from the start of the world. Before that it stays "Not recorded" |
+| Family links have a start but no end, and one couple can have only one | Partnerships with a start and an end, and more than one for the same couple. **Before part 3 (CONFIRMED)** |
+| Households and settlements are not kept for past dates | Dated households, so that decision 9 also holds when viewing an earlier year. **Before part 3 (CONFIRMED).** Nobody moves before then. Today's members count from the start of the world. Before that it stays "Not recorded" |
 | The bookmark summary says "N earlier, on their own page" | That number counts only the larger changes |
 
 ## 7. Playable parts
@@ -385,12 +392,18 @@ These are the social parts of M3 only, played in the ordinary region of 2,000 pe
 - **Part 4 needs something from parts 1 to 3:** each serious hurt must keep its link to the event that caused it. Otherwise an old hurt from a separation could not be reconsidered later. This is saved from part 1.
 - **Until part 4, resentment falls only through new experience,** such as an apology or real help. A separation in part 3 therefore stays raw for longer, and former partners seldom try again. The review of part 3 should expect that.
 
-**M3's first tasks, before part 1:**
+**Before part 1 (CONFIRMED, 2026-12-27):**
 
-1. The privacy audit (CONFIRMED).
-2. Partnerships with end dates, and dated households (CONFIRMED). They come before births and deaths, which write to the same records.
-3. [Births and deaths without reloading](2026-12-26-births-deaths-memory.md) (CONFIRMED). This makes them fast. It does not switch them on.
-4. The measurement of section 10, after which Jay sets M3's limits.
+1. The privacy audit ([report](../../benchmarks/stage1a-privacy-audit.md)).
+2. One rule for how work and social life share a person's initiative ([proposal](2026-12-27-sharing-initiative.md)).
+3. The measurement of section 10, after which Jay sets M3's limits.
+
+**Between parts 2 and 3:** step A part 5, step B, a short second privacy check, and the speed check with the social parts switched off.
+
+**Before part 3 (CONFIRMED, 2026-12-27):**
+
+1. Partnerships with end dates, and dated households. They come before births and deaths, which write to the same records.
+2. [Births and deaths without reloading](2026-12-26-births-deaths-memory.md). This makes them fast. It does not switch them on.
 
 Each part ends with a report and waits for Jay.
 
@@ -456,13 +469,13 @@ Each part ends with a report and waits for Jay.
 
 **What drives the number, strongest first:**
 
-1. **How often initiative turns to people.** The existing timer is not made faster. About half of the moments that do not turn to work would turn to someone. Looking for work comes first, so job searches do not fall.
+1. **How often initiative turns to people.** The existing timer is not made faster. About half of the moments that do not turn to work would turn to someone. Looking for work comes first, so job searches do not fall ([proposed rule](2026-12-27-sharing-initiative.md), which finds nearer 8 such moments than 10).
 2. **Who is within reach.** Someone living alone without a job has only neighbors, and perhaps family.
 3. **Whether anything changes.** Many occasions end with nothing worth keeping.
 4. **Whether it is in public.** Reserved people choose private replies, so their pages stay quieter.
 5. **Routines lower the count of single moments,** because regular meetings become one line.
 
-**After each part, report the real numbers** by age and by work, household and settlement, with the share of people who have none. If life is too quiet, find which of the five is responsible and bring it to Jay. **Never add an event to reach a number.** Small moments are counted apart from the quiet-lives check, which keeps counting work and school only.
+**After each part, report the real numbers** by age and by work, household and settlement, with the share of people who have none. If life is too quiet, find which of the five is responsible and bring it to Jay. Jay may then change the odds for new worlds. **Never add an event to reach a number.** Small moments are counted apart from the quiet-lives check, which keeps counting work and school only.
 
 ## 10. Time and save size at 100,000 people
 
@@ -529,7 +542,7 @@ The test region is worked out as a fiftieth of 100,000 people. Its true cost may
 
 ### Measuring before building (needs its own approval)
 
-1. After M3's first tasks, take copies of a 100,000-person world near year ten, and of a test region.
+1. Before part 1, take copies of a 100,000-person world near year ten, and of a test region.
 2. Compare the unchanged world with invented social work at the expected level, and again at twice that. Include quiet people and busy ones.
 3. Three runs of each in alternating order, under the [benchmark rules](2026-12-25-m2b-plan.md) in force. Report time, memory, and size by kind of record.
 4. Check that stepping, skipping, reopening and interrupting give one world.
@@ -587,9 +600,9 @@ The test region is worked out as a fiftieth of 100,000 people. Its true cost may
 | Stage 1A 4.1 lists respect too | Later in M3 |
 | N-012 allows imperfect memory, and decision 7 defers distorted gossip | People may doubt a report but pass it on unchanged |
 
-## 13. Could parts 1 and 2 follow step A part 3 directly?
+## 13. Why parts 1 and 2 can follow step A part 3
 
-**Jay asked this without changing the order. Nothing technical prevents it.** Parts 1 and 2 need people, households, jobs, school and family, which exist. They need no births, deaths, moves, trainee posts, or changing beliefs and aspirations.
+**Decided on 2026-12-27: they do (decision 22).** The rest of this section is the answer Jay decided on, as it was written before. **Nothing technical prevents it.** Parts 1 and 2 need people, households, jobs, school and family, which exist. They need no births, deaths, moves, trainee posts, or changing beliefs and aspirations.
 
 **What stands in the way**
 
@@ -617,15 +630,14 @@ The test region is worked out as a fiftieth of 100,000 people. Its true cost may
 - **Traits that affect work should wait for part 5,** or they would be tested against a job balance that is about to change. None of the first 12 needs to.
 - **What it would gain:** Jay sees people affect each other two steps sooner. **What it would risk:** if M2 then misses 12.0 s, the repair may touch new social code as well.
 
-**My recommendation, if Jay wants it:** after part 3, do the privacy audit, settle the initiative rule and take the measurement. Then build parts 1 and 2, return to part 5, step B and the speed check, and continue with part 3 of M3.
+**The recommendation, which Jay accepted:** after part 3, do the privacy audit, settle the initiative rule and take the measurement. Then build parts 1 and 2, return to part 5, step B and the speed check, and continue with part 3 of M3.
 
-## 14. Questions for Jay
+## 14. Questions
 
-1. **Are the attraction shares in section 4 right,** including 1% who feel none, and a quarter for "mostly"?
-2. **Should parts 1 and 2 come earlier,** as in section 13, or does the order stay? It stays unless Jay says otherwise.
+Both questions of v1.2 are answered (decisions 20 to 22).
 
-**Still open from before:** M3's limits, after measurement, and how Origin discovers small moments in the full game.
+**Still open:** the rule for sharing initiative, the fixes in the privacy audit, M3's limits after measurement, and how Origin discovers small moments in the full game.
 
 **Sources in the repository:** [N-009, N-010, N-012 and N-015](../../npc-system.md), [C-001](../../npc-catalogs.md), [mysteries](../../mysteries.md), [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), [M2B plan](2026-12-25-m2b-plan.md), [step A plan](2026-12-26-m2b-step-a-plan.md), [part 2 results](../../benchmarks/stage1a-m2b-step-a-part-2.md), [speed plan](2026-12-26-m2b-speed-plan.md), and the present code on `phase1/stage1a-m2a`, which was read but not run. Outside sources are linked in section 4.
 
-**Stop for review. Nothing here is authorized for code.**
+**Nothing here is authorized for code.**
