@@ -1,6 +1,6 @@
 # Social life, part 1: measurements and plan
 
-2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are accepted (section 13). Step 3 is built and awaits review (section 14). Step 4 is not authorized.** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
+2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are accepted (section 13). Step 3's behavior is accepted, pending Jay's play test. Its speed and memory are not: the miss is carried until step 5, and the limits do not change (section 14). Steps 4 and 5 are not authorized.** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
 
 ## 1. Result
 
@@ -291,6 +291,8 @@ At 6 to 12, play has a detail 69% of the time and asking to join 80%.
 - Report the time at 2,000 people after step 3 and again after step 4, each with a new estimate for 100,000.
 
 ## 14. Step 3 as built
+
+**Jay's review (CONFIRMED, 2026-12-28):** behavior accepted, pending his play test. Speed and memory not accepted; the miss may be carried until step 5. The limits do not change, and nobody gets fewer chances to act.
 
 **Everyone from age 6 now helps, argues and apologizes, for reasons of their own.** Playing, asking to join, competing and C-08 wait for step 4. New worlds have social life; older ones go on without it.
 
