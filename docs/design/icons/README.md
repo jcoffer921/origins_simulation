@@ -12,12 +12,13 @@ Nothing.
 
 ## Needed
 
-The 26 kinds a player can be shown: the 25 in `RULES` in `src/origin/knowledge/player.py`, and `new_post`, which that page makes from a hiring. "Happens now" is from three test worlds run for ten years. Start with the 15 marked "yes".
+The 27 kinds a player can be shown: the 25 in `RULES` in `src/origin/knowledge/player.py`, and `new_post` and `step_down`, which that page makes from a hiring. "Happens now" is from three test worlds run for ten years. Start with the 16 marked "yes".
 
 | Kind | Words on the page | Happens now | Status |
 |---|---|---|---|
 | `hiring` | Hired | yes | not made |
 | `new_post` | Moved to (a new post) | yes | not made |
+| `step_down` | Stepped down to (a lower post) | yes | not made |
 | `left_job` | Left job | yes | not made |
 | `job_loss` | Lost a job | yes | not made |
 | `retirement` | Retired | yes | not made |

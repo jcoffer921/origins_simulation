@@ -224,6 +224,8 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 | Hiring, retirement, job loss | Public | Only a public earlier event, such as a closure |
 | Leaving a job, for another or for none | Public, always as "Left job". The wording never tells which, and never says that there was no new job | Only a public earlier event |
 | Leaving a post and starting another at the same workplace on the same day (owner, 2026-12-26) | Public, as one event in place of both, such as "Moved to a senior post at Fernhollow Farm 1". It counts as one change | No |
+| Gender (owner, 2026-12-28) | Public, on a person's own page only, beside their age, in every world. Not in lists, search filters or news. It is only shown, and no choice reads it from there | No |
+| Leaving a job and starting one of a lower grade in the same occupation on the same day (owner, 2026-12-28) | Public, as "Stepped down to an experienced post at Fernhollow Farm 1". At another workplace "Left job" is shown too. Someone who was out of work first is "Hired". New worlds only | No |
 | Move | Public | Only a public earlier event, such as a closure, new job, death or partnership |
 | Illness or injury | Public from the day it stops work or school, dated that day. The onset date stays private | The illness or injury itself |
 | Conception and pregnancy, including after the birth | Private | No |

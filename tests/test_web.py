@@ -330,6 +330,43 @@ class Web(WebCase):
         self.assertIn('href="/w/home/p/7"', recent)
         self.assertNotIn('href="/w/home/p/8"', recent)
 
+    def test_a_step_down_reads_the_same_on_a_page_a_bookmark_and_in_the_news(self):
+        store = open_save(self.directory / "home.save")
+        person, started, place, work = store.conn.execute(
+            "SELECT npc_id, started, workplace_id, occupation FROM job WHERE ended IS NULL"
+            " AND grade = 2 ORDER BY 1 LIMIT 1").fetchone()
+        other, name = store.conn.execute(
+            "SELECT id, name FROM workplace WHERE id != ? ORDER BY id LIMIT 1", (place,)).fetchone()
+        when = 40 * DAY
+        store.conn.execute("UPDATE job SET ended = ?, why = 1 WHERE npc_id = ? AND started = ?",
+                           (when, person, started))
+        store.conn.execute("INSERT INTO job VALUES (?, ?, ?, NULL, ?, 1, NULL, NULL, NULL, NULL)",
+                           (person, when, other, work))
+        store.close()
+        self.prepared((person, "left_job", 40), (person, "hiring", 40), start=30)
+        self.saves.set_bookmark("home", person, True)
+        self.serve()
+        words = f"Stepped down to an experienced post at {name}"
+        overview, page = self.get("/w/home")[1], self.get(f"/w/home/p/{person}")[1]
+        self.assertEqual(overview.count(words), 2)  # beside the bookmark, and in recent events
+        self.assertIn(words, page)
+        self.assertIn("Left job", overview)
+
+    def test_a_profile_says_female_or_male_and_no_other_page_does(self):
+        store = open_save(self.directory / "home.save")
+        people = [store.conn.execute("SELECT id FROM npc WHERE sex = ? ORDER BY id LIMIT 1",
+                                     (sex,)).fetchone()[0] for sex in "fm"]
+        store.close()
+        self.serve()
+        for person, word in zip(people, ("Female", "Male")):
+            page = self.get(f"/w/home/p/{person}")[1]
+            self.assertRegex(page, "<dt>Age</dt><dd>[^<]*</dd></div>"
+                                   f"<div><dt>Gender</dt><dd>{word}</dd></div>")
+        for path in ("/w/home", "/w/home/people"):
+            status, page = self.get(path)
+            self.assertEqual(status, 200)
+            self.assertNotRegex(page, "Gender|Female|Male")
+
     def test_a_new_post_at_the_same_workplace_is_one_line_with_no_reason(self):
         store = open_save(self.directory / "home.save")
         person, started, place, name = store.conn.execute(

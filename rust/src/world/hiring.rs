@@ -193,7 +193,12 @@ impl World {
             (v.applicants.clone(), v.occupation, v.grade, v.key.clone());
         self.load(py, applicants.clone())?;
         let mut ranked: Vec<(i64, f64, f64, i64)> = vec![];
+        let mut sent = 0;
         for npc in &applicants {
+            if self.applications[&(id, *npc)].state != SENT {
+                continue;
+            }
+            sent += 1;
             if self.people[npc].is_none() || !self.meets(py, *npc, occupation, grade)? {
                 continue;
             }
@@ -219,7 +224,7 @@ impl World {
             self.save_application(id, *npc)
         }
         self.count("closed", 1);
-        self.count("applicants", applicants.len() as i64);
+        self.count("applicants", sent);
         self.vacancies.get_mut(&id).unwrap().state = CHOOSING;
         self.save(id);
         self.offer_next(py, id)
@@ -507,6 +512,9 @@ impl World {
         (p.job, p.state, p.since, p.accepted) = (Some(job), WORKING, now, None);
         self.save_person(npc);
         self.next_offer(npc)?;
+        if self.rules.drop_lower && self.post(py, post_id)?.cut_at.is_none() {
+            self.drop_lower(npc)?
+        }
         let rivals = self.vacancies[&id]
             .applicants
             .iter()
@@ -526,6 +534,30 @@ impl World {
         let v = self.vacancies.get_mut(&id).unwrap();
         (v.state, v.ended) = (FILLED, Some(now));
         self.summarize(py, id)
+    }
+
+    /// `_drop_lower` in hiring.py.
+    fn drop_lower(&mut self, npc: i64) -> PyResult<()> {
+        let job = self.person(npc).job.as_ref().unwrap();
+        let (occupation, grade) = (job.occupation, job.grade);
+        let mut ids = self.sent.get(&npc).cloned().unwrap_or_default();
+        ids.sort_unstable();
+        for id in ids {
+            let v = &self.vacancies[&id];
+            let state = self.applications[&(id, npc)].state;
+            if (state != SENT && state != OFFERED) || v.occupation != occupation || v.grade >= grade {
+                continue;
+            }
+            self.application(id, npc).place = None;
+            if state == OFFERED {
+                self.end_offer(id, npc, CHANGED)?
+            } else {
+                self.application(id, npc).state = CHANGED;
+                self.save_application(id, npc)
+            }
+            self.count("dropped", 1)
+        }
+        Ok(())
     }
 
     fn next_offer(&mut self, npc: i64) -> PyResult<()> {

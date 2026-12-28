@@ -131,6 +131,8 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 
 ### Household means (part 5)
 
+**Known limit, recorded and not to be fixed now (owner, 2026-12-28):** until this part is built, job decisions still use the household means set on the world's first day. They weigh in how much pay counts, what a seeker will accept, and whether a promotion is declined. They do not follow a lost job, a new one or a change in who lives there. For the same reason, money cannot yet be what an argument is about.
+
 | | |
 |---|---|
 | **Rule** | A level from 1 to 5, worked out from wages, retirement incomes and household size. After 90 days at a different target it moves one step ([M2 proposal](2026-12-25-m2-architecture-proposal.md), 4.8). It is worked out again only when a member's work changes |

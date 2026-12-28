@@ -11,6 +11,8 @@ large     The same over 10 years in one world of 100,000 people.
 drift     Jobs lost for each 100 people in work a year at several drifts, on worlds no other task
           uses. The setting was chosen from this and nothing else, once, and is not to be chosen
           again.
+dropped   What it does that people drop older applications for a lower grade when they start a job:
+          hirings, empty posts and time out of work with and without it. Six worlds of 2,000.
 usual     What the average person's points are for leaving and for retiring (leave_usual and
           retire_usual in the settings). Run it if a rule about people changes.
 
@@ -39,7 +41,7 @@ from origin.engine.education import high_school_day  # noqa: E402
 from origin.engine.population import check_invariants  # noqa: E402
 from origin.engine.scheduler import advance  # noqa: E402
 from origin.store.db import create_save, discard, open_save  # noqa: E402
-from origin.store.work import GIVEN_UP, MOVED, SHUT, WORKING  # noqa: E402
+from origin.store.work import GIVEN_UP, LOOKING, MOVED, SHUT, WORKING  # noqa: E402
 from origin.world.region import create_world  # noqa: E402
 from origin.world.synthetic import generate  # noqa: E402
 
@@ -296,6 +298,64 @@ def drift(out: pathlib.Path) -> None:
                   f" work a year, {cut:.2f} cut and {shut:.2f} closed")
 
 
+def _hired(job: tuple) -> dict:
+    out, seed, rule = job
+    config = default_config()
+    config = dataclasses.replace(config, work=config.work | {"drop_lower_applications": rule})
+    store = world(pathlib.Path(out), 2_000, seed, f"dropped-{int(rule)}", config)
+    store.tally = collections.Counter()
+    find, years, empty_posts, looking = store.conn.execute, 10, [], []
+    for year in range(1, 4 * years + 1):  # four times a year
+        advance(store, config, year * YEAR // 4)
+        open_now, = find("SELECT COUNT(*) FROM post WHERE cut_at IS NULL"
+                         " AND holder_id IS NULL").fetchone()
+        posts, = find("SELECT COUNT(*) FROM post WHERE cut_at IS NULL").fetchone()
+        empty_posts.append(100 * open_now / posts)
+        looking.append(find("SELECT COUNT(*) FROM worker WHERE state = ?", (LOOKING,)).fetchone()[0])
+    jobs_of = collections.defaultdict(list)
+    for npc_id, *row in find("SELECT npc_id, started, ended, why, occupation, grade, experienced_at,"
+                             " senior_at FROM job ORDER BY npc_id, started"):
+        jobs_of[npc_id].append(row)
+    gaps, moves, down = [], 0, 0
+    for held in jobs_of.values():
+        for (_, ended, why, work, grade, risen, senior), (started, *_, new, lower, _, _) in zip(
+                held, held[1:]):
+            if started < 0 or ended < 0:
+                continue
+            if why == MOVED:
+                moves += 1
+                reached = max(grade, 0 if risen is None else 1, 0 if senior is None else 2)
+                down += work == new and lower < reached
+            else:
+                gaps.append((started - ended) / DAY)
+    found = {"hirings a year": store.tally["hired_seeker"] / years + store.tally["hired_employed"] / years,
+             "of them, from a job": store.tally["hired_employed"] / years,
+             "moves to a lower grade, all ten years": down, "moves, all ten years": moves,
+             "applications dropped, all ten years": store.tally["dropped"],
+             "posts empty, %": statistics.mean(empty_posts),
+             "looking for work": statistics.mean(looking),
+             "days out of work, middle": statistics.median(gaps),
+             "days out of work, average": statistics.mean(gaps),
+             "failed checks": len(check_invariants(store))}
+    path = store.path
+    store.close()
+    discard(path)
+    return found
+
+
+def dropped(out: pathlib.Path) -> None:
+    seeds = range(21, 27)
+    with concurrent.futures.ProcessPoolExecutor(6) as pool:
+        rows = list(pool.map(_hired, [(str(out), seed, rule) for rule in (False, True)
+                                      for seed in seeds]))
+    before, after = rows[:len(seeds)], rows[len(seeds):]
+    (out / "dropped.json").write_text(json.dumps([before, after], indent=1), "utf-8")
+    for name in before[0]:
+        one, two = ([row[name] for row in side] for side in (before, after))
+        print(f"{name:40} {statistics.mean(one):8.2f} -> {statistics.mean(two):8.2f}   by world",
+              " ".join(f"{b - a:+.1f}" for a, b in zip(one, two)))
+
+
 def usual(out: pathlib.Path) -> None:
     store = world(out, 10_000, 2026, "usual")
     desk, leave, retire = PlainDesk(store, default_config().work), [], []
@@ -314,7 +374,7 @@ def usual(out: pathlib.Path) -> None:
               round(statistics.pstdev(job_rules.tilt(row, best) for row in found), 3))
 
 
-TASKS = {task.__name__: task for task in (quiet, forty, large, drift, usual)}
+TASKS = {task.__name__: task for task in (quiet, forty, large, drift, dropped, usual)}
 
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in TASKS:

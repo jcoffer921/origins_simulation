@@ -28,7 +28,9 @@ OUTCOMES = {"play": ("accepted", "refused"), "join": ("none", "accepted", "refus
 ACTS, ANSWERS = tuple(OUTCOMES), ("none", "accepted", "refused", "answered")
 TABLES = {"C": "Children", "T": "Teens", "W": "Coworkers", "N": "Neighbors", "F": "Family"}
 _ACT_OF = {"P": "play", "J": "join", "H": "help", "A": "argue", "X": "apologize"}
+# What a line shows if it does not say. Only those of _MORE may say something else.
 _SHOWN = {"play": "accepted", "help": "accepted", "argue": "answered", "apologize": "none"}
+_MORE = ("join", "help", "argue")
 # place -> (sector of the workplace, whether inside). None: any.
 PLACES = {"Trading": ("Business", True), "Kitchen": ("Hospitality", True),
           "Outside school": ("Education", False), "Outside shop": ("Business", False),
@@ -270,7 +272,7 @@ def _line(code: str, given: dict) -> tuple[Line | None, list[str]]:
     answer = given.get("answer", _SHOWN.get(act))
     if answer is None:
         wrong.append("it does not say which answer it shows")
-    elif answer not in (OUTCOMES[act] if act == "join" else (_SHOWN[act],)):
+    elif answer not in (OUTCOMES[act] if act in _MORE else (_SHOWN[act],)):
         wrong.append(f"its answer, {answer!r}, cannot be shown by a line of this kind")
     if given.get("mishap") and act != "apologize":
         wrong.append("only an apology can be for a mishap")

@@ -102,6 +102,49 @@ class WorkViews(StoreCase):
         self.assertEqual(self.events(town, who)[1:], [
             ("new_post", "a senior post as food service worker at Employer 1", None)])
 
+    def lived(self, *jobs, rules_version=None):
+        """Someone out of work with these past jobs: (start, workplace, work, grade, end, why,
+        when they became experienced), in years."""
+        self.number = getattr(self, "number", 0) + 1
+        town = self.town(f"{self.number}.save")
+        who = town.person(age=50, state=OUT)
+        with town.store.transaction():
+            for start, place, work, grade, end, why, *risen in jobs:
+                town.store.conn.execute(PUT["job"], (
+                    who, start * YEAR, place, None, work, grade,
+                    risen[0] * YEAR if risen else None, None, end * YEAR, why))
+            if rules_version:
+                town.store.conn.execute("UPDATE world_policy SET rules_version = ?",
+                                        (rules_version,))
+        return [event[:2] for event in self.events(town, who)]
+
+    def test_a_direct_move_to_a_lower_grade_is_a_step_down(self):
+        self.assertEqual(self.lived((-20, 1, CLERK, 2, -18, 1), (-18, 1, CLERK, 1, -16, 3))[1:], [
+            ("step_down", "an experienced post at Employer 1"), ("left_job", "Employer 1")])
+        # Elsewhere, the job that was left stays: only the words of the hiring change.
+        self.assertEqual(self.lived((-20, 1, CLERK, 2, -18, 1), (-18, 2, CLERK, 0, -16, 3))[1:], [
+            ("left_job", "Employer 1"), ("step_down", "an initial post at Employer 2"),
+            ("left_job", "Employer 2")])
+        # From the grade they had reached, not the one they were hired at.
+        self.assertIn(("step_down", "an initial post at Employer 1"), self.lived(
+            (-20, 1, CLERK, 0, -15, 1, -17), (-15, 1, CLERK, 0, -14, 3)))
+
+    def test_nothing_else_is_a_step_down(self):
+        def kinds(*jobs, **more):
+            return [kind for kind, _ in self.lived(*jobs, **more)]
+
+        def two(why=1, start=-18, place=1, work=CLERK, grade=1, **more):
+            return kinds((-20, 1, CLERK, 2, -18, why), (start, place, work, grade, -16, 3), **more)
+
+        self.assertIn("step_down", two())
+        for case in ({"why": 2}, {"why": 4}, {"start": -17}, {"work": COOK}, {"grade": 2},
+                     {"work": COOK, "place": 2}, {"grade": 2, "place": 2}):
+            self.assertNotIn("step_down", two(**case), case)
+        # A world from before the rule keeps its words.
+        self.assertEqual(two(rules_version=9), ["hiring", "new_post", "left_job"])
+        self.assertEqual(two(place=2, rules_version=9),
+                         ["hiring", "left_job", "hiring", "left_job"])
+
     def test_the_generated_past_joins_the_same_two_dates_and_no_others(self):
         town = self.town()
         who = town.person(age=50, state=OUT)
@@ -115,7 +158,7 @@ class WorkViews(StoreCase):
             town.store.conn.execute(PUT["job"], (  # back at the same place, but a day later
                 who, -10 * YEAR + DAY, 1, None, CLERK, 0, None, None, -9 * YEAR, 3))
         kinds = [event[0] for event in self.events(town, who)]
-        self.assertEqual(kinds, ["hiring", "new_post", "new_post", "job_loss", "hiring",
+        self.assertEqual(kinds, ["hiring", "new_post", "step_down", "job_loss", "hiring",
                                  "hiring", "retirement", "left_job", "hiring", "left_job"])
         self.assertIn(("new_post", "an experienced post at Employer 1", None),
                       self.events(town, who))

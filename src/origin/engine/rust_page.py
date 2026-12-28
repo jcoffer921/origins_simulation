@@ -53,6 +53,7 @@ class Settings:
         for name in ("look_days", "open_days", "reply_days", "start_days", "seeker_bar",
                      "stay_bonus", "offer_ease"):
             setattr(self, name, w[name])
+        self.drop_lower = w.get("drop_lower_applications", False)
         self.p_escalate = config.p_chance_escalate
         self.active_review = config.review_interval_seconds["active"]
         self.high_review = config.review_interval_seconds["high_impact"]

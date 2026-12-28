@@ -45,7 +45,8 @@ _WORDS = {
     "partnership_end": "Partnership ended", "restoration": "Restored to life",
     "school_start": "Started school", "high_school_start": "Started high school",
     "school_finish": "Graduated high school", "school_leave": "Dropped out of high school",
-    "hiring": "Hired", "new_post": "Moved to", "grade": "Promoted", "left_job": "Left job",
+    "hiring": "Hired", "new_post": "Moved to", "step_down": "Stepped down to",
+    "grade": "Promoted", "left_job": "Left job",
     "job_loss": "Lost a job", "retirement": "Retired", "move": "Moved", "migration": "Moved away",
     "illness": "Illness", "injury": "Injury", "adoption": "Adopted",
     "carer_change": "Change of carer", "closure": "Workplace announced that it will close",
@@ -212,7 +213,7 @@ def happened(slot: str, item: dict, as_of: str = "", viewer: int | None = None) 
         return "<strong>" + e(f"Started {what}" if item["kind"] == "training_start" else
                               studied(what, item["kind"] == "training_finish")) + "</strong>" + (
             _others(slot, item, known, as_of, viewer))
-    between = " " if item["kind"] == "new_post" else ": "
+    between = " " if item["kind"] in ("new_post", "step_down") else ": "
     text = f"{words}{between}{item['detail']}" if item["detail"] else words
     return f"<strong>{e(text)}</strong>" + _others(slot, item, known, as_of, viewer)
 
@@ -455,7 +456,7 @@ def profile(slot: str, data: dict, timeline: list[dict], small: list[dict], mark
     household = (e(household) if isinstance(household, str) else
                  ", ".join(person_link(slot, p, as_of) for p in household) or "Lives alone")
     facts = [("Age", e(data["age"]) + ("" if data["alive"] else " (died)")),
-             ("Settlement", e(data["settlement"])), ("Job", e(data["job"])),
+             ("Gender", e(data["gender"])), ("Settlement", e(data["settlement"])), ("Job", e(data["job"])),
              ("School", e(data["school"])), ("Household", household)]
     if timeline:
         last = timeline[-1]

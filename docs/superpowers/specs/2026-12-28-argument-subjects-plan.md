@@ -1,6 +1,6 @@
 # What arguments are about, new lines, and one odd job move: plan
 
-2026-12-28. **Jay's answers are recorded in section 5 (CONFIRMED, 2026-12-28). Nothing here is built, and building is not authorized. No new line is approved yet.** It follows Jay's review of [step 3](2026-12-27-social-life-part-1-plan.md) (section 14). Steps 4 and 5 have not started. All counts come from one saved world of 2,000 people over ten years (seed 2612), unless marked as an estimate.
+2026-12-28. **Jay's answers are recorded in section 5 (CONFIRMED, 2026-12-28). Built and awaiting review: the 36 lines that need no subject, and both changes from Alexander's case. Subjects are not built or authorized.** It follows Jay's review of [step 3](2026-12-27-social-life-part-1-plan.md) (section 14). Steps 4 and 5 have not started. All counts come from one saved world of 2,000 people over ten years (seed 2612), unless marked as an estimate.
 
 ## 1. Argument subjects
 
@@ -64,7 +64,14 @@ It needs save format 11, and new rules and preset versions. New worlds only: old
 
 ## 2. New lines, for approval
 
-**None is approved yet:** Jay's answer said "New lines approved: [IDs]", with no IDs filled in.
+**Jay's decisions (CONFIRMED, 2026-12-28):**
+
+| Lines | Decision |
+|---|---|
+| NH16–NH27, NH29, WH16–WH19, CH16–CH18, TH16, TH17, FH16, FH17, NA16–NA22, WA16–WA18, CA16, TA16 | **Approved and built** (36) |
+| NA23–NA25, NA27, WA19, CA17, TA17, and all 21 gap lines | **Approved, waiting for subjects** (28). They are kept here only, not in the lines file |
+| NH28 | **Not approved:** it invents an earlier event. Not to be replaced now |
+| NA26, WA20 | **Not approved:** the other person gives in, but the engine only decided that they did not answer. Not to be replaced now |
 
 **The rule used:** a line shows what was offered or said, and the answer others could see or hear. It may add a small object that suits the place, as the approved lines do. It never gives a reason, a feeling, an earlier event, the weather or what happened next.
 
@@ -73,7 +80,7 @@ It needs save format 11, and new rules and preset versions. New worlds only: old
 | Help declined | 814 | all | 7% | about 50 times |
 | One raised voice | 674 | all | 10% | about 70 to 80 times |
 
-All 46, and the 21 gap lines below them, pass the game's own wording checks. They are not in the game's lines file. **Using them needs a small code change,** because the file does not yet accept lines for these two answers.
+All 46, and the 21 gap lines below them, pass the game's own wording checks. The estimates in the table are for all 46. **Measured with the 36 that were built,** in six worlds over ten years: plain wording is 7% for declined help and 10% for one raised voice, and the most used line comes up about 80 times in a world.
 
 "Not coworkers" means the `family` and `others` ties.
 
@@ -166,7 +173,7 @@ These could be used before subjects are built.
 | FA16 | “Stop swinging that bag,” {A} said. “It isn’t hitting anyone,” {B} replied. | 6-17 and 18+ | Any exterior | Family | Noise or space |
 | FA17 | “I’ll push the cart,” {A} said. {B} held on to it. “No, I will.” | 6-17 and 18+ | Trading | Family | Whose turn |
 
-### Estimate: the code change for the 46 lines
+### Estimate made before building: the 46 lines
 
 | | |
 |---|---|
@@ -198,7 +205,7 @@ These could be used before subjects are built.
 
 **How common it is:** of 351 moves straight from one job to another, 40 came from an application sent before the job they left had begun, and 8 of those were to a lower grade. In all, 19 moves were to a lower grade at the same workplace. Alexander's is one of 3 that are both.
 
-### The two changes (CONFIRMED, not built)
+### The two changes (CONFIRMED and built)
 
 **1. The rule.** When someone starts a job, their older applications for a **lower** grade in the same occupation are dropped. Those for the same or a higher grade, or for another occupation, stay open.
 
@@ -210,7 +217,7 @@ These could be used before subjects are built.
 **2. The words.** "Stepped down to an experienced post at Oakridge Farm 1", for any direct move to a lower grade in the same occupation.
 
 - **Direct** means leaving one job and starting the next on the same day, as "Moved to" does now. At another workplace, "Left job" stays, and "Stepped down to…" takes the place of "Hired".
-- **My reading, for Jay to correct:** someone who was out of work first, or who lost the job or retired from it, is still shown as "Hired". They took a job, rather than stepping down from one.
+- **Not a step down (CONFIRMED):** someone who was out of work first, or who lost the job or retired from it, is still shown as "Hired". They took a job, rather than stepping down from one.
 - Lower is measured from the grade they had reached, including a promotion. The page already shows both grades, so nothing private is told.
 
 **How much changes, in the world checked:**
@@ -223,7 +230,27 @@ These could be used before subjects are built.
 
 Those 7 are not simply removed: each frees a post for somebody else, so new worlds take a different course from there. About 50 step-downs would remain, chosen while working, as now.
 
-### Estimate: the code change for Alexander's case
+### Before and after, six worlds of 2,000 people over ten years
+
+Seeds 21 to 26, with `tools/step_a.py dropped`. Averages:
+
+| | Before | After | Change by world |
+|---|---|---|---|
+| Hirings a year | 125.5 | 125.4 | −2.3 to +3.0 |
+| Of them, people who already had a job | 37.7 | 37.5 | −2.0 to +3.5 |
+| Posts empty | 5.61% | 5.59% | −0.3 to +0.2 points |
+| People looking for work at one time | 82.1 | 82.0 | −1.5 to +0.8 |
+| Days between jobs, middle | 151 | 147 | −14 to 0 |
+| Days between jobs, average | 295 | 291 | −21 to +3 |
+| Direct moves to a lower grade, all ten years | 54.8 | 50.7 | −16 to +3 |
+| The same, from an older application | 3.7 | **0** | none left in any world |
+| Applications dropped, all ten years | 0 | 28.7 | 22 to 36 |
+
+**The rule does what it should, and the job market as a whole does not visibly change.** The differences go both ways from world to world. People between jobs are counted only once they have a new one.
+
+An older world, continued for two years by the version before this and by this one in Python and in Rust, came out the same all three times.
+
+### Estimate made before building: Alexander's case
 
 | | |
 |---|---|
@@ -253,13 +280,11 @@ Those 7 are not simply removed: each frees a post for somebody else, so new worl
 | 2 | Private subjects | **Chores and being out of work stay private,** including when the quarrel is taken up again |
 | 3 | Repeat quarrels and apologies | **They keep the subject until it is settled** |
 | 4 | Gap lines | **Written and approved by Jay before subjects are switched on.** Drafts are in section 2 |
-| 5 | Which new lines are approved | **Still open.** The message had "[IDs]" where the IDs belong |
+| 5 | Which new lines are approved | **Decided by ID,** in section 2 |
 | 6 | Alexander's case | **Both changes,** as in section 3, in new worlds only and the same in Python and Rust |
 
-## 6. Still needed from Jay
+## 6. What remains
 
-1. The IDs approved from the 46 lines, and from the 21 gap lines.
-2. Whether "Stepped down to…" is for direct moves only, as section 3 reads it.
-3. A go-ahead to build.
-
-**Suggested order:** the approved lines that need no subject, together with Alexander's case, so that one full test run covers both (about 30 to 45 minutes). Subjects follow later with the gap lines and the 9 that wait. Their weights come to Jay before any world uses them.
+1. Jay's review of what was built.
+2. Argument subjects, with the 28 lines that wait for them. Not authorized. Their weights come to Jay before any world uses them.
+3. Money as a subject, once household means follow people's work ([step A plan](2026-12-26-m2b-step-a-plan.md), part 5).

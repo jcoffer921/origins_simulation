@@ -39,6 +39,7 @@ Nobody knows who else has applied, how they rank or how a hiring will end.
 - **Other offers held are declined.** Applications already sent stay open unless the person withdraws them.
 - **They stop looking every 28 days.** They may still apply elsewhere, but only on their own initiative.
 - **A later offer must be answered before the first job starts.** The decision falls on its reply date or the day before the start, whichever comes first. It covers every offer held and the job already accepted. An offer made once work has started is an ordinary chance to change jobs.
+- **Starting a job drops older applications for a lower grade in the same occupation (CONFIRMED, 2026-12-28).** Those for the same or a higher grade, or another occupation, stay open. Nothing is dropped if the job they start already has notice of ending. They then count as no applicant of that round, and the record says they withdrew, not that they were refused. New worlds only ([results](2026-12-28-argument-subjects-plan.md), section 3).
 - **One commitment at a time.** Taking another job means withdrawing from the first in the same decision.
 
 **Withdrawing.** Until the day before the start, something new can make the person think again: another offer, a better vacancy found on their own initiative, a change in the household's means or jobs, or a changed aspiration. Nothing checks them daily.

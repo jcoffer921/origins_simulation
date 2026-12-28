@@ -49,6 +49,7 @@ const DECLINED: i64 = 2;
 const ACCEPTED: i64 = 3;
 const WITHDREW: i64 = 4;
 const LAPSED: i64 = 5;
+const CHANGED: i64 = 6;
 // Order within one second: hiring.py and scheduler.py
 const ENDING: i64 = 12;
 const STARTING: i64 = 13;
@@ -340,6 +341,7 @@ struct Rules {
     seeker_bar: i64,
     stay_bonus: i64,
     offer_ease: i64,
+    drop_lower: bool,
     long_training: i64,
     important: i64,
     p_escalate: f64,

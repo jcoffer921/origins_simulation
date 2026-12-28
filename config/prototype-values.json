@@ -55,6 +55,7 @@
     "seeker_bar": 20,
     "stay_bonus": 12,
     "offer_ease": 6,
+    "drop_lower_applications": true,
     "empty_posts": 0.03,
     "demand": {
       "note": "Step A, part 2. The needs of one person of each age, beside 1 for someone of 25 to 44; first guesses approved on 2026-12-26 (docs/superpowers/specs/2026-12-26-m2b-demand-by-age.md).",

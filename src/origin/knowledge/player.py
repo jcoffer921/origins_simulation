@@ -117,6 +117,9 @@ class PlayerView:
         self.conn = conn
         self.seed, self.now = conn.execute("SELECT seed, sim_time FROM world").fetchone()
         self.as_of = self.now if as_of is None else min(as_of, self.now)
+        # Worlds made before these words keep the ones they had (CONFIRMED, 2026-12-28).
+        self._steps_down = conn.execute(
+            "SELECT 1 FROM world_policy WHERE rules_version >= 10").fetchone() is not None
         self.working_lives = conn.execute("SELECT 1 FROM workplace LIMIT 1").fetchone() is not None
         self._began = self._last_advance_began()
         self._named: dict[int, list[tuple[int, str]]] = {}
@@ -279,35 +282,41 @@ class PlayerView:
             "SELECT retired_at FROM retirement WHERE npc_id = ?", (npc_id,)) if at not in retired]
         return [record for record in found if record[0] <= self.as_of]
 
-    def _moves(self, npc_id: int) -> tuple[dict[int, str], set[int]]:
-        """({when a post began: what to call it}, {when the one before it ended}), for someone
-        who left a post and began another at the same workplace on the same day. That is one
-        change to a reader. Only a job shown as left counts, never one lost or retired from, and
-        whether the next was arranged first is not told."""
+    def _moves(self, npc_id: int) -> tuple[dict[int, tuple[str, str]], set[int]]:
+        """({when a post began: (the kind of change, what to call it)}, {when the one before it
+        ended}), for someone who left a post and began another on the same day. At the same
+        workplace that is one change to a reader. Elsewhere only a step down is named: a lower
+        grade than they had reached in the same occupation. Only a job shown as left counts, never
+        one lost or retired from, and whether the next was arranged first is not told."""
         began, ended = {}, set()
         rows = self.conn.execute(
-            "SELECT started, workplace_id, occupation, grade, ended, why FROM job"
-            " WHERE npc_id = ? AND started <= ? ORDER BY started", (npc_id, self.as_of)).fetchall()
-        for (_, place, work, _, left, why), (start, following, new, grade, _, _) in zip(
-                rows, rows[1:]):
-            if (place == following and why not in (LOST, STOPPED)
+            "SELECT started, workplace_id, occupation, grade, ended, why, experienced_at, senior_at"
+            " FROM job WHERE npc_id = ? AND started <= ? ORDER BY started",
+            (npc_id, self.as_of)).fetchall()
+        for (_, place, work, hired, left, why, experienced, senior), (
+                start, following, new, grade, *_) in zip(rows, rows[1:]):
+            reached = max(hired, 0 if experienced is None else 1, 0 if senior is None else 2)
+            down = self._steps_down and new == work and grade < reached
+            if ((place == following or down) and why not in (LOST, STOPPED)
                     and calendar.to_date(left) == calendar.to_date(start)):
                 post = f"{'an' if GRADES[grade][0] in 'aeiou' else 'a'} {GRADES[grade]} post"
                 if new != work:
                     post += f" as {OCCUPATIONS[new].name.lower()}"
-                began[start] = f"{post} at {self._workplace(place)}"
-                ended.add(left)
+                began[start] = ("step_down" if down else "new_post",
+                                f"{post} at {self._workplace(following)}")
+                if place == following:
+                    ended.add(left)
         return began, ended
 
     def _item(self, event_id: int, kind: str, when: int, payload: str, first: int | None,
-              detail: str | None, moved: str | None = None) -> dict:
+              detail: str | None, moved: tuple[str, str] | None = None) -> dict:
         payload = json.loads(payload)
         reason, cause = self._explain(event_id, kind, payload, first, when)
         if moved:
-            detail = moved
+            detail = moved[1]
         if kind in OF_A_WORKPLACE:
             detail = self._of_workplace(payload)
-        return {"key": self._key(event_id, kind, when), "kind": "new_post" if moved else kind,
+        return {"key": self._key(event_id, kind, when), "kind": moved[0] if moved else kind,
                 "date": calendar.to_date(when).isoformat(), "reason": reason, "cause": cause,
                 "detail": payload.get("name") if _rule(kind) == "itself" else detail,
                 "people": sorted(
@@ -345,7 +354,7 @@ class PlayerView:
             if after is not None and at <= after:
                 continue
             if kind == "hiring" and at in began:
-                kind, detail = "new_post", began[at]
+                kind, detail = began[at]
             shown.append({
                 "key": _address(kind, _day(at), [[npc_id, "subject"]], detail),
                 "kind": kind, "date": _day(at),
@@ -605,12 +614,12 @@ class PlayerView:
 
     def profile(self, npc_id: int) -> dict | None:
         row = self.conn.execute(
-            "SELECT n.birth_time, n.death_time, r.name, n.household_id FROM npc n"
+            "SELECT n.birth_time, n.death_time, r.name, n.household_id, n.sex FROM npc n"
             " JOIN region r ON r.id = n.region_id WHERE n.id = ? AND n.birth_time <= ?",
             (npc_id, self.as_of)).fetchone()
         if row is None:
             return None
-        born, died, settlement, household = row
+        born, died, settlement, household, sex = row
         current = self.as_of == self.now
         members = [{"id": i, "name": self._name(i)} for (i,) in self.conn.execute(
             "SELECT id FROM npc WHERE household_id = ? AND id != ? AND death_time IS NULL"
@@ -618,6 +627,7 @@ class PlayerView:
         # Moves are not replayed in M1, so a past date cannot claim where someone lived.
         return {**self._summary(npc_id, born, died,
                                 settlement if current else NOT_RECORDED),
+                "gender": {"f": "Female", "m": "Male"}.get(sex, NOT_RECORDED),
                 "look": self._look(npc_id),
                 "household": members if current else NOT_RECORDED,
                 "relatives": self._relatives(npc_id),

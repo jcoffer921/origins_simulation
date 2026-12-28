@@ -102,7 +102,9 @@ class Checking(unittest.TestCase):
                 ({"ages": "3-5"}, "3-5"), ({"season": "Monsoon"}, "Monsoon"),
                 ({"who": ["neighbors"]}, "who must be"), ({"color": "red"}, "unknown entry"),
                 ({"mishap": True}, "only an apology"), ({"approved": "yes"}, "wrong kind"),
-                ({"answer": "refused"}, "cannot be shown"), ({"code": "CJ16"}, "which answer"),
+                ({"answer": "refused"}, "cannot be shown"),
+                ({"code": "CH19", "answer": "none"}, "cannot be shown"),
+                ({"code": "CA18", "answer": "refused"}, "cannot be shown"), ({"code": "CJ16"}, "which answer"),
                 ({"swapped": True}, "swapped"), ({"after": "CP01"}, "only an apology"),
                 ({"code": "CX16", "after": "CA99"}, "CA99"),
                 ({"code": "CX16", "after": "CP01"}, "CP01")):
@@ -167,8 +169,8 @@ class Choosing(unittest.TestCase):
             self.assertEqual("CJ01" in found, answer == "accepted")
             self.assertEqual("CJ03" in found, answer == "refused")
             self.assertEqual("CJ12" in found, answer == "none")
-        self.assertEqual(self.codes("help", "refused", **ball), set())
-        self.assertEqual(self.codes("argue", "none", **ball), set())
+        self.assertEqual(self.codes("help", "refused", **ball), {"CH16", "CH17"})
+        self.assertEqual(self.codes("argue", "none", **ball), {"CA16"})
 
     def test_chalk_is_not_for_winter_and_seven_is_not_for_nine(self):
         ball = dict(ages=(8, 8), ties=["family"], sector="Education", inside=False)
@@ -200,6 +202,20 @@ class Choosing(unittest.TestCase):
         self.assertEqual(set(with_one), {"WX06", "plain.apologize.none"})
         found = set(self.drawn(moment(ties=["others"], mishap=True, sector="Business")))
         self.assertLessEqual({"NX10", "NX01", "plain.apologize.none"}, found)
+
+    def test_declined_help_and_one_raised_voice_have_lines_of_their_own(self):
+        for act, shown, usual in (("help", "refused", "accepted"), ("argue", "none", "answered")):
+            mine = {code for code, line in DETAILS.items() if (line.act, line.answer) == (act, shown)}
+            self.assertEqual(len(mine), 24 if act == "help" else 12)
+            for answer in (shown, usual):
+                found = set(self.drawn(moment(act, answer, ties=["others"])))
+                self.assertTrue(found and all((code in mine) == (answer == shown)
+                                              for code in found), found)
+
+    def test_lines_that_wait_for_subjects_or_were_not_approved_are_not_in_the_file(self):
+        every = {line.code for line in (*KEPT.lines, *KEPT.waiting)}
+        for code in ("NH28", "NA23", "NA26", "NA27", "NA28", "WA19", "WA20", "CA17", "TA17", "FA16"):
+            self.assertNotIn(code, every)
 
     def test_only_apologies_are_plain_by_choice(self):
         for act, answer in (("help", "accepted"), ("argue", "answered")):

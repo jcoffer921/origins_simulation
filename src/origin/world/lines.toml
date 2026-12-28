@@ -33,6 +33,8 @@
 #           anyone of those ages. "others" are two people whose pages show no tie between them.
 #           The game never says that two people are neighbors.
 # answer    For asking to join: "accepted", "refused", or "none" when others saw no answer.
+#           For help: "refused" if {B} declines it. Leave it out if {B} is helped.
+#           For an argument: "none" if only {A} raises {A.his} voice. Leave it out if both do.
 # after     The line needs something that really happened before, in public, between the same two:
 #           the ID of that line, or "any argument".
 # swapped   With after: whoever is {A} here was {B} then.
@@ -367,6 +369,27 @@ ages = "6-12"
 place = "Kitchen"
 approved = true
 
+[lines.CH16]
+text = "{A} offered to carry {B}’s bag. “I can do it,” {B} said."
+ages = "6-12"
+place = "Outside school"
+answer = "refused"
+approved = true
+
+[lines.CH17]
+text = "“Want me to tie that?” {A} asked, pointing at {B}’s lace. “I know how,” {B} said."
+ages = "6-12"
+place = "Outside school"
+answer = "refused"
+approved = true
+
+[lines.CH18]
+text = "{A} offered to reach a book down for {B}. {B} stood on tiptoe. “I can get it.”"
+ages = "6-12"
+place = "Trading"
+answer = "refused"
+approved = true
+
 
 # Children: argue
 
@@ -460,6 +483,13 @@ approved = true
 text = "“No hands,” {A} called. {B} answered, “You just used yours.”"
 ages = "6-12"
 place = "Outside school"
+approved = true
+
+[lines.CA16]
+text = "“That’s not fair!” {A} shouted. {B} didn’t answer."
+ages = "6-12"
+place = "Outside school"
+answer = "none"
 approved = true
 
 
@@ -665,6 +695,20 @@ ages = "13-17"
 place = "Kitchen"
 approved = true
 
+[lines.TH16]
+text = "“Want me to hold that?” {A} asked. {B} moved the folder to the other arm. “No, I’m good.”"
+ages = "13-17"
+place = "Outside school"
+answer = "refused"
+approved = true
+
+[lines.TH17]
+text = "{A} held out a pen. {B} shook {B.his} head. “I’ve got one, thanks.”"
+ages = "13-17"
+place = "Outside school"
+answer = "refused"
+approved = true
+
 
 # Teens: argue
 
@@ -757,6 +801,13 @@ approved = true
 text = "{A} and {B} both claimed the last blank sheet and talked over each other."
 ages = "13-17"
 place = "Kitchen"
+approved = true
+
+[lines.TA16]
+text = "{A} raised {A.his} voice by the school doors. {B} pulled at a bag strap and said nothing."
+ages = "13-17"
+place = "Outside school"
+answer = "none"
 approved = true
 
 
@@ -978,6 +1029,38 @@ place = "Any exterior"
 who = ["coworkers"]
 approved = true
 
+[lines.WH16]
+text = "{A} offered to help {B} with the cartons. “Two left. I’ll finish,” {B} said."
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+answer = "refused"
+approved = true
+
+[lines.WH17]
+text = "{A} reached for the other end of the table. “I’ll slide it, thanks,” {B} said."
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+answer = "refused"
+approved = true
+
+[lines.WH18]
+text = "“Need a hand with that?” {A} asked. {B} shook {B.his} head. “Not with this one, thanks.”"
+ages = "18+"
+place = "Any exterior"
+who = ["coworkers"]
+answer = "refused"
+approved = true
+
+[lines.WH19]
+text = "{A} offered to hold the door for {B}. {B} tapped the wedge under it. “It stays open.”"
+ages = "18+"
+place = "Any exterior"
+who = ["coworkers"]
+answer = "refused"
+approved = true
+
 
 # Coworkers: argue
 
@@ -1084,6 +1167,30 @@ text = "“That side first,” {A} called. {B} answered, “No, this side,” an
 ages = "18+"
 place = "Any exterior"
 who = ["coworkers"]
+approved = true
+
+[lines.WA16]
+text = "{A} raised {A.his} voice behind the counter. {B} carried on without a word."
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+answer = "none"
+approved = true
+
+[lines.WA17]
+text = "{A} raised {A.his} voice by the counter. {B} went on folding napkins."
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+answer = "none"
+approved = true
+
+[lines.WA18]
+text = "{A} called out sharply to {B}. {B} kept {B.his} eyes on the work."
+ages = "18+"
+place = "Any exterior"
+who = ["coworkers"]
+answer = "none"
 approved = true
 
 
@@ -1310,6 +1417,110 @@ place = "Kitchen"
 who = ["family", "others"]
 approved = true
 
+[lines.NH16]
+text = "“Shall I take that tray?” {A} asked. {B} kept hold of it. “I’m fine, thanks.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
+[lines.NH17]
+text = "{A} went to pull out a chair for {B}. “I can get it, thanks,” {B} said."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
+[lines.NH18]
+text = "“Want a hand wiping that up?” {A} asked. “Nearly done,” {B} said."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
+[lines.NH19]
+text = "{A} held out a napkin. {B} shook {B.his} head. “I have one, thanks.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
+[lines.NH20]
+text = "{A} offered to reach a tin down from the top shelf. “I can get it,” {B} said."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
+[lines.NH21]
+text = "“Can I carry one of those?” {A} asked, nodding at {B}’s bags. “They’re light, thanks,” {B} said."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
+[lines.NH22]
+text = "{A} offered {B} a spare bag. “I brought my own,” {B} said."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
+[lines.NH23]
+text = "{A} offered to push {B}’s cart. {B} kept both hands on it. “No, thanks.”"
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
+[lines.NH24]
+text = "{A} held out a hand for one of {B}’s bags. “I’ve got them, thanks,” {B} said."
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
+[lines.NH25]
+text = "“Shall I get the door?” {A} asked. “I’ve got it,” {B} said, and pushed it open."
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
+[lines.NH26]
+text = "“Shall I hold that while you find your keys?” {A} asked. “No need,” {B} said."
+ages = "18+"
+place = "Outside restaurant"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
+[lines.NH27]
+text = "{A} offered to carry {B}’s takeaway box. {B} tucked it under one arm. “I’m all right, thanks.”"
+ages = "18+"
+place = "Outside restaurant"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
+[lines.NH29]
+text = "{A} offered to take one end of {B}’s parcel. “It isn’t heavy,” {B} said."
+ages = "18+"
+place = "Any exterior"
+who = ["family", "others"]
+answer = "refused"
+approved = true
+
 
 # Neighbors: argue
 
@@ -1409,6 +1620,62 @@ text = "“I’m using that,” {A} told {B}, reaching for the salt. “So am I,
 ages = "18+"
 place = "Kitchen"
 who = ["family", "others"]
+approved = true
+
+[lines.NA16]
+text = "{A} raised {A.his} voice across the table. {B} put down {B.his} cup and said nothing."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+answer = "none"
+approved = true
+
+[lines.NA17]
+text = "“I’m talking to you,” {A} said, loud enough for the next table. {B} looked at the menu."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+answer = "none"
+approved = true
+
+[lines.NA18]
+text = "{A} raised {A.his} voice beside the shelves. {B} waited and did not answer."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+answer = "none"
+approved = true
+
+[lines.NA19]
+text = "“Are you listening?” {A} said loudly. {B} went on looking at the shelf."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+answer = "none"
+approved = true
+
+[lines.NA20]
+text = "{A} raised {A.his} voice at {B} by the shop door. {B} let {A.him} finish and said nothing."
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+answer = "none"
+approved = true
+
+[lines.NA21]
+text = "{A} spoke sharply to {B}, loud enough to be heard from the street. {B} kept quiet."
+ages = "18+"
+place = "Outside restaurant"
+who = ["family", "others"]
+answer = "none"
+approved = true
+
+[lines.NA22]
+text = "“Will you listen?” {A} called out. {B} looked away."
+ages = "18+"
+place = "Any exterior"
+who = ["family", "others"]
+answer = "none"
 approved = true
 
 
@@ -1735,6 +2002,22 @@ text = "{A} read out the numbers on the shelf tags while {B} checked them agains
 ages = "18+"
 place = "Trading"
 who = ["family", "others"]
+approved = true
+
+[lines.FH16]
+text = "{A} held out a hand for {B}’s basket. “I can carry it,” {B} said."
+ages = "6-17 and 18+"
+place = "Trading"
+who = ["family"]
+answer = "refused"
+approved = true
+
+[lines.FH17]
+text = "{A} offered to carry {B}’s bag. “I’ve got it,” {B} said."
+ages = "6-17 and 18+"
+place = "Any exterior"
+who = ["family"]
+answer = "refused"
 approved = true
 
 

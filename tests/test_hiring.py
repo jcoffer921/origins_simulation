@@ -4,6 +4,7 @@ Every case runs on the simple desk and on the fast one.
 """
 import json
 import random
+from unittest import mock
 
 from origin.engine import aspirations, job_rules, lifecycle
 from origin.engine.clock import DAY, YEAR
@@ -12,7 +13,7 @@ from origin.engine.hiring import CLOSING, LEAVING, Hiring
 from origin.engine.population import check_invariants
 from origin.store.people import add_region
 from origin.store.work import (
-    ACCEPTED, CUT, DECLINED, FILLED, LAPSED, LOOKING, OFFERED, OPEN, OUT, PUT, RETIRED, SENT,
+    ACCEPTED, CHANGED, CUT, DECLINED, FILLED, LAPSED, LOOKING, OFFERED, OPEN, OUT, PUT, RETIRED, SENT,
     UNFILLED, WITHDREW, WORKING)
 from tests.helpers import StoreCase
 from tests.town import CLERK, COOK, NURSE, PHYSICIAN, Town, rules
@@ -243,6 +244,104 @@ class Withdrawn(Case):
         self.assertEqual(town.one("SELECT outcome FROM refusal"), (DECLINED,))
         self.assertEqual(town.rows("SELECT post_id FROM job WHERE ended IS NULL"), [(old,)])
         self.sound(town)
+
+
+class Dropped(Case):
+    """Older applications for a lower grade in the same occupation, once a job begins."""
+    SENIOR = (CLERK, 0, 9 * YEAR, 1)
+
+    def begun(self, *others, notice=False, **work):
+        """Someone who starts a senior post as a clerk on day 26, having applied for that and for
+        `others` on day 0: (occupation, grade, the second its round closes)."""
+        town = self.town(**(HAPPY | work))
+        who = town.person(state=OUT, skills=[self.SENIOR, (COOK, 0, 9 * YEAR, 1)])
+        rounds = [(CLERK, 2, 5 * DAY), *others]
+        for occupation, grade, closes in rounds:
+            post = town.post(occupation, grade=grade, closes=closes, workplace=2)
+            self.apply(town, post, who)
+        if notice:
+            town.store.conn.execute("UPDATE post SET cut_at = ? WHERE id = 1", (90 * DAY,))
+        return town, who
+
+    def apply(self, town, post, who):
+        town.put("application", post, who, 0, "public notice", "3:9", SENT, None, None, None, None)
+
+    def states(self, town, who):
+        return dict(town.rows("SELECT vacancy_id, state FROM application WHERE npc_id = ?", who))
+
+    @both
+    def test_only_a_lower_grade_in_the_same_occupation_is_dropped(self):
+        town, who = self.begun((CLERK, 1, 45 * DAY), (CLERK, 0, 45 * DAY), (CLERK, 2, 45 * DAY),
+                               (COOK, 0, 45 * DAY))
+        town.advance(25)
+        self.assertEqual(set(self.states(town, who).values()), {SENT, ACCEPTED})
+        town.advance(2)
+        self.assertEqual(self.vacancy(town), (FILLED, who))
+        self.assertEqual(self.states(town, who), {2: CHANGED, 3: CHANGED, 4: SENT, 5: SENT})
+        self.sound(town)
+        before = town.store.tally["applicants"]
+        town.advance(19)  # the rounds close: a round without them has no applicant
+        self.assertEqual(town.store.tally["applicants"] - before, 2)
+        self.assertEqual(town.rows("SELECT vacancy_id, refused_at, outcome FROM refusal"
+                                   " WHERE vacancy_id IN (2, 3) ORDER BY 1"),
+                         [(2, None, CHANGED), (3, None, CHANGED)])
+        self.assertEqual(self.vacancy(town, 2)[0], UNFILLED)
+        self.sound(town)
+
+    @both
+    def test_a_higher_grade_stays(self):
+        town = self.town(**HAPPY)
+        who = town.person(state=OUT, skills=[self.SENIOR])
+        for grade, closes in ((1, 5), (2, 45), (0, 45)):
+            self.apply(town, town.post(CLERK, grade=grade, closes=closes * DAY), who)
+        town.advance(27)
+        self.assertEqual(self.states(town, who), {2: SENT, 3: CHANGED})
+
+    @both
+    def test_a_round_being_decided_goes_on_without_them(self):
+        town, who = self.begun((CLERK, 1, 20 * DAY))
+        best = town.person(state=OUT, skills=[(CLERK, 60, 9 * YEAR, 1)])
+        self.apply(town, 2, best)
+        town.advance(25)
+        self.assertEqual(town.rows("SELECT npc_id, place FROM application WHERE vacancy_id = 2"
+                                   " ORDER BY 1"), [(who, 2), (best, 1)])
+        town.advance(2)
+        self.assertEqual(town.one("SELECT state, place FROM application WHERE npc_id = ?", who),
+                         (CHANGED, None))
+        town.advance(20)
+        self.assertEqual(self.vacancy(town, 2), (FILLED, best))
+        payload = json.loads(town.one("SELECT payload FROM event WHERE kind = 'hiring'"
+                                      " ORDER BY id DESC LIMIT 1")[0])
+        self.assertEqual(payload["other_qualified_applicants"], 0)
+        self.sound(town)
+
+    @both
+    def test_an_offer_in_the_last_second_passes_to_the_next(self):
+        town, who = self.begun((CLERK, 1, 26 * DAY - 1))
+        next_best = town.person(state=OUT, skills=[(CLERK, 0, 5 * YEAR, 1)])
+        self.apply(town, 2, next_best)
+        town.advance(26)
+        self.assertEqual(self.states(town, who), {2: CHANGED})
+        town.advance(2)
+        self.assertEqual(self.states(town, next_best), {2: OFFERED})
+        town.advance(30)
+        self.assertEqual(self.vacancy(town, 2), (FILLED, next_best))
+        self.sound(town)
+
+    @both
+    def test_nothing_is_dropped_for_a_job_that_already_has_notice(self):
+        town, who = self.begun((CLERK, 1, 45 * DAY), notice=True)
+        town.advance(27)
+        self.assertEqual(self.states(town, who), {2: SENT})
+
+    @both
+    def test_a_world_without_the_rule_keeps_every_application(self):
+        config = rules(reference=self.reference, **(KEEN | HAPPY))
+        del config.work["drop_lower_applications"]
+        with mock.patch(f"{__name__}.rules", return_value=config):
+            town, who = self.begun((CLERK, 1, 45 * DAY))
+        town.advance(27)
+        self.assertEqual(self.states(town, who), {2: SENT})
 
 
 class Looking(Case):

@@ -20,8 +20,8 @@ from origin.store import work
 from origin.store.db import Store
 from origin.store.events import record_event
 from origin.store.work import (
-    ACCEPTED, CHOOSING, CUT, DECLINED, FILLED, GAVE_UP, HIRED, LAPSED, LEFT, LOOKING, LOST, MOVED,
-    OFFERED, OPEN, OUT, RESERVED, RETIRED, SENT, STOPPED, UNFILLED, WITHDREW, WORKING)
+    ACCEPTED, CHANGED, CHOOSING, CUT, DECLINED, FILLED, GAVE_UP, HIRED, LAPSED, LEFT, LOOKING, LOST,
+    MOVED, OFFERED, OPEN, OUT, RESERVED, RETIRED, SENT, STOPPED, UNFILLED, WITHDREW, WORKING)
 
 # Order within one second: workplaces (11), departures, new jobs, notices, closings and passed-on offers,
 # answers. Timers (40) come after all of them, then people who look every 28 days.
@@ -181,7 +181,8 @@ class Hiring:
             return
         self.desk.load([a.npc_id for a in vacancy.applications])
         ranked = []
-        for application in vacancy.applications:
+        sent = [a for a in vacancy.applications if a.state == SENT]
+        for application in sent:
             person = self.desk.person(application.npc_id)
             if person and job_rules.meets(person, vacancy.occupation, vacancy.grade, self.now):
                 points = job_rules.ranking(person, vacancy.occupation, self.now)
@@ -194,7 +195,7 @@ class Hiring:
         for application in vacancy.applications:
             self.desk.put("application", application.row())
         self._count("closed")
-        self._count("applicants", len(vacancy.applications))
+        self._count("applicants", len(sent))
         vacancy.state = CHOOSING
         self.desk.save(vacancy)
         self._offer_next(vacancy)
@@ -397,6 +398,8 @@ class Hiring:
         person.forget()
         self.desk.save_person(person)
         self._next_offer(person)
+        if post[6] is None:
+            self._drop_lower(person)
         mine = person.applied[vacancy.id]
         rivals = sum(a.place is not None for a in vacancy.applications) - 1
         self._event("hiring", person.id, {"vacancy": vacancy.id, "reasons": mine.reasons,
@@ -407,6 +410,25 @@ class Hiring:
             self._count("changed_employer")
         vacancy.state, vacancy.ended = FILLED, self.now
         self._summarize(vacancy)
+
+    def _drop_lower(self, person: Person) -> None:
+        """Whoever starts a job gives up older applications for a lower grade in the same
+        occupation (CONFIRMED, 2026-12-28). Not in a world made before this rule, nor for a job
+        that already has notice of ending. They count as no applicant of that round any more."""
+        if not self.rules.get("drop_lower_applications"):
+            return
+        for number, application in sorted(person.applied.items()):
+            vacancy = self.desk.vacancy(number)
+            if (application.state not in (SENT, OFFERED) or vacancy.occupation != person.job[4]
+                    or vacancy.grade >= person.job[5]):
+                continue
+            application.place = None
+            if application.state == OFFERED:
+                self._end_offer(vacancy, application, CHANGED)  # and the next is asked
+            else:
+                application.state = CHANGED
+                self.desk.put("application", application.row())
+            self._count("dropped")
 
     # Rising in the same post, from the initial grade to the experienced
 

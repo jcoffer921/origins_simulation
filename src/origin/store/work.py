@@ -17,9 +17,10 @@ OPEN, CHOOSING, RESERVED, FILLED, UNFILLED, CUT = 0, 1, 2, 3, 4, 5
 VACANCY = {OPEN: "open", CHOOSING: "choosing", RESERVED: "reserved", FILLED: "filled",
            UNFILLED: "unfilled", CUT: "cut"}
 # application.state, and how a summary says it ended
-SENT, OFFERED, DECLINED, ACCEPTED, WITHDREW, LAPSED = 0, 1, 2, 3, 4, 5
+SENT, OFFERED, DECLINED, ACCEPTED, WITHDREW, LAPSED, CHANGED = 0, 1, 2, 3, 4, 5, 6
 APPLICATION = {SENT: "refused", OFFERED: "offered", DECLINED: "declined", ACCEPTED: "accepted",
-               WITHDREW: "withdrew after accepting", LAPSED: "lapsed"}
+               WITHDREW: "withdrew after accepting", LAPSED: "lapsed",
+               CHANGED: "withdrew after starting another job"}
 
 # table -> (columns, how many of them are the key)
 TABLES = {
