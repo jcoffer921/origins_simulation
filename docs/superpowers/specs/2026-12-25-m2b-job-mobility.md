@@ -120,7 +120,7 @@ In the generated lives, 23% of those outside start looking on their own initiati
 
 **Retirement.** From 65, everyone who has worked and has stopped gets a retirement date: the day the last job ended if they were at least 60, otherwise a later date of its own between 60 and 65. Between 60 and 64 only those generated as retiring get one, 28% of those out of work. The British figure for 50 to 64 is 29%.
 
-**School dates.** Everyone shares one calendar: school and training begin on the first weekday from 1 September and end on the last weekday by 30 June. Children start in the year they turn 6 by the end of August. They leave after 10, 11 or 12 years, in the shares 25, 15 and 60%. Of the 62% who train, 80% start the same September and 20% a year later. Someone who leaves training early does so on an ordinary day. The number of weeks, holidays and separate calendars for each school are not modelled.
+**School dates.** Everyone shares one calendar: school and training begin on the first weekday from 1 September and end on the last weekday by 30 June. Children start in the year they turn 6 by the end of August. They leave after 10, 11 or 12 years. **Since 2026-12-27 about 10% leave before 12 years, as the owner's game value (CONFIRMED): 6.25, 3.75 and 90%.** The shares here were 25, 15 and 60% before, and the samples and tables in this document were made with them. Of the 62% who train, 80% start the same September and 20% a year later. Someone who leaves training early does so on an ordinary day. The number of weeks, holidays and separate calendars for each school are not modelled.
 
 **Balance at 100,000 people, last generated year:**
 

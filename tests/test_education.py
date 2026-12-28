@@ -2,7 +2,7 @@
 import dataclasses
 
 from origin.config import default_config
-from origin.engine import calendar, education, hiring
+from origin.engine import calendar, education, hiring, lifecycle
 from origin.engine.clock import DAY, YEAR
 from origin.engine.occupations import OCCUPATIONS
 from origin.engine.population import check_invariants
@@ -47,8 +47,9 @@ class Schooling(StoreCase):
             town.queue(calendar.first_day(2026) * DAY, hiring.STARTING, "school_start", who)
             self.until(town, 17 * YEAR)
             found = self.kinds(town, who)
-            self.assertEqual(found[:4], [
-                ("school_start", "2026-09-01"), ("school_finish", "2038-06-30"),
+            self.assertEqual(found[:5], [
+                ("school_start", "2026-09-01"), ("high_school_start", "2034-09-01"),
+                ("school_finish", "2038-06-30"),
                 ("training_start", "2038-09-01"), ("training_finish", "2041-06-28")])
             self.assertEqual(town.rows("SELECT occupation, completed FROM education"),
                              [(0, 1), (NURSE, 1)])
@@ -58,6 +59,7 @@ class Schooling(StoreCase):
             self.assertEqual(town.rows("SELECT * FROM applicant"), [])
 
     def test_pupils_leave_after_ten_eleven_or_twelve_years(self):
+        """Before twelve years it is dropping out, and is saved as school not completed."""
         for shares, year in (([1, 0, 1], 2026), ([0, 1, 1], 2027), ([0, 0, 1], 2028)):
             for town in self.towns(trained=0, school_leave=[
                     [10 + n, share] for n, share in enumerate(shares)]):
@@ -65,9 +67,31 @@ class Schooling(StoreCase):
                 town.pupil(who, 2016)
                 self.until(town, 4 * YEAR)
                 self.assertEqual(self.kinds(town, who)[0],
-                                 ("school_finish", calendar.to_date(
-                                     calendar.last_day(year) * DAY).isoformat()))
+                                 ("school_finish" if year == 2028 else "school_leave",
+                                  calendar.to_date(calendar.last_day(year) * DAY).isoformat()))
+                self.assertEqual(town.one("SELECT completed FROM education"), (year == 2028,))
                 self.assertEqual(town.one("SELECT state FROM worker"), (LOOKING,))
+
+    def test_high_school_begins_with_the_ninth_school_year(self):
+        for town in self.towns():
+            who, gone = town.person(born=day(2020, 3, 1)), town.person(born=day(2020, 3, 1))
+            for child in (who, gone):
+                town.queue(calendar.first_day(2026) * DAY, hiring.STARTING, "school_start", child)
+            self.until(town, day(2034, 8, 31))
+            self.assertEqual(self.kinds(town, who), [("school_start", "2026-09-01")])
+            lifecycle.record_death(town.store, command_key="d", npc_id=gone, reversible=False,
+                                   config=town.config)
+            advance(town.store, town.config, day(2034, 9, 2))
+            self.assertEqual(self.kinds(town, who)[1:], [("high_school_start", "2034-09-01")])
+            self.assertNotIn("high_school_start", dict(self.kinds(town, gone)))
+
+    def test_about_one_in_ten_leaves_before_twelve_years(self):
+        """The game value (Jay, 2026-12-27). The same table makes the generated past."""
+        stays = 1.0
+        for _, share in default_config().work["school_leave"][:-1]:
+            stays *= 1 - share
+        self.assertAlmostEqual(1 - stays, 0.10)
+        self.assertEqual(default_config().work["school_leave"][-1], [12, 1])
 
     def test_a_leaver_of_fifteen_counts_as_without_work_only_from_sixteen(self):
         for town in self.towns(trained=0, school_leave=[[10, 1], [11, 1], [12, 1]]):
@@ -162,13 +186,12 @@ class Schooling(StoreCase):
         conn = player.open_read(town.store.path)
         self.addCleanup(conn.close)
         view = player.PlayerView(conn)
-        self.assertEqual([(i["kind"], i["detail"], i["reason"]) for i in view.timeline(who)][2:], [
-            ("school_finish", None, None), ("training_start", "Nurse", None)])
-        self.assertEqual(view.profile(who)["school"], "In training: Nurse")
+        self.assertEqual([(i["kind"], i["detail"], i["reason"]) for i in view.timeline(who)][3:], [
+            ("school_finish", None, None), ("training_start", "college: nursing", None)])
+        self.assertEqual(view.profile(who)["school"], "In college: nursing")
         self.assertNotIn("6:40", repr(view.timeline(who)))
 
     def test_the_dead_neither_start_nor_finish(self):
-        from origin.engine import lifecycle
         for town in self.towns():
             who = town.person(born=day(2008, 3, 1))
             town.pupil(who, 2014)
@@ -192,6 +215,11 @@ class Worlds(StoreCase):
             " n.id) AND NOT EXISTS (SELECT 1 FROM applicant a WHERE a.npc_id = n.id) AND NOT EXISTS"
             " (SELECT 1 FROM queue q WHERE q.subject_id = n.id AND q.kind IN"
             " ('school_start', 'school_year', 'training_end'))"), 0)
+        ninth = calendar.first_day(calendar.EPOCH.year - 8) * DAY  # it began eight years before
+        self.assertEqual(one(
+            "SELECT COUNT(*) FROM education e WHERE occupation = 0 AND ended IS NULL AND"
+            f" (started >= {ninth}) != EXISTS (SELECT 1 FROM queue q WHERE q.subject_id = e.npc_id"
+            " AND q.kind = 'high_school_start')"), 0)
         self.assertEqual(one("SELECT COUNT(*) FROM applicant a JOIN worker w"
                              " ON w.npc_id = a.npc_id"), 0)
         self.assertEqual(one("SELECT COUNT(*) FROM queue WHERE kind = 'intake'"), 1)
@@ -215,6 +243,11 @@ class Worlds(StoreCase):
             found = {row[0] for row in store.conn.execute(
                 f"SELECT npc_id FROM education WHERE {sql}")}
             self.assertGreaterEqual(len(found & set(children)) / len(children), share)
+        left = store.conn.execute("SELECT COUNT(*) FROM event WHERE kind = 'school_leave'"
+                                  " AND sim_time > 0").fetchone()[0]
+        done = store.conn.execute("SELECT COUNT(*) FROM event WHERE kind = 'school_finish'"
+                                  " AND sim_time > 0").fetchone()[0]
+        self.assertTrue(0.04 < left / (left + done) < 0.17, (left, done))
         hired = {row[0] for row in store.conn.execute("SELECT npc_id FROM job")}
         self.assertGreater(len(hired & set(children)) / len(children), 0.2)
 

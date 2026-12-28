@@ -13,7 +13,7 @@ impl World {
             let npc = item.key.2;
             match &item.what {
                 What::Queued { kind, .. }
-                    if matches!(&**kind, "seek" | "reply" | "job_end" | "retire") =>
+                    if matches!(&**kind, "seek" | "reply" | "job_end" | "retire" | "promotion") =>
                 {
                     wanted.push(npc)
                 }

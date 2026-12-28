@@ -13,11 +13,11 @@ from origin.store.ownership import SUFFIX, Ownership
 
 APPLICATION_ID = 0x4F52474E  # "ORGN"
 SCHEMA_VERSION = 9
-RULES_VERSION = 6
+RULES_VERSION = 7
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
 SUPPORTED_RULES = (RULES_VERSION,)
-QUARTERLY_RULES = (1, 2, 3, 4, 5, RULES_VERSION)  # M2 changed nothing for quarterly worlds
+QUARTERLY_RULES = (1, 2, 3, 4, 5, 6, RULES_VERSION)  # M2 changed nothing for quarterly worlds
 SUPPORTED_CALENDARS = (CALENDAR,)
 _LOOKS = 10
 _SCHEMA = pathlib.Path(__file__).with_name("schema.sql")
@@ -297,6 +297,12 @@ def _check_policy(conn: sqlite3.Connection, name: str) -> None:
             "cannot continue: when a workplace closes, the others now take over its work sooner, "
             "so the same world would go on differently. The file was not changed; open it with "
             "the version that made it, or make a new world")
+    if row[0] == 6 and row[2] == "event":
+        raise SaveError(
+            f"{name} was made by part 2 of step A, whose worlds this version cannot continue: "
+            "nobody in them has a date for high school or for being offered a promotion, and "
+            "leaving school early was saved as finishing it. The file was not changed; open it "
+            "with the version that made it, or make a new world")
     rules = QUARTERLY_RULES if row[2] == "quarterly" else SUPPORTED_RULES
     for what, found, known in (("rules version", row[0], rules),
                                ("calendar", row[1], SUPPORTED_CALENDARS)):

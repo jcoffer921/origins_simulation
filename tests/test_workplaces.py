@@ -512,7 +512,8 @@ class Beginning(StoreCase):
 
     def test_older_worlds_of_step_a_are_refused_and_not_changed(self):
         for rules_version, made_by, note in ((4, "part 1 of step A.*new world", "demand"),
-                                             (5, "part 2 of step A.*new world", "closures")):
+                                             (5, "part 2 of step A.*new world", "closures"),
+                                             (6, "part 2 of step A.*new world", "high school")):
             path = self.directory / f"old{rules_version}.save"
             create_world(path, seed=2)
             store = open_save(path)

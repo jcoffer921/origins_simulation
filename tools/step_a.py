@@ -14,8 +14,8 @@ drift     Jobs lost for each 100 people in work a year at several drifts, on wor
 usual     What the average person's points are for leaving and for retiring (leave_usual and
           retire_usual in the settings). Run it if a rule about people changes.
 
-A public change is one the player's page would show after the start: school, training, being hired,
-rising in grade, losing a job, leaving and retiring. A move between jobs counts once. News of a
+A public change is one the player's page would show after the start: school and the start of high
+school, training, being hired, rising in grade, losing a job, leaving and retiring. A move between jobs counts once. News of a
 workplace is not counted: it is about the workplace.
 """
 import collections
@@ -32,9 +32,10 @@ if __name__ == "__main__":
 
 from origin.bench import jobs  # noqa: E402
 from origin.config import default_config  # noqa: E402
-from origin.engine import job_rules  # noqa: E402
-from origin.engine.clock import YEAR  # noqa: E402
+from origin.engine import calendar, job_rules  # noqa: E402
+from origin.engine.clock import DAY, YEAR  # noqa: E402
 from origin.engine.desk import PlainDesk  # noqa: E402
+from origin.engine.education import high_school_day  # noqa: E402
 from origin.engine.population import check_invariants  # noqa: E402
 from origin.engine.scheduler import advance  # noqa: E402
 from origin.store.db import create_save, discard, open_save  # noqa: E402
@@ -72,6 +73,10 @@ def changes(store, start: int, end: int) -> collections.Counter:
             found[npc_id] += sum(at is not None and start < at <= end for at in dates)
 
     add("SELECT npc_id, started, ended FROM education")
+    for npc_id, began, ended in store.conn.execute(  # the start of high school
+            "SELECT npc_id, started, ended FROM education WHERE occupation = 0"):
+        ninth = high_school_day(calendar.to_date(began).year) * DAY
+        found[npc_id] += start < ninth <= end and (ended is None or ended > ninth)
     add("SELECT npc_id, started, experienced_at, senior_at,"
         f" CASE WHEN why != {MOVED} THEN ended END FROM job")
     add("SELECT npc_id, retired_at FROM retirement r WHERE NOT EXISTS (SELECT 1 FROM job j"
@@ -96,7 +101,8 @@ def grown(store, now: int, low: int, high: int) -> dict:
         "SELECT id FROM npc WHERE death_time IS NULL AND birth_time > ? AND birth_time <= ?",
         (now - high * YEAR, now - low * YEAR))}
     found = {"people": len(people)}
-    for name, sql in (("finished school", "education WHERE occupation = 0 AND ended IS NOT NULL"),
+    for name, sql in (("graduated", "education WHERE occupation = 0 AND completed = 1"),
+                      ("dropped out", "education WHERE occupation = 0 AND completed = 0"),
                       ("began training", "education WHERE occupation > 0"),
                       ("completed training", "education WHERE occupation > 0 AND completed = 1"),
                       ("looked for work", "search"), ("hired", "job")):
@@ -205,7 +211,8 @@ def one(job: tuple) -> dict:
             "hired from no job": flow["hired_seeker"], "moved": flow["hired_employed"],
             "lost": flow["departed_lost"], "left": flow["departed_left"], "retired": flow["departed_retired"]
             + flow["retired_out_of_work"], "finished education": flow["entered"],
-            "unfilled": flow["unfilled"]})
+            "unfilled": flow["unfilled"], "promoted": flow["promoted"],
+            "declined": flow["promotions_declined"]})
     found["simulated"] = by_age(store, 0, 10)
     if years > 10:
         found["whole run"] = by_age(store, 0, years)

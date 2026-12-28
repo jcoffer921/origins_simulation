@@ -107,15 +107,17 @@ class Web(StoreCase):
         self.serve()
         page = self.get("/w/home/p/5")[1]
         self.assertIn("PROTOTYPE", page)
-        self.assertIn("Finished school", page)
+        self.assertRegex(page, "Graduated high school|Dropped out of high school")
         self.assertNotIn("no job", page.lower())
         for private in ("trait", "needs", "empathy", "placeholder", "level"):
             self.assertNotIn(private, page.lower())
 
-    def test_vacancy_notices_are_public_and_say_only_open_or_closed(self):
+    def test_vacancy_notices_are_public_and_say_only_their_deadline(self):
         self.serve()
         page = self.get("/w/home/notices")[1]
-        self.assertIn("<td>open</td>", page)
+        self.assertIn("Apply by", page)
+        self.assertIn("Past notices", page)
+        self.assertNotRegex(page, r"<td>(open|closed)</td>")
         self.assertIn("band ", page)
         for private in ("applic", "offer", "reserved", "refus"):
             self.assertNotIn(private, page.lower())
@@ -418,7 +420,23 @@ class Web(StoreCase):
         self.assertGreater(len(dates), 2)
         self.assertEqual(dates, sorted(dates, reverse=True))
         self.assertIn("Born", page)
-        self.assertIn("Finished school", page)
+        self.assertIn("Started high school", page)
+        self.assertRegex(page, "Graduated high school|Dropped out of high school")
+
+    def test_school_and_study_read_in_plain_words(self):
+        from origin.web.pages import happened
+        for kind, detail, words in (
+                ("high_school_start", None, "Started high school"),
+                ("school_finish", None, "Graduated high school"),
+                ("school_leave", None, "Dropped out of high school"),
+                ("training_start", "college: nursing", "Started college: nursing"),
+                ("training_finish", "college: nursing", "Graduated from college: nursing"),
+                ("training_finish", "trade school: baking", "Finished trade school: baking"),
+                ("training_start", "a training program: farming",
+                 "Started a training program: farming"),
+                ("training_leave", "college: law", "Dropped out of college: law")):
+            self.assertEqual(happened("w", {"kind": kind, "detail": detail, "people": []}),
+                             f"<strong>{words}</strong>")
 
     def test_a_child_grows_up_on_their_page(self):
         path = self.directory / "home.save"
@@ -471,6 +489,20 @@ class Web(StoreCase):
         status, page = self.get("/w/home")
         self.assertEqual(status, 400)
         for words in ("before workplaces could grow", "new test world", "was not changed"):
+            self.assertIn(words, page)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_a_world_from_part_two_is_refused_with_a_reason_and_left_alone(self):
+        path = self.directory / "home.save"
+        store = open_save(path)
+        store.conn.execute("UPDATE world_policy SET rules_version = 6")
+        store.close()
+        before = path.read_bytes()
+        self.serve()
+        self.assertIn("Made before high school and promotions were built", self.get("/")[1])
+        status, page = self.get("/w/home")
+        self.assertEqual(status, 400)
+        for words in ("before high school and promotions", "new test world", "was not changed"):
             self.assertIn(words, page)
         self.assertEqual(path.read_bytes(), before)
 

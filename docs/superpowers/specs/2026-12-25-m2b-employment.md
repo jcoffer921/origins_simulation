@@ -108,7 +108,7 @@ The five additions are in [C-003](../../npc-catalogs.md), which now has 165 entr
 The full table is in the [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md) (section 6.2). For vacancies:
 
 - **A notice shows** the workplace, settlement, occupation, grade, advertised requirements, pay band when disclosed, opening date and deadline. In M2 every vacancy is public and advertised with its pay band (the band is PROPOSED).
-- **Its status is only "open" or "closed".** It closes at its deadline, or earlier if the post is cut. It never says that an offer was made, accepted, withdrawn or refused, or how many applied. A repeat notice appears only at a fixed 30-day mark after the first deadline.
+- **It shows only its deadline, "Apply by" (CONFIRMED, owner, 2026-12-27).** It moves to the past notices on that date, whether or not the post was cut, because a cut is private. If the workplace has announced that it will close, the notice may say so. It never says that an offer was made, accepted, withdrawn or refused, or how many applied. A repeat notice appears only at a fixed 30-day mark after the first deadline.
 - **A hiring becomes public** on the day work starts.
 - **Notices are numbered** by post and public notice only, so a private event cannot leave a gap.
 - **Past dates** show only what was public on that day.

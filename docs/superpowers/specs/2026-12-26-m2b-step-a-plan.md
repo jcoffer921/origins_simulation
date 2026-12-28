@@ -1,6 +1,6 @@
 # M2B step A: complete plan
 
-**Approved by the owner on 2026-12-26 (CONFIRMED), with one change: part 4, how to leave, moves to after M3 with the rest of M2.** The order is parts 1, 2, 3, then 5. Part 1 is accepted. **Part 2, with the approved [demand rule](2026-12-26-m2b-demand-by-age.md), is accepted, with one change to closures.** The [speed plan](2026-12-26-m2b-speed-plan.md) then brought year ten below 9.4 s. Part 3 waits until the owner has played part 2 (CONFIRMED, 2026-12-27). Every later part needs its own yes. Every number is a prototype value.
+**Approved by the owner on 2026-12-26 (CONFIRMED), with one change: part 4, how to leave, moves to after M3 with the rest of M2.** The order is parts 1, 2, 3, then 5. Part 1 is accepted. **Part 2, with the approved [demand rule](2026-12-26-m2b-demand-by-age.md), is accepted, with one change to closures.** The [speed plan](2026-12-26-m2b-speed-plan.md) then brought year ten below 9.4 s. **Part 3 was authorized on 2026-12-27 as promotions only (CONFIRMED): household means and generated closures move to part 5. It is built and awaits review** ([results](../../benchmarks/stage1a-m2b-step-a-part-3.md)). Every later part needs its own yes. Every number is a prototype value.
 
 The results are in the reports of [part 1](../../benchmarks/stage1a-m2b-step-a.md) and [part 2](../../benchmarks/stage1a-m2b-step-a-part-2.md). The owner's answers are in [section 12](#12-the-owners-answers-confirmed-2026-12-26). Sections 5 and 6 are the measurements and estimates made before part 1.
 
@@ -22,9 +22,9 @@ Rules that already have a home are linked, not repeated: [employment](2026-12-25
 |---|---|---|
 | **1. Growing up and leaving** | School start and finish, choosing to train, starting work, leaving without a new job, the simple choice to retire from 60 | A bookmarked child finishes school, trains and gets a first job. Adults leave, and others take their posts |
 | **2. Jobs lost and created** | Demand, new posts, cuts, closures, giving up a post after 2 years empty | A workplace closes, its people look for work, and another place grows |
-| **3. Grades and means** | Rising to the experienced grade, household means | "Rose in grade" on a person's page. Means stay private but change later choices |
+| **3. Promotions** | Rising to the experienced grade. High school, further study by name and the privacy fixes were built with it | "Promoted: Nurse (experienced), Millbrook Clinic 1" on a person's page |
 | **4. How to leave** (after M3, with the rest of M2) | Leave at once, give notice, or stay to the last day. Withdrawing a notice | People between two jobs, and people who change their mind |
-| **5. Posts nobody can fill** | Ask for less experience, then train someone | Long-empty posts get filled. Someone learns a trade at work |
+| **5. Posts nobody can fill, and means** | Ask for less experience, then train someone. Household means, and closures and cuts in generated histories (moved from part 3, CONFIRMED, 2026-12-27) | Long-empty posts get filled. Someone learns a trade at work. Means stay private but change later choices |
 
 - **Why part 1 comes first:** it needs the least new machinery and is balanced by itself. At 100,000 people about 1,090 finish school or training each year, and about 1,070 would retire.
 - **Why "how to leave" waits:** household means weigh in it, so they must be able to change first.
@@ -38,10 +38,11 @@ Rules that already have a home are linked, not repeated: [employment](2026-12-25
 
 | | |
 |---|---|
-| **Rule** | The shared calendar and the approved shares: school starts in the year a child turns 6 and ends after 10, 11 or 12 years, for 25, 15 and 60% ([job mobility](2026-12-25-m2b-job-mobility.md), section 3). Everyone has a place |
+| **Rule** | The shared calendar and the approved shares: school starts in the year a child turns 6 and ends after 10, 11 or 12 years. About 10% leave before 12 years, as a game value (CONFIRMED, 2026-12-27; it was 40%) ([job mobility](2026-12-25-m2b-job-mobility.md), section 3). Everyone has a place |
 | **Who decides** | Nobody decides the start; it is a date. After years 10 and 11 the pupil decides to stay or leave. Belief about learning, aspirations, aptitude and means weigh in, around the approved average |
-| **Saved** | One row: start, end, completed. For the choice, its strongest reasons |
-| **Public** | Start and finish. Never the choice or its reasons |
+| **High school (CONFIRMED, 2026-12-27)** | It begins with the ninth school year. After 12 years someone has graduated. Leaving before that is dropping out |
+| **Saved** | One row: start, end, completed (only after 12 years). For the choice, its strongest reasons |
+| **Public** | "Started school", "Started high school", then "Graduated high school" or "Dropped out of high school". Never the choice or its reasons |
 | **OPEN** | Whether school can be full, or interrupted |
 
 ### Training (part 1)
@@ -51,7 +52,8 @@ Rules that already have a home are linked, not repeated: [employment](2026-12-25
 | **Rule** | On leaving school, each person chooses among training now, training later, looking for work, or neither. Approved averages: 62% train, 80% of them that September, 80% finish. Each course has places. If too many apply, the confirmed tie-break decides ([M2 proposal](2026-12-25-m2-architecture-proposal.md), 4.6). Someone refused may choose again |
 | **Who decides** | The person, using the same reasons as for a job, plus the length of the course. Leaving early is also their choice |
 | **Saved** | One row for each course, skill gained, the strongest reasons, and a refusal as a dated row |
-| **Public** | Start, completion and leaving early. Never an application or a refusal |
+| **Public** | Start, completion and leaving early, with the kind of place and the field: "Started college: nursing". College, trade school or a training program, by occupation (CONFIRMED, 2026-12-27; the list is `_STUDIES` in `src/origin/engine/occupations.py`). Never an application or a refusal |
+| **OPEN** | Whether someone who dropped out of high school can go to college. Today they can |
 | **First guess (CONFIRMED)** | Places: 1.2 times the usual yearly intake of each course, fixed when the world is made, so that it never reacts to shortages |
 | **Adults returning (CONFIRMED)** | Considered with step B, when aspirations change |
 | **OPEN** | Working while training, which happens in generated lives but is not in part 1 |
@@ -112,7 +114,7 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 |---|---|
 | **Rule** | A yearly keyed draw for each workplace, with 60 days' notice. From the announcement it opens no vacancies, and hirings that have not started are cancelled. Its demand passes to others within reach, who may open posts for it at their next review without the 5% limit, once (CONFIRMED). If none can serve it for 180 days, a new workplace opens |
 | **Who decides** | The engine, by the draw. Each person affected then decides for themselves |
-| **Saved** | One event, stored once, with everyone it touched linked. Generated histories get closures and cuts too, for new worlds only. **Not built in part 2:** the [history](2026-12-25-m2b-history.md) spec has them generated together with household means, so they wait for part 3 |
+| **Saved** | One event, stored once, with everyone it touched linked. Generated histories get closures and cuts too, for new worlds only. **Not built in part 2:** the [history](2026-12-25-m2b-history.md) spec has them generated together with household means, so they wait for part 5 |
 | **Public** | The closure, from its announcement (CONFIRMED). "Lost a job" then links to it |
 | **First guess (CONFIRMED)** | 1% of workplaces a year. That is about 25 closures and 420 lost jobs at 100,000 people, a third of all losses, and one closure in about two years in the test region |
 
@@ -121,12 +123,13 @@ Before age 16 nobody looks, applies or starts (CONFIRMED). A person starts looki
 | | |
 |---|---|
 | **Rule** | Initial to experienced happens in the same post, after at least 2 years in the occupation. Senior needs an open senior post ([employment](2026-12-25-m2b-employment.md), section 6, CONFIRMED). In generated lives the rise comes after 2 to 6 years, about 1,700 times a year at 100,000 people |
-| **Who decides** | The employer offers it on a work anniversary. The person accepts or declines |
-| **Saved** | The date on the job row, and one event. A refusal is private |
+| **Who decides** | The employer may offer it each time the person completes a whole year in the occupation, from the second on. The person accepts or declines (CONFIRMED). Nobody is offered one in a post that is ending, or once they have accepted another job |
+| **Saved** | The date on the job row, and one event with its strongest reasons. A refusal is an event of its own, and private (CONFIRMED) |
 | **Public** | The rise. Never a refusal, and never that someone is overdue |
-| **OPEN** | The chance at each anniversary. First guess: chosen to match the generated 2 to 6 years. About 2,600 people have already passed 2 years when the world starts, so the first year must not promote them all at once |
+| **The first year (CONFIRMED)** | People already past 2 years are not promoted together. Each waits for their own next whole year of work, so the dates spread over the year |
+| **PROPOSED values** | The chance after 2, 3, 4, 5 and 6 years: 12.5, 28.6, 40, 66.7 and 100%. Together they give the 2 to 6 years of the generated past. About 10% of offers are declined. More decline who are well off or see work as only a living, and fewer whose aspirations it serves |
 
-### Household means (part 3)
+### Household means (part 5)
 
 | | |
 |---|---|
@@ -188,7 +191,7 @@ Every world was sound, and where both versions ran they gave the same one. The P
 **What keeps it that way:**
 
 1. Everything in step A is queued work done in page memory, never a command. The command `announce_closure` is gone since part 2: closures are queued work too.
-2. The market remembers each person's household means. Part 3 must update that for the members concerned.
+2. The market remembers each person's household means. Part 5 must update that for the members concerned.
 3. **A test for each part:** a year with every kind of step A event reads the job market once.
 
 ## 6. Cost

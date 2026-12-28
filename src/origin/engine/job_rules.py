@@ -9,7 +9,7 @@ import hashlib
 
 from origin.engine import aspirations, calendar
 from origin.engine.clock import DAY, YEAR
-from origin.engine.occupations import OCCUPATIONS, allowed, pay
+from origin.engine.occupations import GRADE_YEARS, OCCUPATIONS, allowed, pay
 from origin.engine.rng import draw
 from origin.store.work import LOOKING, OUT, RETIRED, WORKING
 
@@ -190,6 +190,37 @@ def next_change(person: Person, now: int) -> int:
     skill = person.skills.get(person.job[4])
     worked = (skill[1] if skill else 0) + now - person.job[1]
     return now + YEAR - worked % YEAR
+
+
+def next_offer(worked: int, now: int) -> int:
+    """When an employer may next offer the experienced grade, to someone who has worked this long
+    in the occupation: on a whole year of it, and never before the second (CONFIRMED)."""
+    return now + max(GRADE_YEARS[1], worked // YEAR + 1) * YEAR - worked
+
+
+def declining(means: int, beliefs, aims, occupation: int) -> list[tuple]:
+    """(points, reason) for staying at the initial grade when offered the next. Belief about work:
+    0 is "a living", 100 is "worth doing for itself"."""
+    found = [(10 * (means - 3), MEANS), ((50 - beliefs[0]) * beliefs[1] // 125, BELIEF)]
+    for number, entry, target, importance, _ in aims:
+        gain = (aspirations.step(entry, target, occupation, 1)
+                - aspirations.step(entry, target, occupation, 0))
+        if gain:
+            found.append((-gain * importance // 10, OWN_ASPIRATION + number))
+    return found
+
+
+def promotion(seed: int, rules: dict, npc_id: int, occupation: int, worked: int, means: int,
+              beliefs, aims) -> tuple[bool, str] | None:
+    """What comes of this whole year of work, the `worked`th: None without an offer, or whether
+    they accept it, and why. Both versions of the engine ask here: the rule exists once."""
+    key = f"{occupation} {worked}"
+    if draw(seed, npc_id, "promotion", key) >= by_age(worked, rules["promotion"]):
+        return None
+    why = declining(means, beliefs, aims, occupation)
+    declines = draw(seed, npc_id, "decline promotion", key) < (
+        rules["promotion_declined"] * tilt(why))
+    return not declines, strongest(why)
 
 
 def ranking(person: Person, occupation: int, now: int) -> int:

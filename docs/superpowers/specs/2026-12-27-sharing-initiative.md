@@ -1,6 +1,6 @@
 # One rule for sharing a person's initiative
 
-2026-12-27. **PROPOSED, awaiting the owner's review. No code is authorized.** The owner asked for one rule that covers work, step B and other people, to be settled before M3 part 1.
+2026-12-27. **PROPOSED, awaiting the owner's review, except two decisions of 2026-12-27 (CONFIRMED): turning to others starts at age 6, and takes three quarters of free moments, as a game value. No code is authorized.** The owner asked for one rule that covers work, step B and other people, to be settled before M3 part 1.
 
 ## The rule
 
@@ -10,7 +10,7 @@ A person's own initiative comes about twice a year, more often from 16 to 29 and
 |---|---|---|---|
 | **1. Work** | Look for a better job, start or stop looking, think again about an accepted job, or give a job up | Today's rates and today's draw, unchanged. From 16 | Built |
 | **2. Their own direction** | Think over an aspiration that is due for it. Later, form a new one or return to training | Only if something is due (below) | Step B |
-| **3. Other people** | Turn to someone: help, invite, apologize. From M3 part 4, sometimes an old hurt instead | Half of the moments still free, as the M3 design guesses. From 13 | M3 |
+| **3. Other people** | Turn to someone: help, invite, apologize. From M3 part 4, sometimes an old hurt instead | Three quarters of the moments still free (CONFIRMED, game value). From 6 (CONFIRMED) | M3 |
 | **Nothing** | The moment passes | Everything else | Built |
 
 - **A moment is never saved up, passed on or repeated.** If nobody is within reach, it passes.
@@ -62,13 +62,13 @@ Three ordinary worlds of 2,000 people, ten years each (seeds 11 to 13), counting
 | Used for work | 5,600 (16%) | about 3 |
 | **Free** | **28,900 (84%)** | **about 16** |
 
-**This lowers one guess in the M3 design.** Section 9 expects 10 moments in ten years that turn to someone. Half of 16 is 8. That is still inside its range of 6 to 16. The estimate of three public moments would become about 2.5. I have not changed the design's figures, because the cost measurement will replace them.
+**This agrees with a guess in the M3 design.** Section 9 expects 10 moments in ten years that turn to someone, in a range of 6 to 16. Three quarters of 16 is 12, for people from 16. Children from 6 add moments that the design and its cost estimate did not count. I have not changed those figures, because the cost measurement will replace them.
 
 ## For the engine
 
 - **Separate draws.** Each step has its own, keyed to the person and the number of the moment. Step 3 must not reuse the work draw, because what is left of it after step 1 is no longer even.
 - **Order of building.** M3 parts 1 and 2 come before step B, so step 2 is empty at first. When step B arrives it takes some moments from step 3, and the reports of parts 1 and 2 are run again.
-- **The shortcut that skips moments leading nowhere** may skip one only if all three steps do nothing. About half as many moments could then be skipped. The cost measurement must include this.
+- **The shortcut that skips moments leading nowhere** may skip one only if all three steps do nothing. Only about a quarter of the free moments could then be skipped. The cost measurement must include this.
 - **The switch** for the social parts is saved with the world when it is made. Off means step 3 is skipped with no draw.
 - Nothing here reads bookmarks, the page being viewed or how quiet a life has been ([SIM-011](../../simulation.md)).
 
@@ -79,11 +79,11 @@ Three ordinary worlds of 2,000 people, ten years each (seeds 11 to 13), counting
 | One world with the social parts off, beside the same world before M3 | Identical |
 | Social parts on and off, in parts 1 and 2 | The same job searches, applications, hirings and departures |
 | A moment used for work | No other step happens in it |
-| Someone under 16, then under 13 | No work step. Then no step 3 either |
+| Someone under 16, then under 6 | No work step. Then no step 3 either |
 | Something due, but work takes the moment | It is handled at the next free one, once |
 | Someone with nobody in reach | The moment passes. Nothing is made up later |
 | Skipping, stepping, stopping and resuming | One world, in both versions |
 
 ## Question for Jay
 
-**Is the order right: work, then their own direction, then other people?** I recommend it. The share of half in step 3 is a rate Jay can set later, and is in the [list of rates](2026-12-27-liveliness-rates.md).
+**Is the order right: work, then their own direction, then other people?** I recommend it. The share in step 3 is recorded in the [list of rates](2026-12-27-liveliness-rates.md).

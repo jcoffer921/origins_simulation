@@ -142,6 +142,9 @@ class Helper:
                 processes.next_birthday(self.config, born, now),
                 processes.turns_sixty(self.config, born, now))
 
+    def promotion(self, *asked):
+        return job_rules.promotion(self.store.seed, self.config.work, *asked)
+
     # Writing
 
     def cancel(self, kind, npc_id):

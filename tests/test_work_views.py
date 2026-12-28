@@ -1,4 +1,5 @@
 """What the player and the developer see of school, work and hiring."""
+import collections
 import json
 
 from origin.engine.clock import DAY, YEAR
@@ -140,7 +141,7 @@ class WorkViews(StoreCase):
         who = town.person(age=50, state=RETIRED)
         execute = town.store.conn.execute
         with town.store.transaction():
-            for row in ((-44 * YEAR, 0, -32 * YEAR, 1), (-31 * YEAR, NURSE, -28 * YEAR, 0)):
+            for row in ((-44 * YEAR, 0, -32 * YEAR, 0), (-31 * YEAR, NURSE, -28 * YEAR, 0)):
                 execute(PUT["education"], (who, *row))
             execute(PUT["job"], (who, -27 * YEAR, 1, None, CLERK, 0, -24 * YEAR, None,
                                  -20 * YEAR, 2))
@@ -149,10 +150,11 @@ class WorkViews(StoreCase):
             execute(PUT["search"], (who, -20 * YEAR, -19 * YEAR, 1))
         shown = [event[:2] for event in self.events(town, who)]
         self.assertEqual(shown, [
-            ("school_start", None), ("school_finish", None), ("training_start", "Nurse"),
-            ("training_leave", "Nurse"), ("hiring", "Office clerk (initial), Employer 1"),
-            ("grade", "experienced"), ("job_loss", "Employer 1"),
-            ("hiring", "Food service worker (experienced), Employer 2"), ("grade", "senior"),
+            ("school_start", None), ("high_school_start", None), ("school_leave", None),
+            ("training_start", "college: nursing"), ("training_leave", "college: nursing"), ("hiring", "Office clerk (initial), Employer 1"),
+            ("grade", "Office clerk (experienced), Employer 1"), ("job_loss", "Employer 1"),
+            ("hiring", "Food service worker (experienced), Employer 2"),
+            ("grade", "Food service worker (senior), Employer 2"),
             ("retirement", "Employer 2")])
         keys = [item["key"] for item in self.view(town).timeline(who)]
         self.assertEqual(len(set(keys)), len(keys))
@@ -160,10 +162,41 @@ class WorkViews(StoreCase):
         early = self.view(town, -365 * 22)
         self.assertEqual([e[0] for e in self.events(town, who, -365 * 22)][-1], "grade")
         self.assertEqual(early.profile(who)["job"], "Office clerk (experienced), Employer 1")
-        self.assertEqual(self.view(town, -365 * 30).profile(who)["school"], "In training: Nurse")
-        self.assertEqual(self.view(town, -365 * 40).profile(who)["school"], "At school")
+        self.assertEqual(self.view(town, -365 * 30).profile(who)["school"], "In college: nursing")
+        self.assertEqual(self.view(town, -365 * 42).profile(who)["school"], "At school")
+        self.assertEqual(self.view(town, -365 * 34).profile(who)["school"], "In high school")
+        self.assertEqual(self.view(town, -365 * 63 // 2).profile(who)["school"],
+                         "Dropped out of high school")
+        self.assertEqual(self.view(town).profile(who)["school"],
+                         "Dropped out of college: nursing")
 
-    def test_notices_say_open_or_closed_and_nothing_of_what_happened(self):
+    def test_each_kind_of_further_study_is_named_with_its_field(self):
+        from origin.engine.occupations import OCCUPATIONS, TRAINED, study
+        named = collections.defaultdict(set)
+        for number in TRAINED:
+            path, field = study(number).split(": ")
+            self.assertTrue(field)
+            named[path].add(OCCUPATIONS[number].name)
+        self.assertEqual(named["college"], {
+            "Physician", "Nurse", "Pharmacist", "Teacher", "School administrator", "Librarian",
+            "Civil servant", "Attorney", "Accountant", "Project manager", "Social worker",
+            "Software engineer"})
+        self.assertEqual(named["trade school"], {
+            "Electrician", "Plumber", "Carpenter", "Mechanic", "Chef", "Baker"})
+        self.assertEqual(set(named), {"college", "trade school", "a training program"})
+        for done, words in ((1, "Finished trade school: plumbing"), (None, "In trade school: plumbing"),
+                            (0, "Dropped out of trade school: plumbing")):
+            town = self.town(f"{done}.save")
+            who = town.person(age=30)
+            with town.store.transaction():
+                for row in ((-24 * YEAR, 0, -12 * YEAR, 1),
+                            (-11 * YEAR, 16, None if done is None else -8 * YEAR, done)):
+                    town.store.conn.execute(PUT["education"], (who, *row))
+            self.assertEqual(self.view(town).profile(who)["school"], words)
+            self.assertEqual(self.view(town, -365 * 23 // 2).profile(who)["school"],
+                             "Graduated high school")
+
+    def test_notices_say_only_their_deadline_and_nothing_of_what_happened(self):
         """EMP-16, EMP-17: one post is filled, one refused by nobody, one had no applicant."""
         town = self.town()
         for _ in range(2):
@@ -173,12 +206,14 @@ class WorkViews(StoreCase):
         town.post(NURSE, closes=5 * DAY)
         town.advance(13)
         found = self.view(town).notices()["notices"]
-        self.assertEqual({n["status"] for n in found}, {"closed"})
+        self.assertEqual({n["past"] for n in found}, {True})
         self.assertEqual({tuple(sorted(n)) for n in found}, {(
-            "closes", "grade", "number", "occupation", "opened", "pay", "requirements",
-            "settlement", "status", "workplace")})
-        for notice in self.view(town, 3).notices()["notices"]:
-            self.assertEqual(notice["status"], "open")
+            "apply_by", "grade", "note", "number", "occupation", "opened", "past", "pay",
+            "requirements", "settlement", "workplace")})
+        self.assertEqual({n["note"] for n in found}, {None})
+        for day, past in ((3, False), (4, False), (5, True)):  # the deadline is on day 5
+            for notice in self.view(town, day).notices()["notices"]:
+                self.assertEqual((notice["apply_by"], notice["past"]), ("2026-01-06", past))
         text = json.dumps(found).lower()
         for word in PRIVATE:
             self.assertNotIn(word, text)
@@ -189,13 +224,31 @@ class WorkViews(StoreCase):
         quiet.advance(13)
         self.assertEqual(self.view(quiet).notices()["notices"], found)
 
-    def test_a_cut_post_closes_its_notice_early(self):
+    def test_a_cut_is_private_so_its_notice_stays_until_its_deadline(self):
+        shown = []
+        for cut in (True, False):
+            town = self.town(f"cut{cut}.save")
+            post = town.post(closes=20 * DAY)
+            town.advance(2)
+            if cut:
+                with town.store.transaction():
+                    hiring = Hiring(town.store, PlainDesk(town.store, town.config.work))
+                    hiring.cut(post, 1, hiring._event("post_cut", None, {"workplace": 1}))
+                self.assertIsNotNone(town.one("SELECT cut_at FROM post")[0])
+            shown.append([self.view(town).notices()])
+            town.advance(19)
+            shown[-1].append(self.view(town).notices())
+        self.assertEqual(*shown)
+        self.assertEqual([part["notices"][0]["past"] for part in shown[0]], [False, True])
+
+    def test_only_an_announced_closure_explains_a_notice(self):
         town = self.town()
         town.post(closes=20 * DAY)
         town.advance(2)
         town.announce_closure(1)
-        self.assertEqual(self.view(town).notices()["notices"][0]["status"], "closed")
-        self.assertEqual(self.view(town, 1).notices()["notices"][0]["status"], "open")
+        notice, = self.view(town).notices()["notices"]
+        self.assertEqual((notice["note"], notice["past"]), ("This workplace is closing", False))
+        self.assertIsNone(self.view(town, 1).notices()["notices"][0]["note"])
 
     def test_the_developer_sees_gaps_and_what_is_not_recorded_about_them(self):
         """HIST-13, Maya: six months without work, two of them looking."""

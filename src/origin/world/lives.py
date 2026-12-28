@@ -47,6 +47,7 @@ class Life:
     born: int
     school_start: int | None = None
     school_end: int | None = None
+    graduated: bool = False  # after all the years of school there are
     training: tuple | None = None  # occupation, start, end or None, completed
     jobs: list[Job] = dataclasses.field(default_factory=list)
     searches: list[tuple] = dataclasses.field(default_factory=list)  # start, end, result
@@ -126,6 +127,7 @@ def _educate(life: Life, roll, home: int, places: Places,
     if last_day(leaves) >= 0:
         return None
     life.school_end = day = last_day(leaves)
+    life.graduated = years == rates["school_leave"][-1][0]
     skill = None
     if roll() < rates["trained"]:
         begins = leaves + (roll() >= rates["train_at_once"])

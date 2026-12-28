@@ -1,7 +1,8 @@
 """School and training: dates, choices and places (step A, part 1).
 
-School is a date: it starts in the year someone turns 6. After 10 and 11 years the pupil decides
-whether to stay. On leaving they choose to train this September, to train a year later, or to
+School is a date: it starts in the year someone turns 6, and the ninth school year begins high
+school. After 10 and 11 years the pupil decides whether to stay. Leaving before 12 years is
+dropping out. On leaving they choose to train this September, to train a year later, or to
 turn to work. Each course has places, given out once a year on the first of August. Halfway
 through a course, on a day of its own, whoever is on it decides whether to go on.
 
@@ -21,7 +22,8 @@ from origin.engine.rng import draw
 from origin.store.work import PUT
 
 ENDING, STARTING = 12, 13  # the order within one second: hiring.py
-KINDS = ("school_start", "school_year", "intake", "training_start", "training_doubt",
+HIGH_SCHOOL_AFTER = 8  # years of school: the ninth year begins high school (CONFIRMED)
+KINDS = ("school_start", "high_school_start", "school_year", "intake", "training_start", "training_doubt",
          "training_end")
 _COMMON = {o.id: math.log(o.weight) for o in OCCUPATIONS.values() if o.training}
 PULL = 0.15  # how much one point changes the odds of a course
@@ -51,6 +53,11 @@ class Outcome:
 
 def intake_day(year: int) -> int:
     return (calendar.EPOCH.replace(year=year, month=8, day=1) - calendar.EPOCH).days
+
+
+def high_school_day(began: int) -> int:
+    """The day the ninth school year begins, for someone whose first began in this year."""
+    return calendar.first_day(began + HIGH_SCHOOL_AFTER)
 
 
 def doubt_day(seed: int, npc_id: int, start: int, end: int) -> int:
@@ -136,8 +143,13 @@ class _Step:
             return
         self.conn.execute(PUT["education"], (npc_id, self.now, 0, None, None))
         self.out.tell("school_start", npc_id)
+        self._later(high_school_day(_year(self.now)), STARTING, "high_school_start", npc_id)
         self._later(calendar.last_day(_year(self.now) + self.rules["school_leave"][0][0]), ENDING,
                     "school_year", npc_id)
+
+    def high_school_start(self, npc_id: int) -> None:
+        if self._lives(npc_id) and self._open(npc_id, True):
+            self.out.tell("high_school_start", npc_id)
 
     def school_year(self, npc_id: int) -> None:
         """Ten years or more of school are behind them."""
@@ -151,7 +163,8 @@ class _Step:
                 [(-points, reason) for points, reason in learning]):
             return self._later(calendar.last_day(_year(self.now) + 1), ENDING, "school_year",
                                npc_id)
-        self.conn.execute(PUT["education"], (npc_id, school[0], 0, self.now, 1))
+        self.conn.execute(PUT["education"], (npc_id, school[0], 0, self.now, int(last)))
+        ends = "school_finish" if last else "school_leave"
         payload = {"years": years} | (
             {} if last else {"reasons": job_rules.strongest(learning)})
         trains = (draw(self.seed, npc_id, "train", 0)
@@ -159,13 +172,12 @@ class _Step:
                   and self.conn.execute("SELECT 1 FROM course WHERE reach = ? LIMIT 1",
                                         (person.reach,)).fetchone())
         if not trains:
-            self.out.tell("school_finish", npc_id, next="work",
-                          next_reasons=job_rules.strongest(learning), **payload)
+            self.out.tell(ends, npc_id, next="work", next_reasons=job_rules.strongest(learning), **payload)
             return self.out.entering.append(npc_id)
         at_once = draw(self.seed, npc_id, "train", 1) < self.rules["train_at_once"]
         self.conn.execute("INSERT INTO applicant VALUES (?, ?, ?, NULL, NULL)",
                           (npc_id, person.reach, _year(self.now) + (not at_once)))
-        self.out.tell("school_finish", npc_id, next="training" if at_once else "training later",
+        self.out.tell(ends, npc_id, next="training" if at_once else "training later",
                       next_reasons=job_rules.strongest(learning), **payload)
 
     # Places in training

@@ -7,7 +7,7 @@
 **Status**
 
 - Jay's twenty-three decisions below are CONFIRMED. Everything else is PROPOSED unless marked, including every number, example, test and part.
-- Design only. It authorizes no code, measurement, commit or push. Part 3 of step A still waits until Jay has played part 2.
+- Design only. It authorizes no code, measurement, commit or push. Two later decisions (CONFIRMED, 2026-12-27) replace guesses here: turning to others starts at age 6, and takes three quarters of free moments. The estimates in sections 9 and 10 were made for people from 13 and for half, so the cost measurement must replace them.
 - The speed work is accepted (2026-12-27): year ten takes 7.89 s, or 9.07 s by the stricter figure ([speed plan](2026-12-26-m2b-speed-plan.md)).
 - Nothing was run for this document. Its estimates are arithmetic on stated guesses.
 
@@ -417,7 +417,7 @@ Each part ends with a report and waits for Jay.
 | Family elsewhere | Parents, grown children, brothers and sisters | A request to help carry something | Outside a Trading or Kitchen in either settlement |
 | Neighbors | Nearby households (below) | A heavy load, or a complaint | The same |
 | Coworkers | People at one workplace on that date | A delivery to unload, and who stays to finish | Outside that workplace |
-| Schoolmates | Pupils from 13 of one settlement who started school within a year of each other | Carrying things for a school event | Outside that settlement's school |
+| Schoolmates | Pupils from 6 of one settlement (was 13; CONFIRMED, 2026-12-27) who started school within a year of each other | Carrying things for a school event | Outside that settlement's school |
 
 - **Neighbors (CONFIRMED):** fixed, invisible groups of about ten households. A keyed draw forms them, because the world stores no addresses. A household that moves, or a new one, joins a group where it now lives. The groups follow no other fact about people.
 - **People without a job** meet family, neighbors and their household. The review follows at least one retired person, one adult out of work, one pupil and one person living alone.
@@ -469,7 +469,7 @@ Each part ends with a report and waits for Jay.
 
 **What drives the number, strongest first:**
 
-1. **How often initiative turns to people.** The existing timer is not made faster. About half of the moments that do not turn to work would turn to someone. Looking for work comes first, so job searches do not fall ([proposed rule](2026-12-27-sharing-initiative.md), which finds nearer 8 such moments than 10).
+1. **How often initiative turns to people.** The existing timer is not made faster. Three quarters of the moments that do not turn to work turn to someone, from age 6 (CONFIRMED, game value, 2026-12-27). Looking for work comes first, so job searches do not fall ([proposed rule](2026-12-27-sharing-initiative.md), which finds about 12 such moments in ten years).
 2. **Who is within reach.** Someone living alone without a job has only neighbors, and perhaps family.
 3. **Whether anything changes.** Many occasions end with nothing worth keeping.
 4. **Whether it is in public.** Reserved people choose private replies, so their pages stay quieter.
@@ -626,7 +626,7 @@ The test region is worked out as a fiftieth of 100,000 people. Its true cost may
 | The privacy audit | Part 5 changes public notices | A short second look |
 | The design or code of parts 1 and 2 | Should not change, if the initiative rule is settled first | None expected |
 
-- **One cost comes in either order.** Today the engine quickly passes over moments of initiative that cannot lead to work. If about half of the others turn to people, that shortcut saves much less, in Python and in Rust. The measurement must include this.
+- **One cost comes in either order.** Today the engine quickly passes over moments of initiative that cannot lead to work. If three quarters of the others turn to people, that shortcut saves much less, in Python and in Rust. The measurement must include this.
 - **Traits that affect work should wait for part 5,** or they would be tested against a job balance that is about to change. None of the first 12 needs to.
 - **What it would gain:** Jay sees people affect each other two steps sooner. **What it would risk:** if M2 then misses 12.0 s, the repair may touch new social code as well.
 

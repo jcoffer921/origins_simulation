@@ -14,7 +14,7 @@ from origin.engine import aspirations, beliefs, calendar, education, job_rules, 
 from origin.engine.clock import DAY
 from origin.engine.desk import Application, Desk, PlainDesk, Vacancy
 from origin.engine.job_rules import Person
-from origin.engine.occupations import OCCUPATIONS
+from origin.engine.occupations import GRADES, OCCUPATIONS
 from origin.engine.rng import draw
 from origin.store import work
 from origin.store.db import Store
@@ -393,6 +393,7 @@ class Hiring:
         person.state, person.since, person.accepted = WORKING, self.now, None
         person.forget()
         self.desk.save_person(person)
+        self._next_offer(person)
         mine = person.applied[vacancy.id]
         rivals = sum(a.place is not None for a in vacancy.applications) - 1
         self._event("hiring", person.id, {"vacancy": vacancy.id, "reasons": mine.reasons,
@@ -404,6 +405,39 @@ class Hiring:
         vacancy.state, vacancy.ended = FILLED, self.now
         self._summarize(vacancy)
 
+    # Rising in the same post, from the initial grade to the experienced
+
+    def _next_offer(self, person: Person) -> None:
+        if job_rules.held_grade(person.job) == 0:
+            skill = person.skills.get(person.job[4])
+            worked = (skill[1] if skill else 0) + self.now - person.job[1]
+            self._later(job_rules.next_offer(worked, self.now), scheduler.CIRCUMSTANCE,
+                        "promotion", person.id)
+
+    def promotion(self, npc_id: int) -> None:
+        """Another whole year in the occupation. The employer may offer the experienced grade, and
+        the person may decline. Nobody is offered one in a post that is ending or on the way to
+        another job."""
+        person = self.desk.person(npc_id)
+        if person is None or person.job is None or job_rules.held_grade(person.job):
+            return
+        job, answer = person.job, None
+        if self.desk.post(job[3])[6] is None and person.accepted is None:
+            answer = job_rules.promotion(
+                self.seed, self.rules, npc_id, job[4], job_rules.years(person, job[4], self.now),
+                person.means, person.beliefs, person.aspirations)
+        if answer and answer[0]:
+            job[6] = self.now
+            self.desk.put("job", tuple(job[:-1]))
+            person.forget()
+            self._event("grade", npc_id, {"grade": GRADES[1], "reasons": answer[1]})
+            return self._count("promoted")
+        if answer:
+            self._event("promotion_declined", npc_id, {
+                "reasons": answer[1], "years": job_rules.years(person, job[4], self.now)})
+            self._count("promotions_declined")
+        self._next_offer(person)
+
     def _touched(self, event: int, npc_id: int) -> None:
         for other in work.household_of(self.store.conn, npc_id):
             self.desk.put("exposure", (event, other))
@@ -413,6 +447,8 @@ class Hiring:
         """A job ends. Those at home are touched by it, and the post opens at once, unless it is
         at its end too. A lost job names the cut or the closure behind it."""
         job, post = person.job, self.desk.post(person.job[3])
+        if job_rules.held_grade(job) == 0:
+            scheduler.cancel(self.store, "promotion", person.id)
         job[8], job[9] = self.now, why
         self.desk.put("job", tuple(job[:-1]))
         skill = person.skills.setdefault(job[4], [0, 0, 0])
@@ -635,6 +671,7 @@ KINDS = {
     "job_end": lambda hiring, item: hiring.depart(item[2], *told(item[5])),
     "work_entry": lambda hiring, item: hiring.enter(item[2]),
     "retire": lambda hiring, item: hiring.birthday(item[2]),
+    "promotion": lambda hiring, item: hiring.promotion(item[2]),
 } | {kind: lambda hiring, item: hiring.study(item[4], item[2]) for kind in education.KINDS
      } | {kind: lambda hiring, item: hiring.workplace(item[4], item[2]) for kind in workplaces.KINDS}
 

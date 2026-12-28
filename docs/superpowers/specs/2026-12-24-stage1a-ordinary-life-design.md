@@ -220,16 +220,17 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 | Public routine, from M3, such as regular lunches (owner, 2026-12-27) | As a small moment: "Often seen together, 2027 to 2029". Private visits never show | Never why it stopped, or that contact ended |
 | The newest public moment of two people, from M3 (owner, 2026-12-27) | "Last recorded together in 2029". Left out for people who share a household or workplace | No |
 | Attraction preference, neighbor groups (owner, 2026-12-27) | Private: never shown, hinted at or counted | No |
-| School start, finish, leaving | Public | Only a public earlier event |
+| School start, start of high school, graduating, dropping out (owner, 2026-12-27) | Public | Only a public earlier event |
 | Hiring, retirement, job loss | Public | Only a public earlier event, such as a closure |
 | Leaving a job, for another or for none | Public, always as "Left job". The wording never tells which, and never says that there was no new job | Only a public earlier event |
 | Leaving a post and starting another at the same workplace on the same day (owner, 2026-12-26) | Public, as one event in place of both, such as "Moved to a senior post at Fernhollow Farm 1". It counts as one change | No |
 | Move | Public | Only a public earlier event, such as a closure, new job, death or partnership |
 | Illness or injury | Public from the day it stops work or school, dated that day. The onset date stays private | The illness or injury itself |
 | Conception and pregnancy, including after the birth | Private | No |
-| Rising from the initial to the experienced grade | Public | No |
+| Rising from the initial to the experienced grade | Public, as "Promoted" | No |
+| A promotion that was offered and declined, or not offered (owner, 2026-12-27) | Private | No |
 | Being exposed to an event through one's household | Private | No |
-| Advertised vacancy: workplace, settlement, occupation, grade, requirements, pay band when disclosed, opening date, deadline | Public; shown only as open or closed | No |
+| Advertised vacancy: workplace, settlement, occupation, grade, requirements, pay band when disclosed, opening date, deadline | Public. It shows only its deadline, and moves to the past notices on that date, cut or not (owner, 2026-12-27) | Only an announced closure of that workplace |
 | Workplace closure (owner, 2026-12-26) | Public, from its announcement, with the day it closes | No |
 | New workplace (owner, 2026-12-26) | Public | No |
 | A post being cut (owner, 2026-12-26) | Private. The lost job itself is public | No |
@@ -237,7 +238,7 @@ Use a desktop browser with a persistent top bar for world, simulation date, curr
 | Job offer, acceptance before work starts, refusal, rejection or withdrawal | Private | No |
 | Notice of resignation, until the job ends | Private | No |
 | Private recruitment | Private | No |
-| Training | As school | Only a public earlier event |
+| Training | As school, with the kind of place and the field, such as "college: nursing" (owner, 2026-12-27) | Only a public earlier event |
 | Restoration (test fixtures only) | Public | No |
 | Processing levels, placeholders, settings, catastrophe marks | Developer only | No |
 | Adoption or change of carer | Public | Only a death |
@@ -248,7 +249,11 @@ An event type without a row is hidden from the player view. Profiles show name, 
 
 A public reason is a link to a public earlier event that actually contributed. It never reveals a private factor, and otherwise the view says **Reason unknown**, but only for a surprising event (owner, 2026-12-26). **The list (CONFIRMED):** left job, job loss, leaving school or training early, move, migration, adoption and change of carer. Other events show no reason unless a public one is linked, whether or not a private one exists. Household events are visible to the people in that household and to developer mode, not to the player view. Where an event becomes public later, keep the date it did. A cause published after its effect is linked only once the connection itself has also been made public, because the link shows that the cause already existed; a death still names only an illness that was already public. Publishing an event never changes the public key of another. Reopening a historical view must not reveal facts before then.
 
-Enforce these rules in the engine-facing read service before sending data. Filter search results, family links, tooltips, counts, charts, exports, error details and event links as well as profile fields. Never send hidden values to player mode for the browser to conceal. A public career change never hints at a private aspiration behind it. A vacancy notice never reveals recruitment activity through its status, number, dates or counts, apart from the one limit named in [M2B employment](2026-12-25-m2b-employment.md), section 7. Seeing a notice gives no NPC knowledge of it. Use separate caches per world, snapshot and view. Discard developer data on a view change. For the formal assessment, start a fresh player-only session with developer routes unavailable. Assess question 2 before unlocking diagnostics.
+Enforce these rules in the engine-facing read service before sending data. Filter search results, family links, tooltips, counts, charts, exports, error details and event links as well as profile fields. Never send hidden values to player mode for the browser to conceal. A public career change never hints at a private aspiration behind it. A vacancy notice never reveals recruitment activity through its status, number, dates or counts, apart from the limit named in [M2B employment](2026-12-25-m2b-employment.md), section 7, and those below. Seeing a notice gives no NPC knowledge of it. Use separate caches per world, snapshot and view. Discard developer data on a view change. For the formal assessment, start a fresh player-only session with developer routes unavailable. Assess question 2 before unlocking diagnostics.
+
+**Limits accepted (CONFIRMED, owner, 2026-12-27).** A careful reader can work these out from public dates: that "Job: Not known" means no job; that "Retired" with no workplace means no job that day; that a lost job with no closure linked was cut; and, rarely, that a post was about to end because no notice followed. Whether someone is looking for work, and why, stays hidden. Copies of a world showing its future, and a save that other programs can read, are accepted for the prototype. Details: [privacy audit](../../benchmarks/stage1a-privacy-audit.md).
+
+**How the pages keep to this (CONFIRMED, owner, 2026-12-27).** An event's address is made from its date, never the time of day. Each kind of event lists the roles it may name; anyone recorded in another role is left out, and their page does not show the event. Small moments have a list of their own, which news never reads, and none is ever given as a cause. A permanent test removes every private record from a copy of a world and compares every answer (`tests/test_private_records.py`).
 
 ## 7. Engine and browser integration
 
@@ -303,9 +308,9 @@ The later Unity client could reuse these operations and data definitions. Whethe
 
 **Order of what remains (CONFIRMED, owner, 2026-12-27).** Parts 1 and 2 of step A are accepted.
 
-1. Step A, part 3 ([plan](2026-12-26-m2b-step-a-plan.md)), once the owner has played part 2.
+1. Step A, part 3: promotions only ([plan](2026-12-26-m2b-step-a-plan.md)). Built with high school and the privacy fixes, awaiting review ([results](../../benchmarks/stage1a-m2b-step-a-part-3.md)).
 2. M3, parts 1 and 2: encounters and friends ([M3 design](2026-12-27-m3-how-people-affect-each-other.md)). Before part 1: the [privacy audit](../../benchmarks/stage1a-privacy-audit.md), [one rule for sharing a person's initiative](2026-12-27-sharing-initiative.md), and the cost measurement, after which the owner sets M3's limits.
-3. Step A, part 5.
+3. Step A, part 5, with household means and generated closures (CONFIRMED, 2026-12-27).
 4. Step B, then a short second privacy check.
 5. M2 speed check, with the social parts switched off, so it times M2 alone. It decides timing only. The `silence` check is brought forward to it.
 6. The rest of M3: partners, then births are switched on, promises and old hurts, confidences, family influence. Before partners: fast births and deaths, partnership end dates and dated households.

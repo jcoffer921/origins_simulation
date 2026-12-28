@@ -1,5 +1,6 @@
 """The well-informed neighbour: what may be read, and every way it might leak."""
 import json
+from unittest import mock
 
 from origin.engine.clock import DAY
 from origin.knowledge import developer, player
@@ -9,6 +10,12 @@ from origin.store.events import character_history, record_event
 from tests.helpers import StoreCase, build_world
 
 NOW = 1000 * DAY
+
+
+# How each kind records whom it is about, when that is not simply its "subject".
+ROLE = {"birth": "born", "death": "died", "partnership": "partner", "partnership_end": "partner",
+        "restoration": "restored", "migration": "migrant", "adoption": "adopted",
+        "carer_change": "adopted"}
 
 
 class Knowledge(StoreCase):
@@ -26,7 +33,8 @@ class Knowledge(StoreCase):
 
     def event(self, kind, day, who=None, payload=None, cause=None):
         return record_event(self.store, sim_time=day * DAY, kind=kind, payload=payload or {},
-                            participants=[(who or self.a, "subject")], cause_event_id=cause)
+                            participants=[(who or self.a, ROLE.get(kind, "subject"))],
+                            cause_event_id=cause)
 
     def publish(self, event_id, day):
         self.store.conn.execute("INSERT INTO disclosure VALUES (?, 'event', ?, NULL)",
@@ -446,6 +454,69 @@ class Knowledge(StoreCase):
         linked, hidden, nothing = self.view().timeline(self.a)[-3:]
         self.assertEqual(linked["cause"], self.view().timeline(self.b)[-1]["key"])
         self.assertEqual((hidden["reason"], hidden["cause"]), (nothing["reason"], None))
+
+    # The privacy audit, fixes 2 to 5
+
+    def test_an_address_holds_the_date_and_never_the_time_of_day(self):
+        def keys(name, hours):
+            store = self.track(create_save(self.directory / name, seed=2, cap=20,
+                                           scheduling="event"))
+            (a, *_), _, _ = build_world(store, 3, birth_time=-30 * 365 * DAY)
+            for who, at in (("job_loss", 0), ("hiring", 1), ("hiring", 2)):
+                record_event(store, sim_time=10 * DAY + hours * 3600 + at, kind=who, payload={},
+                             participants=[(a, "subject")])
+            store.sim_time = NOW
+            conn = player.open_read(store.path)
+            self.addCleanup(conn.close)
+            view = player.PlayerView(conn)
+            return [i["key"] for i in view.timeline(a)], [i["key"] for i in view.recent()]
+
+        early, late = keys("early.save", 1), keys("late.save", 20)
+        self.assertEqual(early, late)
+        self.assertEqual(len(set(early[0])), 4)  # the two hirings of one day stay apart
+
+    def test_a_role_that_the_page_does_not_know_is_left_out_everywhere(self):
+        before = self.view().timeline(self.c)
+        record_event(self.store, sim_time=10 * DAY, kind="partnership", payload={},
+                     participants=[(self.a, "partner"), (self.b, "partner"), (self.c, "confidant")])
+        record_event(self.store, sim_time=11 * DAY, kind="hiring", payload={},
+                     participants=[(self.a, "subject"), (self.c, "staff")])
+        view = self.view()
+        self.assertEqual(view.timeline(self.c), before)
+        for item in (view.timeline(self.a)[1], view.recent()[-1]):
+            self.assertEqual([(p["id"], p["role"]) for p in item["people"]],
+                             [(self.a, "partner"), (self.b, "partner")])
+        self.assertNotIn("involved", self.everything(view))
+
+    def test_every_kind_of_public_event_says_which_roles_it_may_name(self):
+        self.assertEqual(set(player.ROLES), set(player.RULES) | set(player.SMALL_MOMENTS))
+        self.assertEqual(set(player.RULES) & set(player.SMALL_MOMENTS), set())
+
+    def small(self):
+        return (mock.patch.dict(player.SMALL_MOMENTS, {"argument": None}),
+                mock.patch.dict(player.ROLES, {"argument": {"subject": "subject"}}))
+
+    def test_a_small_moment_is_on_the_persons_own_page_and_never_in_the_news(self):
+        self.event("hiring", 905)
+        news = self.view().recent()
+        self.event("argument", 910)
+        self.advanced((900, 1000, False))
+        one, two = self.small()
+        with one, two:
+            self.assertEqual(self.view().recent(), news)
+            self.assertIn("argument", self.kinds(self.view()))
+            self.assertIn("argument", [kind for kind, _ in self.changed()])
+        self.assertNotIn("argument", self.kinds(self.view()))
+
+    def test_a_small_moment_is_never_given_as_the_cause(self):
+        self.event("school_leave", 20, cause=self.event("argument", 10))
+        self.event("school_leave", 30, who=self.b)
+        one, two = self.small()
+        with one, two:
+            view = self.view()
+            led, nothing = view.timeline(self.a)[-1], view.timeline(self.b)[-1]
+        self.assertEqual((led["reason"], led["cause"]), ("Reason unknown", None))
+        self.assertEqual((led["reason"], led["cause"]), (nothing["reason"], nothing["cause"]))
 
     def test_family_shows_ages_and_only_public_fields(self):
         self.store.conn.execute("INSERT INTO family_edge VALUES (?, ?, 'partner', 0)",

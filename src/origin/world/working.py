@@ -9,7 +9,7 @@ from origin.config import Config
 from origin.engine import aspirations, beliefs, calendar, education, scheduler, workplaces
 from origin.engine.clock import DAY, YEAR
 from origin.engine.hiring import CLOSING, LEAVING, SEEKING, STARTING
-from origin.engine.job_rules import RETIRES_FROM, held_grade
+from origin.engine.job_rules import RETIRES_FROM, held_grade, next_offer
 from origin.engine.occupations import OCCUPATIONS, TRAINED, pay
 from origin.engine.rng import draw, draw_int
 from origin.store.db import Store
@@ -99,6 +99,7 @@ class Economy:
                "school_start")
         elif life.school_end is None:
             began = calendar.to_date(life.school_start * DAY).year
+            on(education.high_school_day(began), STARTING, "high_school_start")
             on(next(day for years, _ in self.rules["school_leave"]
                     if (day := calendar.last_day(began + years)) > 0), LEAVING, "school_year")
         elif life.state == "waiting":
@@ -140,7 +141,7 @@ class Economy:
         if life.school_start is None:
             return
         rows["education"].append((npc_id, at(life.school_start), 0, at(life.school_end),
-                                  None if life.school_end is None else 1))
+                                  None if life.school_end is None else int(life.graduated)))
         skills: dict[int, list] = {}
         if life.training:
             occupation, start, end, completed = life.training
@@ -166,6 +167,9 @@ class Economy:
             skill = skills.setdefault(job.occupation, [0, 0, 0])
             if job.end is not None:
                 skill[1] += at(job.end - job.start)
+        if present and not (job.grade or job.experienced is not None or job.senior is not None):
+            worked = skills[job.occupation][1] - at(job.start)
+            queued.append((next_offer(worked, 0), scheduler.CIRCUMSTANCE, "promotion", npc_id))
         rows["proficiency"] += [(npc_id, occupation, *skill)
                                 for occupation, skill in skills.items()]
         rows["search"] += [(npc_id, at(start), at(end), result and _RESULT[result])

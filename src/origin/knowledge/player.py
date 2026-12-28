@@ -12,9 +12,10 @@ import pathlib
 import sqlite3
 
 from origin.engine import calendar
-from origin.engine.occupations import GRADE_YEARS, GRADES, OCCUPATIONS, pay
+from origin.engine.education import high_school_day
+from origin.engine.occupations import GRADE_YEARS, GRADES, OCCUPATIONS, pay, studied, study
 from origin.store.db import check_current
-from origin.store.work import CUT, LOST, STOPPED
+from origin.store.work import LOST, STOPPED
 
 UNKNOWN = "Reason unknown"
 NOT_MODELLED = "Not yet modelled"
@@ -29,7 +30,7 @@ DEATH_CAUSES = ("old age", "illness", "injury", "unknown")
 RULES = {
     "birth": None, "partnership": None, "partnership_end": None, "restoration": None,
     "death": "cause",
-    "school_start": "public", "school_finish": "public", "school_leave": "public",
+    "school_start": "public", "high_school_start": "public", "school_finish": "public", "school_leave": "public",
     "training_start": "public", "training_finish": "public", "training_leave": "public",
     "hiring": "public", "grade": None, "left_job": "public", "job_loss": "public",
     "retirement": "public", "move": "public", "migration": "public",
@@ -37,16 +38,25 @@ RULES = {
     "adoption": "death", "carer_change": "death",
     "closure": None, "workplace_opened": None,
 }
+# Small moments, in the same form: read on a person's own page and in the summary of bookmarks,
+# never in the news and never as the cause of anything. None exists yet (M3 brings them).
+SMALL_MOMENTS: dict[str, str | None] = {}
 # Of a workplace, not of a person. Whoever works there reads it too, but the event names nobody.
 OF_A_WORKPLACE = {"closure", "workplace_opened"}
 # CONFIRMED: only these say that the reason is unknown, because a reader would ask why. A public
 # cause is linked for any kind, and a missing or private one is never told apart from the other.
 SURPRISING = {"left_job", "job_loss", "school_leave", "training_leave", "move", "migration",
               "adoption", "carer_change"}
-_ROLES = {"born": "child", "parent": "parent", "gestating": "parent", "other_parent": "parent",
-          "died": "died", "partner": "partner", "adopted": "child", "carer": "carer",
-          "migrant": "mover", "restored": "restored", "subject": "subject"}
-_FIRST = ("left_job", "job_loss", "school_finish")  # before what begins on the same day
+# kind -> {role as recorded: how the page puts it}. Anyone recorded in another role is not named,
+# and their own page does not show the event.
+_OWN, _RAISED = {"subject": "subject"}, {"adopted": "child", "carer": "carer"}
+_COUPLE = {"partner": "partner"}
+ROLES = {kind: _OWN for kind in RULES} | {
+    "birth": {"born": "child", "parent": "parent", "gestating": "parent", "other_parent": "parent"},
+    "adoption": _RAISED, "carer_change": _RAISED, "partnership": _COUPLE,
+    "partnership_end": _COUPLE, "death": {"died": "died"}, "restoration": {"restored": "restored"},
+    "migration": {"migrant": "mover"}, "closure": {}, "workplace_opened": {}}
+_FIRST = ("left_job", "job_loss", "school_finish", "school_leave")  # before what begins on the same day
 
 
 def open_read(path: pathlib.Path) -> sqlite3.Connection:
@@ -61,6 +71,7 @@ def open_read(path: pathlib.Path) -> sqlite3.Connection:
 def made_before(path: pathlib.Path) -> str | None:
     """What a world was made without: "work", "school" in worlds of the first step of M2B, or
     "demand" in those of part 1 of step A. "closures": by an earlier rule for closed workplaces.
+    "high school": before high school and promotions, in part 2 of step A.
     This also reads one that this version refuses to open. Nothing is written beside it."""
     try:
         conn = sqlite3.connect(
@@ -73,11 +84,25 @@ def made_before(path: pathlib.Path) -> str | None:
                 return "work"
             rules, scheduling = conn.execute(
                 "SELECT rules_version, scheduling FROM world_policy").fetchone()
-            return {3: "school", 4: "demand", 5: "closures"}.get(rules) if scheduling == "event" else None
+            return {3: "school", 4: "demand", 5: "closures",
+                    6: "high school"}.get(rules) if scheduling == "event" else None
         finally:
             conn.close()
     except sqlite3.DatabaseError:
         return None
+
+
+def _rule(kind: str) -> str | None:
+    return RULES[kind] if kind in RULES else SMALL_MOMENTS[kind]
+
+
+def _day(time: int) -> str:
+    """All that a page ever tells of when something happened."""
+    return calendar.to_date(time).isoformat()
+
+
+def _address(*content) -> str:
+    return hashlib.blake2b(json.dumps(content).encode(), digest_size=8).hexdigest()
 
 
 class PlayerView:
@@ -93,9 +118,9 @@ class PlayerView:
 
     def _public_from(self, event_id: int, kind: str, sim_time: int) -> int | None:
         """When the neighbour could first know of this event, or None if not yet."""
-        if kind not in RULES:
+        if kind not in RULES and kind not in SMALL_MOMENTS:
             return None
-        if RULES[kind] == "itself":
+        if _rule(kind) == "itself":
             row = self.conn.execute(
                 "SELECT public_from FROM disclosure WHERE event_id = ? AND fact = 'event'",
                 (event_id,)).fetchone()
@@ -114,11 +139,14 @@ class PlayerView:
         if not missing:
             return
         self._named.update((event_id, []) for event_id in missing)
+        ids = json.dumps(sorted(missing))
+        kinds = dict(self.conn.execute(
+            "SELECT id, kind FROM event WHERE id IN (SELECT value FROM json_each(?))", (ids,)))
         for event_id, npc_id, role in self.conn.execute(
                 "SELECT event_id, npc_id, role FROM event_participant WHERE event_id IN"
-                " (SELECT value FROM json_each(?))", (json.dumps(sorted(missing)),)):
-            if role != "staff":
-                self._named[event_id].append((npc_id, _ROLES.get(role, "involved")))
+                " (SELECT value FROM json_each(?))", (ids,)):
+            if shown := ROLES.get(kinds[event_id], {}).get(role):
+                self._named[event_id].append((npc_id, shown))
 
     def _people(self, event_id: int) -> list[tuple[int, str]]:
         """Who the event names publicly, as the page shows them."""
@@ -126,29 +154,27 @@ class PlayerView:
         return sorted(self._named[event_id])
 
     def _key(self, event_id: int, kind: str, when: int) -> str:
-        """Built from public content alone, so hidden events cannot show through it.
-        Identical public events are numbered among themselves, in the order they became
+        """Built from public content alone, so hidden events cannot show through it, and from the
+        date alone, so the time of day cannot either. Identical public events are numbered among themselves, in the order they became
         public, so publishing another never changes a key already given out."""
         if kind in OF_A_WORKPLACE:
             payload, = self.conn.execute("SELECT payload FROM event WHERE id = ?",
                                          (event_id,)).fetchone()
-            content = json.dumps([kind, when, self._of_workplace(json.loads(payload))])
-            return hashlib.blake2b(content.encode(), digest_size=8).hexdigest()
+            return _address(kind, _day(when), self._of_workplace(json.loads(payload)))
         people = self._people(event_id)
         order = self._order(event_id, kind)
         twins = self.conn.execute(
             "SELECT DISTINCT e.id, e.sim_time FROM event_participant p JOIN event e"
             " ON e.id = p.event_id WHERE p.npc_id = ? AND e.kind = ? AND e.id != ?",
             (people[0][0] if people else None, kind, event_id)).fetchall()
-        number = sum(self._public_from(other, kind, at) == when
-                     and self._order(other, kind) < order and self._people(other) == people
+        number = sum((since := self._public_from(other, kind, at)) is not None
+                     and _day(since) == _day(when) and self._order(other, kind) < order and self._people(other) == people
                      for other, at in twins)
-        content = json.dumps([kind, when, people, number])
-        return hashlib.blake2b(content.encode(), digest_size=8).hexdigest()
+        return _address(kind, _day(when), people, number)
 
     def _order(self, event_id: int, kind: str) -> int:
         """Where a public event stands in the order of publication."""
-        if RULES[kind] != "itself":  # public from the moment it was recorded
+        if _rule(kind) != "itself":  # public from the moment it was recorded
             return event_id
         row = self.conn.execute("SELECT seq FROM disclosure_order WHERE event_id = ?"
                                 " AND fact = 'event'", (event_id,)).fetchone()
@@ -161,7 +187,8 @@ class PlayerView:
             (event_id, f"cause:{cause_id}", self.as_of)).fetchone() is not None
 
     def _causes(self, event_id: int, first: int | None, before: int) -> list[tuple]:
-        """(public date, key, kind, payload) of causes the viewer may connect to an effect.
+        """(public date, key, kind, payload) of causes the viewer may connect to an effect. A
+        small moment is never one: the effect then reads as if it had no public cause.
         One already public by the effect's date may be. One published later shows that
         something still private already existed then, so the connection itself must have
         been made public too."""
@@ -170,15 +197,15 @@ class PlayerView:
                 "SELECT id, kind, sim_time, payload FROM event WHERE id = ? OR id IN"
                 " (SELECT cause_event_id FROM event_link WHERE event_id = ?)",
                 (first, event_id)).fetchall():
-            when = self._public_from(cause_id, kind, sim_time)
+            when = self._public_from(cause_id, kind, sim_time) if kind in RULES else None
             if when is not None and (
                     when <= before or self._connection_public(event_id, cause_id)):
                 found.append((when, self._key(cause_id, kind, when), kind, payload))
-        return sorted(found)
+        return sorted(found, key=lambda cause: (_day(cause[0]), cause[1]))
 
     def _explain(self, event_id, kind, payload, first, when) -> tuple[str | None, str | None]:
         """(reason text, key of the public event that explains it)."""
-        rule = RULES[kind]
+        rule = _rule(kind)
         if rule == "cause":
             cause = payload.get("cause")
             text = f"Cause: {cause if cause in DEATH_CAUSES else 'unknown'}"
@@ -204,6 +231,10 @@ class PlayerView:
         return self._workplace(payload["workplace"]) + (
             "" if closes is None else f", on {calendar.to_date(closes).isoformat()}")
 
+    @staticmethod
+    def _high_school(started: int) -> int:
+        return high_school_day(calendar.to_date(started).year) * 86_400
+
     def _records(self, npc_id: int) -> list[tuple[int, str, str | None]]:
         """(date, kind, detail) of the public dates in the short rows of school, work and
         retirement, up to the viewed date. A job left for another reads exactly like one left
@@ -213,7 +244,11 @@ class PlayerView:
                 "SELECT started, occupation, ended, completed FROM education WHERE npc_id = ?",
                 (npc_id,)):
             stage = "training" if occupation else "school"
-            name = OCCUPATIONS[occupation].name if occupation else None
+            name = study(occupation) if occupation else None
+            if not occupation:
+                ninth = self._high_school(started)
+                if ended is None or ended > ninth:
+                    found.append((ninth, "high_school_start", None))
             found.append((started, f"{stage}_start", name))
             if ended is not None:
                 found.append((ended, f"{stage}_{'finish' if completed else 'leave'}", name))
@@ -222,10 +257,9 @@ class PlayerView:
                 self.conn.execute("SELECT started, workplace_id, occupation, grade,"
                                   " experienced_at, senior_at, ended, why FROM job"
                                   " WHERE npc_id = ?", (npc_id,)).fetchall()):
-            place = self._workplace(place)
-            found.append((started, "hiring",
-                          f"{OCCUPATIONS[occupation].name} ({GRADES[grade]}), {place}"))
-            found += [(at, "grade", GRADES[number]) for number, at in (
+            place, work = self._workplace(place), OCCUPATIONS[occupation].name
+            found.append((started, "hiring", f"{work} ({GRADES[grade]}), {place}"))
+            found += [(at, "grade", f"{work} ({GRADES[number]}), {place}") for number, at in (
                 (1, experienced), (2, senior)) if at is not None]
             if ended is not None:
                 kind = {LOST: "job_loss", STOPPED: "retirement"}.get(why, "left_job")
@@ -266,7 +300,7 @@ class PlayerView:
             detail = self._of_workplace(payload)
         return {"key": self._key(event_id, kind, when), "kind": "new_post" if moved else kind,
                 "date": calendar.to_date(when).isoformat(), "reason": reason, "cause": cause,
-                "detail": payload.get("name") if RULES[kind] == "itself" else detail,
+                "detail": payload.get("name") if _rule(kind) == "itself" else detail,
                 "people": sorted(
                     ({"id": i, "name": self._name(i), "role": role}
                      for i, role in self._people(event_id)), key=lambda p: (p["role"] != "child", p["id"]))}
@@ -281,9 +315,12 @@ class PlayerView:
         records = {(at, kind): detail for at, kind, detail in self._records(npc_id)
                    if not (kind == "left_job" and at in ended)}
         rows = self.conn.execute(
-            "SELECT DISTINCT e.id, e.kind, e.sim_time, e.payload, e.cause_event_id"
+            "SELECT DISTINCT e.id, e.kind, e.sim_time, e.payload, e.cause_event_id, p.role"
             " FROM event_participant p JOIN event e ON e.id = p.event_id WHERE p.npc_id = ?",
             (npc_id,)).fetchall()
+        # Each event once, whatever part they had in it, if it is one that a page may tell.
+        rows = {row[0]: row[:5] for row in rows if row[5] in ROLES.get(row[1], ())
+                or (row[5] == "staff" and row[1] in OF_A_WORKPLACE)}.values()
         public = [(row, when) for row in rows
                   if (when := self._public_from(row[0], row[1], row[2])) is not None
                   and not (row[1] == "left_job" and row[2] in ended)]
@@ -300,10 +337,9 @@ class PlayerView:
                 continue
             if kind == "hiring" and at in began:
                 kind, detail = "new_post", began[at]
-            content = json.dumps([kind, at, [[npc_id, "subject"]], detail])
             shown.append({
-                "key": hashlib.blake2b(content.encode(), digest_size=8).hexdigest(),
-                "kind": kind, "date": calendar.to_date(at).isoformat(),
+                "key": _address(kind, _day(at), [[npc_id, "subject"]], detail),
+                "kind": kind, "date": _day(at),
                 "reason": UNKNOWN if kind in SURPRISING else None, "cause": None,
                 "detail": detail, "age": calendar.age(born[0], at),
                 "people": [{"id": npc_id, "name": self._name(npc_id), "role": "subject"}]})
@@ -350,7 +386,8 @@ class PlayerView:
         return low
 
     def recent(self, limit: int = 10) -> list[dict]:
-        """The newest public events since the world began, newest first. Hidden events change
+        """The newest public events since the world began, newest first. No small moment is ever
+        among them. Hidden events change
         neither the list nor its order."""
         if self.as_of <= 0:
             return []
@@ -399,10 +436,12 @@ class PlayerView:
                 " AND started <= ? ORDER BY started", (npc_id, self.as_of)):
             over = ended is not None and ended <= self.as_of
             if not occupation:
-                school = "Finished school" if over else "At school"
+                school = (("Graduated high school" if completed else "Dropped out of high school")
+                          if over else "In high school" if self._high_school(started) <= self.as_of
+                          else "At school")
             else:
-                done = "Completed training" if completed else "Left training"
-                school = f"{done if over else 'In training'}: {OCCUPATIONS[occupation].name}"
+                what = study(occupation)
+                school = studied(what, completed) if over else f"In {what}"
         row = self.conn.execute(
             "SELECT occupation, grade, experienced_at, senior_at, workplace_id FROM job"
             " WHERE npc_id = ? AND started <= ? AND (ended IS NULL OR ended > ?)",
@@ -416,30 +455,33 @@ class PlayerView:
         return {"school": school, "job": job}
 
     def notices(self, settlement: str | None = None, after: int = 0, limit: int = 50) -> dict:
-        """Public vacancy notices, open or closed in the last 30 days. Only what was printed on
-        them: never whether anyone applied, was offered the post or took it."""
+        """Public vacancy notices, with those whose deadline was in the last 30 days. Only what
+        was printed on them: never whether anyone applied, was offered the post or took it, and
+        never that the post was cut. An announced closure is public, so it may be told."""
+        today = self.as_of // 86_400
         rows = self.conn.execute(
             "SELECT p.id, v.opening, w.name, r.name, p.occupation, p.grade, v.opened_at,"
-            " v.closes_at, CASE WHEN v.state = ? THEN v.ended_at END FROM vacancy v"
+            " v.closes_at, c.id IS NOT NULL FROM vacancy v"
             " JOIN post p ON p.id = v.post_id JOIN workplace w ON w.id = p.workplace_id"
-            " JOIN region r ON r.id = w.region_id WHERE v.opened_at <= ? AND v.closes_at > ?"
-            " AND (? IS NULL OR r.name = ?) ORDER BY v.closes_at DESC, p.id LIMIT ? OFFSET ?",
-            (CUT, self.as_of, self.as_of - CLOSED_NOTICES_DAYS * 86_400, settlement, settlement,
-             limit + 1, after)).fetchall()
+            " JOIN region r ON r.id = w.region_id LEFT JOIN event c ON c.id = p.cut_event"
+            " AND c.kind = 'closure' AND c.sim_time <= MIN(?, v.closes_at)"
+            " WHERE v.opened_at <= ? AND v.closes_at >= ? AND (? IS NULL OR r.name = ?)"
+            " ORDER BY v.closes_at / 86400 DESC, p.id LIMIT ? OFFSET ?",
+            (self.as_of, self.as_of, (today - CLOSED_NOTICES_DAYS + 1) * 86_400, settlement,
+             settlement, limit + 1, after)).fetchall()
         found = []
-        for post, opening, place, town, occupation, grade, opened, closes, cut in rows[:limit]:
+        for post, opening, place, town, occupation, grade, opened, closes, closing in rows[:limit]:
             work = OCCUPATIONS[occupation]
             needs = [f"qualified as {work.name.lower()}"] if work.training else []
             needs += [f"{GRADE_YEARS[grade]} years in the occupation"] if grade else []
-            shut = closes <= self.as_of or (cut is not None and cut <= self.as_of)
             found.append({
                 "number": f"{post}-{opening}", "workplace": place, "settlement": town,
                 "occupation": work.name, "grade": GRADES[grade],
                 "requirements": " and ".join(needs) or "none",
                 "pay": f"band {pay(occupation, grade)} of 5",
-                "opened": calendar.to_date(opened).isoformat(),
-                "closes": calendar.to_date(closes).isoformat(),
-                "status": "closed" if shut else "open"})
+                "opened": _day(opened), "apply_by": _day(closes),
+                "past": closes // 86_400 <= today,
+                "note": "This workplace is closing" if closing else None})
         return {"notices": found, "next": after + limit if len(rows) > limit else None}
 
     # People

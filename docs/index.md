@@ -35,15 +35,16 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [M2B employment](superpowers/specs/2026-12-25-m2b-employment.md) | withdrawal, leaving a job, vacancies, progression and costs for N-011; decisions recorded |
 | [Births and deaths without reloading](superpowers/specs/2026-12-26-births-deaths-memory.md) | approved plan: keep the job market in memory through a birth or death; comes before part 3 of M3 |
 | [How people affect each other](superpowers/specs/2026-12-27-m3-how-people-affect-each-other.md) | M3 design v1.2, accepted: the owner's decisions, then proposals for what the player can see, personality, friends, partners, attraction, old hurts, playable parts and costs |
-| [Sharing a person's initiative](superpowers/specs/2026-12-27-sharing-initiative.md) | proposal, awaiting review: one rule for work, step B and other people |
+| [Sharing a person's initiative](superpowers/specs/2026-12-27-sharing-initiative.md) | proposal, awaiting review: one rule for work, step B and other people. The starting age and share for turning to others are decided |
 | [Rates that make a world lively](superpowers/specs/2026-12-27-liveliness-rates.md) | realistic and present values of the rates that matter most, and where game values are recorded (SIM-011) |
-| [M2B step A plan](superpowers/specs/2026-12-26-m2b-step-a-plan.md) | approved plan; parts 1 and 2 accepted: school, training, leaving and losing jobs, new posts, closures, grades, household means and posts nobody can fill; retirement at 60; targets for M3 |
+| [M2B step A plan](superpowers/specs/2026-12-26-m2b-step-a-plan.md) | approved plan; parts 1 and 2 accepted, part 3 built: school, training, leaving and losing jobs, new posts, closures, grades, household means and posts nobody can fill; retirement at 60; targets for M3 |
 | [Needs by age](superpowers/specs/2026-12-26-m2b-demand-by-age.md) | approved rule for part 2 of step A: what each age needs, a smoother age mix, three cases compared over 20 years, and the owner's answers |
 | [M2B speed plan](superpowers/specs/2026-12-26-m2b-speed-plan.md) | approved; step 1 accepted and enough: saving every three simulated months, its checks and times. Steps 2 and 3 kept for later |
 | [Stage 1A M1 report](benchmarks/stage1a-m1-report.md) | M1 results, limits and measurements |
 | [Step A results](benchmarks/stage1a-m2b-step-a.md) | part 1 in ordinary worlds: quiet lives, children, seekers and posts over ten years, three lives |
 | [Step A results, part 2](benchmarks/stage1a-m2b-step-a-part-2.md) | posts that open and close, closures and new workplaces: lost jobs, empty posts, quiet lives, times, three lives. Accepted |
-| [Privacy audit](benchmarks/stage1a-privacy-audit.md) | what a player could learn that they should not, and proposed fixes; awaiting review |
+| [Step A results, part 3](benchmarks/stage1a-m2b-step-a-part-3.md) | high school, further study by name, promotions and the privacy fixes: effects, quiet lives, times, three lives. Awaiting review |
+| [Privacy audit](benchmarks/stage1a-privacy-audit.md) | what a player could learn that they should not. Fixes 1 to 5 built; 6 and 7 wait until before births |
 | [M2B measurements](benchmarks/stage1a-m2b-measurements.md) | the first step measured on the real system; before it, timers and the job search on invented data |
 | [Stage 1A M2A report](benchmarks/stage1a-m2a-report.md) | scheduler and database results, accepted |
 | [Phase 1 technical design](superpowers/specs/2026-12-24-phase1-technical-design.md) | foundation architecture, awaiting approval |

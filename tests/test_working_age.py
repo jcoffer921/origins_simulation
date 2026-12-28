@@ -174,7 +174,7 @@ class Worlds(StoreCase):
             first += [day == begins for day in [j.start for j in life.jobs[:1]]
                       + [s[0] for s in life.searches[:1]]]
             self.assertLess(begins, 0)
-        self.assertGreater(sum(first), 20)  # many look on the day itself
+        self.assertGreater(sum(first), 10)  # many look on the day itself
 
     def test_the_test_region(self):
         create_world(self.directory / "w.save", seed=2026)

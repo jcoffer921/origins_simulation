@@ -4,6 +4,7 @@ from html import escape
 from urllib.parse import urlencode
 
 from origin.engine import versions
+from origin.engine.occupations import studied
 
 
 NOT_BUILT = "Not built yet"
@@ -15,11 +16,14 @@ PART_ONE = ("This world was made before workplaces could grow, shrink, close and
             "says whom each workplace served at the start, so it cannot be continued.")
 PART_TWO = ("This world was made before others took over the work of a closed workplace quickly. "
             "It would go on differently now, so it cannot be continued.")
+PART_THREE = ("This world was made before high school and promotions were built. Nobody in it has a "
+              "date for either, so it cannot be continued.")
 NEW_WORLD = "To see working lives, make a new test world from the list of saved worlds."
 _MADE_BEFORE = {"work": "Made before working lives existed",
                 "school": "Made before school and retiring were built",
                 "demand": "Made before jobs were lost and created",
-                "closures": "Made by an earlier rule for closed workplaces"}
+                "closures": "Made by an earlier rule for closed workplaces",
+                "high school": "Made before high school and promotions were built"}
 # (from this age, name). CONFIRMED, and only for reading: the names are those of N-014, which
 # sets no ages, and nothing in the world depends on these.
 STAGES = ((65, "Elderhood"), (45, "Later adulthood"), (30, "Adulthood"), (18, "Early adulthood"),
@@ -27,10 +31,9 @@ STAGES = ((65, "Elderhood"), (45, "Later adulthood"), (30, "Adulthood"), (18, "E
 _WORDS = {
     "birth": "Born", "death": "Died", "partnership": "Became partners",
     "partnership_end": "Partnership ended", "restoration": "Restored to life",
-    "school_start": "Started school", "school_finish": "Finished school",
-    "school_leave": "Left school early", "training_start": "Started training",
-    "training_finish": "Completed training", "training_leave": "Left training",
-    "hiring": "Hired", "new_post": "Moved to", "grade": "Rose in grade", "left_job": "Left job",
+    "school_start": "Started school", "high_school_start": "Started high school",
+    "school_finish": "Graduated high school", "school_leave": "Dropped out of high school",
+    "hiring": "Hired", "new_post": "Moved to", "grade": "Promoted", "left_job": "Left job",
     "job_loss": "Lost a job", "retirement": "Retired", "move": "Moved", "migration": "Moved away",
     "illness": "Illness", "injury": "Injury", "adoption": "Adopted",
     "carer_change": "Change of carer", "closure": "Workplace announced that it will close",
@@ -93,11 +96,20 @@ def happened(slot: str, item: dict, as_of: str = "", viewer: int | None = None) 
     if own in ("parent", "carer") and item["kind"] in ("birth", "adoption"):
         words = "Child born" if item["kind"] == "birth" else "Adopted a child"
         known.add("child")
+    if item["kind"].startswith("training_"):  # the detail is what was studied, and where
+        what = item["detail"]
+        return "<strong>" + e(f"Started {what}" if item["kind"] == "training_start" else
+                              studied(what, item["kind"] == "training_finish")) + "</strong>" + (
+            _others(slot, item, known, as_of, viewer))
     between = " " if item["kind"] == "new_post" else ": "
     text = f"{words}{between}{item['detail']}" if item["detail"] else words
-    others = [("" if p["role"] in known else f"{e(p['role'])} ")
-              + person_link(slot, p, as_of) for p in item["people"] if p["id"] != viewer]
-    return f"<strong>{e(text)}</strong>" + (f" ({', '.join(others)})" if others else "")
+    return f"<strong>{e(text)}</strong>" + _others(slot, item, known, as_of, viewer)
+
+
+def _others(slot: str, item: dict, known: set, as_of: str, viewer: int | None) -> str:
+    found = [("" if p["role"] in known else f"{e(p['role'])} ")
+             + person_link(slot, p, as_of) for p in item["people"] if p["id"] != viewer]
+    return f" ({', '.join(found)})" if found else ""
 
 
 def _changes(slot: str, items: list[dict], person: int) -> str:
@@ -148,7 +160,7 @@ def home(saves: list[dict], token: str) -> str:
 def old_world(before: str, text: str) -> str:
     """An older world that this version cannot open, with the reason."""
     note = {"work": OLD_WORLD, "school": FIRST_STEP, "demand": PART_ONE,
-            "closures": PART_TWO}[before]
+            "closures": PART_TWO, "high school": PART_THREE}[before]
     return layout(_MADE_BEFORE[before],
                   f'<p class="note">{e(note)}</p><p>{e(NEW_WORLD)} '
                   f'<a href="/">Saved worlds</a></p><p>{e(text)}.</p>')
@@ -165,8 +177,8 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
              f"deaths: {built(data['deaths'])}</p>")
     facts += (("<p>Children go to school, and some train for a job. People look for work, change "
                "jobs, stop working and retire. Workplaces add posts, cut them, close and open, and "
-               "people can lose a job. Not built yet, so they happen only in the past: "
-               "births, deaths, moving home and promotions at work.</p>") if data["working_lives"] else
+               "people can be promoted or lose a job. Not built yet, so they happen only in the "
+               "past: births, deaths and moving home.</p>") if data["working_lives"] else
               f'<p class="note">{e(OLD_WORLD)} {e(NEW_WORLD)}</p>')
     controls = _run_controls(slot, status, token, operation)
     save = form(f"/w/{slot}/copy", {"token": token},
@@ -234,7 +246,14 @@ def notices(slot: str, found: dict, names: list[str], settlement: str, as_of: st
               f'<select name="settlement"><option value="">All</option>{options}</select></label> '
               "<button>Show</button></form>")
     columns = ("number", "occupation", "grade", "workplace", "settlement", "requirements", "pay",
-               "opened", "closes", "status")
+               "opened", "apply_by")
+
+    def listed(caption: str, past: bool, empty: str) -> str:
+        return table(caption, [c.capitalize().replace("_", " ") for c in columns],
+                     [[e(n[c]) + (f'<br><span class="why">{e(n["note"])}</span>'
+                                  if c == "workplace" and n["note"] else "") for c in columns]
+                      for n in found["notices"] if n["past"] == past], empty)
+
     more = ""
     if found["next"]:
         after = urlencode({"settlement": settlement, "after": found["next"]}
@@ -242,10 +261,9 @@ def notices(slot: str, found: dict, names: list[str], settlement: str, as_of: st
         more = f'<p><a href="/w/{e(slot)}/notices?{e(after)}">More notices</a></p>'
     return layout("Vacancy notices", f"<p>{link(f'/w/{slot}', 'Overview', as_of)}</p>"
                   + past_notice(f"/w/{slot}/notices", as_of) + search
-                  + "<p>Open notices, and those closed in the last 30 days.</p>"
-                  + table("Notices", [c.capitalize() for c in columns],
-                          [[e(n[c]) for c in columns] for n in found["notices"]],
-                          "No notices") + more)
+                  + listed("Notices", False, "None on this page")
+                  + "<p>Past notices are those whose deadline was in the last 30 days.</p>"
+                  + listed("Past notices", True, "None on this page") + more)
 
 
 def _work_or_school(person: dict) -> str:
@@ -255,7 +273,7 @@ def _work_or_school(person: dict) -> str:
     school = person["school"]
     if school == "Not started":
         return "Not yet at school"
-    return person["job"] if school.startswith(("Finished", "Completed", "Left")) else school
+    return school if school.startswith(("At school", "In ")) else person["job"]
 
 
 def _life(slot: str, timeline: list[dict], person: int, as_of: str) -> str:

@@ -50,6 +50,12 @@ class Lives(unittest.TestCase):
                 self.assertEqual(life.school_end, lives.last_day(end.year))
                 self.assertIn(calendar.age(life.born * DAY, life.school_end * DAY), (15, 16, 17, 18, 19))
 
+    def test_about_one_in_ten_left_school_before_twelve_years(self):
+        years = [on(life.school_end).year - on(life.school_start).year
+                 for life in self.lives if life.school_end is not None]
+        self.assertEqual(set(years), {10, 11, 12})
+        self.assertAlmostEqual(sum(y < 12 for y in years) / len(years), 0.10, delta=0.02)
+
     def test_training_starts_with_a_school_year_and_may_start_a_year_late(self):
         waits = set()
         for life in self.lives:

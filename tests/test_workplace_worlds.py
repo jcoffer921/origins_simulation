@@ -45,7 +45,8 @@ class Worlds(StoreCase):
         whole = self.played(2)
         kinds = dict(whole.conn.execute("SELECT kind, COUNT(*) FROM event WHERE sim_time > 0"
                                         " GROUP BY kind").fetchall())
-        for kind in ("closure", "workplace_opened", "post_cut", "job_loss", "hiring"):
+        for kind in ("closure", "workplace_opened", "post_cut", "job_loss", "hiring", "grade",
+                     "promotion_declined", "school_leave", "high_school_start"):
             self.assertGreater(kinds.get(kind, 0), 0, kind)
         expected = world_digest(whole)
         self.assertEqual(world_digest(self.played(2, hiring_reference=True)), expected)

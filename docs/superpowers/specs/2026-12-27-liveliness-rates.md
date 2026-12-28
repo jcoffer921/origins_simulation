@@ -1,6 +1,6 @@
 # The rates that make a world feel lively
 
-2026-12-27. For Jay to use while playing. **No game value is recommended here.** Jay sets them after playing, under [SIM-011](../../simulation.md).
+2026-12-27. For Jay to use while playing. **No game value is recommended here.** Jay sets them, under [SIM-011](../../simulation.md).
 
 **How to read it.** "Happens now" is the average of three ordinary worlds of 2,000 people over ten years (seeds 11 to 13), with about 880 people in work. A real figure is a comparison, not a target. Most are for the whole United States, and none is for a small town.
 
@@ -20,8 +20,8 @@
 
 | Rate | Real figure | Planned value | For 2,000 people | Raising it would |
 |---|---|---|---|---|
-| **8. Rising in grade** (step A part 3) | About 7 to 9% of employees promoted a year, US company surveys [5] | After 2 to 6 years in the work | None now | More good news on quiet pages. Part 1's report found it the largest missing kind of change, about 0.3 a person in ten years |
-| **9. Turning to other people** (M3 part 1) | 30% of people socialize on an average day, US [6]. The game keeps only moments that matter, so the two cannot be compared | Half of the free moments | None now | More small moments and routines. It costs the most time and save size of any rate here |
+| **8. Rising in grade** (built, step A part 3) | About 7 to 9% of employees promoted a year, US company surveys [5] | After 2 to 6 years in the work. About 10% of offers are declined | About 41 a year, or 4.6% of people in work. Seniors rise only by changing post | More good news on quiet pages. Part 1's report found it the largest missing kind of change, about 0.3 a person in ten years |
+| **9. Turning to other people** (M3 part 1) | 30% of people socialize on an average day, US [6]. The game keeps only moments that matter, so the two cannot be compared | Three quarters of the free moments, from age 6 (game value, below) | None now | More small moments and routines. It costs the most time and save size of any rate here |
 | **10. Partnering and separating** (M3 part 3) | 6.3 marriages and 2.4 divorces a year for each 1,000 people, US [7] | Not set | Real rates would give about 13 and 5 a year | More news, moves and changed households |
 | **11. Births and deaths** (M3) | 10.7 births a year for each 1,000 people, US [8]. For deaths I found only an age-adjusted figure, which does not compare | Not set. The cost plan assumes about 10 of each for each 1,000 people | About 20 of each a year | Families that visibly change. Births above deaths make the town grow towards its limit of 2,600 |
 
@@ -42,11 +42,14 @@ Each tuned rate gets one row here: realistic value, game value, reason, date.
 
 | Rate | Realistic value | Game value | Reason | Set by Jay on |
 |---|---|---|---|---|
-| None yet | | | | |
+| Leaving school before 12 years | About 13% did not graduate within four years of starting high school, US, 2021-22 [10]. The game had about 40% | **About 10%**, 6.25% after 10 years and 3.75% after 11, in generated histories too | Jay's decision. 40% was far above the real figure | 2026-12-27 |
+| Turning to other people (M3, no code yet) | None that compares. 30% of people socialize on an average day [6] | **Three quarters** of free moments, from age 6 | Jay's decision | 2026-12-27 |
+
+**Waiting for Jay:** the share of promotions declined (now 10%, a guess) and the chances of an offer (now those of the generated past).
 
 The present values are saved inside each world when it is made, so a later change reaches new worlds only. That is already built.
 
-**Question for Jay, when the first game value is set:** should the generated past use the game value or the realistic one? Today both share one rate, so that nobody's life changes pace on 1 January 2026. I would keep that.
+**The generated past uses the game value too.** Jay decided this for leaving school (CONFIRMED, 2026-12-27). For other rates I would keep the same rule, so that nobody's life changes pace on 1 January 2026.
 
 ## Sources
 
@@ -61,3 +64,4 @@ All were read through search results, not on the original pages, except [1], whi
 7. [Marriages, 2024](https://www.cdc.gov/nchs/data/dvs/marriage-divorce/national-marriage-divorce-rates-00-24.pdf) and [divorces, 2023](https://www.cdc.gov/nchs/fastats/marriage-divorce.htm). Divorces cover 45 states and D.C. Partnerships without marriage are not counted
 8. [Births, US, 2023](https://cdc.gov/nchs/fastats/births.htm)
 9. [Point2Homes, from Census data, 2024](https://www.point2homes.com/news/research/us-mobility-rates-reach-historical-low.html)
+10. [High school graduation rates, NCES](https://nces.ed.gov/programs/coe/indicator/coi/high-school-graduation-rates): 87% in 2021-22. It counts public schools, and some of the others graduate later

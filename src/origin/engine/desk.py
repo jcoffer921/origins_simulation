@@ -361,7 +361,7 @@ class Desk:
         """Load together the people a page is about to ask for. Changes no outcome."""
         wanted = []
         for item in rows:
-            if item[4] in ("seek", "reply", "job_end", "retire"):
+            if item[4] in ("seek", "reply", "job_end", "retire", "promotion"):
                 wanted.append(item[2])
             elif item[4] == "timer" and item[5] == "initiative":
                 stands = self.stands(item[2])

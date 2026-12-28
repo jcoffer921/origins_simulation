@@ -503,6 +503,7 @@ impl World {
         let p = self.change(npc);
         (p.job, p.state, p.since, p.accepted) = (Some(job), WORKING, now, None);
         self.save_person(npc);
+        self.next_offer(npc)?;
         let rivals = self.vacancies[&id]
             .applicants
             .iter()
@@ -522,6 +523,51 @@ impl World {
         let v = self.vacancies.get_mut(&id).unwrap();
         (v.state, v.ended) = (FILLED, Some(now));
         self.summarize(py, id)
+    }
+
+    fn next_offer(&mut self, npc: i64) -> PyResult<()> {
+        let p = self.person(npc);
+        let job = p.job.as_ref().unwrap();
+        if job.held_grade() != 0 {
+            return Ok(());
+        }
+        let worked = p.skill(job.occupation).map_or(0, |s| s[1]) + self.now - job.started;
+        let years = (floor_div(worked, YEAR) + 1).max(self.rules.grade_years[1]);
+        self.later(self.now + years * YEAR - worked, CIRCUMSTANCE, "promotion", npc)
+    }
+
+    /// `promotion` in hiring.py. job_rules.py decides: here is only what follows.
+    pub(super) fn promotion(&mut self, py: Python, npc: i64) -> PyResult<()> {
+        if !self.known(py, npc)? {
+            return Ok(());
+        }
+        let Some(mut job) = self.person(npc).job.clone() else { return Ok(()) };
+        if job.held_grade() != 0 {
+            return Ok(());
+        }
+        let years = self.person(npc).years(job.occupation, self.now);
+        let mut answer: Option<(bool, String)> = None;
+        if self.post(py, job.post)?.cut_at.is_none() && self.person(npc).accepted.is_none() {
+            let p = self.person(npc);
+            let asked =
+                (npc, job.occupation, years, p.means, p.beliefs.to_vec(), p.aspirations.clone());
+            answer = self.ask(py, "promotion", asked)?.extract()?;
+        }
+        if let Some((accepts, reasons)) = answer {
+            if accepts {
+                job.experienced = Some(self.now);
+                self.save_job(npc, &job, None, None);
+                self.change(npc).job = Some(job);
+                let payload = format!(r#"{{"grade": "experienced", "reasons": "{reasons}"}}"#);
+                self.event("grade", npc, payload, None);
+                self.count("promoted", 1);
+                return Ok(());
+            }
+            let payload = format!(r#"{{"reasons": "{reasons}", "years": {years}}}"#);
+            self.event("promotion_declined", npc, payload, None);
+            self.count("promotions_declined", 1)
+        }
+        self.next_offer(npc)
     }
 
     fn touched(&mut self, py: Python, event: i64, npc: i64) -> PyResult<()> {
@@ -562,6 +608,7 @@ impl World {
         let now = self.now;
         let p = self.change(npc);
         let job = p.job.take().unwrap();
+        let initial = job.held_grade() == 0;
         (p.last_post, p.since) = (Some(job.post), now);
         let at = p.skills.iter().position(|s| s.0 == job.occupation).unwrap_or_else(|| {
             p.skills.push((job.occupation, [0, 0, 0]));
@@ -569,6 +616,9 @@ impl World {
         });
         p.skills[at].1[1] += now - job.started;
         let skill = p.skills[at].1;
+        if initial {
+            self.cancel(py, "promotion", npc)?
+        }
         self.save_job(npc, &job, Some(now), Some(why));
         self.put(
             PROFICIENCY,

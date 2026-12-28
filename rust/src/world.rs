@@ -75,7 +75,7 @@ const EXPOSURE: usize = 11;
 const TABLES: usize = 12;
 
 type Kind = Cow<'static, str>;
-const KINDS: [&str; 21] = [
+const KINDS: [&str; 23] = [
     "seek",
     "vacancy_close",
     "offer_next",
@@ -91,7 +91,9 @@ const KINDS: [&str; 21] = [
     "age_rate",
     "beliefs",
     "retire",
+    "promotion",
     "school_start",
+    "high_school_start",
     "school_year",
     "intake",
     "training_start",
@@ -101,8 +103,15 @@ const KINDS: [&str; 21] = [
 /// What workplaces.py records. Its rules exist only there.
 const OF_WORKPLACES: [&str; 3] = ["post_cut", "closure", "workplace_opened"];
 /// What education.py records. Its rules, dates and choices exist only there.
-const LEARNING: [&str; 5] =
-    ["school_start", "school_finish", "training_start", "training_finish", "training_leave"];
+const LEARNING: [&str; 7] = [
+    "school_start",
+    "high_school_start",
+    "school_finish",
+    "school_leave",
+    "training_start",
+    "training_finish",
+    "training_leave",
+];
 
 fn listed(names: &[&'static str], name: &str) -> PyResult<&'static str> {
     let found = names.iter().find(|known| **known == name);
@@ -594,8 +603,9 @@ impl World {
                 "job_end" => self.depart(py, subject, payload)?,
                 "work_entry" => self.enter(py, subject)?,
                 "retire" => self.birthday(py, subject)?,
-                "school_start" | "school_year" | "intake" | "training_start" | "training_doubt"
-                | "training_end" => self.study(py, &kind, subject)?,
+                "promotion" => self.promotion(py, subject)?,
+                "school_start" | "high_school_start" | "school_year" | "intake"
+                | "training_start" | "training_doubt" | "training_end" => self.study(py, &kind, subject)?,
                 "workplace_review" | "workplace_closed" | "workplace_missing" => {
                     self.workplace(py, &kind, subject)?
                 }

@@ -82,7 +82,7 @@ Each step is measured before the next one starts. **Stop as soon as the goal is 
 - Step 1 is done: `page_span_seconds` is 90 days and `page_size` 150,000. An advance of one month still ends on its own day, and worlds made by revision 00c2126 stay playable.
 - At 9.4 s or below in year ten, by the stricter figure where it applies, work stops there and steps 2 and 3 are kept for later. Above it, step 2 follows, then step 3 only if still needed. If all three fall short, stop and report.
 - In any later step, worlds stay exactly the same and the workplace rule stays in Python. Speed never comes from saving less history or reducing activity.
-- Part 3 does not start until the owner has played part 2.
+- Part 3 does not start until the owner has played part 2. (It was authorized on 2026-12-27.)
 
 ## 8. Results of step 1
 

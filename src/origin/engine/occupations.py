@@ -40,9 +40,41 @@ _ROWS = (
     ("Facilities", "Cleaner", 0, 1, 0), ("Transportation", "Warehouse worker", 0, 1, 0),
     ("Business", "Office clerk", 0, 1, 0), ("Hospitality", "Food service worker", 0, 1, 0))
 OCCUPATIONS = {number: Occupation(number, *row) for number, row in enumerate(_ROWS, 1)}
+# Where each kind of training is taken (CONFIRMED, 2026-12-27) and what its subject is called.
+_STUDIES = {
+    "college": {
+        "Physician": "medicine", "Nurse": "nursing", "Pharmacist": "pharmacy",
+        "Teacher": "education", "School administrator": "school administration",
+        "Librarian": "library science", "Civil servant": "public administration",
+        "Attorney": "law", "Accountant": "accounting", "Project manager": "project management",
+        "Social worker": "social work", "Software engineer": "software engineering"},
+    "trade school": {
+        "Electrician": "electrical work", "Plumber": "plumbing", "Carpenter": "carpentry",
+        "Mechanic": "mechanics", "Chef": "culinary arts", "Baker": "baking"},
+    "a training program": {
+        "Paramedic": "emergency care", "Vocational instructor": "vocational teaching",
+        "Police officer": "policing", "Firefighter": "firefighting",
+        "Construction worker": "construction", "Farmer": "farming",
+        "Livestock specialist": "livestock care", "Truck driver": "truck driving",
+        "Transit operator": "transit driving", "Logistics coordinator": "logistics",
+        "Bartender": "bartending", "Restaurant manager": "restaurant management"}}
+_STUDY = {name: f"{path}: {field}" for path, fields in _STUDIES.items()
+          for name, field in fields.items()}
 ENTRY = tuple(o.id for o in OCCUPATIONS.values() if not o.training)
 TRAINED = tuple(o.id for o in OCCUPATIONS.values() if o.training)
 SECTORS = tuple(dict.fromkeys(o.sector for o in OCCUPATIONS.values()))
+
+
+def study(occupation: int) -> str:
+    """What training for this work is called, such as "college: nursing"."""
+    return _STUDY[OCCUPATIONS[occupation].name]
+
+
+def studied(what: str, completed: bool) -> str:
+    """How such a study ended."""
+    if not completed:
+        return f"Dropped out of {what}"
+    return f"{'Graduated from' if what.startswith('college') else 'Finished'} {what}"
 
 
 def pay(occupation: int, grade: int) -> int:
