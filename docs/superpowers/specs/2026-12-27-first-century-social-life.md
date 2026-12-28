@@ -1,24 +1,24 @@
 # First Century: Before Origin — Life in Crestwood County
 
-| Stage | Childhood, 6–12 | Teens, 13–17 | Adults, 18+ · proposed |
+| Stage | Childhood, 6–12 | Teens, 13–17 | Adults, 18+ |
 |---|---|---|---|
-| **FIRST** | C-01 Playing together | T-01 Childhood friends change | A-01 Coworkers share a load |
-| **FIRST** | C-02 Being left out | T-02 Joining a group | A-02 A neighbor offers help |
-| **FIRST** | C-03 Helping | T-03 Supporting a friend | A-03 Grown siblings argue |
-| **FIRST** | C-04 Arguing | | A-04 An apology between generations |
-| **FIRST** | C-05 Apologizing | | A-05 Helping while out of work |
-| **FIRST** | C-06 Helping a sibling | | A-06 A retired neighbor speaks up |
-| **FIRST** | C-07 Competing with a sibling | | |
-| **FIRST** | C-08 Protecting a sibling | | |
-| **FIRST** | C-09 Siblings fall out or drift apart | | |
-| **FIRST** | C-14 Joining soccer or art club | | |
-| **FIRST** | C-15 Leaving an activity | | |
-| **NEXT** | C-12 Becoming close friends | T-04 Rivalry | A-07 Friendship beyond work |
-| **NEXT** | C-13 Making up | T-05 Reputation | A-08 Starting a public routine |
-| **NEXT** | C-16 Meeting across towns | T-06 Private crushes | A-09 Drifting apart after retirement |
-| **NEXT** | C-20 A team comes up short | T-07 A dance invitation | A-10 Getting back in touch |
-| **NEXT** | C-21 The community fair | T-08 Starting to date | A-11 Ending a routine while staying close |
-| **NEXT** | | T-09 Unreturned feelings | |
+| **PART 1** | C-01 Playing together | T-03 Supporting a friend | A-01 Coworkers share a load |
+| **PART 1** | C-02 Asking to join, being left out | | A-02 A neighbor offers help |
+| **PART 1** | C-03 Helping | | A-03 Grown siblings argue |
+| **PART 1** | C-04 Arguing | | A-04 An apology between generations |
+| **PART 1** | C-05 Apologizing | | A-05 Helping while out of work |
+| **PART 1** | C-06 Helping a sibling | | A-06 A retired neighbor speaks up |
+| **PART 1** | C-07 Competing with a sibling | | |
+| **PART 1** | C-08 Protecting a sibling | | |
+| **PART 1** | C-09 Siblings fall out | | |
+| **NEXT** | C-09 Siblings drift apart | T-01 Childhood friends change | A-07 Friendship beyond work |
+| **NEXT** | C-12 Becoming close friends | T-02 Joining a group | A-08 Starting a public routine |
+| **NEXT** | C-13 Making up | T-04 Rivalry | A-09 Drifting apart after retirement |
+| **NEXT** | C-14 Joining soccer or art club | T-05 Reputation | A-10 Getting back in touch |
+| **NEXT** | C-15 Leaving an activity | T-06 Private crushes | A-11 Ending a routine while staying close |
+| **NEXT** | C-16 Meeting across towns | T-07 A dance invitation | |
+| **NEXT** | C-20 A team comes up short | T-08 Starting to date | |
+| **NEXT** | C-21 The community fair | T-09 Unreturned feelings | |
 | **NEXT** | | T-10 Ending a teenage relationship | |
 | **NEXT** | | T-14 Friends choose different futures | |
 | **NEXT** | | T-15 Leaving high school | |
@@ -29,15 +29,17 @@
 | **LATER** | C-18 A broken confidence | | |
 | **LATER** | C-19 A moment during a game | | |
 
-**Childhood v1.2 · Teens v1.1 · Adults v1.0 · For Jay's review**
+**Order CONFIRMED by Jay on 2026-12-27.** Part 1 also has help, arguments and apologies between people of every tie in [M3](2026-12-27-m3-how-people-affect-each-other.md) part 1: household, family elsewhere, neighbors, coworkers and schoolmates. Playing and asking to join are for ages 6 to 12, and for siblings when one is 6 to 12. Part 1 has no fairs, clubs, teams, routines, romance or drifting apart. What the player reads is in the [detail tables](2026-12-27-part-1-detail-tables.md), and how it is built is in the [plan](2026-12-27-social-life-part-1-plan.md).
+
+**Childhood v1.2 · Teens v1.1 · Adults v1.0 · Approved by Jay (CONFIRMED, 2026-12-27)**
 
 [Decisions](#decisions) · [Activities](#activities) · [Childhood](#childhood) · [Teens](#teens) · [Adults](#adults) · [Four lives over ten years](#ten-years-in-crestwood-county)
 
 About 2,000 people live in Millbrook, Fairmont and Oakridge, Pennsylvania, from 2026 to 2126. The player observes public events and works out what might connect them. Watching or bookmarking someone never affects their life. There are no powers in this game.
 
-**FIRST, NEXT and LATER** give the order in which situations become available. A situation can happen at any eligible age once available. Earlier numbers stay with their original situations. Basic participation in one sport and art moves forward under Jay's latest decision. Basketball, track and field, and county football all come NEXT. A team can be short of players from day one. C-20 adds choices about what to do together when that happens.
+**PART 1, NEXT and LATER** give the order in which situations become available. A situation can happen at any eligible age once available. Earlier numbers stay with their original situations. Soccer and art club come first among the activities in NEXT. Basketball, track and field, and county football follow, also in NEXT. A team can be short of players from day one. C-20 adds choices about what to do together when that happens.
 
-**CONFIRMED** records Jay's decisions. The situations, example lines, detailed choices and adult sequence are **PROPOSED** unless marked otherwise. **GUESS** marks an estimate for playtesting. This document authorizes no implementation.
+**CONFIRMED** records Jay's decisions. The situations and their order are CONFIRMED too. The example lines show the kind of thing meant. In Part 1 the detail tables have the wording. **GUESS** marks an estimate for playtesting. This document authorizes no implementation.
 
 ## Decisions
 
@@ -45,9 +47,9 @@ About 2,000 people live in Millbrook, Fairmont and Oakridge, Pennsylvania, from 
 
 | # | Decision |
 |---|---|
-| 1 | All three towns have fall soccer, winter basketball, spring track and field, and art club. In the fall, one county football team draws high school pupils from all three towns. Teams may be small. One sport and art come FIRST. Other sports come NEXT. County football gives pupils from different towns a way to meet. |
+| 1 | All three towns have fall soccer, winter basketball, spring track and field, and art club. In the fall, one county football team draws high school pupils from all three towns. Teams may be small. All of them come NEXT, soccer and art first. County football gives pupils from different towns a way to meet. |
 | 2 | Siblings can have lasting rivalries and disagreements. They may care deeply for someone they still resent or distrust. |
-| 3 | A parent's requests and example can influence a child's interests. Family influence comes LATER. Siblings can already interact in FIRST. |
+| 3 | A parent's requests and example can influence a child's interests. Family influence comes LATER. Siblings can already interact in PART 1. |
 | 4 | Each person forms an impression from what they have witnessed or learned. There is no universal reputation score. |
 | 5 | A pupil may have more than one private crush from 13. Both must be pupils aged 13–17 in the same school year or one school year apart. The same school-year limit applies to dating. |
 | 6 | A teenager can date only one person at a time. Both must choose it. |
@@ -82,8 +84,8 @@ Each entry describes a possible encounter. The quoted line is **all the player s
 
 | Availability | Season | Millbrook | Fairmont | Oakridge |
 |---|---|---|---|---|
-| **FIRST** | Fall | Soccer | Soccer | Soccer |
-| **FIRST** | Through the school year | Art club | Art club | Art club |
+| **NEXT, first** | Fall | Soccer | Soccer | Soccer |
+| **NEXT, first** | Through the school year | Art club | Art club | Art club |
 | **NEXT** | Fall | One Crestwood County high school football team shared by all three towns | Same county team | Same county team |
 | **NEXT** | Winter | Basketball | Basketball | Basketball |
 | **NEXT** | Spring | Track and field | Track and field | Track and field |
@@ -99,7 +101,7 @@ I propose starting with soccer because a few children can practice together. Art
 
 **Ages 6–12.** At six or seven, a turn at a game can matter more than who won. By eight or nine, children may start choosing the same companions. At ten to twelve, recognition and independence may compete with loyalty. These are tendencies. A child can be happy alone at any age.
 
-### C-01 · Playing together · FIRST
+### C-01 · Playing together · PART 1
 
 **Occasion and choices.** A child leaving school sees a familiar face with a ball. Either can invite the other, join briefly, suggest another game or keep walking.
 
@@ -109,7 +111,7 @@ I propose starting with soccer because a few children can practice together. Art
 
 **Possible truths.** They sought each other out. Or Chloe needed someone to return the ball while her usual playmate was away.
 
-### C-02 · Being left out · FIRST
+### C-02 · Being left out · PART 1
 
 **Occasion and choices.** A child asks to join an existing game. The others can change the rules, make room, refuse or disagree. The newcomer can object, ask for the next turn or leave.
 
@@ -119,7 +121,7 @@ I propose starting with soccer because a few children can practice together. Art
 
 **Possible truths.** Ethan wanted Noah excluded. He thought another player would unbalance the sides. Or Noah had already had a turn.
 
-### C-03 · Helping · FIRST
+### C-03 · Helping · PART 1
 
 **Occasion and choices.** Books spill out of a bag. Another child can gather them, fetch a bag, ask first or pass by. The owner can accept help or collect them alone.
 
@@ -129,7 +131,7 @@ I propose starting with soccer because a few children can practice together. Art
 
 **Possible truths.** Jordan noticed a stranger struggling. Or Jordan had accidentally knocked the books down.
 
-### C-04 · Arguing · FIRST
+### C-04 · Arguing · PART 1
 
 **Occasion and choices.** Two children disagree over whose turn it is. Each can challenge the other, explain, offer another turn, concede or leave.
 
@@ -139,7 +141,7 @@ I propose starting with soccer because a few children can practice together. Art
 
 **Possible truths.** They lost track of the score. One changed the rules. Or an earlier private disagreement spilled into the game.
 
-### C-05 · Apologizing · FIRST
+### C-05 · Apologizing · PART 1
 
 **Occasion and choices.** A child thinks they may have caused harm. They can speak now, wait for privacy, put something right or do nothing. The other can listen, question, accept or walk away.
 
@@ -149,7 +151,7 @@ I propose starting with soccer because a few children can practice together. Art
 
 **Possible truths.** Chloe regrets her words. Or she still thinks she was right and wants to play again.
 
-### C-06 · Helping a sibling · FIRST
+### C-06 · Helping a sibling · PART 1
 
 **Occasion and choices.** A younger sibling struggles with a large model. The older child can offer a hand, show a better grip or let the other try. The younger can ask for help or insist on carrying it.
 
@@ -159,7 +161,7 @@ I propose starting with soccer because a few children can practice together. Art
 
 **Possible truths.** Daniel saw Ava struggling. Or he had built part of the bridge and wanted to protect it.
 
-### C-07 · Competing with a sibling · FIRST
+### C-07 · Competing with a sibling · PART 1
 
 **Occasion and choices.** Siblings want first use of the same chalk. They can take turns, divide it, compete, draw together or abandon the game.
 
@@ -169,7 +171,7 @@ I propose starting with soccer because a few children can practice together. Art
 
 **Possible truths.** They love competing. Or the winner was going to choose the next game.
 
-### C-08 · Protecting a sibling · FIRST
+### C-08 · Protecting a sibling · PART 1
 
 **Occasion and choices.** A child sees a sibling in an uncomfortable exchange. They can ask what is wrong, intervene, fetch help or stand back. The sibling may welcome help or ask to handle it alone.
 
@@ -179,7 +181,7 @@ I propose starting with soccer because a few children can practice together. Art
 
 **Possible truths.** Ava asked him for help. Or Daniel mistook friendly teasing for an argument.
 
-### C-09 · Siblings fall out or drift apart · FIRST
+### C-09 · Siblings fall out · PART 1, or drift apart · NEXT
 
 **Occasion and choices.** Two siblings who usually play together begin wanting different things. Either may invite, include new friends, decline, argue or try again another day.
 
@@ -231,7 +233,7 @@ I propose starting with soccer because a few children can practice together. Art
 
 **Possible truths.** They chose to start over. Or they finished a task assigned to both while remaining upset.
 
-### C-14 · Joining a team or club · FIRST
+### C-14 · Joining a team or club · NEXT
 
 **Occasion and choices.** A real activity has room. A child can watch, try, join or decline. Existing members can invite them into a task, demonstrate or stay with familiar friends.
 
@@ -241,7 +243,7 @@ I propose starting with soccer because a few children can practice together. Art
 
 **Possible truths.** Jordan loves drawing. A friend invited Jordan. Or Jordan wanted to meet someone new.
 
-### C-15 · Leaving an activity · FIRST
+### C-15 · Leaving an activity · NEXT
 
 **Occasion and choices.** A child loses interest or finds participation difficult. They can ask for help, attend less, take a break or leave. Other members can keep inviting them outside the activity.
 
@@ -346,7 +348,7 @@ The source ranges describe examples and need not add to the normal range. A fair
 
 **Ages 13–17.** A thirteen-year-old brings their history with them. New classmates, wider activities, competition and decisions about school can change who spends time together. High school begins with the ninth school year. A birthday alone does not put someone in high school.
 
-### T-01 · Childhood friends change · FIRST
+### T-01 · Childhood friends change · NEXT
 
 **Occasion and choices.** Old friends find different companions or interests. Each can keep inviting the other, include new friends, make occasional contact or let a familiar meeting lapse.
 
@@ -356,7 +358,7 @@ The source ranges describe examples and need not add to the normal range. A fair
 
 **Possible truths.** They grew apart. A disagreement interrupted their lunches. Or they still meet regularly at home.
 
-### T-02 · Joining a group · FIRST
+### T-02 · Joining a group · NEXT
 
 **Occasion and choices.** A pupil recognizes a classmate at a restaurant. The group can make space or continue privately. The pupil can join, bring a friend, decline or leave.
 
@@ -366,7 +368,7 @@ The source ranges describe examples and need not add to the normal range. A fair
 
 **Possible truths.** Chloe wants to know them better. They have a shared project. Or her usual companion is away.
 
-### T-03 · Supporting a friend · FIRST
+### T-03 · Supporting a friend · PART 1
 
 **Occasion and choices.** A teenager notices a friend struggling after a difficult day. They can stay, help with a task, listen, seek assistance or give space. The friend chooses how much to share.
 
@@ -541,13 +543,13 @@ Apply decisions 5–7 at every change of enrollment, school year or eligibility.
 
 ## Adults
 
-**PROPOSED for Jay's review.** An adult can have a full social life without a workplace or another person at home. The situations below depend on real contact. A coworker is someone employed at the same workplace on that date. A neighbor belongs to the existing private group of nearby households. A relative living elsewhere needs a real occasion to meet. Family ties do not imply affection or a duty to agree.
+An adult can have a full social life without a workplace or another person at home. The situations below depend on real contact. A coworker is someone employed at the same workplace on that date. A neighbor belongs to the existing private group of nearby households. A relative living elsewhere needs a real occasion to meet. Family ties do not imply affection or a duty to agree.
 
 Start with the people available to each other, then consider what each wants and what the act would cost. A request gives its recipient a choice of their own. The recipient may refuse. Nobody is assigned the role of helper because of age, occupation, identity or family position.
 
 Use the [existing M3 rules for memory and observable acts](2026-12-27-m3-how-people-affect-each-other.md). Adult courtship, partnership, secrets and promises belong to separate designs.
 
-### A-01 · Coworkers share a load · FIRST
+### A-01 · Coworkers share a load · PART 1
 
 **Occasion and choices.** A delivery arrives at a shop. One worker has more cartons than they can readily move. They can ask a coworker, work in smaller loads or leave some for later. The coworker can help, take only the awkward box, suggest another method or decline.
 
@@ -559,7 +561,7 @@ Use the [existing M3 rules for memory and observable acts](2026-12-27-m3-how-peo
 
 **Private variation.** The same work in a stockroom can affect both people without producing a public line.
 
-### A-02 · A neighbor offers help · FIRST
+### A-02 · A neighbor offers help · PART 1
 
 **Occasion and choices.** A neighbor living alone has a torn shopping bag. They can ask for another bag, divide the load or accept help. Someone nearby can offer a spare, gather items, find a clerk or let them handle it.
 
@@ -569,17 +571,17 @@ Use the [existing M3 rules for memory and observable acts](2026-12-27-m3-how-peo
 
 **Possible truths.** Ruth asked a familiar neighbor. Sam spilled the groceries by bumping the bag. Or Ruth had already helped Sam earlier that day.
 
-### A-03 · Grown siblings argue · FIRST
+### A-03 · Grown siblings argue · PART 1
 
-**Occasion and choices.** A brother and sister living apart are clearing up after a public fair. One thinks they have done most of the work. Each can ask for a different division, explain an unseen contribution, object, finish alone or walk away.
+**Occasion and choices.** Two grown siblings are unloading boxes from a cart outside a shop. One can ask the other to take a turn, challenge the count, finish alone or set a box down.
 
-**Each side and memory.** Eli may feel taken for granted. Dana may believe Eli ignored the work she did before he arrived. Keep the work each actually did, what each could know, the exchange and the outcome. Their shared childhood can affect how they interpret it.
+**Each side and memory.** Dana might count everything moved since arriving. Eli might count only what he saw. Keep the actual loads and each person's knowledge separate. Either might offer help less readily next time.
 
-> Dana and Eli Cole raised their voices at each other beside the stalls at the Millbrook Community Fair.
+> “I carried the last two,” Dana said beside the cart. Eli set his box down. “You carried one.”
 
-**Possible truths.** One left the other to clean up. Both worked hard at different times. Or an old family disagreement resurfaced while they were packing.
+**Possible truths.** Each counted different boxes. One is tired of doing more. Or an old family disagreement resurfaced.
 
-### A-04 · An apology between generations · FIRST
+### A-04 · An apology between generations · PART 1
 
 **Occasion and choices.** An adult gave an unsolicited opinion about a grown child's decision. Either can reopen the subject. The parent can apologize, explain or leave it alone. The grown child can accept, ask for a change, decline the discussion or leave. The roles can reverse.
 
@@ -589,17 +591,17 @@ Use the [existing M3 rules for memory and observable acts](2026-12-27-m3-how-peo
 
 **Possible truths.** Helen regrets criticizing Nina. She regrets only her tone. Or she is apologizing for spilling a drink. The line cannot identify the underlying incident.
 
-### A-05 · Helping while out of work · FIRST
+### A-05 · Helping while out of work · PART 1
 
-**Occasion and choices.** An adult between jobs sees a former coworker having trouble hanging a sign at the fair. They can demonstrate a technique, work together, take over if asked or walk on. The other person may welcome help, prefer advice or decline.
+**Occasion and choices.** Someone between jobs notices a former coworker fitting a sign into its frame outside a shop. They can offer a hand, demonstrate, wait or pass by. The other person can accept or decline.
 
-**Each side and memory.** Nina may enjoy using an old skill or resent being treated as always available. Cal may learn to rely on her judgment. Keep the specific help, effort and response. Neither gains privileged knowledge of a vacancy, a job search or someone's finances.
+**Each side and memory.** One might enjoy using an old skill. The other might simply need a second pair of hands. Keep who offered, what was accepted and what each did. Neither gains privileged knowledge of a vacancy, a job search or someone's finances.
 
-> Nina Park and Cal Woods hung a sign together at the Fairmont Community Fair.
+> Fran held one corner of the shop sign while Pete slipped it into the frame.
 
-**Possible truths.** Cal sought Nina's expertise. Nina wanted to catch up. Or both happened to steady a sign that was slipping.
+**Possible truths.** Fran wanted to catch up. Pete asked for her. Or she caught a sign that was slipping. The line is the same for two neighbors.
 
-### A-06 · A retired neighbor speaks up · FIRST
+### A-06 · A retired neighbor speaks up · PART 1
 
 **Occasion and choices.** Two neighbors disagree about boxes blocking a shop aisle. One can ask for them to be moved, go around, clear the way or challenge a sharp reply. The other can explain, object, help or leave. Retirement supplies no automatic preference.
 

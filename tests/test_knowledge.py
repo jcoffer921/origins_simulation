@@ -6,6 +6,7 @@ from origin.engine.clock import DAY
 from origin.knowledge import developer, player
 from origin.store.db import create_save
 from origin.store.digest import world_digest
+from origin.store.people import insert_person
 from origin.store.events import character_history, record_event
 from tests.helpers import StoreCase, build_world
 
@@ -528,6 +529,31 @@ class Knowledge(StoreCase):
         self.assertEqual((relative["age"], relative["alive"], relative["job"]), (32, False, None))
         earlier = self.view(500 * DAY).profile(self.a)["relatives"][0]
         self.assertEqual((earlier["age"], earlier["alive"]), (31, True))
+
+    def test_family_is_listed_partner_parents_children_then_others_oldest_first(self):
+        region, home = self.store.conn.execute(
+            "SELECT region_id, household_id FROM npc WHERE id = ?", (self.a,)).fetchone()
+
+        def person(born: int) -> int:
+            return insert_person(self.store, birth_time=born, sex="f", region_id=region,
+                                 household_id=home, traits=(1, 2, 3))
+
+        def linked(one: int, two: int, kind: str) -> None:
+            self.store.conn.execute("INSERT INTO family_edge VALUES (?, ?, ?, 0)", (one, two, kind))
+
+        year = 365 * DAY
+        ward, small, twin, twin_too, big = (person(born) for born in (
+            -9 * year, -2 * year, -4 * year + 7200, -4 * year + 60, -6 * year))
+        younger, guardian, older = person(-50 * year), person(-70 * year), person(-60 * year)
+        for child, kind in ((small, "biological"), (twin, "biological"), (twin_too, "biological"),
+                            (big, "adoptive"), (ward, "guardian")):
+            linked(self.a, child, kind)
+        for parent, kind in ((younger, "adoptive"), (guardian, "guardian"), (older, "biological")):
+            linked(parent, self.a, kind)
+        linked(self.b, self.a, "partner")
+        # Twins keep the order of their numbers: the hour of a birth is never shown.
+        self.assertEqual([r["id"] for r in self.view().profile(self.a)["relatives"]],
+                         [self.b, older, younger, big, twin, twin_too, small, guardian, ward])
 
     def test_events_carry_the_age_they_happened_at(self):
         self.event("hiring", 500)

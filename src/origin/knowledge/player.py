@@ -508,6 +508,8 @@ class PlayerView:
                 "settlement": settlement}
 
     def _relatives(self, npc_id: int) -> list[dict]:
+        """Partner, parents, children, then anyone else, with the oldest first in each group. Only
+        these links are recorded: brothers and sisters, once shown, go before children."""
         found = []
         for other, kind, older in self.conn.execute(
                 "SELECT from_id, kind, 1 FROM family_edge WHERE to_id = ? AND since <= ?"
@@ -522,11 +524,15 @@ class PlayerView:
             born, died = self.conn.execute(
                 "SELECT birth_time, death_time FROM npc WHERE id = ?", (other,)).fetchone()
             person = self._summary(other, born, died, "")
-            found.append({key: person[key] for key in ("id", "name", "age", "alive")}
+            group = next((place for place, end in enumerate(("partner", "parent", "child"))
+                          if relation.endswith(end)), 3)
+            # By the day of birth, never the hour, which is not public.
+            found.append((group, born // 86_400, other,
+                         {key: person[key] for key in ("id", "name", "age", "alive")}
                          | {"relation": relation, "look": self._look(other)}
                          | (self._school_and_job(other) if person["alive"] else
-                            {"school": None, "job": None}))
-        return sorted(found, key=lambda r: (r["relation"], r["id"]))
+                            {"school": None, "job": None})))
+        return [relative for *_, relative in sorted(found, key=lambda row: row[:3])]
 
     def profile(self, npc_id: int) -> dict | None:
         row = self.conn.execute(

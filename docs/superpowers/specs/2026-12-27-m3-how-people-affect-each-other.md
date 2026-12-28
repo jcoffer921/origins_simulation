@@ -56,6 +56,10 @@
 22. **Order.** Parts 1 and 2 follow step A part 3. The rest of M3 follows the speed check ([full order](2026-12-24-stage1a-ordinary-life-design.md), section 8). The social parts can be switched off.
 23. **Tuning.** Jay may change any rate for a better game. Odds change, never outcomes ([SIM-011](../../simulation.md)).
 
+**Added on 2026-12-27, with the approval of the social life design:**
+
+24. **Part 1 is wider and has its own lines.** It adds playing and asking to join for ages 6 to 12, and for siblings when one is 6 to 12. The [detail tables](2026-12-27-part-1-detail-tables.md), with Jay's changes, say what the player reads. The wording in section 1 is used when no detail fits, and for a share of the acts where one does. Where they differ from this design, they win. The order is in the [social life design](2026-12-27-first-century-social-life.md), and how part 1 is built is in the [plan](2026-12-27-social-life-part-1-plan.md), whose measurements replace the estimates in sections 9 and 10 for parts 1 and 2.
+
 ## 1. What the player can read
 
 A small moment appears when three things are true:
@@ -479,7 +483,7 @@ Each part ends with a report and waits for Jay.
 
 ## 10. Time and save size at 100,000 people
 
-**These are guesses about unbuilt work, not measurements. Limits are decided after measurement.**
+**These are guesses about unbuilt work, not measurements.** For parts 1 and 2 the [measurements of 2026-12-27](2026-12-27-social-life-part-1-plan.md) replace them. Jay's provisional limits are there too.
 
 ### The expected year
 

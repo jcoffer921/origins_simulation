@@ -69,7 +69,15 @@ class Lists(StoreCase):
         for key, size in (("f", 200), ("m", 200), ("any", 60)):
             self.assertEqual(sum(len(group["names"]) for group in found[key]), size)
         self.assertEqual(len(found["family"]), 300)
-        self.assertEqual(len(found["blocked"]), 162)
+
+    def test_the_blocked_names_in_use_are_whole(self):
+        """Jay goes on adding names, so their number is not tested."""
+        blocked = names.read()["blocked"]
+        for name in names.lines(names.FOLDER / "blocked-full-names.txt"):
+            self.assertRegex(name, r"^\S+( \S+)+$")
+            self.assertIn(plain(name), blocked)
+        for name in ("george zimmerman", "richard ramirez", "michael jackson"):
+            self.assertIn(name, blocked)
 
     def test_broken_lists_are_refused_with_a_plain_reason(self):
         real = self.real()

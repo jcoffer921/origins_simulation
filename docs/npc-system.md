@@ -321,6 +321,7 @@ Appearance evolves through aging, puberty, nutrition and exercise, living condit
 - A portrait is always neutral. It never hints at traits, feelings, attraction, health or money, and looks affect nothing in the simulation.
 - It works offline. AI may help draw the parts during development, never in the game.
 - The owner approved the [test picture](design/characters/README.md#portraits). Portraits are on a person's page, in family lists, among bookmarks and in search, always at the age of the date viewed. Glasses, earrings and builds may come later.
+- Family lists on a person's page run partner, parents, brothers and sisters, children, then anyone else, with the oldest first in each group. Brothers and sisters are not listed yet.
 
 **PROPOSED:** the size of 64 × 64, how each feature is inherited, how common each one is, and the ages at which the drawing changes. The values are in `src/origin/knowledge/looks.py`.
 
