@@ -506,6 +506,20 @@ class Web(StoreCase):
             self.assertIn(words, page)
         self.assertEqual(path.read_bytes(), before)
 
+    def test_a_world_with_dropouts_in_college_is_refused_with_a_reason_and_left_alone(self):
+        path = self.directory / "home.save"
+        store = open_save(path)
+        store.conn.execute("UPDATE world_policy SET rules_version = 7")
+        store.close()
+        before = path.read_bytes()
+        self.serve()
+        self.assertIn("Made when college was open to", self.get("/")[1])
+        status, page = self.get("/w/home")
+        self.assertEqual(status, 400)
+        for words in ("could go to college", "new test world", "was not changed"):
+            self.assertIn(words, page)
+        self.assertEqual(path.read_bytes(), before)
+
     def test_a_birth_names_the_child_once_on_the_page_of_a_parent(self):
         store = open_save(self.directory / "home.save")
         parent, = store.conn.execute("SELECT npc_id FROM event_participant WHERE role = 'parent'"

@@ -2,7 +2,7 @@
 
 Concept art for how people in the game might look. It gives design discussions something concrete to compare.
 
-**Status: provisional.** These are references for review, not production assets or a specification. Nothing in the engine or the browser observer uses them, and their presence here does not authorize implementation. The canonical rules for appearance, inheritance and aging are in [N-014](../../npc-system.md); if this folder disagrees with a domain doc, the domain doc wins.
+**Status: provisional.** These are references for review, not production assets or a specification. The game loads none of them; the portrait parts were traced from them. Their presence here does not authorize implementation. The canonical rules for appearance, inheritance and aging are in [N-014](../../npc-system.md); if this folder disagrees with a domain doc, the domain doc wins.
 
 **What belongs here:** faces, builds, hair, clothing and portraits. Movement goes in [animations](../animations/README.md). Naming, format and originals follow the [design folder rules](../README.md#rules-for-every-folder). The owner pushed these first designs deliberately and they stay as they are.
 
@@ -58,6 +58,17 @@ The notes list these as the owner's choices. They have not been added to a domai
 - Skin tone, hairstyle, build and height vary independently. This suits N-014's call for reusable, composable 2D assets.
 - The study draws the walk as four poses per direction plus an idle pose. The left and right views are mirror images.
 
+## Portraits
+
+**Built on 2026-12-27, awaiting Jay's approval. On no page yet.** The rule is in [N-014](../../npc-system.md#portraits).
+
+- **Parts:** 18 skin tones, 15 hairstyles and a baby's, 4 face shapes, 4 eyes, 4 brows, 12 facial hair styles, 5 hair colors and gray, 4 tops in 8 colors and a baby's romper. All sit on one 64 × 64 grid.
+- **How they were made:** `tools/portrait_parts.py` traces the hair of sheet 03 and the facial hair of sheet 10, and draws the rest to the proportions of sheets 07 and 08. It writes `src/origin/web/assets/portraits/parts.txt`, the only file the game reads.
+- **The test picture:** `py -3.14 tools/portrait_sheet.py <empty folder>`.
+- **Aging follows sheet 07:** baby, small child, child, teenager, adult, then gray at the temples and gray all over. A child's hairstyle can change at 13, as Maya's does.
+- **Left out:** glasses and earrings, because accessories are deferred, and the seven builds.
+- **Differs from the sheets:** thick and arched brows are slightly shorter, because over close-set eyes they met and looked stern.
+
 ## Still open
 
 - **Sprite and portrait size.** Open until graphical testing. 32 × 48 is the study's size, not a decision. The character notes list 16 × 24 for world sprites and 64 × 64 for portraits as earlier candidates.
@@ -86,8 +97,8 @@ The extracted files in this folder are in version control, so a clone needs no e
 
 | Piece | Status |
 |---|---|
-| One resident's portrait at 64 × 64, to test readability | not made |
-| A tall resident with a high puff or afro, to test headroom | not made |
+| Portraits at 64 × 64, high puff and afro included | made, awaiting approval |
+| A tall resident with a high puff or afro at walking size, to test headroom | not made |
 | The seven builds side by side at map size | not made |
 
 ## Updating this folder

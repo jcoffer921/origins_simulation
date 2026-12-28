@@ -295,6 +295,18 @@ Genetic inheritance may influence skin tone, facial structure, hair texture and 
 
 Appearance evolves through aging, puberty, nutrition and exercise, living conditions, injury, hair and grooming, fashion, illness, medical interventions and supernatural changes. Use reusable and composable 2D assets and profile parameters rather than requiring one AI-generated image per NPC. Represent disability or conditions respectfully and without automatic negative character implications.
 
+### Portraits
+
+**CONFIRMED (owner, 2026-12-27):**
+
+- A face is built from small drawn parts, the same way every time, from the world's seed, the person and their biological parents. It is worked out when viewed. Nothing is saved, and viewing changes nothing.
+- Children resemble their biological parents with variation, and brothers and sisters differ. Adopted children keep their own looks. A person keeps the same features as they age.
+- A portrait is always neutral. It never hints at traits, feelings, attraction, health or money, and looks affect nothing in the simulation.
+- It works offline. AI may help draw the parts during development, never in the game.
+- Portraits go on no page until the owner approves the [test picture](design/characters/README.md#portraits).
+
+**PROPOSED:** the size of 64 × 64, how each feature is inherited, how common each one is, and the ages at which the drawing changes. The values are in `src/origin/knowledge/looks.py`.
+
 ### Walking animation
 
 **CONFIRMED prototype direction (2026-12-25):** everyone shares one universal walking cycle. Movement speed varies. Mood may influence it, but speed never confirms what a person feels: see [outward behavior and private feelings](#outward-behavior-and-private-feelings) (N-012).

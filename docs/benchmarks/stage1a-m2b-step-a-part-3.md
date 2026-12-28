@@ -1,6 +1,6 @@
 # M2B step A, part 3: results
 
-2026-12-27. High school, further study by name, promotions and privacy fixes 1 to 5, as Jay ordered that day. **Built, not yet accepted.** Rules: [step A plan](../superpowers/specs/2026-12-26-m2b-step-a-plan.md), section 3, and [what the player sees](../superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 6.2. Household means and generated closures moved to part 5.
+2026-12-27. High school, further study by name, promotions and privacy fixes 1 to 5, as Jay ordered that day. **Accepted by Jay on 2026-12-27, with one change: [college needs graduation](#change-after-the-review-college).** Rules: [step A plan](../superpowers/specs/2026-12-26-m2b-step-a-plan.md), section 3, and [what the player sees](../superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 6.2. Household means and generated closures moved to part 5.
 
 Every world here is an ordinary one, with nothing added. "Before" is commit `077f791`.
 
@@ -124,7 +124,25 @@ From one test world, seed 11, on 1 January 2036. Born, partnership and child lin
 
 Worlds made before this step are refused with a reason and not changed (rules version 7). They still open with the version that made them.
 
-## For Jay to decide
+## Change after the review: college
+
+**CONFIRMED (Jay, 2026-12-27):** someone who dropped out may choose a trade school or a training program, not college, in generated histories too. This is rules version 8. Worlds of version 7 are refused with a reason and not changed.
+
+The same seeds before and after, ten years, averages of six worlds of 2,000 people and two of 10,000:
+
+| | 2,000 before | Now | 10,000 before | Now |
+|---|---|---|---|---|
+| Dropouts who trained (all worlds, of 143 and 241) | 90 | 90 | 131 | 131 |
+| of them in college | 50 | **0** | 50 | **0** |
+| Training starts | 167 | 168 | 634 | 634 |
+| In work after ten years | 870 | 875 | 3,719 | 3,726 |
+| Seekers after ten years | 9.7% | 9.4% | 12.9% | 12.5% |
+
+As many dropouts train as before, in other courses, and the job market barely moves. With this change and the portraits, 554 tests pass on both versions, and three worlds compared after ten years are identical. The speed was not measured again.
+
+## For Jay to decide (answered on 2026-12-27)
+
+**Answers:** 1. No college after dropping out; in step B an adult may finish high school first. 2. The 10% stays as a first guess.
 
 1. **Can someone who dropped out of high school go to college?** Today they can, by the rule from part 1. Of 663 dropouts in these worlds, 57% studied further and 25% went to college. I recommend that they can choose trade school or a training program, and not college. It would need new worlds.
 2. **Is 10% right for declined promotions?** It is my guess. So are the reasons that move it: household means, belief about work and aspirations.

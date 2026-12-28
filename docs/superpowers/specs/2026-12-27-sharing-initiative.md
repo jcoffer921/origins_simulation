@@ -42,7 +42,8 @@ Work keeps its own draw, and nothing after it can change that draw. So:
 - If work takes that moment, it stays due until the next.
 - One matter for each moment, the longest waiting first.
 - **An experience still changes a person at once** and uses no moment. A lost job can change a belief the same day.
-- **Still OPEN, for step B's own plan:** how often someone forms a new aspiration unprompted, and whether adults return to training.
+- **Still OPEN, for step B's own plan:** how often someone forms a new aspiration unprompted, and how adults return to training.
+- **CONFIRMED, 2026-12-27:** an adult who dropped out may later finish high school and then go to college.
 
 ## What does not use a moment
 

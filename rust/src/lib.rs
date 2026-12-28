@@ -5,7 +5,7 @@ mod exact;
 mod world;
 
 /// RULES_VERSION of store/db.py that this code copies. Python never uses a part that differs.
-const RULES: i64 = 7;
+const RULES: i64 = 8;
 
 #[pymodule]
 fn origin_rust(m: &Bound<PyModule>) -> PyResult<()> {

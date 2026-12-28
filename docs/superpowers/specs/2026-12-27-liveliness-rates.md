@@ -45,7 +45,7 @@ Each tuned rate gets one row here: realistic value, game value, reason, date.
 | Leaving school before 12 years | About 13% did not graduate within four years of starting high school, US, 2021-22 [10]. The game had about 40% | **About 10%**, 6.25% after 10 years and 3.75% after 11, in generated histories too | Jay's decision. 40% was far above the real figure | 2026-12-27 |
 | Turning to other people (M3, no code yet) | None that compares. 30% of people socialize on an average day [6] | **Three quarters** of free moments, from age 6 | Jay's decision | 2026-12-27 |
 
-**Waiting for Jay:** the share of promotions declined (now 10%, a guess) and the chances of an offer (now those of the generated past).
+**Kept as a first guess (Jay, 2026-12-27):** 10% of promotions are declined. **Waiting for Jay:** the chances of an offer (now those of the generated past).
 
 The present values are saved inside each world when it is made, so a later change reaches new worlds only. That is already built.
 

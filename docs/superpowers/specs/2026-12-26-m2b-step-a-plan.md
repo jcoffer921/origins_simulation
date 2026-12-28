@@ -53,7 +53,7 @@ Rules that already have a home are linked, not repeated: [employment](2026-12-25
 | **Who decides** | The person, using the same reasons as for a job, plus the length of the course. Leaving early is also their choice |
 | **Saved** | One row for each course, skill gained, the strongest reasons, and a refusal as a dated row |
 | **Public** | Start, completion and leaving early, with the kind of place and the field: "Started college: nursing". College, trade school or a training program, by occupation (CONFIRMED, 2026-12-27; the list is `_STUDIES` in `src/origin/engine/occupations.py`). Never an application or a refusal |
-| **OPEN** | Whether someone who dropped out of high school can go to college. Today they can |
+| **After dropping out (CONFIRMED, 2026-12-27)** | Someone who dropped out of high school may choose a trade school or a training program, not college, in generated histories too. In step B an adult may later finish high school and then go to college |
 | **First guess (CONFIRMED)** | Places: 1.2 times the usual yearly intake of each course, fixed when the world is made, so that it never reacts to shortages |
 | **Adults returning (CONFIRMED)** | Considered with step B, when aspirations change |
 | **OPEN** | Working while training, which happens in generated lives but is not in part 1 |

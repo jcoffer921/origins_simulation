@@ -70,6 +70,12 @@ def study(occupation: int) -> str:
     return _STUDY[OCCUPATIONS[occupation].name]
 
 
+def open_to(occupation: int, graduated: bool) -> bool:
+    """Whether someone may train for this work. College asks for having graduated from high
+    school; a trade school or a training program does not (CONFIRMED, 2026-12-27)."""
+    return graduated or not study(occupation).startswith("college")
+
+
 def studied(what: str, completed: bool) -> str:
     """How such a study ended."""
     if not completed:

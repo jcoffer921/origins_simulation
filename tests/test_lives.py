@@ -5,7 +5,7 @@ import unittest
 from origin.config import default_config
 from origin.engine import calendar
 from origin.engine.clock import DAY
-from origin.engine.occupations import OCCUPATIONS
+from origin.engine.occupations import OCCUPATIONS, study
 from origin.world import lives
 
 RATES = default_config().work
@@ -68,6 +68,19 @@ class Lives(unittest.TestCase):
                     self.assertEqual(end, lives.last_day(on(end).year))
         self.assertEqual(waits, {0, 1})
 
+    def test_nobody_goes_to_college_without_graduating_from_high_school(self):
+        went = [(life.graduated, study(life.training[0]).split(":")[0])
+                for life in self.lives if life.training]
+        self.assertEqual({where for graduated, where in went if not graduated},
+                         {"trade school", "a training program"})
+        self.assertIn((True, "college"), went)
+
+    def test_a_region_with_college_only_leaves_a_dropout_without_training(self):
+        places = lives.Places({1: [(1, 1.0)]}, {(1, o): [o] for o in (2, 31)})
+        found = [lives.live(5, n, -40 * 365, 1, places, RATES) for n in range(300)]
+        self.assertTrue(any(not life.graduated for life in found))
+        self.assertFalse([life for life in found if life.training and not life.graduated])
+
     def test_no_life_is_impossible(self):
         self.assertEqual([p for life in self.lives for p in lives.problems(life)], [])
 
@@ -104,8 +117,8 @@ class Lives(unittest.TestCase):
 
 
 class Problems(unittest.TestCase):
-    def life(self, *jobs, training=None, born=-50 * 365):
-        life = lives.Life(born, -44 * 365, -34 * 365, training)
+    def life(self, *jobs, training=None, born=-50 * 365, graduated=True):
+        life = lives.Life(born, -44 * 365, -34 * 365, graduated, training)
         life.jobs = list(jobs)
         return life
 
@@ -123,6 +136,9 @@ class Problems(unittest.TestCase):
             lives.Job(1, self.trade("Paramedic"), (datetime.date(1965, 1, 1)
                       - datetime.date(2026, 1, 1)).days, -8000, "left", 0),
             training=(self.trade("Paramedic"), -30000, -29000, True), born=-32000)))
+        self.assertEqual(lives.problems(self.life(training=(nurse, -8500, -8400, True),
+                                                  graduated=False)),
+                         ["college without graduating from high school"])
         one = lives.Job(1, clerk, -9000, -8000, "left", 0)
         two = lives.Job(2, clerk, -8500, None, "", 0)
         self.assertTrue(lives.problems(self.life(one, two)))

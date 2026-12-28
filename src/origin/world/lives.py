@@ -13,7 +13,7 @@ from origin.engine import education as schooling
 from origin.engine.calendar import EPOCH, first_day, last_day, school_begins
 from origin.engine.clock import DAY
 from origin.engine.job_rules import RETIRES_FROM, by_age, first_working_time
-from origin.engine.occupations import ENTRY, GRADE_YEARS, OCCUPATIONS, TRAINED
+from origin.engine.occupations import ENTRY, GRADE_YEARS, OCCUPATIONS, TRAINED, open_to
 from origin.engine.rng import stream
 
 YEAR = 365.25
@@ -132,7 +132,10 @@ def _educate(life: Life, roll, home: int, places: Places,
     if roll() < rates["trained"]:
         begins = leaves + (roll() >= rates["train_at_once"])
         choices = [(o, OCCUPATIONS[o].weight) for o in TRAINED
-                   if begins >= OCCUPATIONS[o].earliest and places.settlements(home, o)]
+                   if begins >= OCCUPATIONS[o].earliest and open_to(o, life.graduated)
+                   and places.settlements(home, o)]
+        if not choices:
+            return day, None
         skill = _weighted(choices, roll())
         start, length = first_day(begins), OCCUPATIONS[skill].training
         finishes, part = roll() < rates["training_finished"], roll()
@@ -279,6 +282,8 @@ def problems(life: Life) -> list[str]:
         if job.end is None or job.end > following.start:
             found.append("two jobs at once")
     trained = life.training
+    if trained and not open_to(trained[0], life.graduated):
+        found.append("college without graduating from high school")
     for job in life.jobs:
         work = OCCUPATIONS[job.occupation]
         if _year(job.start) < work.earliest:

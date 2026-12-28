@@ -3,7 +3,8 @@
 School is a date: it starts in the year someone turns 6, and the ninth school year begins high
 school. After 10 and 11 years the pupil decides whether to stay. Leaving before 12 years is
 dropping out. On leaving they choose to train this September, to train a year later, or to
-turn to work. Each course has places, given out once a year on the first of August. Halfway
+turn to work. Whoever dropped out may choose a trade school or a training program, not college.
+Each course has places, given out once a year on the first of August. Halfway
 through a course, on a day of its own, whoever is on it decides whether to go on.
 
 Nobody here has a place in the job market yet, so nothing here touches its memory. `step` reads
@@ -17,7 +18,7 @@ import math
 from origin.engine import aspirations, calendar, job_rules
 from origin.engine.clock import DAY, YEAR
 from origin.engine.job_rules import APTITUDE, BELIEF, LENGTH, MEANS, OWN_ASPIRATION, PAY, Person
-from origin.engine.occupations import OCCUPATIONS
+from origin.engine.occupations import OCCUPATIONS, open_to
 from origin.engine.rng import draw
 from origin.store.work import PUT
 
@@ -169,8 +170,8 @@ class _Step:
             {} if last else {"reasons": job_rules.strongest(learning)})
         trains = (draw(self.seed, npc_id, "train", 0)
                   < self.rules["trained"] * job_rules.tilt(learning)
-                  and self.conn.execute("SELECT 1 FROM course WHERE reach = ? LIMIT 1",
-                                        (person.reach,)).fetchone())
+                  and any(open_to(occupation, last) for occupation, in self.conn.execute(
+                      "SELECT occupation FROM course WHERE reach = ?", (person.reach,))))
         if not trains:
             self.out.tell(ends, npc_id, next="work", next_reasons=job_rules.strongest(learning), **payload)
             return self.out.entering.append(npc_id)
@@ -208,9 +209,10 @@ class _Step:
                 " NULL ORDER BY npc_id", (reach, year)).fetchall():
             if person := self._person(npc_id):
                 school = self.conn.execute(
-                    "SELECT started, ended FROM education WHERE npc_id = ? AND occupation = 0",
-                    (npc_id,)).fetchone()
-                waiting[npc_id] = (self._choices(person, left, year),
+                    "SELECT started, ended, completed FROM education WHERE npc_id = ?"
+                    " AND occupation = 0", (npc_id,)).fetchone()
+                courses = [course for course in left if open_to(course, bool(school[2]))]
+                waiting[npc_id] = (self._choices(person, courses, year),
                                    _year(school[1]) - _year(school[0]))
         for _ in range(self.rules["courses_tried"]):
             wanting = collections.defaultdict(list)

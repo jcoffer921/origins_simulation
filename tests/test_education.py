@@ -4,7 +4,7 @@ import dataclasses
 from origin.config import default_config
 from origin.engine import calendar, education, hiring, lifecycle
 from origin.engine.clock import DAY, YEAR
-from origin.engine.occupations import OCCUPATIONS
+from origin.engine.occupations import OCCUPATIONS, study
 from origin.engine.population import check_invariants
 from origin.engine.scheduler import advance
 from origin.knowledge import player
@@ -13,7 +13,7 @@ from origin.store.digest import world_digest
 from origin.store.work import LOOKING, OUT
 from origin.world.region import create_world
 from tests.helpers import StoreCase
-from tests.town import NURSE, PHYSICIAN, Town, rules
+from tests.town import ELECTRICIAN, NURSE, PHYSICIAN, Town, rules
 
 ALWAYS = {"school_leave": [[10, 0], [11, 0], [12, 1]], "trained": 1, "train_at_once": 1,
           "training_finished": 1, "seek_at_once": {"lost": 1, "left": 1, "education": 1}}
@@ -159,6 +159,28 @@ class Schooling(StoreCase):
             self.until(town, day(2026, 7, 1))
             self.assertEqual(town.one("SELECT state FROM worker"), (LOOKING,))
 
+    def test_a_dropout_may_choose_a_trade_or_a_program_but_not_college(self):
+        for town in self.towns(school_leave=[[10, 1], [11, 1], [12, 1]]):
+            people = [town.person(born=day(2009, 3, n)) for n in range(1, 4)]
+            town.course(NURSE, 5)
+            town.course(ELECTRICIAN, 2)
+            for who in people:
+                town.pupil(who, 2016)
+            self.until(town, day(2026, 12, 1))
+            self.assertEqual(town.rows("SELECT DISTINCT occupation, COUNT(*) FROM education"
+                                       " WHERE occupation > 0"), [(ELECTRICIAN, 2)])
+            self.assertEqual(town.rows("SELECT occupation FROM training_refusal"), [(ELECTRICIAN,)])
+            self.assertEqual(town.one("SELECT COUNT(*) FROM worker"), (1,))
+
+    def test_a_dropout_with_only_college_in_reach_turns_to_work_at_once(self):
+        for town in self.towns(school_leave=[[10, 1], [11, 1], [12, 1]]):
+            who = town.person(born=day(2009, 3, 1))
+            town.course(NURSE, 5)
+            town.pupil(who, 2016)
+            self.until(town, day(2026, 7, 1))
+            self.assertEqual(town.rows("SELECT * FROM applicant"), [])
+            self.assertEqual(town.one("SELECT state FROM worker"), (LOOKING,))
+
     def test_leaving_training_early_gives_skill_but_no_qualification(self):
         for town in self.towns(training_finished=0, seek_at_once={
                 "lost": 0, "left": 0, "education": 0}):
@@ -248,6 +270,11 @@ class Worlds(StoreCase):
         done = store.conn.execute("SELECT COUNT(*) FROM event WHERE kind = 'school_finish'"
                                   " AND sim_time > 0").fetchone()[0]
         self.assertTrue(0.04 < left / (left + done) < 0.17, (left, done))
+        studied = [study(row[0]) for row in store.conn.execute(
+            "SELECT c.occupation FROM education s JOIN education c ON c.npc_id = s.npc_id"
+            " WHERE s.occupation = 0 AND s.completed = 0 AND c.occupation > 0")]
+        self.assertGreater(len(studied), 30)  # in the generated past and in the ten years after
+        self.assertFalse([what for what in studied if what.startswith("college")])
         hired = {row[0] for row in store.conn.execute("SELECT npc_id FROM job")}
         self.assertGreater(len(hired & set(children)) / len(children), 0.2)
 
