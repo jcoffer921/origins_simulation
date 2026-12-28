@@ -83,12 +83,25 @@ class Web(StoreCase):
     def test_reading_changes_nothing(self):
         self.serve(developer=True)
         before = self.digest()
-        for path in ("/", "/w/home", "/w/home/people?q=a&settlement=Harbour",
+        for path in ("/", "/w/home", "/w/home/people?q=a&settlement=Fairmont",
                      "/w/home/p/5", "/w/home/p/5?as_of=2000-01-01", "/w/home/dev",
-                     "/w/home/notices", "/w/home/notices?settlement=Harbour&as_of=2025-12-20",
+                     "/w/home/notices", "/w/home/notices?settlement=Fairmont&as_of=2025-12-20",
                      "/w/home/dev/p/5", "/style.css"):
             self.assertEqual(self.get(path)[0], 200, path)
         self.assertEqual(self.digest(), before)
+
+    def test_the_town_filter_offers_the_towns_of_that_world(self):
+        """A world made before a town was renamed keeps its names, and can be filtered by them."""
+        store = open_save(self.directory / "home.save")
+        store.conn.execute("UPDATE region SET name = 'Harbour' WHERE name = 'Fairmont'")
+        store.close()
+        self.serve()
+        for page in ("/w/home/people", "/w/home/notices"):
+            offered = re.findall(r'<option value="([A-Z][^"]*)"', self.get(page)[1])
+            self.assertEqual([name for name in offered if name in (
+                "Millbrook", "Harbour", "Fairmont", "Fernhollow", "Oakridge")],
+                ["Millbrook", "Harbour", "Oakridge"], page)
+        self.assertIn("/w/home/p/", self.get("/w/home/people?settlement=Harbour")[1])
 
     def test_pages_say_prototype_and_hide_private_fields(self):
         self.serve()

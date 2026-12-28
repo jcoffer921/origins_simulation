@@ -6,19 +6,19 @@ __pycache__/
 *.save-shm
 saves/
 
-# Artwork: the first designs are committed on purpose and stay tracked. New art stays out.
-docs/design/characters/**
-!docs/design/characters/README.md
+# Artwork: new pictures in docs/design are WebP. Originals, zips, video and layered files stay out.
+# Files already tracked stay tracked. Art the game loads (src/origin/web/assets) is not ignored.
 docs/design/**/*.png
 docs/design/**/*.jpg
 docs/design/**/*.jpeg
 docs/design/**/*.gif
-docs/design/**/*.webp
 docs/design/**/*.bmp
 docs/design/**/*.tif
 docs/design/**/*.tiff
 docs/design/**/*.svg
 docs/design/**/*.psd
+docs/design/**/*.psb
+docs/design/**/*.ai
 docs/design/**/*.ase
 docs/design/**/*.aseprite
 docs/design/**/*.kra
@@ -26,7 +26,11 @@ docs/design/**/*.xcf
 docs/design/**/*.mp4
 docs/design/**/*.webm
 docs/design/**/*.mov
+docs/design/**/*.avi
+docs/design/**/*.mkv
 docs/design/**/*.zip
+docs/design/**/*.7z
+docs/design/**/*.rar
 
 # The Rust part's build output. The source and Cargo.lock are kept.
 rust/target/

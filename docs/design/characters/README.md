@@ -1,19 +1,18 @@
-# Character and animation references
+# Character references
 
-Concept art for how people in Origin might look and move. It gives design discussions something concrete to compare.
+Concept art for how people in the game might look. It gives design discussions something concrete to compare.
 
 **Status: provisional.** These are references for review, not production assets or a specification. Nothing in the engine or the browser observer uses them, and their presence here does not authorize implementation. The canonical rules for appearance, inheritance and aging are in [N-014](../../npc-system.md); if this folder disagrees with a domain doc, the domain doc wins.
 
-**In the repository on purpose, and complete for now.** The owner pushed these first designs deliberately and they stay. No more artwork is planned for the repository, so `.gitignore` keeps new files out.
+**What belongs here:** faces, builds, hair, clothing and portraits. Movement goes in [animations](../animations/README.md). Naming, format and originals follow the [design folder rules](../README.md#rules-for-every-folder). The owner pushed these first designs deliberately and they stay as they are.
 
 ## Contents
 
 | Folder | What it holds | Start with |
 |---|---|---|
 | [references-v2.0](references-v2.0/Origin-Character-References-v2.0/) | 17 concept sheets: 10 of characters, 7 of clothing (84 outfits) | [Millbrook lineup](references-v2.0/Origin-Character-References-v2.0/Characters/01-Millbrook-Lineup.png), or open `Start-Here.html` locally for the gallery |
-| [maya-walk-v1.0](maya-walk-v1.0/) | One adult, Maya, in four directions with a walk cycle | [Pose guide](maya-walk-v1.0/Maya-Pose-Guide.png) and [video](maya-walk-v1.0/Origin-Maya-Walk.mp4) |
 
-Each pack has its own notes: [character design notes](references-v2.0/Origin-Character-References-v2.0/Continue-Here.md) and [walk study notes](maya-walk-v1.0/Readme.md). The walk study is the follow-up that the character notes propose as the next step.
+The pack has its own [design notes](references-v2.0/Origin-Character-References-v2.0/Continue-Here.md). The [walk study](../animations/README.md) is the follow-up that they propose as the next step.
 
 ### Character sheets
 
@@ -59,19 +58,6 @@ The notes list these as the owner's choices. They have not been added to a domai
 - Skin tone, hairstyle, build and height vary independently. This suits N-014's call for reusable, composable 2D assets.
 - The study draws the walk as four poses per direction plus an idle pose. The left and right views are mirror images.
 
-## Walk study at a glance
-
-| Property | Value in this study |
-|---|---|
-| Frame | 32 × 48 pixels, transparent, no baked-in shadow |
-| Atlas | 160 × 192 pixels, no padding between cells |
-| Rows | Front, back, left, right |
-| Columns | Idle, contact A, pass A, contact B, pass B |
-| Ground anchor | (16, 46) from the top left of the frame |
-| Speeds compared | 0.75×, 1× and 1.25× (3.75, 5 and 6.25 poses per second) |
-
-`Walk-1` to `Walk-4` in the [Frames](maya-walk-v1.0/Frames/) folder are the four walking columns in order. View the sprites with nearest-neighbor scaling. The three speeds are proposed examples; no mood is assigned to any of them.
-
 ## Still open
 
 - **Sprite and portrait size.** Open until graphical testing. 32 × 48 is the study's size, not a decision. The character notes list 16 × 24 for world sprites and 64 × 64 for portraits as earlier candidates.
@@ -79,8 +65,7 @@ The notes list these as the owner's choices. They have not been added to a domai
 - **Readability at map size.** Some builds, stubble styles and expressions may look the same when small.
 - **Colors and clothing layers.** Final values and how garments stack are undecided.
 - **Which garments to merge.** The character notes list candidate pairs. All 84 outfits stay until they have been compared at the chosen size.
-- **Speed multipliers.** The exact values, and how mood, personality, urgency, circumstances and habits combine, are proposed until graphical testing.
-- **Fit on other bodies.** The universal cycle has been drawn on one adult only. Children, other builds and other clothing are untested.
+- **Movement.** Speeds and fit on other bodies are listed with the [walk study](../animations/README.md#still-open).
 
 ## What not to infer
 
@@ -91,15 +76,22 @@ The notes list these as the owner's choices. They have not been added to a domai
 
 ## Original packages
 
-The extracted files in this folder are in version control, so a clone needs no extra steps. They came from these zips, which are not in the repository:
+The extracted files in this folder are in version control, so a clone needs no extra steps. They came from this zip, which is not in the repository:
 
 | Package | Extracted into | SHA-256 of the zip |
 |---|---|---|
 | `Origin-Character-References-v2.0.zip` | `references-v2.0/` | `6a205643051ca36971d36e2656133d04c3948c679fb7cb587ebd991e3d262e18` |
-| `Origin-Maya-Walk-v1.0.zip` | `maya-walk-v1.0/` | `2303a4c49fb0fe60deb6c61b29215e5aa3fac57f4d3d7e46ebe76714ffc08c87` |
+
+## Needed next
+
+| Piece | Status |
+|---|---|
+| One resident's portrait at 64 × 64, to test readability | not made |
+| A tall resident with a high puff or afro, to test headroom | not made |
+| The seven builds side by side at map size | not made |
 
 ## Updating this folder
 
-New artwork stays on the owner's computer. Git ignores anything new in this folder, and new images, video and art files anywhere under `docs/design/`. The files already committed stay tracked, so a change to one of them still shows up in `git status`; leave them as they are. Do not add artwork with `git add --force` unless the owner asks for it.
+New art is added as WebP. Leave the committed PNG files as they are.
 
 This page itself is still kept up to date. When the owner settles an open point, record the rule in its domain doc and link to it from here.

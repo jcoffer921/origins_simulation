@@ -17,7 +17,6 @@ from origin.engine.commands import CommandError, Saves
 from origin.knowledge import developer, player
 from origin.store.db import SaveError
 from origin.web import pages
-from origin.world.region import SETTLEMENTS
 
 _CSS = pathlib.Path(__file__).with_name("style.css")
 _MOST_BYTES = 10_000
@@ -143,13 +142,13 @@ class Handler(BaseHTTPRequestHandler):
             found = view.people(wanted, place or None, int(query.get("after", 0)),
                                 ages=ages or None)
             return self._send(200, pages.people(
-                slot, found, [name for name, _ in SETTLEMENTS], wanted, place, ages,
+                slot, found, view.settlements(), wanted, place, ages,
                 as_of))
         if rest == "/notices":
             place = query.get("settlement", "")
             found = view.notices(place or None, max(0, int(query.get("after", 0))))
             return self._send(200, pages.notices(
-                slot, found, [name for name, _ in SETTLEMENTS], place, as_of))
+                slot, found, view.settlements(), place, as_of))
         if person := re.fullmatch(r"/p/(\d{1,12})", rest):
             data = view.profile(int(person[1]))
             if data is None:

@@ -22,16 +22,16 @@ from origin.store.events import record_event
 from origin.store.policy import effective_config
 from origin.world.working import Economy
 
-PRESET, PRESET_VERSION = "three-settlements", 5
-REGION = "Test Region"
-SETTLEMENTS = (("Millbrook", 1100), ("Harbour", 600), ("Fernhollow", 300))
+PRESET, PRESET_VERSION = "three-settlements", 6
+REGION = "Crestwood County"
+SETTLEMENTS = (("Millbrook", 1100), ("Fairmont", 600), ("Oakridge", 300))
 CAP = 2600
 # What work is found where. Entry-level work is found everywhere.
 _RURAL = ("Agriculture", "Education", "Business", "Transportation", "Hospitality", "Facilities")
 _SUBURBAN = ("Skilled trades", "Education", "Public safety", "Business", "Transportation",
              "Hospitality", "Facilities")
 SECTORS_FOUND = {"Millbrook": tuple(s for s in SECTORS if s != "Agriculture"),
-                 "Harbour": _SUBURBAN, "Fernhollow": _RURAL}
+                 "Fairmont": _SUBURBAN, "Oakridge": _RURAL}
 _NAMES = pathlib.Path(__file__).with_name("names_v1.json")
 _AGES = pathlib.Path(__file__).with_name("ages_v1.json")
 _OLDEST = 88

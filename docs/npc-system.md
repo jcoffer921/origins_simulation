@@ -299,7 +299,7 @@ Appearance evolves through aging, puberty, nutrition and exercise, living condit
 
 **CONFIRMED prototype direction (2026-12-25):** everyone shares one universal walking cycle. Movement speed varies. Mood may influence it, but speed never confirms what a person feels: see [outward behavior and private feelings](#outward-behavior-and-private-feelings) (N-012).
 
-**PROPOSED, pending graphical testing:** the exact speed multipliers and how a person's speed is calculated. The [walk study](design/characters/README.md) compares 0.75×, 1× and 1.25×; no mood is assigned to any of them.
+**PROPOSED, pending graphical testing:** the exact speed multipliers and how a person's speed is calculated. The [walk study](design/animations/README.md) compares 0.75×, 1× and 1.25×; no mood is assigned to any of them.
 
 ### Life stages and lifespan
 

@@ -26,6 +26,7 @@ Python 3.14 and SQLite, standard library only. An optional Rust part makes the e
 | `docs/superpowers/specs/` | Draft specs. Not authoritative until the owner approves them |
 | `docs/superpowers/plans/` | Task plans |
 | `docs/benchmarks/` | Measurement and milestone reports |
+| `docs/design/` | Art references and what is still needed. The game never loads from here ([rules](docs/design/README.md)) |
 | `config/design-defaults.json` | Proposed numeric tuning |
 | `config/prototype-values.json` | Invented values the code runs on. None is canon |
 | `qa/design-acceptance.md` | Acceptance criteria in prose, not executable tests |

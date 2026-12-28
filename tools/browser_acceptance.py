@@ -251,10 +251,10 @@ def journey(page: Page, address: str, done: list) -> tuple[str, str]:
     page.follow("Find people")
     wanted = page.rows("Results")[0][0].split()[-1]
     page.type("q", wanted)
-    page.choose("settlement", "Harbour")
+    page.choose("settlement", "Fairmont")
     page.press("Search")
     found = page.rows("Results")
-    check(found and all(wanted in row[0] and row[2] == "Harbour" for row in found),
+    check(found and all(wanted in row[0] and row[2] == "Fairmont" for row in found),
           "searches by name and settlement", done)
     page.choose("settlement", "")
     page.choose("ages", "child")

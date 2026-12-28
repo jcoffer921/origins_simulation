@@ -47,7 +47,9 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [M2B measurements](benchmarks/stage1a-m2b-measurements.md) | the first step measured on the real system; before it, timers and the job search on invented data |
 | [Stage 1A M2A report](benchmarks/stage1a-m2a-report.md) | scheduler and database results, accepted |
 | [Phase 1 technical design](superpowers/specs/2026-12-24-phase1-technical-design.md) | foundation architecture, awaiting approval |
-| [Character references](design/characters/README.md) | provisional character and animation art: purpose, decisions and open points. Newer art stays outside the repository |
+| [Design folder](design/README.md) | art for every part of the game: what exists, what is approved, what is needed, the final names, and where art the game loads will go |
+| [Character references](design/characters/README.md) | provisional character art: purpose, decisions and open points |
+| [Walk study](design/animations/README.md) | provisional animation art: Maya's walk, its size, timing and open points |
 | [Draft settings](../config/design-defaults.json) | configurable numerical proposals only |
 | [Acceptance criteria](../qa/design-acceptance.md) | expected behavior and edge cases |
 

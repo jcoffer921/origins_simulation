@@ -519,6 +519,11 @@ class PlayerView:
             found.append(person)
         return {"people": found, "next": None}
 
+    def settlements(self) -> list[str]:
+        """The towns of this world. An older world keeps the names it was made with."""
+        return [name for name, in self.conn.execute(
+            "SELECT name FROM region WHERE parent_id IS NOT NULL ORDER BY id")]
+
     def overview(self) -> dict:
         settlements = self.conn.execute(
             "SELECT r.name, COUNT(*), COUNT(DISTINCT n.household_id) FROM npc n"
