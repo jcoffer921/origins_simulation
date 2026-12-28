@@ -34,7 +34,7 @@ The runner, the page server and the foot of every page say so. `ORIGIN_ENGINE` c
 ## Adding or changing a rule
 
 1. Write it in Python, with its tests.
-2. Copy it here only when a recorded benchmark shows it is a real cost. The table at the top of [world.rs](src/world.rs) says which file copies which there. The acts people may choose and their weights are data: `OPTIONS` in `social_choice.py` is handed to both versions, so changing a weight or adding an act of a known kind needs no Rust. An act with a new condition, such as an age, does. Otherwise leave it in Python, as births and deaths are.
+2. Copy it here only when a recorded benchmark shows it is a real cost. The table at the top of [world.rs](src/world.rs) says which file copies which there. The acts people may choose and their weights are data: `OPTIONS` in `social_choice.py` is handed to both versions, so changing a weight or adding an act of a known kind needs no Rust. The conditions both versions know are: the two are close, they meet again after a quarrel, it was this person's own fault, and they may play together (two children of 6 to 12, or brothers and sisters with one of them). An act with any other condition needs a change in both. Otherwise leave it in Python, as births and deaths are.
 3. When `RULES_VERSION` changes, change `RULES` in [lib.rs](src/lib.rs) too.
 4. Build, run `tools/run_tests.py`, then compare whole worlds with `tools/m2b_first_step.py same` and `killed`.
 

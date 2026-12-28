@@ -1,6 +1,6 @@
 # What arguments are about, new lines, and one odd job move: plan
 
-2026-12-28. **Jay's answers are recorded in section 5 (CONFIRMED, 2026-12-28). Built and accepted by Jay on 2026-12-28 (c82271b): the 36 lines that need no subject, both changes from Alexander's case, and gender on the profile page. Subjects are not built or authorized.** It follows Jay's review of [step 3](2026-12-27-social-life-part-1-plan.md) (section 14). Steps 4 and 5 have not started. All counts come from one saved world of 2,000 people over ten years (seed 2612), unless marked as an estimate.
+2026-12-28. **Jay's answers are recorded in section 5 (CONFIRMED, 2026-12-28). Built and accepted by Jay on 2026-12-28 (c82271b): the 36 lines that need no subject, both changes from Alexander's case, and gender on the profile page. Subjects are not built or authorized.** It follows Jay's review of [step 3](2026-12-27-social-life-part-1-plan.md) (section 14). Step 5 has not started. All counts come from one saved world of 2,000 people over ten years (seed 2612), unless marked as an estimate.
 
 ## 1. Argument subjects
 
@@ -285,6 +285,6 @@ An older world, continued for two years by the version before this and by this o
 
 ## 6. What remains
 
-1. Step 3's miss on speed and memory. Solved, and awaiting Jay's review, before step 4 and before subjects (Jay, 2026-12-28; [report](../../benchmarks/stage1a-social-speed.md)). The limits do not change.
+1. Step 3's miss on speed and memory. Solved and accepted (Jay, 2026-12-28; [report](../../benchmarks/stage1a-social-speed.md)). Step 4 is built and awaits his review. Whether subjects still fit is in [its report](../../benchmarks/stage1a-social-step-4.md). The limits do not change.
 2. Argument subjects, with the 28 lines that wait for them. Not authorized. Their weights come to Jay before any world uses them.
 3. Money as a subject, once household means follow people's work ([step A plan](2026-12-26-m2b-step-a-plan.md), part 5).

@@ -401,6 +401,9 @@ Rules are in the [M3 design](../docs/superpowers/specs/2026-12-27-m3-how-people-
 | REL-21 / M3 part 1 | Two people quarrel in a public place and meet again soon. Compare whole worlds with and without the same-place rule. | They are often at the same place, if both still have a reason to be there. The share of moments in public does not rise by more than chance. | Part 1 |
 | REL-22 / Stage 1A 6.2 | Open the pages of both people in one small moment, then of two who share a first name. | The words are the same, except that each goes by first name on their own page. Two with one first name always have full names. The text is as dark as other text. | Part 1 |
 | REL-23 / M3 part 1 | Live one world with social life and one without. Kill the first while it saves, then continue. | The same searches, hirings and departures. The interrupted world is the uninterrupted one. | Part 1 |
+| REL-24 / M3 part 1 | Live ten years and look at every game, request to join and race. | Always two children of 6 to 12, or brothers and sisters with one of them. Only brothers and sisters race. Never two adults or two teens. | Part 1 |
+| REL-25 / M3 part 1, C-08 | A brother or sister stands up for a pupil. Look at all three pages. | A real quarrel or refusal outside their school lies behind it. Three sides are saved. The two siblings' pages show it, and the third page shows only the quarrel. | Part 1 |
+| REL-26 / M3 part 1 | Continue a world made before children played. | It goes on exactly as before, without games or C-08. | Part 1 |
 
 ## Progression, lifespan and investigation scenarios
 

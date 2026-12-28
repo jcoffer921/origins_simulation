@@ -20,8 +20,14 @@ OWN_FAULT, THEIR_FAULT = "thinks it was their own fault", "thinks it was the oth
 ACCEPTED, NOT_ACCEPTED = "accepted it", "did not accept it"
 REASONS = ("", "Outgoing", "Reserved", "Compassionate", "Loyal", "Generous", "Forgiving", "Patient",
            "Impulsive", "Stubborn", "Diplomatic", "Selfish", "Vindictive", "empathy", "integrity",
-           "aggression", "fond of them", "resentment", "the quarrel", "a mishap")
-STATES = ("", OWN_FAULT, THEIR_FAULT, ACCEPTED, NOT_ACCEPTED)
+           "aggression", "fond of them", "resentment", "the quarrel", "a mishap", "sociability")
+# When somebody stood up for a brother or sister: for the first, for the other, and for the third.
+WELCOME, MISREAD = "was welcome", "thinks they misread it"
+GLAD, ALONE = "was glad of it", "would rather have handled it alone"
+BACKED_DOWN, ANSWERED_BACK = "backed down", "answered back"
+# Codes are saved, so new ones only go at the end.
+STATES = ("", OWN_FAULT, THEIR_FAULT, ACCEPTED, NOT_ACCEPTED, WELCOME, MISREAD, GLAD, ALONE,
+          BACKED_DOWN, ANSWERED_BACK)
 _STATE = 100
 _ROWS = 50
 

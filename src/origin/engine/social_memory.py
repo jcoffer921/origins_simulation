@@ -27,9 +27,10 @@ _FELT = (1 << _TIMES) - 1
 
 
 class _Person:
-    # `six` and `grown` are the first second of the sixth and of the eighteenth birthday, or any time
-    # that is past for someone long past both. `house` is everyone in the household.
-    __slots__ = ("id", "born", "died", "home", "house", "near", "elsewhere", "six", "grown")
+    # `six`, `teen` and `grown` are the first second of the 6th, 13th and 18th birthday, or any time
+    # that is past for someone long past all three. `house` is everyone in the household.
+    __slots__ = ("id", "born", "died", "home", "house", "near", "elsewhere", "siblings", "six",
+                 "teen", "grown")
 
 
 class Memory:
@@ -50,14 +51,17 @@ class Memory:
 
     def people(self, rows, young: int, birthdays) -> int:
         """(id, born, died, settlement, household) in the order of their IDs. `birthdays` gives
-        `six` and `grown` for whoever was born after `young`. Returns how many there are."""
+        `six`, `teen` and `grown` for whoever was not born before `young`. Returns how many there
+        are."""
         for npc_id, born, died, home, house in rows:
             person = self.of[npc_id] = _Person()
             person.id, person.born, person.home = npc_id, born, home
             person.died = ALWAYS if died is None else died
             person.house, person.elsewhere, person.near = self.members[house], (), -1
+            person.siblings = ()
             person.house.append(npc_id)
-            person.six, person.grown = (born, born) if born < young else birthdays(born)
+            person.six, person.teen, person.grown = (
+                (born, born, born) if born < young else birthdays(born))
         return len(self.of)
 
     def neighbors(self, groups: list[list[int]]) -> None:
@@ -69,7 +73,8 @@ class Memory:
             self.nears.append(near)
 
     def families(self, rows) -> None:
-        """(parent, child). Kept are parents, children, brothers and sisters who live elsewhere."""
+        """(parent, child). Kept are parents, children, brothers and sisters who live elsewhere, and
+        all brothers and sisters of the young, the elder first."""
         people, children, parents = (
             self.of, collections.defaultdict(list), collections.defaultdict(list))
         for parent, child in rows:
@@ -87,6 +92,10 @@ class Memory:
                 found.update(children[parent])
                 if parent in people:
                     found.add(parent)
+            if person.grown != person.born:
+                siblings = {i for parent in parents.get(npc_id, ()) for i in children[parent]}
+                siblings.discard(npc_id)
+                person.siblings = tuple(sorted(siblings, key=lambda i: (people[i].born, i)))
             found.difference_update(person.house)
             if found:
                 person.elsewhere = tuple(sorted(found))
@@ -169,6 +178,21 @@ class Memory:
     def family(self, one: int, two: int) -> bool:
         """Of one household, or parents, children, brothers or sisters."""
         return self.of[one].house is self.of[two].house or two in self.of[one].elsewhere
+
+    def siblings(self, npc_id: int) -> list[int]:
+        """Brothers and sisters, wherever they live, the elder first. Known for the young only: all
+        who were under 19 when this was read."""
+        return list(self.of[npc_id].siblings)
+
+    def playmates(self, one: int, two: int, at: int) -> int:
+        """2 for brothers and sisters if one of them is 6 to 12, 1 for two other children of 6 to 12,
+        and 0 for anyone else. Both are here."""
+        a, b = self.of[one], self.of[two]
+        if at >= a.teen and at >= b.teen:
+            return 0
+        if two in a.siblings or one in b.siblings:
+            return 2
+        return int(at < a.teen and at < b.teen)
 
     def share(self, one: int, two: int, at: int) -> str | None:
         """What keeps two people near each other on this date, whatever they feel."""

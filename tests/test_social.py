@@ -4,6 +4,8 @@ Ordinary worlds, in which nobody is made to do anything. What a page shows is te
 test_small_moments.py, and the lines in test_lines.py."""
 import collections
 import dataclasses
+import hashlib
+import json
 import os
 import pathlib
 import shutil
@@ -34,6 +36,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 VERSIONS = ("python", "rust") if rust_built() else ("python",)
 TABLES = ("encounter", "encounter_side", "last_encounter", "feeling", "meeting_due")
 SEED, END = 11, round(2.5 * YEAR)
+# The people of an older world (seed 11, two and a half years), as bc5d485 lets them live.
+BEFORE_STEP_4 = "e85ce9e611c7157450b20dc201643ce77201a367a9ea45a5f61ebb1a410791c4"
 # Dies without any clean-up, just as small moments are being saved for the given time.
 KILLED = """
 import os, pathlib, sys, dataclasses
@@ -57,13 +61,15 @@ advance(open_save(pathlib.Path(sys.argv[1])), dataclasses.replace(default_config
 class Worlds(StoreCase):
     """One world of 2,000 people, made once, and copied for each case."""
 
+    config = None
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         folder = tempfile.TemporaryDirectory()
         cls.addClassCleanup(folder.cleanup)
         cls.kept = pathlib.Path(folder.name)
-        create_world(cls.kept / "start", seed=SEED)
+        create_world(cls.kept / "start", seed=SEED, config=cls.config)
         cls.lived()
 
     @classmethod
@@ -227,8 +233,8 @@ class OnAndOff(Worlds):
         self.assertEqual(store.conn.execute("SELECT COUNT(*) FROM encounter").fetchone(), (0,))
 
 
-class WhatHappens(Worlds):
-    """Two and a half years, checked against the world's own records."""
+class Lived(Worlds):
+    """Two and a half years, and the world's own records of them."""
 
     def setUp(self):
         super().setUp()
@@ -248,6 +254,20 @@ class WhatHappens(Worlds):
         self.people = {row[0]: row[1:] for row in self.find(
             "SELECT id, birth_time, region_id, household_id FROM npc")}
 
+    def turned_away(self, row):
+        """Whether somebody asked to join and was not let, whatever others saw of it."""
+        return row["act"] == "join" and encounters.why(self.sides[row["id"]][1][2])[1] in (
+            encounters.OWN_FAULT, encounters.THEIR_FAULT)
+
+    def age(self, npc_id, at):
+        return calendar.age(self.people[npc_id][0], at)
+
+    def siblings(self, one, two):
+        parents = [{row[0] for row in self.find(
+            "SELECT from_id FROM family_edge WHERE to_id = ? AND kind IN ('biological', 'adoptive')",
+            (i,))} for i in (one, two)]
+        return bool(parents[0] & parents[1])
+
     def job(self, npc_id, at):
         row = self.find("SELECT workplace_id FROM job WHERE npc_id = ? AND started < ?"
                         " AND (ended IS NULL OR ended >= ?)", (npc_id, at, at)).fetchone()
@@ -258,14 +278,16 @@ class WhatHappens(Worlds):
                         " started < ? AND (ended IS NULL OR ended >= ?)", (npc_id, at, at)).fetchone()
         return row and calendar.to_date(row[0]).year
 
-    def test_only_this_steps_acts_and_for_every_tie(self):
-        self.assertEqual({row["act"] for row in self.rows}, {"help", "argue", "apologize"})
+
+class WhatHappens(Lived):
+    def test_every_act_and_answer_and_every_tie(self):
         self.assertEqual({row["tie"] for row in self.rows}, set(TIES))
         for act in ("help", "argue", "apologize"):
             self.assertEqual({row["tie"] for row in self.rows if row["act"] == act}, set(TIES), act)
         self.assertEqual({(row["act"], row["answer"]) for row in self.rows}, {
             ("help", "accepted"), ("help", "refused"), ("argue", "answered"), ("argue", "none"),
-            ("apologize", "none")})
+            ("apologize", "none"), ("play", "accepted"), ("play", "refused"), ("join", "none"),
+            ("join", "accepted"), ("join", "refused"), ("compete", "accepted"), ("protect", "none")})
 
     def test_nobody_under_six_and_children_are_not_empty(self):
         ages = collections.Counter()
@@ -279,7 +301,7 @@ class WhatHappens(Worlds):
 
     def test_every_tie_was_true_on_that_day(self):
         for row in self.rows:
-            (one, two), at, tie = row["people"], row["at"], row["tie"]
+            (one, two), at, tie = row["people"][:2], row["at"], row["tie"]
             a, b = self.people[one], self.people[two]
             grown = [calendar.age(born, at) >= 18 for born, *_ in (a, b)]
             if tie == "household":
@@ -337,7 +359,8 @@ class WhatHappens(Worlds):
                 self.assertIsNone(row["follows"])
                 continue
             quarrel = self.by_id[row["follows"]]
-            self.assertEqual((quarrel["act"], set(quarrel["people"])), ("argue", set(row["people"])))
+            self.assertIn(quarrel["act"], ("argue", "join"))
+            self.assertEqual(set(quarrel["people"]), set(row["people"]))
             self.assertLess(quarrel["at"], row["at"])
             own = next(side for side in self.sides[quarrel["id"]] if side[1] == row["people"][0])
             self.assertEqual(encounters.why(own[2])[1], "thinks it was their own fault")
@@ -347,8 +370,8 @@ class WhatHappens(Worlds):
         settled = 0
         open_for = {}
         for row in self.rows:
-            one, two = row["people"]
-            if row["act"] == "argue":
+            one, two = row["people"][:2]
+            if row["act"] == "argue" or self.turned_away(row):
                 open_for[one, two] = open_for[two, one] = row["id"]
             elif row["act"] == "apologize" and not row["mishap"]:
                 self.assertEqual(open_for.pop((one, two)), row["follows"])
@@ -374,7 +397,11 @@ class WhatHappens(Worlds):
             self.assertEqual(bool(inside), bool(row["inside"]))
             self.assertIn(wanted, (None, sector))
             self.assertLessEqual(line.mishap, bool(row["mishap"]))
-            if line.after:
+            if line.after and row["act"] == "join":  # an earlier game of the same two
+                self.assertIn(line.after, {
+                    self.names[game["line"]].code for game in self.rows[:row["id"]]
+                    if game["act"] == "play" and game["line"] and set(game["people"]) == set(row["people"])})
+            elif line.after:
                 earlier = self.by_id[row["follows"]]
                 self.assertIsNotNone(earlier["place"])
                 if line.after != lines.ANY_ARGUMENT:
@@ -386,7 +413,9 @@ class WhatHappens(Worlds):
         changes, times = collections.defaultdict(lambda: [0, 0, 0]), collections.Counter()
         for row in self.rows:
             sides = self.sides[row["id"]]
-            for mine, other in (sides, sides[::-1]):
+            # Whoever a sibling was protected from has feelings about the one who stood up.
+            for mine, other in ((sides[0], sides[1]), (sides[1], sides[0]),
+                                *((third, sides[0]) for third in sides[2:])):
                 pair = mine[1], other[1]
                 times[pair] += 1
                 changes[pair] = [a + b for a, b in zip(changes[pair], mine[3:6])]
@@ -399,7 +428,9 @@ class WhatHappens(Worlds):
                 self.assertTrue(0 <= value <= 100)
 
     def test_they_meet_again_only_if_they_still_share_something(self):
-        waiting = self.find("SELECT at, npc_id, other_id, encounter_id FROM meeting_due").fetchall()
+        waiting = [row for row in self.find(
+            "SELECT at, npc_id, other_id, encounter_id FROM meeting_due")
+            if row[1] in self.by_id[row[3]]["people"]]  # the others are a brother or sister asking
         self.assertTrue(waiting)
         for at, one, two, quarrel in waiting:
             self.assertGreater(at, END)
@@ -438,6 +469,96 @@ class WhatHappens(Worlds):
             self.assertEqual(first[0][:3], first[1][:3])
 
 
+class Playing(Lived):
+    """Step 4, in the same ordinary world."""
+
+    def test_only_children_play_or_brothers_and_sisters_with_one_of_them(self):
+        kinds = collections.Counter()
+        for row in self.rows:
+            if row["act"] not in ("play", "join", "compete"):
+                continue
+            one, two = row["people"]
+            ages, siblings = [self.age(i, row["at"]) for i in (one, two)], self.siblings(one, two)
+            self.assertTrue(6 <= min(ages) <= 12, ages)
+            self.assertTrue(max(ages) <= 12 or siblings, ages)
+            if row["act"] == "compete":
+                self.assertTrue(siblings)
+            kinds[row["act"], max(ages) > 12] += 1
+        for act in ("play", "join"):
+            self.assertGreater(kinds[act, False], 25)
+        self.assertGreater(kinds["play", True], 0)
+
+    def test_others_do_not_always_see_the_answer_to_someone_who_asks_to_join(self):
+        asked = [row for row in self.rows if row["act"] == "join"]
+        unseen = [row for row in asked if row["answer"] == "none"]
+        self.assertTrue(0.25 < len(unseen) / len(asked) < 0.42, len(unseen) / len(asked))
+        self.assertEqual({self.turned_away(row) for row in unseen}, {True, False})
+        for row in asked:
+            if row["answer"] != "none":
+                self.assertEqual(self.turned_away(row), row["answer"] == "refused")
+
+    def test_the_earlier_games_of_two_are_found_saved_or_not(self):
+        """For a line such as asking for the finger game one more time."""
+        step, seen = social.Social(self.store, default_config()), 0
+        for row in self.rows:
+            if row["act"] == "play" and row["line"]:
+                one, two = row["people"]
+                games = {self.names[r["line"]].code for r in self.rows if r["act"] == "play"
+                         and r["line"] and set(r["people"]) == {one, two}}
+                self.assertEqual(step._games(one, two), games)
+                step.games = [(two, one, "FP14"), (one, two + 1, "CP01")]
+                self.assertEqual(step._games(one, two), games | {"FP14"})
+                step.games = []
+                seen += 1
+        self.assertGreater(seen, 10)
+
+    def test_being_turned_away_may_be_apologized_for_or_lead_to_a_quarrel(self):
+        after = collections.Counter(row["act"] for row in self.rows if row["follows"]
+                                    and self.by_id[row["follows"]]["act"] == "join")
+        self.assertGreater(after["apologize"], 0)
+        self.assertGreater(after["argue"], 0)
+
+    def test_nothing_else_leaves_something_to_settle(self):
+        for number, in self.find("SELECT DISTINCT open FROM feeling WHERE open IS NOT NULL"):
+            row = self.by_id[number]
+            self.assertTrue(row["act"] == "argue" or self.turned_away(row))
+
+    def test_an_apology_for_turning_someone_away_never_has_the_words_for_an_argument(self):
+        for row in self.rows:
+            if row["act"] == "apologize" and row["line"] and row["follows"] and (
+                    self.by_id[row["follows"]]["act"] == "join"):
+                self.assertEqual(self.names[row["line"]].after, "")
+
+    def test_an_older_world_goes_on_exactly_as_before_step_4(self):
+        """The mark was made with bc5d485. Which line was chosen is left out, as Jay edits those."""
+        rates = json.loads(json.dumps(default_config().social))
+        for name in ("turned_away", "unseen", "sibling"):
+            del rates[name]
+        for part, names in (("acts", ("play", "join", "compete")),
+                            ("answers", ("play", "join", "compete")),
+                            ("effects", ("play", "join", "compete", "protect"))):
+            for name in names:
+                del rates[part][name]
+        path = self.directory / "older.save"
+        create_world(path, seed=SEED, config=dataclasses.replace(default_config(), social=rates))
+        conn = sqlite3.connect(path)
+        conn.execute("UPDATE world_policy SET rules_version = 10, preset_version = 11")
+        conn.commit()
+        conn.close()
+        for version in VERSIONS:
+            shutil.copyfile(path, self.directory / f"{version}.save")
+            store, mark = self.track(open_save(self.directory / f"{version}.save")), hashlib.sha256()
+            with engine(version):
+                advance(store, default_config(), END)
+            for sql in ("SELECT id, at, act, answer, tie, place, inside, follows, mishap FROM"
+                        " encounter ORDER BY 1", "SELECT * FROM encounter_side ORDER BY 1, 2",
+                        "SELECT * FROM feeling ORDER BY 1, 2",
+                        "SELECT * FROM meeting_due ORDER BY 1, 2, 3"):
+                for row in store.conn.execute(sql):
+                    mark.update(repr(row).encode())
+            self.assertEqual(mark.hexdigest(), BEFORE_STEP_4, version)
+
+
 class Choices(StoreCase):
     """How far who someone is may move a choice (M3 design, section 2)."""
 
@@ -471,7 +592,7 @@ class Choices(StoreCase):
         for number in range(1500):
             values = draw_many(3, number, "mind", 0, 8)
             traits = frozenset(names[int(v * 12)] for v in values[:number % 5])
-            mind = Mind(traits, dict(zip(social_rules.QUALITIES, values[5:])))
+            mind = Mind(traits, dict(zip(social_rules.QUALITIES, values[4:])))
             for asked, found in zip(social_rules.ASKED, social_rules.leanings(traits)):
                 if isinstance(found, int):
                     name = social_rules.QUALITIES[found]

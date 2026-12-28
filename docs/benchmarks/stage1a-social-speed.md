@@ -2,7 +2,7 @@
 
 2026-12-28. **Work ordered by Jay that day (CONFIRMED): step 3's speed and memory are solved now, as a whole, before step 4 and before argument subjects.** This changes the order in the [social life plan](../superpowers/specs/2026-12-27-social-life-part-1-plan.md), section 10, which carried the miss to step 5. The limits do not change.
 
-**Result: every limit is met. Awaiting Jay's review.** The work had two rounds. The first, committed as a055c45, is in sections 1 to 5. The second is in section 6: Python only made faster, then two rules moved to Rust.
+**Result: every limit is met. Accepted by Jay on 2026-12-28, both rounds.** The first, committed as a055c45, is in sections 1 to 5. The second, committed as bc5d485, is in section 6: Python only made faster, then two rules moved to Rust.
 
 | Added by social life | Limit | Before (a055c45) | Now | |
 |---|---|---|---|---|
@@ -13,11 +13,11 @@
 
 "Before" and "now" were measured in turn in the same sessions. Before the first round it was 0.27 to 0.34 s without Rust, about 26 s and 328 MB.
 
-**Room for Part 2 is the open problem.** Without Rust, about 0.04 s is left at 2,000 people. Step 4 should fit. Part 2 probably does not (estimate, section 6).
+**Room for Part 2 is the open problem.** Without Rust, about 0.04 s was left at 2,000 people. Part 2 probably does not fit (estimate, section 6). Jay has not decided what follows: the limit stays, a rough version of Part 2 is measured in Python only before its rules are final, and its content is not cut to fit (2026-12-28). Step 4 has been measured since ([report](stage1a-social-step-4.md)).
 
 **Decided by Jay (CONFIRMED, 2026-12-28):** the 0.2 s applies with and without the Rust part, and still covers Parts 1 and 2 together. The limits for 100,000 people (6 s for Part 1, 300 MB for both parts) are judged with Rust. No limit is raised. Two rules move to Rust: choosing whom to turn to, and choosing what to do with what personality does to it. No third rule moves, nor the loop over moments, without his approval.
 
-The worlds are exactly those of before. The second round is not committed.
+The worlds are exactly those of before.
 
 Rules for the work (CONFIRMED): Python stays the reference and the social rules are not all moved to Rust. No fewer chances to act, no thinned lives, no dropped history. The same seed gives the same world as before. If a limit is still missed, the costliest rules are listed for Jay, and none is moved without his approval.
 

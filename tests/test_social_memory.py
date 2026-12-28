@@ -52,6 +52,24 @@ class OnePerson(unittest.TestCase):
             memory.work([(4, 1, 5, 150)], 200)
             self.assertEqual(memory.around(3, 210)[4], 0, kind)
 
+    def test_who_may_play_together_and_who_is_a_brother_or_sister(self):
+        """Two children of 6 to 12, or a brother or sister with one of them. Seen in 2040."""
+        at, ages = 40 * YEAR, {1: 45, 2: 9, 3: 15, 4: 30, 5: 12, 6: 13, 7: 16, 8: 6}
+        rows = [(i, at - age * YEAR - 1, None, 1, 1 if i < 4 else i) for i, age in ages.items()]
+        # 1 is a parent of 2, 3 and 4. 90, who is dead and not in the list, is a parent of 6 and 7.
+        family = [(1, 2), (1, 3), (1, 4), (90, 6), (90, 7), (91, 2), (91, 3)]
+        for kind in KINDS:
+            memory = small(kind)
+            memory.people(rows, at - 19 * YEAR, lambda born: (
+                born + 6 * YEAR, born + 13 * YEAR, born + 18 * YEAR))
+            memory.families(family)
+            self.assertEqual([memory.siblings(i) for i in (2, 3, 5, 6)], [[4, 3], [4, 2], [], [7]])
+            for one, two, expected in ((2, 5, 1), (2, 8, 1), (2, 3, 2), (2, 4, 2), (2, 1, 0),
+                                       (3, 7, 0), (6, 7, 0), (5, 6, 0), (3, 4, 0), (1, 4, 0)):
+                self.assertEqual(memory.playmates(one, two, at), expected, (one, two))
+                self.assertEqual(memory.playmates(two, one, at), expected, (two, one))
+            self.assertEqual(memory.playmates(2, 5, at + YEAR), 0)  # one of them is 13 now
+
     def test_a_feeling_is_found_changed_and_counted(self):
         for kind in KINDS:
             memory = small(kind)
@@ -101,7 +119,7 @@ class BothVersions(unittest.TestCase):
             family = [(a, b) for a, b in family if a != b]
             groups = [[n for n in range(40) if n % 5 == part] for part in range(5)]
             for memory in both:
-                memory.people(rows, -13 * YEAR, lambda born: (born + 6 * YEAR, born + 18 * YEAR))
+                memory.people(rows, -13 * YEAR, lambda born: (born + 6 * YEAR, born + 13 * YEAR, born + 18 * YEAR))
                 memory.neighbors(groups)
                 memory.families(family)
                 self.assertEqual(memory.missing(None), ids)
@@ -130,7 +148,8 @@ class BothVersions(unittest.TestCase):
                             memory.person(me), memory.here(me, at), memory.grown(me, at),
                             memory.job(me, at), memory.last_job(me, at), memory.year(me, at),
                             memory.classmates(me, other, at), memory.family(me, other),
-                            memory.share(me, other, at), memory.feeling(me, other)]
+                            memory.share(me, other, at), memory.feeling(me, other),
+                            memory.siblings(me), memory.playmates(me, other, at)]
                             for memory in both]
                         self.assertEqual(asked[0], asked[1])
                         if not both[0].here(me, at):

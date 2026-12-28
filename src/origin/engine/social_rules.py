@@ -15,7 +15,7 @@ TRAITS = {"Outgoing": 10, "Reserved": 11, "Compassionate": 13, "Loyal": 14, "Gen
           "Forgiving": 30, "Patient": 37, "Impulsive": 39, "Stubborn": 46, "Diplomatic": 50,
           "Selfish": 58, "Vindictive": 63}
 NAMES = {number: name for name, number in TRAITS.items()}
-QUALITIES = ("empathy", "integrity", "aggression")
+QUALITIES = ("empathy", "integrity", "aggression", "sociability")
 STRONG, MILD, QUALITY, MOST = 2.0, 1.4, 1.5, 3.0
 
 
@@ -92,13 +92,16 @@ def says_yes(yes: float, factor: float, no: float, roll: float) -> bool:
 
 
 # What personality is asked about: (strong, mild, against, mildly against, a quality).
-HELPING_FAMILY, HELPING, ARGUING, APOLOGIZING, ACCEPTING, AGREEING = range(6)
+(HELPING_FAMILY, HELPING, ARGUING, APOLOGIZING, ACCEPTING, AGREEING, INVITING,
+ STANDING_UP) = range(8)
 ASKED = ((("Generous", "Compassionate", "Loyal"), (), ("Selfish",), (), "empathy"),
          (("Generous", "Compassionate"), (), ("Selfish",), (), "empathy"),
          (("Impulsive",), ("Stubborn",), ("Patient", "Diplomatic"), (), "aggression"),
          (("Diplomatic",), ("Compassionate", "Impulsive"), ("Stubborn",), (), "integrity"),
          ((), ("Forgiving",), (), ("Vindictive", "Stubborn"), "empathy"),  # an apology
-         ((), ("Outgoing",), ("Reserved",), (), None))  # to be helped
+         ((), ("Outgoing",), ("Reserved",), (), None),  # to be helped, or to play
+         ((), ("Outgoing",), ("Reserved",), (), "sociability"),  # to play, or to join in
+         (("Loyal",), ("Impulsive",), (), ("Patient",), "aggression"))  # for a brother or sister
 
 
 @functools.cache

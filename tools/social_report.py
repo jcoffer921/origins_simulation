@@ -6,13 +6,19 @@ moments   Six worlds of 2,000 people over ten years: visible moments for each pe
           for people retired, out of work and living alone; arguments and apologies; how often a
           detail line is used; the most repeated lines. Each world is run twice, with and without
           the rule that a quarrel is often taken up again at the same place, to compare the share
-          of moments in public. About a minute, side by side; not for timing.
+          of moments in public. About a minute, side by side; not for timing. Then what children of
+          6 to 12 do, how often a brother or sister stands up for one, and which lines are missing.
 timed     Seconds and megabytes a year at 2,000 people with social life on and off, one at a time.
 lives     Three lives over ten years as the player's page tells them. Who is chosen is fixed below.
+siblings  The same for a child of 6 to 12 and for two siblings.
 
 The rule for `lives`, set before any world of that seed was made: in world 2612, the lowest
 person ID at the start among (1) children of 6 to 12, (2) people of 25 to 54 in work, (3) retired
 people. The three are from different households.
+
+The rule for `siblings`, also set beforehand: in the same world, the lowest person ID among children
+of 6 at the start, who is then 6 to 12 for nearly seven of the ten years. Then, from another
+household, the two lowest IDs of brothers or sisters who live together and are both 6 to 12.
 """
 import collections
 import concurrent.futures
@@ -105,14 +111,15 @@ def measure(out: str, seed: int, same_place: float) -> dict:
     for quarrel, why, place in find(
             "SELECT e.follows, s.why, e.place FROM encounter e JOIN encounter_side s ON"
             " s.encounter_id = e.id AND s.role = 1 WHERE e.act = ? AND e.follows IS NOT NULL"
-            " ORDER BY e.at DESC", act["apologize"]):  # the first one after each quarrel stands
+            " AND e.follows IN (SELECT id FROM encounter WHERE act = ?) ORDER BY e.at DESC",
+            act["apologize"], act["argue"]):  # the first one after each quarrel stands
         apologies[quarrel] = encounters.why(why)[1] == encounters.ACCEPTED, place
     quarrels = find("SELECT id, at, place FROM encounter WHERE act = ?", act["argue"])
     early = [row for row in quarrels if row[1] < (YEARS - 1) * YEAR]
     both = [row for row in early if row[0] in apologies]
     public = [row for row in both if row[2] is not None]
     again = find("SELECT q.place, e.place FROM encounter e JOIN encounter q ON q.id = e.follows"
-                 " WHERE q.place IS NOT NULL")
+                 " WHERE q.place IS NOT NULL AND e.act IN (?, ?)", act["argue"], act["apologize"])
     mishaps = [encounters.why(why)[1] == encounters.ACCEPTED for why, in find(
         "SELECT s.why FROM encounter e JOIN encounter_side s ON s.encounter_id = e.id AND s.role = 1"
         " WHERE e.mishap = 1")]
@@ -132,10 +139,29 @@ def measure(out: str, seed: int, same_place: float) -> dict:
         "repeated": find("SELECT l.code, json_extract(l.line, '$.text'), COUNT(*) FROM encounter e"
                          " JOIN moment_line l ON l.number = e.line GROUP BY 1 ORDER BY 3 DESC, 1"),
     }
+    result["children"] = children(find)
     path = store.path
     store.close()
     discard(path)
     return result
+
+
+def children(find) -> dict:
+    """What those do who are 6 to 12 at that time, for each year that somebody is 6 to 12."""
+    begin, end, spent = 6 * YEAR, 13 * YEAR, 0
+    for born, died in find("SELECT birth_time, death_time FROM npc"):
+        last = min(YEARS * YEAR, YEARS * YEAR if died is None else died, born + end)
+        spent += max(0, last - max(0, born + begin))
+    young = {}
+    for role, who in ((0, "acts"), (1, "is turned to")):
+        for number, count, shown in find(
+                "SELECT e.act, COUNT(*), COUNT(e.place) FROM encounter e JOIN encounter_side s ON"
+                " s.encounter_id = e.id AND s.role = ? JOIN npc n ON n.id = s.npc_id WHERE"
+                " e.at - n.birth_time >= ? AND e.at - n.birth_time < ? GROUP BY 1", role, begin, end):
+            young[f"{lines.ACTS[number]}, {who}"] = [count, shown]
+    asked = find("SELECT COUNT(*) FROM encounter e JOIN encounter q ON q.id = e.follows"
+                 " WHERE e.act = ?", lines.ACTS.index("help"))[0][0]
+    return {"years": spent / YEAR, "acts": young, "asked in private": asked}
 
 
 def moments(out: pathlib.Path) -> None:
@@ -169,13 +195,21 @@ def moments(out: pathlib.Path) -> None:
     print(f"public arguments {total('public quarrels')}: an apology a player can see "
           f"{share(total('seen to be apologized for'), total('public quarrels'))}")
     print(f"apologies for a mishap {total('mishaps')}, accepted {share(total('mishaps accepted'), total('mishaps'))}")
+    years = sum(world["children"]["years"] for world in kept)
+    print(f"\nchildren of 6 to 12 ({years:.0f} years of life), times a year each: all, in public")
+    for key in sorted({key for world in kept for key in world["children"]["acts"]}):
+        some = [world["children"]["acts"].get(key, (0, 0)) for world in kept]
+        print(f"  {key:26}{sum(s[0] for s in some) / years:7.3f}{sum(s[1] for s in some) / years:7.3f}")
+    print("stood up for a brother or sister, each world in ten years:",
+          [world["acts"].get("protect", (0, 0))[0] for world in kept],
+          "asked later in private:", [world["children"]["asked in private"] for world in kept])
     how = collections.Counter()
     for world in kept:
         for act, kind, count in world["how"]:
             how[act, kind] += count
             how["all", kind] += count
-    for act in ("help", "argue", "apologize", "all"):
-        whole = sum(count for (one, _), count in how.items() if one == act)
+    for act in (*lines.ACTS, "all"):
+        whole = sum(count for (one, _), count in how.items() if one == act) or 1
         print(f"  {act:10}", *(f"{kind} {share(how[act, kind], whole)}" for kind in
                                ("detail", "plain by choice", "none fits")))
     rows = kept[0]["repeated"]
@@ -202,13 +236,31 @@ def timed(out: pathlib.Path) -> None:
             discard(path)
 
 
-def lives(out: pathlib.Path) -> None:
-    store, _ = play(out, CHOSEN_SEED, default_config().social["same_place"], "lives")
+def siblings(out: pathlib.Path) -> None:
+    store, first, start = chosen_world(out, "siblings")
+    child = first(start + "-n.birth_time >= ? AND -n.birth_time < ?", 6 * YEAR, 7 * YEAR)
+    young = "-{0}.birth_time >= ? AND -{0}.birth_time < ? AND {0}.death_time IS NULL"
+    ages = 6 * YEAR, 13 * YEAR
+    one, two = store.conn.execute(
+        f"SELECT n.id, m.id FROM npc n JOIN npc m ON m.household_id = n.household_id AND m.id > n.id"
+        f" WHERE {young.format('n')} AND {young.format('m')} AND n.household_id != ? AND EXISTS"
+        " (SELECT 1 FROM family_edge a JOIN family_edge b ON a.from_id = b.from_id WHERE a.to_id = n.id"
+        " AND b.to_id = m.id AND a.kind IN ('biological', 'adoptive') AND b.kind IN ('biological',"
+        " 'adoptive')) ORDER BY 1, 2 LIMIT 1", (*ages, *ages, child[1])).fetchone()
+    tell(store, (("CHILD", child[0]), ("ONE SIBLING", one), ("THE OTHER", two)))
+
+
+def chosen_world(out: pathlib.Path, name: str):
+    store, _ = play(out, CHOSEN_SEED, default_config().social["same_place"], name)
 
     def first(sql: str, *values) -> tuple:
         return store.conn.execute(sql + " ORDER BY n.id LIMIT 1", values).fetchone()
 
-    start = "SELECT n.id, n.household_id FROM npc n WHERE n.death_time IS NULL AND "
+    return store, first, "SELECT n.id, n.household_id FROM npc n WHERE n.death_time IS NULL AND "
+
+
+def lives(out: pathlib.Path) -> None:
+    store, first, start = chosen_world(out, "lives")
     child = first(start + "-n.birth_time >= ? AND -n.birth_time < ?", 6 * YEAR, 13 * YEAR)
     worker = first(start + "-n.birth_time >= ? AND -n.birth_time < ? AND n.household_id != ? AND EXISTS"
                    " (SELECT 1 FROM job WHERE npc_id = n.id AND started < 0 AND (ended IS NULL OR"
@@ -216,11 +268,16 @@ def lives(out: pathlib.Path) -> None:
     retired = first(start + "n.household_id NOT IN (?, ?) AND EXISTS (SELECT 1 FROM retirement"
                     " WHERE npc_id = n.id AND retired_at < 0) AND NOT EXISTS (SELECT 1 FROM job"
                     " WHERE npc_id = n.id AND ended IS NULL)", child[1], worker[1])
+    tell(store, (("CHILD", child[0]), ("WORKING ADULT", worker[0]), ("RETIRED", retired[0])))
+
+
+def tell(store, people: tuple) -> None:
+    """Each of them as their own page does."""
     path = store.path
     store.close()
     conn = player.open_read(path)
     view = player.PlayerView(conn)
-    for who, (npc_id, _) in (("CHILD", child), ("WORKING ADULT", worker), ("RETIRED", retired)):
+    for who, npc_id in people:
         page = pages.profile(path.stem, view.profile(npc_id), view.timeline(npc_id),
                              view.small_moments(npc_id), False, "", "", False)
         page = re.sub(r"<(form|svg).*?</\1>", "", page[page.index("<main"):page.index("</main>")],
@@ -233,8 +290,8 @@ def lives(out: pathlib.Path) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("moments", "timed", "lives"):
+    if len(sys.argv) != 3 or sys.argv[1] not in ("moments", "timed", "lives", "siblings"):
         raise SystemExit(__doc__)
     folder = pathlib.Path(sys.argv[2])
     folder.mkdir(parents=True, exist_ok=True)
-    {"moments": moments, "timed": timed, "lives": lives}[sys.argv[1]](folder)
+    {"moments": moments, "timed": timed, "lives": lives, "siblings": siblings}[sys.argv[1]](folder)

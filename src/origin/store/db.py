@@ -15,13 +15,15 @@ APPLICATION_ID = 0x4F52474E  # "ORGN"
 SCHEMA_VERSION = 10
 # Opened as it is. A world of schema 9 has no place for small moments, and goes on without them.
 _ALSO_OPENED = 9
-RULES_VERSION = 10
+RULES_VERSION = 11
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
 # Rules 9 added social life, which a world of rules 8 does not have and goes on without.
 # Rules 10 drop someone's older applications for a lower grade once they start a job. The world's
 # own settings say so, and an older world has no such setting.
-SUPPORTED_RULES = (8, 9, RULES_VERSION)
+# Rules 11 let children play, ask to join and race, and stand up for a brother or sister. The rates
+# for that are in the world's own settings, so an older world goes on without it.
+SUPPORTED_RULES = (8, 9, 10, RULES_VERSION)
 QUARTERLY_RULES = tuple(range(1, RULES_VERSION + 1))  # M2 changed nothing for quarterly worlds
 SUPPORTED_CALENDARS = (CALENDAR,)
 _LOOKS = 10

@@ -12,6 +12,7 @@ const OWN: i64 = 1 << 21;
 const MOST: f64 = 3.0; // social_rules.py
 const QUALITY: f64 = 1.5;
 const BEST_KNOWN: usize = 5;
+const QUALITIES: usize = 4; // how many social_rules.py has
 const WAYS: [&str; 6] =
     ["household", "family", "neighbors", "coworkers", "former coworkers", "schoolmates"];
 
@@ -23,7 +24,7 @@ enum Leaning {
 
 struct Mind {
     traits: usize,
-    qualities: [f64; 3],
+    qualities: [f64; QUALITIES],
 }
 
 struct Row {
@@ -114,7 +115,7 @@ impl Choice {
                 }
             })).collect()
         };
-        let average: [f64; 3] = qualities[..3].try_into().expect("three qualities");
+        let average: [f64; QUALITIES] = qualities[..QUALITIES].try_into().expect("all qualities");
         let mut leanings = vec![read(&no_traits)?];
         let mut sets: HashMap<usize, usize> = HashMap::new(); // one object for each set of traits
         let mut found = Vec::new();
@@ -124,7 +125,7 @@ impl Choice {
             for (id, first) in minds.iter() {
                 if let Some(number) = memory.known(id.extract()?) {
                     let first: usize = first.extract()?;
-                    let own = qualities[first..first + 3].try_into().expect("three qualities");
+                    let own = qualities[first..first + QUALITIES].try_into().expect("all qualities");
                     found[number as usize].qualities = own;
                 }
             }
@@ -228,13 +229,15 @@ impl Choice {
         Ok(Some((other, tie.clone_ref(py), felt)))
     }
 
-    fn act(&self, py: Python, me: i64, tie: &str, felt: i64, roll: f64, again: bool)
-        -> PyResult<(Py<PyString>, Py<PyString>)> {
-        let number = self.memory.borrow(py).number(me)?;
+    #[allow(clippy::too_many_arguments)]
+    fn act(&self, py: Python, at: i64, me: i64, other: i64, tie: &str, felt: i64, roll: f64,
+           again: bool) -> PyResult<(Py<PyString>, Py<PyString>)> {
+        let memory = self.memory.borrow(py);
+        let (number, playmates) = (memory.number(me)?, memory.playmates(me, other, at)?);
         let resentment = felt >> 14 & 127;
         let close = tie == WAYS[0] || tie == WAYS[1];
         let rows = &self.options[
-            close as usize + 2 * again as usize + if felt & OWN != 0 { 4 } else { 0 }];
+            close as usize + 2 * again as usize + if felt & OWN != 0 { 4 } else { 0 } + 8 * playmates];
         let mind = &self.minds[number];
         let leanings = &self.leanings[mind.traits];
         let mut options: Vec<(f64, f64)> = rows.iter().map(|row| {

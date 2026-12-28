@@ -311,7 +311,7 @@ The later Unity client could reuse these operations and data definitions. Whethe
 **Order of what remains (CONFIRMED, owner, 2026-12-27).** Parts 1 and 2 of step A are accepted.
 
 1. Step A, part 3: promotions only ([plan](2026-12-26-m2b-step-a-plan.md)). Built with high school and the privacy fixes, and accepted ([results](../../benchmarks/stage1a-m2b-step-a-part-3.md)).
-2. M3, parts 1 and 2: encounters and friends ([M3 design](2026-12-27-m3-how-people-affect-each-other.md)). Before part 1: the [privacy audit](../../benchmarks/stage1a-privacy-audit.md), [one rule for sharing a person's initiative](2026-12-27-sharing-initiative.md), and the cost measurement. All three are done, and the owner has set the limits for parts 1 and 2 ([plan](2026-12-27-social-life-part-1-plan.md)). **The speed and memory of part 1's step 3 are solved before its step 4 and before argument subjects (CONFIRMED, owner, 2026-12-28;** [report](../../benchmarks/stage1a-social-speed.md)**).**
+2. M3, parts 1 and 2: encounters and friends ([M3 design](2026-12-27-m3-how-people-affect-each-other.md)). Before part 1: the [privacy audit](../../benchmarks/stage1a-privacy-audit.md), [one rule for sharing a person's initiative](2026-12-27-sharing-initiative.md), and the cost measurement. All three are done, and the owner has set the limits for parts 1 and 2 ([plan](2026-12-27-social-life-part-1-plan.md)). **The speed and memory of part 1's step 3 came before its step 4 and before argument subjects (CONFIRMED, owner, 2026-12-28), and are accepted** ([report](../../benchmarks/stage1a-social-speed.md)).
 3. Step A, part 5, with household means and generated closures (CONFIRMED, 2026-12-27).
 4. Step B, then a short second privacy check.
 5. M2 speed check, with the social parts switched off, so it times M2 alone. It decides timing only. The `silence` check is brought forward to it.
@@ -348,7 +348,7 @@ Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-a
 
 ### M3 · Relationships and generations
 
-- **How people affect each other:** [M3 design](2026-12-27-m3-how-people-affect-each-other.md). Accepted (owner, 2026-12-27). [Part 1](2026-12-27-social-life-part-1-plan.md) is built up to its step 3, whose behavior is accepted. Its speed and memory now meet the limits and await review; nothing after that is authorized. Parts 1 and 2 come earlier than the rest (the order above).
+- **How people affect each other:** [M3 design](2026-12-27-m3-how-people-affect-each-other.md). Accepted (owner, 2026-12-27). [Part 1](2026-12-27-social-life-part-1-plan.md) is accepted up to its step 3. Step 4 is built and awaits review ([report](../../benchmarks/stage1a-social-step-4.md)); nothing after that is authorized. Parts 1 and 2 come earlier than the rest (the order above).
 - **Before part 3 (CONFIRMED, 2026-12-27):** partnerships with end dates, and dated households.
 - **Also before part 3 (CONFIRMED, 2026-12-26 and 27):** births and deaths without reloading the job market, aiming for 0.5 s a quarter. Above 1 s, work stops ([plan](2026-12-26-births-deaths-memory.md)).
 - Death is permanent in the prototype, ends a person's working life at once and holds no place under the cap ([N-016](../../npc-system.md)).

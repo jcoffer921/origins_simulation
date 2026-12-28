@@ -39,11 +39,13 @@ struct Person {
     born: i64,
     died: i64,
     six: i64,
+    teen: i64,
     grown: i64,
     home: i64,
     house: u32,
     near: u32,
     elsewhere: Box<[u32]>,
+    siblings: Box<[u32]>, // of the young, the elder first
     jobs: Vec<Job>,
     school: Option<(i64, i64, i64)>,
     kept: bool,
@@ -224,8 +226,8 @@ impl Memory {
             if self.people.last().is_some_and(|before| before.id >= id) {
                 return Err(PyValueError::new_err("people come in the order of their IDs"));
             }
-            let (six, grown) =
-                if born < young { (born, born) } else { birthdays.call1((born,))?.extract()? };
+            let (six, teen, grown) = if born < young { (born, born, born) }
+                                     else { birthdays.call1((born,))?.extract()? };
             let number = self.people.len() as u32;
             self.numbers.resize(place + 1, NOBODY);
             self.numbers[place] = number;
@@ -240,11 +242,13 @@ impl Memory {
                 born,
                 died: died.unwrap_or(ALWAYS),
                 six,
+                teen,
                 grown,
                 home,
                 house,
                 near: NOBODY,
                 elsewhere: Box::default(),
+                siblings: Box::default(),
                 jobs: Vec::new(),
                 school: None,
                 kept: false,
@@ -291,6 +295,13 @@ impl Memory {
             found.retain(|other| !house.contains(other));
             found.sort_unstable();
             found.dedup();
+            if self.people[number].grown != self.people[number].born {
+                let all = parents[number].iter().flat_map(|parent| &children[parent]);
+                let mut siblings: Vec<u32> = all.copied().filter(|one| *one != number as u32).collect();
+                siblings.sort_unstable_by_key(|one| (self.people[*one as usize].born, *one));
+                siblings.dedup();
+                self.people[number].siblings = siblings.into_boxed_slice();
+            }
             self.people[number].elsewhere = found.into_boxed_slice();
         }
         Ok(())
@@ -378,6 +389,23 @@ impl Memory {
     fn family(&self, one: i64, two: i64) -> PyResult<bool> {
         let (a, b) = (self.of(one)?, self.number(two)?);
         Ok(a.house == self.people[b].house || a.elsewhere.contains(&(b as u32)))
+    }
+
+    fn siblings(&self, id: i64) -> PyResult<Vec<i64>> {
+        let siblings = self.of(id)?.siblings.iter();
+        Ok(siblings.map(|one| self.people[*one as usize].id).collect())
+    }
+
+    pub fn playmates(&self, one: i64, two: i64, at: i64) -> PyResult<usize> {
+        let (one, two) = (self.number(one)?, self.number(two)?);
+        let (a, b) = (&self.people[one], &self.people[two]);
+        Ok(if at >= a.teen && at >= b.teen {
+            0
+        } else if a.siblings.contains(&(two as u32)) || b.siblings.contains(&(one as u32)) {
+            2
+        } else {
+            (at < a.teen && at < b.teen) as usize
+        })
     }
 
     fn share(&self, one: i64, two: i64, at: i64) -> PyResult<Option<&'static str>> {
