@@ -1,10 +1,14 @@
 """HTML from view data. Every value is escaped here; nothing reads the world."""
+import base64
 import json
 from html import escape
 from urllib.parse import urlencode
 
 from origin.engine import versions
 from origin.engine.occupations import studied
+from origin.knowledge.looks import Look
+from origin.web import portrait
+from origin.web.viewer import CHOICES
 
 
 NOT_BUILT = "Not built yet"
@@ -20,7 +24,7 @@ PART_THREE = ("This world was made before high school and promotions were built.
               "date for either, so it cannot be continued.")
 COLLEGE = ("This world was made when people who had dropped out of high school could go to college. "
            "They no longer can, so it cannot be continued.")
-NEW_WORLD = "To see working lives, make a new test world from the list of saved worlds."
+NEW_WORLD = "To see working lives, make a new test world: choose New World in the menu."
 _MADE_BEFORE = {"work": "Made before working lives existed",
                 "school": "Made before school and retiring were built",
                 "demand": "Made before jobs were lost and created",
@@ -42,22 +46,120 @@ _WORDS = {
     "carer_change": "Change of carer", "closure": "Workplace announced that it will close",
     "workplace_opened": "New workplace"}
 _CHANGES_SHOWN = 5
+# Town -> its scenes by day and by night. Millbrook's night scene shows rain, and the game has no
+# weather, so its day scene is darkened instead.
+SCENES = {"Millbrook": ("millbrook-day",), "Fairmont": ("fairmont-day", "fairmont-night"),
+          "Oakridge": ("oakridge-day", "oakridge-night")}
 
 
 def e(value) -> str:
     return escape(str(value), quote=True)
 
 
-def layout(title: str, body: str, *, developer: bool = False) -> str:
-    banner = ('<p class="developer">DEVELOPER VIEW: engine truth, not player knowledge</p>'
-              if developer else "")
+def _page(title: str, inside: str, kind: str = "") -> str:
+    """The server adds the player's settings to the html element."""
     return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            f"<title>{e(title)} — Origin</title>"
-            '<link rel="stylesheet" href="/style.css"></head><body><header>'
-            '<a href="/">Saved worlds</a> <span class="label">PROTOTYPE</span></header>'
-            f"{banner}<main><h1>{e(title)}</h1>{body}</main>"
-            f"<footer>{e(versions.describe())}</footer></body></html>")
+            f"<title>{e(title)}</title>"
+            f'<link rel="stylesheet" href="/style.css"></head><body{kind}>{inside}</body></html>')
+
+
+def layout(title: str, body: str, *, developer: bool = False, top: str = "") -> str:
+    """`top` goes above the heading."""
+    banner = ('<p class="developer">DEVELOPER VIEW: engine truth, not player knowledge</p>'
+              if developer else "")
+    return _page(f"{title} — First Century",
+                 '<header><a href="/menu">Menu</a> <a href="/worlds">Saved worlds</a> '
+                 '<span class="label">PROTOTYPE</span></header>'
+                 f"{banner}<main>{top}<h1>{e(title)}</h1>{body}</main>"
+                 f"<footer>{e(versions.describe())}</footer>")
+
+
+def _front(title: str, inside: str) -> str:
+    """A page of the title screen and menu, over the night street."""
+    return _page(title, f'<main>{inside}</main><footer><span class="label">PROTOTYPE</span> '
+                        f"{e(versions.describe())}</footer>", ' class="front"')
+
+
+def _name(heading: str) -> str:
+    return (f'<{heading} class="game"><span>First Century</span> <span>Before Origin</span>'
+            f"</{heading}>")
+
+
+def _panel(title: str, inside: str) -> str:
+    return _front(f"{title} — First Century",
+                  _name("p") + f'<div class="panel"><h1>{e(title)}</h1>{inside}'
+                  '<p><a href="/menu">Back to the menu</a></p></div>')
+
+
+def title() -> str:
+    return _front("First Century: Before Origin", _name("h1")
+                  + '<a class="start" href="/menu" autofocus>Press Enter or click to start</a>')
+
+
+def menu(last: str | None, token: str) -> str:
+    """`last` is the world that Continue opens."""
+    first, second = ("", " autofocus") if last is None else (" autofocus", "")
+    going_on = ('<span aria-disabled="true" title="No saved world yet">Continue</span>'
+                if last is None else f'<a href="/w/{e(last)}"{first}>Continue</a>')
+    return _front("Menu — First Century", _name("h1") + '<nav class="panel menu" aria-label="Menu">'
+                  f'{going_on}<a href="/new"{second}>New World</a><a href="/worlds">Load World</a>'
+                  '<hr><a href="/settings">Settings</a>'
+                  + form("/quit", {"token": token}, "<button>Quit</button>") + "</nav>")
+
+
+def new_world(token: str) -> str:
+    return _panel("New World", form("/new", {"token": token},
+        '<p><label>Name <input name="name" required maxlength="40" pattern="[A-Za-z0-9_\\-]+" '
+        'aria-describedby="name-help" autofocus></label><br><small id="name-help">Letters, digits, '
+        "- and _, with no spaces.</small></p>"
+        '<p><label>Seed <input name="seed" type="number" min="0" value="1" required '
+        'aria-describedby="seed-help"></label><br><small id="seed-help">Another number makes '
+        "another world. The same number makes the same one again.</small></p>"
+        "<button>New test world</button> <small>This takes a few seconds.</small>"))
+
+
+def settings(chosen: dict, token: str) -> str:
+    def choice(name: str, legend: str) -> str:
+        return f"<fieldset><legend>{legend}</legend>" + "".join(
+            f'<label><input type="radio" name="{name}" value="{value}"'
+            f'{" checked" if value == chosen[name] else ""}> {e(text)}</label>'
+            for value, text in CHOICES[name].items()) + "</fieldset>"
+
+    return _panel("Settings", form("/settings", {"token": token},
+                                   choice("theme", "Colors") + choice("text", "Text size")
+                                   + "<button>Save settings</button>"))
+
+
+def goodbye() -> str:
+    return _front("Goodbye — First Century", _name("p") + '<div class="panel"><h1>Goodbye</h1>'
+                  "<p>Everything is saved and the game has stopped. You can close this window.</p>"
+                  "</div>")
+
+
+def face(look: dict, size: int = 64, name: str = "") -> str:
+    """In a list the name stands beside the picture, so the picture adds nothing to hear."""
+    data = base64.b64encode(portrait.draw(Look(**look))).decode()
+    text = f"Portrait of {name}" if name else ""
+    return (f'<img class="face" src="data:image/png;base64,{data}" alt="{e(text)}" '
+            f'width="{size}" height="{size}">')
+
+
+def _who(slot: str, person: dict, as_of: str = "") -> str:
+    return f'<div class="who">{face(person["look"])}{person_link(slot, person, as_of)}</div>'
+
+
+def scene(town: str) -> str:
+    """The town's picture by day and night; the style sheet shows the one for the colors in use."""
+    pictures = SCENES.get(town, ())
+    kinds = ("day", "night") if len(pictures) == 2 else ("both",)
+    return "".join(f'<img class="{kind}" src="/art/{name}.webp" alt="" loading="lazy" '
+                   'width="1672" height="690">' for kind, name in zip(kinds, pictures))
+
+
+def _town(town: str) -> str:
+    found = scene(town)
+    return f'<div class="town">{found}<p>{e(town)}</p></div>' if found else ""
 
 
 def table(caption: str, heads: list[str], rows: list[list[str]], empty: str = "None") -> str:
@@ -147,17 +249,15 @@ def _run_controls(slot: str, status: dict, token: str, operation: str) -> str:
                    f"<button>Cancel the rest and stay at {e(unfinished['reached'])}</button>"))
 
 
-def home(saves: list[dict], token: str) -> str:
+def worlds(saves: list[dict]) -> str:
     rows = [[f'<a href="/w/{e(s["name"])}">{e(s["name"])}</a>',
              _MADE_BEFORE.get(s.get("before"), "")]
             for s in saves]
-    create = form("/new", {"token": token},
-                  '<label>Name <input name="name" required maxlength="40"></label> '
-                  '<label>Seed <input name="seed" type="number" value="1" required></label> '
-                  "<button>New test world</button>")
-    return layout("Saved worlds", table("Worlds", ["Name", "Note"], rows, "No saved worlds yet")
-                  + (f"<p>{e('To see working lives, make a new test world below.')}</p>"
-                     if any(s.get("before") for s in saves) else "") + create)
+    return _panel("Load World", table("Saved worlds", ["Name", "Note"], rows,
+                                      "No saved worlds yet")
+                  + ("<p>A world with a note is from an earlier version. To see working lives, "
+                     "make a new one.</p>" if any(s.get("before") for s in saves) else "")
+                  + '<p><a href="/new">New World</a></p>')
 
 
 def old_world(before: str, text: str) -> str:
@@ -167,7 +267,7 @@ def old_world(before: str, text: str) -> str:
             "college": COLLEGE}[before]
     return layout(_MADE_BEFORE[before],
                   f'<p class="note">{e(note)}</p><p>{e(NEW_WORLD)} '
-                  f'<a href="/">Saved worlds</a></p><p>{e(text)}.</p>')
+                  f'<a href="/worlds">Saved worlds</a></p><p>{e(text)}.</p>')
 
 
 def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dict | None,
@@ -195,7 +295,7 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
                         "Not recorded for past dates" if as_of else "None")
     heads = ["Person"] + ([f"Last advance, {run['from']} to {run['to']}"] if run else [])
     bookmarks = table("Bookmarks", heads, [
-        [person_link(slot, p, as_of)] + ([_changes(slot, p["changes"], p["id"])] if run else [])
+        [_who(slot, p, as_of)] + ([_changes(slot, p["changes"], p["id"])] if run else [])
         for p in marks], "Nobody yet. Open a person and choose Bookmark to follow them here")
     news = "<h2>Recent public events</h2>" + (
         '<ul class="events">' + "".join(
@@ -208,7 +308,12 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
         links += f' · <a href="/w/{e(slot)}/dev">Developer diagnostics</a>'
     if as_of:  # the clock and saves belong to the present
         controls, save = past_notice(f"/w/{slot}", as_of), ""
-    return layout(f"World {slot}", facts + f'<div class="controls">{controls}</div>' + links
+    towns = "".join(
+        f'<li><a class="town" href="/w/{e(slot)}/people?{e(urlencode({"settlement": s["name"]}))}">'
+        f'{scene(s["name"])}<span>{e(s["name"])}</span></a></li>'
+        for s in data["settlements"] if s["name"] in SCENES)
+    towns = f'<ul class="towns">{towns}</ul>' if towns else ""
+    return layout(f"World {slot}", towns + facts + f'<div class="controls">{controls}</div>' + links
                   + "</p>" + bookmarks + news + settlements + save)
 
 
@@ -228,7 +333,7 @@ def people(slot: str, found: dict, names: list[str], query: str, settlement: str
     if as_of:
         search = search.replace(
             "<label>Name", f'<input type="hidden" name="as_of" value="{e(as_of)}"><label>Name', 1)
-    rows = [[person_link(slot, p, as_of), e(p["age"]), e(p["settlement"]),
+    rows = [[_who(slot, p, as_of), e(p["age"]), e(p["settlement"]),
              "Living" if p["alive"] else "Died"] for p in found["people"]]
     more = ""
     if found["next"]:
@@ -238,7 +343,7 @@ def people(slot: str, found: dict, names: list[str], query: str, settlement: str
     return layout("People", f"<p>{link(f'/w/{slot}', 'Overview', as_of)}</p>"
                   + past_notice(f"/w/{slot}/people", as_of) + search
                   + table("Results", ["Name", "Age", "Settlement", "Status"], rows,
-                          "Nobody matches") + more)
+                          "Nobody matches") + more, top=_town(settlement))
 
 
 def notices(slot: str, found: dict, names: list[str], settlement: str, as_of: str = "") -> str:
@@ -267,7 +372,8 @@ def notices(slot: str, found: dict, names: list[str], settlement: str, as_of: st
                   + past_notice(f"/w/{slot}/notices", as_of) + search
                   + listed("Notices", False, "None on this page")
                   + "<p>Past notices are those whose deadline was in the last 30 days.</p>"
-                  + listed("Past notices", True, "None on this page") + more)
+                  + listed("Past notices", True, "None on this page") + more,
+                  top=_town(settlement))
 
 
 def _work_or_school(person: dict) -> str:
@@ -315,12 +421,13 @@ def profile(slot: str, data: dict, timeline: list[dict], marked: bool, token: st
         last = timeline[-1]
         facts.append(("Latest event", f"{happened(slot, last, as_of, data['id'])}, "
                                       f"{e(last['date'])}"))
-    summary = '<dl class="summary">' + "".join(
-        f"<div><dt>{e(name)}</dt><dd>{value}</dd></div>" for name, value in facts) + "</dl>"
+    summary = ('<div class="person">' + face(data["look"], 128, data["name"])
+               + '<dl class="summary">') + "".join(
+        f"<div><dt>{e(name)}</dt><dd>{value}</dd></div>" for name, value in facts) + "</dl></div>"
     if data["school"] == data["job"] == "Not yet modelled":
         summary += f'<p class="note">{e(OLD_WORLD)} {e(NEW_WORLD)}</p>'
     relatives = table("Family", ["Relation", "Person", "Age", "Job or school"],
-                      [[e(r["relation"]), person_link(slot, r, as_of),
+                      [[e(r["relation"]), _who(slot, r, as_of),
                         e(r["age"]) + ("" if r["alive"] else " (died)"), e(_work_or_school(r))]
                        for r in data["relatives"]], "No recorded family")
     bookmark = form(f"/w/{slot}/bookmark",
@@ -336,11 +443,11 @@ def profile(slot: str, data: dict, timeline: list[dict], marked: bool, token: st
         links += f' · <a href="/w/{e(slot)}/dev/p/{int(data["id"])}">Developer record</a>'
     return layout(data["name"], links + "</p>" + past_notice(f"/w/{slot}/p/{data['id']}", as_of)
                   + summary + f'<div class="controls">{bookmark}{view}</div>' + relatives
-                  + _life(slot, timeline, data["id"], as_of))
+                  + _life(slot, timeline, data["id"], as_of), top=_town(data["settlement"]))
 
 
 def developer(slot: str, title: str, data: dict) -> str:
-    text = e(json.dumps(data, indent=2, default=str))
+    text = e(json.dumps(data, indent=2, default=str, ensure_ascii=False))
     return layout(title, f'<p><a href="/w/{e(slot)}">Overview</a></p><pre>{text}</pre>',
                   developer=True)
 

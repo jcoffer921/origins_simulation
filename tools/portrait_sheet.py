@@ -1,8 +1,8 @@
 """The picture that portraits are judged by: residents and families of a new world.
 
-Usage: py -3.14 tools/portrait_sheet.py <empty folder> [seed]
+Usage: py -3.14 tools/portrait_sheet.py <empty folder> [seed] [residents] [families]
 
-Makes a world, picks 40 residents at random and three families of three generations by a fixed
+Makes a world, picks 40 residents at random and up to three families of three generations by a fixed
 rule, and saves portraits.html and portraits.png there: once on the light page and once on the
 dark one, at the size the game uses. Nothing is chosen for its looks. Needs Edge or Chrome.
 """
@@ -11,7 +11,6 @@ import collections
 import html
 import pathlib
 import random
-import re
 import subprocess
 import sys
 
@@ -69,7 +68,7 @@ def families(conn) -> list[tuple]:
     return chosen, adopted
 
 
-def main(folder: pathlib.Path, seed: int) -> None:
+def main(folder: pathlib.Path, seed: int = 2026, residents: int = 40, some: int = 3) -> None:
     if folder.exists() and any(folder.iterdir()):
         raise SystemExit(f"{folder} is not empty")
     folder.mkdir(parents=True, exist_ok=True)
@@ -90,10 +89,10 @@ def main(folder: pathlib.Path, seed: int) -> None:
         return (f'<figure class="{"big" if big else ""}"><img alt="" src="data:image/png;base64,{picture}">'
                 f"{html.escape(name)}<br>{age}{note}</figure>")
 
-    picked = random.Random(seed).sample(sorted(births), 40)
-    body = ["<h2>40 residents, picked at random</h2>",
+    picked = random.Random(seed).sample(sorted(births), residents)
+    body = [f"<h2>{residents} residents, picked at random</h2>",
             f'<div class="row">{"".join(map(show, picked))}</div>']
-    for number, (one, two, branches) in enumerate(chosen, 1):
+    for number, (one, two, branches) in enumerate(chosen[:some], 1):
         parts = []
         for child, young in branches:
             partners = sorted({parent for grandchild in young for parent in parents[grandchild]}
@@ -106,11 +105,10 @@ def main(folder: pathlib.Path, seed: int) -> None:
     body.append('<h2>Twice the size, for a person\'s own page</h2><div class="row">'
                 + "".join(show(who, big=True) for who in picked[:6]) + "</div>")
     css = (ROOT / "src/origin/web/style.css").read_text("utf-8")
-    light, dark = re.findall(r":root \{(.*?)\}", css, re.S)
     sections = "".join(
-        f'<section style="{re.sub(chr(10), " ", colors)} --tile: {tile}"><h1>{name}</h1>'
+        f'<section style="color-scheme: {scheme}"><h1>{name}</h1>'
         f"{''.join(body)}</section>"
-        for name, colors, tile in (("Light page", light, "#d9d2c3"), ("Dark page", dark, "#737a84")))
+        for name, scheme in (("Light page", "light"), ("Dark page", "dark")))
     page = folder / "portraits.html"
     page.write_text(f"<!DOCTYPE html><meta charset='utf-8'><style>{css}{STYLE}</style>{sections}", "utf-8")
     conn.close()
@@ -123,6 +121,6 @@ def main(folder: pathlib.Path, seed: int) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
+    if len(sys.argv) not in range(2, 6):
         raise SystemExit(__doc__)
-    main(pathlib.Path(sys.argv[1]).resolve(), int(sys.argv[2]) if len(sys.argv) == 3 else 2026)
+    main(pathlib.Path(sys.argv[1]).resolve(), *map(int, sys.argv[2:]))

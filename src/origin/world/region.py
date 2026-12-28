@@ -8,6 +8,7 @@ value comes from keyed draws, so a seed and preset version always give the same 
 """
 import bisect
 import dataclasses
+import functools
 import itertools
 import json
 import pathlib
@@ -20,9 +21,10 @@ from origin.store import people
 from origin.store.db import SaveError, Store, create_save, discard, set_aside
 from origin.store.events import record_event
 from origin.store.policy import effective_config
+from origin.world import names
 from origin.world.working import Economy
 
-PRESET, PRESET_VERSION = "three-settlements", 6
+PRESET, PRESET_VERSION = "three-settlements", 8
 REGION = "Crestwood County"
 SETTLEMENTS = (("Millbrook", 1100), ("Fairmont", 600), ("Oakridge", 300))
 CAP = 2600
@@ -32,7 +34,6 @@ _SUBURBAN = ("Skilled trades", "Education", "Public safety", "Business", "Transp
              "Hospitality", "Facilities")
 SECTORS_FOUND = {"Millbrook": tuple(s for s in SECTORS if s != "Agriculture"),
                  "Fairmont": _SUBURBAN, "Oakridge": _RURAL}
-_NAMES = pathlib.Path(__file__).with_name("names_v1.json")
 _AGES = pathlib.Path(__file__).with_name("ages_v1.json")
 _OLDEST = 88
 _WITH_PARENTS = 22  # younger people live with the family they were born into
@@ -45,8 +46,8 @@ _NEEDS = 6
 _SIBLING_GAP = 300 * 86_400  # between two births by one mother; a fixture value
 
 
-def _names() -> dict:
-    return json.loads(_NAMES.read_text(encoding="utf-8"))
+def _names() -> names.Names:
+    return names.Names(names.read())
 
 
 def spread(size: int) -> list[int]:
@@ -64,6 +65,7 @@ class _Home:
     family: str
     births: list[int] = dataclasses.field(default_factory=list)  # of those who live here
     grown: int = 0  # children with a household of their own
+    children: list[int] = dataclasses.field(default_factory=list)  # wherever they live
 
 
 class _Builder:
@@ -72,7 +74,7 @@ class _Builder:
         self.names = _names()
         self.count = 0
         self.births: dict[int, int] = {}
-        self.family: dict[int, str] = {}
+        self.given: dict[int, str] = {}
         self.sex: dict[int, str] = {}
         self.children: dict[int, list[int]] = {}  # biological children's birth times
         self.first_shared: dict[tuple, int] = {}  # a couple's earliest child
@@ -100,7 +102,9 @@ class _Builder:
         return self.sex[first] if alike else {"f": "m", "m": "f"}[self.sex[first]]
 
     def person(self, settlement: int, household: int, birth: int, family: str,
-               sex: str | None = None) -> int:
+               sex: str | None = None, near=(), joining: bool = False) -> int:
+        """`near` are the closest relatives already made, who never share a first name. Someone
+        `joining` takes the last name of a partner, unless that would make a blocked name."""
         number = self.count = self.count + 1
         sex = sex or ("f" if self.chance(number, "sex") < 0.5 else "m")
         traits: list[int] = []
@@ -112,7 +116,10 @@ class _Builder:
                 traits.append(trait)
         npc_id = people.insert_person(self.store, birth_time=birth, sex=sex, region_id=settlement,
                                       household_id=household, traits=tuple(traits))
-        given = self.names[sex][self.roll(number, "given", len(self.names[sex]))]
+        asked = (sex, calendar.to_date(birth).year, family, {self.given[one] for one in near},
+                 functools.partial(self.roll, number))
+        given, family = self.names.join(*asked) if joining else (self.names.take(*asked), family)
+        self.given[npc_id] = given
         self.store.conn.execute("INSERT INTO person_name VALUES (?, ?, ?, ?)",
                                 (npc_id, birth, given, family))
         self.store.conn.execute(
@@ -123,7 +130,7 @@ class _Builder:
             f"INSERT INTO needs VALUES ({', '.join('?' * (_NEEDS + 2))})",
             (npc_id, *[0.25 + 0.5 * draw(self.store.seed, number, "region:need", i)
                        for i in range(_NEEDS)], 0))
-        self.births[npc_id], self.family[npc_id], self.sex[npc_id] = birth, family, sex
+        self.births[npc_id], self.sex[npc_id] = birth, sex
         return npc_id
 
     def lineage(self, adults) -> tuple[list[int], list[int]]:
@@ -164,9 +171,6 @@ class _Builder:
                        [(child, "adopted")] + [(a, "carer") for a in adoptive],
                        {"fixture_shortcut": "second_parent"})
 
-    def surname(self, key: int) -> str:
-        return self.names["family"][self.roll(key, "family", len(self.names["family"]))]
-
     def partners(self, one: int, two: int, before: int) -> None:
         """A partnership dated after both were adults and before `before`."""
         start = max(calendar.add_years(self.births[one], 18),
@@ -203,8 +207,8 @@ class _Builder:
 
     def home(self, settlement: int, key: int, ages: list[int], parents) -> _Home:
         """One household of one or two adults, who take their ages from the end of `ages`."""
-        household, family = people.add_household(self.store, settlement), self.surname(key)
-        first, second, adults = ages.pop(), None, []
+        household = people.add_household(self.store, settlement)
+        first, second, adults, family = ages.pop(), None, [], None
         if self.chance(key, "pair") < _PAIRED[first >= _ELDER]:
             near = [place for place, age in enumerate(ages) if abs(first - age) <= _APART]
             if near:
@@ -214,15 +218,19 @@ class _Builder:
             if found:
                 home, born = found
                 family = home.family
-                adults.append(self.person(settlement, household, born, family))
+                adults.append(self.person(settlement, household, born, family,
+                                          near=(*home.adults, *home.children)))
+                home.children.append(adults[0])
                 self.born_into(adults[0], born, home.adults)
                 home.grown += 1
         if not adults:
+            family = self.names.family(calendar.EPOCH.year - first,
+                                       functools.partial(self.roll, key))
             adults.append(self.person(settlement, household, self.born(self.count + 1, first),
                                       family))
         if second is not None:
             adults.append(self.person(settlement, household, self.born(self.count + 1, second),
-                                      family, self.partner_sex(adults[0])))
+                                      family, self.partner_sex(adults[0]), adults, joining=True))
         return _Home(household, tuple(adults), family)
 
     def family_for(self, key: int, age: int, homes, youngest: int,
@@ -250,7 +258,9 @@ class _Builder:
         if found is None:
             raise RuntimeError(f"no family could have had a child of {age}")
         home, born = found
-        child = self.person(settlement, home.household, born, home.family)
+        child = self.person(settlement, home.household, born, home.family,
+                            near=(*home.adults, *home.children))
+        home.children.append(child)
         home.births.append(born)
         if self.chance(child, "adopted") < 0.03:
             adopted = born + (0 - born) // 2

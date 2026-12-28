@@ -142,7 +142,7 @@ class Knowledge(StoreCase):
     def test_profiles_hold_only_public_fields(self):
         profile = self.view().profile(self.a)
         self.assertEqual(set(profile), {"id", "name", "age", "alive", "settlement", "household",
-                                        "relatives", "school", "job"})
+                                        "relatives", "school", "job", "look"})
         self.assertEqual(profile["job"], "Not yet modelled")
 
     def test_someone_not_yet_born_is_the_same_as_nobody(self):
@@ -523,7 +523,8 @@ class Knowledge(StoreCase):
                                 (self.a, self.b))
         self.store.conn.execute("UPDATE npc SET death_time = ? WHERE id = ?", (NOW, self.b))
         relative = self.view().profile(self.a)["relatives"][0]
-        self.assertEqual(set(relative), {"id", "name", "relation", "age", "alive", "school", "job"})
+        self.assertEqual(set(relative), {"id", "name", "relation", "age", "alive", "school", "job",
+                                         "look"})
         self.assertEqual((relative["age"], relative["alive"], relative["job"]), (32, False, None))
         earlier = self.view(500 * DAY).profile(self.a)["relatives"][0]
         self.assertEqual((earlier["age"], earlier["alive"]), (31, True))

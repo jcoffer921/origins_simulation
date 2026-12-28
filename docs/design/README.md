@@ -14,7 +14,7 @@ The names in Jay's designs are final. Jay may still change any decision in this 
 | The county | Crestwood County, PA |
 | The towns | Millbrook, Fairmont and Oakridge |
 
-**In the game:** new worlds use the county and town names. A world made earlier keeps the names it was made with. The page headings do not show the game's name yet.
+**In the game:** new worlds use the county and town names. A world made earlier keeps the names it was made with. The title screen, the menu and every browser tab show the game's name.
 
 | Name in worlds made before 2026-12-27 | Final name |
 |---|---|
@@ -27,9 +27,9 @@ The names in Jay's designs are final. Jay may still change any decision in this 
 
 | Folder | Purpose | What exists | Approved by Jay | Needed next |
 |---|---|---|---|---|
-| [ui](ui/README.md) | Whole screens, panels, buttons and lettering | Title screen and main menu | Yes (2026-12-27), may change | The same background without lettering; button states |
+| [ui](ui/README.md) | Whole screens, panels, buttons and lettering | Title screen and main menu | Yes (2026-12-27), may change | A clean background and lettering to replace the covered ones; button states |
 | [environment](environment/README.md) | Scenes of each town | Six loading scenes: three towns, day and night | Yes (2026-12-27), may change | The same scenes without lettering, date or bar |
-| [characters](characters/README.md) | People: faces, builds, clothing | 17 concept sheets, and portrait parts made from them | Style and builds: yes. The rest is provisional | Jay's answer on the [portrait picture](characters/README.md#portraits) |
+| [characters](characters/README.md) | People: faces, builds, clothing | 17 concept sheets, and portrait parts made from them | Style, builds and [portraits](characters/README.md#portraits): yes. The rest is provisional | Glasses, earrings and builds, later |
 | [animations](animations/README.md) | Movement | Maya's walk, in four directions | One shared walk: yes. Size and speeds: open | The same walk on a second body |
 | [buildings](buildings/README.md) | Outsides of workplaces and homes | Nothing | Nothing to approve yet | Trading, Kitchen, School and one home for each town |
 | [maps](maps/README.md) | The county and the three towns from above | Nothing | Nothing to approve yet | A rough county map |
@@ -47,17 +47,17 @@ The names in Jay's designs are final. Jay may still change any decision in this 
 
 ## Art the game loads
 
-`src/origin/web/assets` is reserved for it. It holds `portraits` so far. Create each other folder below only with its first real file.
+`src/origin/web/assets` is reserved for it. It holds `title`, `towns` and `portraits` so far. Create each other folder below only with its first real file.
 
 | Folder | For |
 |---|---|
-| `title` | Title screen and main menu |
-| `towns` | Town scenes |
+| `title` | Title screen and menu: `background.webp`, with the painted lettering covered |
+| `towns` | Town scenes, cropped to the top 690 rows, above the painted lettering |
 | `portraits` | People's faces: `parts.txt`, small parts written as letters so that the game can color them. Not WebP |
 | `icons` | Event icons |
 | `fonts` | Lettering, with its license |
 
-A finished picture is copied there from here. Git does not ignore that folder. The page server does not serve pictures or fonts yet, so the first one also needs authorized code.
+A finished picture is copied there from here. Git does not ignore that folder. The page server serves only the pictures named in `server.py` and `pages.py`, and no fonts, so a new file name also needs authorized code. A clean version under the same name needs none.
 
 ## Original packages
 

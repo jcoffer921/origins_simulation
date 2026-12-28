@@ -60,7 +60,7 @@ The notes list these as the owner's choices. They have not been added to a domai
 
 ## Portraits
 
-**Built on 2026-12-27, awaiting Jay's approval. On no page yet.** The rule is in [N-014](../../npc-system.md#portraits).
+**Approved by Jay on 2026-12-27, and on the pages.** The rule is in [N-014](../../npc-system.md#portraits).
 
 - **Parts:** 18 skin tones, 15 hairstyles and a baby's, 4 face shapes, 4 eyes, 4 brows, 12 facial hair styles, 5 hair colors and gray, 4 tops in 8 colors and a baby's romper. All sit on one 64 × 64 grid.
 - **How they were made:** `tools/portrait_parts.py` traces the hair of sheet 03 and the facial hair of sheet 10, and draws the rest to the proportions of sheets 07 and 08. It writes `src/origin/web/assets/portraits/parts.txt`, the only file the game reads.

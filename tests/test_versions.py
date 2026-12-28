@@ -139,5 +139,6 @@ class Versions(StoreCase):
 
     def test_every_page_names_the_version(self):
         with engine("python"):
-            for page in (pages.home([], "t"), pages.message("Title", "Text")):
+            for page in (pages.title(), pages.menu(None, "t"), pages.worlds([]),
+                     pages.message("Title", "Text")):
                 self.assertIn("Engine: Python", page)

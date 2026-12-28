@@ -96,6 +96,23 @@ Recommended generator transaction:
 
 Seeded, reproducible random generation is recommended for debugging and regression fixtures. Use distribution corrections rather than prescribing fixed family trajectories, careers, or social outcomes. No probability tables, trait inheritance coefficients, or class distribution percentages are established here; define and balance them separately. Never infer a person's moral character, intelligence, ambition, or competence from race, ancestry, gender, disability, or another identity category.
 
+### Names in a new world
+
+**CONFIRMED (owner, 2026-12-27), for new worlds only. Existing worlds keep their names.**
+
+- The owner approved the lists: 200 first names for women, 200 for men, 60 for anyone and 300 last names. The counts are checked when the lists are read.
+- First names follow the year of birth: OLDER before 1965, MIDDLE from 1965 to 1999, YOUNGER from 2000, and ANY in any year. Children born later in play use YOUNGER and ANY.
+- A blocked full name is never made, and a blocked last name is never used. Capitals, accents and apostrophes make no difference.
+    - If a first name would make a blocked name with the family's last name, another is chosen.
+    - Someone who would get a blocked name by taking a partner's last name keeps their own.
+    - The blocked lists are never shown to the player.
+- No two living people in a family share a full name: parents, children, brothers and sisters, and partners. They also avoid first names one letter apart, such as Ava and Eva, while others are free.
+- A full name that a living person in the county already has is avoided while others are free.
+- Names never depend on looks, and nothing in the simulation depends on a name. The lists carry no race or ethnicity, and none is added.
+- Search finds a name typed without its accents or apostrophe.
+
+The files are in `src/origin/world`: `names.json`, `blocked-full-names.txt` and `blocked-last-names.txt`. After a change, run `py -3.14 -m origin.world.names` to check them, and give `region.py` a new `PRESET_VERSION`. Each rule here also binds births, marriages and newcomers once those are built.
+
 
 ## N-009 — Three defining traits (CONFIRMED)
 
@@ -303,9 +320,11 @@ Appearance evolves through aging, puberty, nutrition and exercise, living condit
 - Children resemble their biological parents with variation, and brothers and sisters differ. Adopted children keep their own looks. A person keeps the same features as they age.
 - A portrait is always neutral. It never hints at traits, feelings, attraction, health or money, and looks affect nothing in the simulation.
 - It works offline. AI may help draw the parts during development, never in the game.
-- Portraits go on no page until the owner approves the [test picture](design/characters/README.md#portraits).
+- The owner approved the [test picture](design/characters/README.md#portraits). Portraits are on a person's page, in family lists, among bookmarks and in search, always at the age of the date viewed. Glasses, earrings and builds may come later.
 
 **PROPOSED:** the size of 64 × 64, how each feature is inherited, how common each one is, and the ages at which the drawing changes. The values are in `src/origin/knowledge/looks.py`.
+
+**OPEN:** faces follow biological parents. If a later milestone allows a hidden parent, a face could reveal them. The owner will decide then whether that is a clue or a leak.
 
 ### Walking animation
 

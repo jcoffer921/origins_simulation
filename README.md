@@ -50,7 +50,7 @@ not directly control its inhabitants.
 ## Development Status
 
 The design baseline is at v0.5.2. There is no
-playable game yet. Stage 1A M1 adds a
+playable game yet. Stage 1A adds a
 prototype test world with a headless runner
 and a local browser observer: run `py -3.14 -m origin.web` with
 `PYTHONPATH` set to `src`. See the

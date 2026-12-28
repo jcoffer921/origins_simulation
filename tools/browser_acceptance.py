@@ -105,6 +105,7 @@ class Page:
         self.tools, self.out, self.shots = tools, out, 0
         for domain in ("Page", "Runtime", "Network", "Log"):
             tools.call(f"{domain}.enable")
+        tools.call("Emulation.setFocusEmulationEnabled", enabled=True)
 
     def js(self, expression: str):
         result = self.tools.call("Runtime.evaluate", expression=expression, returnByValue=True)
@@ -151,6 +152,29 @@ class Page:
 
     def press(self, label: str) -> None:
         self._loaded(lambda: self._click(self._named("button", label)))
+
+    def drawn(self) -> None:
+        """Until a page is drawn, the browser ignores keys and nothing has the focus yet. Only a
+        script is quick enough to notice."""
+        self.tools.call("Runtime.evaluate", awaitPromise=True, expression=(
+            "new Promise(done => requestAnimationFrame(() => requestAnimationFrame("
+            "() => setTimeout(done, 50))))"))
+
+    def focused(self) -> str:
+        self.drawn()
+        return self.js("document.activeElement.textContent")
+
+    def key(self, name: str, *, leads: bool = True) -> None:
+        """Press a key. With `leads`, wait for the page it opens."""
+        code, text = {"Enter": (13, "\r"), "Tab": (9, "")}[name]
+
+        def press() -> None:
+            for kind in ("keyDown", "keyUp"):
+                self.tools.call("Input.dispatchKeyEvent", type=kind, key=name, code=name,
+                                windowsVirtualKeyCode=code, text=text if kind == "keyDown" else "")
+
+        self.drawn()
+        self._loaded(press) if leads else press()
 
     def tick(self, field: str) -> None:
         self._click(f"document.querySelector('[name={field}]')")
@@ -229,6 +253,18 @@ def browser(program: str, profile: pathlib.Path):
             process.kill()
 
 
+def stopped(address: str) -> bool:
+    """Whether nothing answers there any more, within a few seconds."""
+    name, port = address.removeprefix("http://").split(":")
+    for _ in range(50):
+        try:
+            socket.create_connection((name, int(port)), timeout=1).close()
+        except OSError:
+            return True
+        time.sleep(0.1)
+    return False
+
+
 def digest(saves: Saves, name: str) -> str:
     store = open_save(saves.path(name))
     try:
@@ -237,9 +273,53 @@ def digest(saves: Saves, name: str) -> str:
         store.close()
 
 
+def by_keyboard(page: Page, address: str, done: list) -> None:
+    """From the title to a new world and back to the menu, without the mouse."""
+    page.goto(address + "/")
+    page.key("Enter")
+    check(page.js("location.pathname") == "/menu", "Enter leads from the title to the menu", done)
+    check(page.focused() == "New World",
+          "with no world yet, the menu starts at New World", done)
+    page.shot("menu")
+    page.key("Enter")
+    page.tools.call("Input.insertText", text="keys")
+    page.key("Enter")
+    check("World keys" in page.text(), "makes a world from the keyboard", done)
+    page.goto(address + "/menu")
+    check(page.focused() == "Continue",
+          "then the menu starts at Continue", done)
+    seen = []
+    for _ in range(5):
+        seen.append(page.focused())
+        page.key("Tab", leads=False)
+    check(seen == ["Continue", "New World", "Load World", "Settings", "Quit"],
+          "Tab goes through the menu in order", done)
+    page.goto(address + "/menu")
+    page.key("Enter")
+    check("World keys" in page.text(), "Continue opens the last world", done)
+    page.follow("Find people")  # seed 1, where somebody has each of these names
+    for typed, shown in (("Colon", "Colón"), ("OBrien", "O'Brien"), ("Renee", "Renée")):
+        page.type("q", typed)
+        page.press("Search")
+        found = page.rows("Results")
+        check(found and all(shown in row[0] for row in found), f"typing {typed} finds {shown}", done)
+
+
+def fits_a_phone(page: Page, address: str, person: str, done: list) -> None:
+    page.tools.call("Emulation.setDeviceMetricsOverride", width=390, height=844,
+                    deviceScaleFactor=1, mobile=True)
+    for path in ("/", "/menu", "/new", "/worlds", "/settings", "/w/family", "/w/family/people",
+                 "/w/family/notices", f"/w/family/p/{person}"):
+        page.goto(address + path)
+        wide = page.js("document.documentElement.scrollWidth")
+        check(wide <= 390, f"fits a phone: {path}", done)
+    page.shot("phone")
+    page.tools.call("Emulation.clearDeviceMetricsOverride")
+
+
 def journey(page: Page, address: str, done: list) -> tuple[str, str]:
     """Generate, search, bookmark, move around, advance and save. Returns the person."""
-    page.goto(address + "/")
+    page.goto(address + "/new")
     page.type("name", "family")
     page.type("seed", str(SEED))
     page.press("New test world")
@@ -269,6 +349,9 @@ def journey(page: Page, address: str, done: list) -> tuple[str, str]:
     check(page.js("document.querySelector('h1').textContent") == name, "opens a profile", done)
     page.press("Bookmark")
     check("Remove bookmark" in page.text(), "bookmarks a person", done)
+    check(page.js("[...document.images].every(i => i.loading === 'lazy' || i.naturalWidth === 64)"
+                  " && document.querySelectorAll('.face').length > 1"),
+          "shows portraits of the person and the family", done)
     page.shot("profile")
 
     relative = page.rows("Family")[0][1]
@@ -306,7 +389,7 @@ def journey(page: Page, address: str, done: list) -> tuple[str, str]:
 
 
 def century(page: Page, address: str, years: int, done: list) -> dict:
-    page.goto(address + "/")
+    page.goto(address + "/new")
     page.type("name", "century")
     page.type("seed", str(SEED))
     page.press("New test world")
@@ -331,7 +414,7 @@ def century(page: Page, address: str, years: int, done: list) -> dict:
 
 def interruption(page: Page, address: str, saves: pathlib.Path, years: int, done: list) -> None:
     """Kill a real run part way, then use the page to look, cancel one copy and resume."""
-    page.goto(address + "/")
+    page.goto(address + "/new")
     page.type("name", "cut")
     page.type("seed", str(SEED))
     page.press("New test world")
@@ -391,10 +474,12 @@ def main() -> None:
         result["browser"] = version
         page = Page(tools, args.out)
         with server(saves_path) as address:
+            by_keyboard(page, address, done)
             name, person = journey(page, address, done)
+            fits_a_phone(page, address, person, done)
         # A new server process: nothing but the files carries over.
         with server(saves_path) as address:
-            page.goto(address + "/")
+            page.goto(address + "/worlds")
             page.follow("kept")
             check("Date 2027-02-01" in page.text(), "reopens the saved copy", done)
             check([row[0] for row in page.rows("Bookmarks")] == [name],
@@ -405,6 +490,14 @@ def main() -> None:
             page.shot("reopened")
             result["century"] = century(page, address, args.years, done)
             interruption(page, address, saves_path, args.years, done)
+        with server(saves_path) as address:
+            page.goto(address + "/menu")
+            page.press("Quit")
+            check("You can close this window" in page.text(), "Quit says goodbye", done)
+            check(page.js("getComputedStyle(document.querySelector('.panel')).borderTopWidth")
+                  == "4px", "the goodbye page has its style", done)
+            page.shot("goodbye")
+            check(stopped(address), "Quit stops the program", done)
         requests = [e["params"]["request"]["url"] for e in tools.events
                     if e.get("method") == "Network.requestWillBeSent"]
         check(all(url.startswith(("http://127.0.0.1:", "about:", "data:"))

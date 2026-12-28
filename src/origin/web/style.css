@@ -1,13 +1,19 @@
+/* light-dark(light, dark): the player's choice in Settings, or else the computer's. */
 :root { color-scheme: light dark;
-  --page: #f6f7f9; --card: #fff; --text: #1c2127; --soft: #59636e; --line: #d5dae0;
-  --link: #0b57a4; --button: #0b57a4; --on-button: #fff; --note: #fff3d6; }
-@media (prefers-color-scheme: dark) { :root {
-  --page: #14171b; --card: #1d2126; --text: #e6e9ec; --soft: #a3adb8; --line: #363d45;
-  --link: #8ec1ff; --button: #8ec1ff; --on-button: #10151b; --note: #3b3115; } }
+  --page: light-dark(#f6f7f9, #14171b); --card: light-dark(#fff, #1d2126);
+  --text: light-dark(#1c2127, #e6e9ec); --soft: light-dark(#59636e, #a3adb8);
+  --line: light-dark(#d5dae0, #363d45); --link: light-dark(#0b57a4, #8ec1ff);
+  --button: light-dark(#0b57a4, #8ec1ff); --on-button: light-dark(#fff, #10151b);
+  --note: light-dark(#fff3d6, #3b3115); --tile: light-dark(#d9d2c3, #737a84);
+  --title: Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", Georgia, serif; }
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+:root[data-text=large] { font-size: 125%; }
 * { box-sizing: border-box; }
-body { font: 16px/1.5 system-ui, sans-serif; color: var(--text); background: var(--page);
+body { font: 1rem/1.5 system-ui, sans-serif; color: var(--text); background: var(--page);
   max-width: 60rem; margin: 0 auto; padding: 1rem; }
 a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 header { border-bottom: 1px solid var(--line); margin-bottom: 1rem; padding-bottom: .5rem; }
 h1 { font-size: 1.7rem; margin: .5rem 0; }
 h2, caption { font-size: 1.15rem; font-weight: bold; text-align: left; margin: 0; }
@@ -16,6 +22,7 @@ caption { padding-bottom: .3rem; }
 h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
 small, time, dt, th, .why { color: var(--soft); font-weight: normal; }
 time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+header a { margin-right: .8rem; }
 .label { border: 1px solid; padding: 0 .4rem; font-size: .8rem; }
 .developer { background: #7a1f1f; color: #fff; padding: .5rem; font-weight: bold; }
 .note { background: var(--note); padding: .6rem .8rem; border-radius: .4rem; }
@@ -43,3 +50,84 @@ button { background: var(--button); color: var(--on-button); border-color: var(-
 footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: .5rem;
   font-size: .8rem; color: var(--soft); }
 pre { overflow-x: auto; }
+
+/* Portraits: drawn on a grid of 64, so shown only at whole multiples of it. */
+.face { display: block; flex: none; background: var(--tile); border-radius: .3rem;
+  image-rendering: pixelated; }
+.who { display: flex; align-items: center; gap: .7rem; min-width: 11rem; }
+.person { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+.person .summary { flex: 1; margin: 0; }
+
+/* Town scenes: the name is real text over the picture. */
+.town { position: relative; display: block; overflow: hidden; border-radius: .4rem;
+  background: #10182b; }
+.town img { display: block; width: 100%; height: clamp(8rem, 24vw, 14rem); object-fit: cover;
+  object-position: 50% 70%; }
+.town p, .town span { position: absolute; inset: auto 0 0; margin: 0; padding: 1.5rem 1rem .5rem;
+  font: bold 1.9rem/1.2 var(--title); color: #fff1cf;
+  background: linear-gradient(transparent, #0b1226d0 55%, #0b1226); text-shadow: 0 2px 0 #0b1226; }
+.towns { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem;
+  margin: 0 0 1rem; padding: 0; }
+.towns img { height: 8rem; }
+.towns span { font-size: 1.2rem; padding: 1.5rem .7rem .4rem; }
+.town .night { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .town .day { display: none; }
+  :root:not([data-theme=light]) .town .night { display: block; }
+  :root:not([data-theme=light]) .town .both { filter: brightness(.55) saturate(.8); } }
+:root[data-theme=dark] .town .day { display: none; }
+:root[data-theme=dark] .town .night { display: block; }
+:root[data-theme=dark] .town .both { filter: brightness(.55) saturate(.8); }
+
+/* The title screen, the menu and the pages behind it: always the night street. */
+.front { color-scheme: dark; max-width: none; min-height: 100vh; min-height: 100svh; padding: 0;
+  display: flex; flex-direction: column; --link: #ffd766; --button: #ffc72c; --on-button: #10151b;
+  --soft: #b9c3d6; --card: #0b1226; --page: transparent; --line: #3d5488;
+  background: #03060f url(/art/title.webp) 50% 100% / cover no-repeat fixed; }
+.front main { flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 4vh 1rem 1rem; }
+.front footer { border: 0; margin: 0; padding: .4rem 1rem; background: #03060fc0; }
+.game { margin: 0 0 3vh; text-align: center; font-family: var(--title); font-weight: bold;
+  text-transform: uppercase; color: #fff1cf; line-height: 1.1; text-shadow: 0 .06em 0 #03060f; }
+.game span { display: block; font-size: clamp(2.1rem, 8vw, 5.5rem); }
+.game span + span { font-size: clamp(1rem, 2.6vw, 1.9rem); letter-spacing: .28em;
+  margin-right: -.28em; padding-top: .5em; color: #ffc72c; }
+.start { margin-top: auto; padding: .5rem 1.2rem; font-size: 1.3rem; font-weight: bold;
+  color: #fff1cf; text-decoration: none; background: #03060fb0; border-radius: .3rem; }
+.start::before { content: "\25B6"; color: #ffc72c; margin-right: .7rem; }
+.start::after { content: ""; position: fixed; inset: 0; }
+.panel { --gold: linear-gradient(#ffc72c, #ffc72c); width: min(34rem, 100%); padding: 1.6rem;
+  background: var(--gold) 9px 9px / 9px 9px no-repeat, var(--gold) right 9px top 9px / 9px 9px no-repeat,
+  var(--gold) 9px calc(100% - 9px) / 9px 9px no-repeat,
+  var(--gold) right 9px bottom 9px / 9px 9px no-repeat, #080e20f2;
+  border: 4px solid #4a68a8; outline: 2px solid #080e20; box-shadow: inset 0 0 0 3px #080e20,
+  inset 0 0 0 5px #2c4274; }
+.panel h1 { margin-top: 0; font-family: var(--title); color: #ffc72c; }
+.panel form { display: block; margin: 0; }
+.panel .wide { margin-top: 0; }
+fieldset { border: 1px solid var(--line); margin: 0 0 1rem; padding: .5rem 1rem; }
+fieldset label { display: block; padding: .25rem 0; }
+.menu { width: min(24rem, 100%); }
+.menu a, .menu button, .menu [aria-disabled] { display: block; width: 100%; padding: .55rem 1rem;
+  font: bold 1.4rem/1.3 system-ui, sans-serif; text-align: center; text-decoration: none;
+  color: #fff1cf; background: none; border: 0; border-radius: .2rem; }
+.menu [aria-disabled] { color: #8290ab; }
+.menu a:hover, .menu button:hover { background: #24365f; }
+.menu a:focus, .menu button:focus { background: #ffc72c; color: #10151b; outline: 0; }
+.menu a:focus::before, .menu button:focus::before { content: "\25B6"; font-size: .8em;
+  margin-right: .7rem; }
+.menu hr { border: 0; border-top: 2px solid #ffc72c; width: 70%; margin: .7rem auto; }
+
+@media (max-width: 40rem) {
+  body { padding: .7rem; }
+  .front { background-position: 16% 100%; }
+  .panel { padding: 1rem; }
+  .person { flex-direction: column; }
+  .person .summary { width: 100%; }
+  .town img { height: 9rem; }
+  .towns { gap: .4rem; }
+  .towns img { height: 5.5rem; }
+  .towns span { font-size: .85rem; padding: 1rem .35rem .25rem; }
+  th, td { padding: .4rem .5rem; }
+  .who { min-width: 9.5rem; }
+}

@@ -7,6 +7,7 @@ import shutil
 import socket
 import tempfile
 import threading
+import time
 import urllib.parse
 from unittest import mock
 
@@ -83,7 +84,7 @@ class Web(StoreCase):
     def test_reading_changes_nothing(self):
         self.serve(developer=True)
         before = self.digest()
-        for path in ("/", "/w/home", "/w/home/people?q=a&settlement=Fairmont",
+        for path in ("/", "/menu", "/worlds", "/new", "/settings", "/w/home", "/w/home/people?q=a&settlement=Fairmont",
                      "/w/home/p/5", "/w/home/p/5?as_of=2000-01-01", "/w/home/dev",
                      "/w/home/notices", "/w/home/notices?settlement=Fairmont&as_of=2025-12-20",
                      "/w/home/dev/p/5", "/style.css"):
@@ -109,6 +110,7 @@ class Web(StoreCase):
         self.assertIn("PROTOTYPE", page)
         self.assertRegex(page, "Graduated high school|Dropped out of high school")
         self.assertNotIn("no job", page.lower())
+        page = page.lower().replace("portrait", "")
         for private in ("trait", "needs", "empathy", "placeholder", "level"):
             self.assertNotIn(private, page.lower())
 
@@ -471,7 +473,7 @@ class Web(StoreCase):
         store.close()
         before = path.read_bytes()
         self.serve()
-        self.assertIn("Made before school and retiring were built", self.get("/")[1])
+        self.assertIn("Made before school and retiring were built", self.get("/worlds")[1])
         status, page = self.get("/w/home")
         self.assertEqual(status, 400)
         for words in ("made before school, training", "new test world", "was not changed"):
@@ -485,7 +487,7 @@ class Web(StoreCase):
         store.close()
         before = path.read_bytes()
         self.serve()
-        self.assertIn("Made before jobs were lost and created", self.get("/")[1])
+        self.assertIn("Made before jobs were lost and created", self.get("/worlds")[1])
         status, page = self.get("/w/home")
         self.assertEqual(status, 400)
         for words in ("before workplaces could grow", "new test world", "was not changed"):
@@ -499,7 +501,7 @@ class Web(StoreCase):
         store.close()
         before = path.read_bytes()
         self.serve()
-        self.assertIn("Made before high school and promotions were built", self.get("/")[1])
+        self.assertIn("Made before high school and promotions were built", self.get("/worlds")[1])
         status, page = self.get("/w/home")
         self.assertEqual(status, 400)
         for words in ("before high school and promotions", "new test world", "was not changed"):
@@ -513,7 +515,7 @@ class Web(StoreCase):
         store.close()
         before = path.read_bytes()
         self.serve()
-        self.assertIn("Made when college was open to", self.get("/")[1])
+        self.assertIn("Made when college was open to", self.get("/worlds")[1])
         status, page = self.get("/w/home")
         self.assertEqual(status, 400)
         for words in ("could go to college", "new test world", "was not changed"):
@@ -554,10 +556,164 @@ class Web(StoreCase):
             self.assertEqual(status, 400)
             self.assertIn("before working lives existed", page)
             self.assertIn("new test world", page)
-        self.assertIn("before working lives existed", self.get("/")[1])
+        self.assertIn("before working lives existed", self.get("/worlds")[1])
         self.assertEqual((self.directory / "home.save").read_bytes(), before)
 
     def test_the_list_of_worlds_adds_no_note_to_a_current_one(self):
         self.serve()
-        self.assertNotIn("before working lives existed", self.get("/")[1])
+        self.assertNotIn("before working lives existed", self.get("/worlds")[1])
         self.assertNotIn("before working lives existed", self.get("/w/home")[1])
+
+    # Portraits
+
+    def test_portraits_are_on_person_pages_family_lists_bookmarks_and_search(self):
+        store = open_save(self.directory / "home.save")
+        child, = store.conn.execute("SELECT to_id FROM family_edge LIMIT 1").fetchone()
+        store.close()
+        self.saves.set_bookmark("home", child, True)
+        self.serve()
+        face = r'<img class="face" src="data:image/png;base64,[^"]+" alt="{}" width="{}" height="{}">'
+        listed = face.format("", 64, 64)
+        page = self.get(f"/w/home/p/{child}")[1]
+        name = re.search("<h1>(.*?)</h1>", page)[1]
+        self.assertRegex(page, face.format(f"Portrait of {name}", 128, 128))
+        family = re.search("<caption>Family.*?</table>", page, re.S)[0]
+        self.assertEqual(len(re.findall(listed, family)), family.count("<tr>") - 1)
+        self.assertGreater(family.count("<tr>"), 1)
+        for path, caption in (("/w/home", "Bookmarks"), ("/w/home/people?q=a", "Results")):
+            table = re.search(f"<caption>{caption}.*?</table>", self.get(path)[1], re.S)[0]
+            self.assertEqual(len(re.findall(listed, table)), table.count("<tr>") - 1, path)
+
+    def test_a_portrait_shows_the_age_of_the_date_viewed(self):
+        store = open_save(self.directory / "home.save")
+        person, = store.conn.execute("SELECT id FROM npc WHERE birth_time < ? LIMIT 1",
+                                     (-60 * 365 * DAY,)).fetchone()
+        store.close()
+        self.serve()
+        now, young = (re.search('src="(data:[^"]+)" alt="Portrait', self.get(
+            f"/w/home/p/{person}{past}")[1])[1] for past in ("", "?as_of=1980-01-01"))
+        self.assertNotEqual(now, young)
+
+    def test_accents_and_apostrophes_are_shown_and_need_not_be_typed(self):
+        store = open_save(self.directory / "home.save")
+        store.conn.execute("UPDATE person_name SET given = 'Renée', family = 'Colón' WHERE npc_id = 5")
+        store.conn.execute("UPDATE person_name SET family = 'O''Brien' WHERE npc_id = 6")
+        given, = store.conn.execute("SELECT given FROM person_name WHERE npc_id = 6").fetchone()
+        store.close()
+        self.saves.set_bookmark("home", 5, True)
+        self.saves.set_bookmark("home", 6, True)
+        self.serve(developer=True)
+        for typed in ("Renee", "Renée", "Colon", "colón", "renee  colon", "RENÉE COLÓN"):
+            page = self.get("/w/home/people?" + urllib.parse.urlencode({"q": typed}))[1]
+            self.assertIn(">Renée Colón</a>", page, typed)
+        for typed in ("OBrien", "O'Brien", "o’brien", f"{given} obrien"):
+            page = self.get("/w/home/people?" + urllib.parse.urlencode({"q": typed}))[1]
+            self.assertIn(f">{given} O&#x27;Brien</a>", page, typed)
+        for path in ("/w/home", "/w/home/p/5"):
+            self.assertIn("Renée Colón", self.get(path)[1])
+        self.assertIn("<h1>Renée Colón</h1>", self.get("/w/home/p/5")[1])
+        self.assertNotIn("\\u00", self.get("/w/home/dev/p/5")[1])
+
+    # Title, menu and settings
+
+    def test_the_title_leads_to_the_menu(self):
+        self.serve()
+        page = self.get("/")[1]
+        self.assertRegex(page, r"<h1[^>]*>.*First Century.*Before Origin.*</h1>")
+        self.assertIn("PROTOTYPE", page)
+        self.assertRegex(page, r'<a [^>]*href="/menu"[^>]* autofocus>')
+        menu = self.get("/menu")[1]
+        for label in ("Continue", "New World", "Load World", "Settings", "Quit"):
+            self.assertRegex(menu, rf"<(a|button)[^>]*>{label}</(a|button)>")
+        self.assertEqual(menu.count(" autofocus"), 1)
+
+    def test_continue_opens_the_world_last_looked_at(self):
+        shutil.copyfile(self.directory / "home.save", self.directory / "other.save")
+        self.serve()
+        for name in ("home", "other", "home"):
+            self.get(f"/w/{name}")
+            self.assertIn(f'href="/w/{name}" autofocus>Continue<', self.get("/menu")[1])
+
+    def test_continue_passes_over_a_world_that_cannot_be_opened(self):
+        self.serve()
+        (self.directory / "broken.save").write_bytes(b"not a world")
+        self.assertIn('href="/w/home" autofocus>Continue<', self.get("/menu")[1])
+        (self.directory / "home.save").unlink()
+        menu = self.get("/menu")[1]
+        self.assertRegex(menu, r'<span[^>]*aria-disabled="true"[^>]*>Continue</span>')
+        self.assertIn('href="/new" autofocus>', menu)
+
+    def test_settings_are_kept_and_shown_on_every_page(self):
+        self.serve()
+        fields = self.form("/settings", "/settings") | {"theme": "dark", "text": "large"}
+        self.assertEqual(self.request("POST", "/settings", fields)[0], 303)
+        for path in ("/", "/menu", "/settings", "/w/home", "/w/nowhere"):
+            self.assertIn('<html lang="en" data-theme="dark" data-text="large">',
+                          self.get(path)[1], path)
+        self.assertRegex(self.get("/settings")[1], r'value="dark" checked')
+        self.assertEqual(self.request("POST", "/settings", fields | {"theme": '"><b>'})[0], 400)
+        self.assertEqual(self.request("POST", "/settings", fields | {"token": ""})[0], 403)
+
+    def test_a_broken_settings_file_stops_nothing(self):
+        self.serve()
+        for text in ("{", "[]", '{"theme": ["x"], "text": 5, "last": {}}', '{"last": "../x"}'):
+            (self.directory / "settings.json").write_text(text, "utf-8")
+            for path in ("/", "/menu", "/settings", "/w/home"):
+                self.assertEqual(self.get(path)[0], 200, text)
+
+    def test_quit_stops_the_program_after_answering(self):
+        server = make_server(self.directory, port=0)
+        self.server, self.host = server, f"127.0.0.1:{server.server_address[1]}"
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.assertEqual(self.request("GET", "/quit")[0], 404)
+        self.assertEqual(self.request("POST", "/quit", {"token": "wrong"})[0], 403)
+        self.assertTrue(thread.is_alive())
+        status, body, _ = self.request("POST", "/quit", self.form("/menu", "/quit"))
+        self.assertEqual(status, 200)
+        self.assertIn("You can close this window", body)
+        time.sleep(0.3)  # the browser now asks for what the goodbye page looks like
+        self.assertEqual(self.get("/style.css")[0], 200)
+        thread.join(10)
+        self.assertFalse(thread.is_alive())
+
+    # Town scenes
+
+    def test_a_towns_scene_heads_the_pages_about_that_town(self):
+        self.serve()
+        overview = self.get("/w/home")[1]
+        for town in ("Millbrook", "Fairmont", "Oakridge"):
+            scene = f"/art/{town.lower()}-day.webp"
+            self.assertIn(scene, overview)
+            self.assertIn(scene, self.get(f"/w/home/people?settlement={town}")[1])
+            self.assertIn(scene, self.get(f"/w/home/notices?settlement={town}")[1])
+        self.assertNotIn("/art/", self.get("/w/home/people")[1])
+        page = self.get("/w/home/p/5")[1]
+        town = re.search("<dt>Settlement</dt><dd>(.*?)</dd>", page)[1]
+        self.assertIn(f"/art/{town.lower()}-day.webp", page)
+
+    def test_no_scene_claims_where_someone_lived_or_an_unknown_town(self):
+        self.serve()
+        for path in ("/w/home/p/5?as_of=2020-01-01", "/w/home/people?settlement=Harbour",
+                     "/w/home?as_of=2020-01-01"):
+            self.assertNotIn("/art/", self.get(path)[1], path)
+
+    def test_only_the_games_own_pictures_are_served(self):
+        self.serve()
+        for name in ("title", "millbrook-day", "fairmont-day", "fairmont-night", "oakridge-day",
+                     "oakridge-night"):
+            conn = http.client.HTTPConnection(*self.server.server_address, timeout=60)
+            self.addCleanup(conn.close)
+            conn.request("GET", f"/art/{name}.webp", headers={"Host": self.host})
+            reply = conn.getresponse()
+            self.assertEqual((reply.status, reply.getheader("Content-Type"), reply.read()[8:12]),
+                             (200, "image/webp", b"WEBP"), name)
+        for path in ("/art/../server.py", "/art/..%2fserver.py", "/art/parts.txt", "/art/"):
+            self.assertEqual(self.get(path)[0], 404, path)
+
+    def test_nothing_from_elsewhere_and_no_script_may_load(self):
+        self.serve()
+        policy = self.request("GET", "/")[2]["Content-Security-Policy"]
+        self.assertEqual(policy, "default-src 'none'; style-src 'self'; img-src 'self' data:; "
+                                 "form-action 'self'")

@@ -16,7 +16,7 @@ from origin.config import default_config
 from origin.engine import calendar
 from origin.engine.scheduler import advance
 from origin.store.db import SaveBusy, SaveError, Store, open_save, save_copy, upgrade
-from origin.world import region
+from origin.world import names, region
 
 _SLOT = re.compile(r"[A-Za-z0-9_-]{1,40}")
 MOST_MONTHS = 1200  # a century in one request
@@ -65,6 +65,9 @@ class Saves:
             raise CommandError("the seed must be a whole number from 0 to 9223372036854775807")
         try:
             region.create_world(self.path(name), seed=seed)
+        except names.NamesError as error:
+            raise CommandError("the lists of names cannot be used. To see why, run"
+                               " py -3.14 -m origin.world.names") from error
         except SaveError as error:
             raise CommandError(str(error)) from error
 

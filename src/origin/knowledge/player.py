@@ -6,6 +6,7 @@ their gaps would show that hidden events exist. An event's key is made only from
 page already shows. This is the Stage 1A observer only. Origin's own
 knowledge will be a different viewer.
 """
+import dataclasses
 import hashlib
 import json
 import pathlib
@@ -14,8 +15,10 @@ import sqlite3
 from origin.engine import calendar
 from origin.engine.education import high_school_day
 from origin.engine.occupations import GRADE_YEARS, GRADES, OCCUPATIONS, pay, studied, study
+from origin.knowledge.looks import Looks
 from origin.store.db import check_current
 from origin.store.work import LOST, STOPPED
+from origin.text import plain
 
 UNKNOWN = "Reason unknown"
 NOT_MODELLED = "Not yet modelled"
@@ -114,6 +117,7 @@ class PlayerView:
         self.working_lives = conn.execute("SELECT 1 FROM workplace LIMIT 1").fetchone() is not None
         self._began = self._last_advance_began()
         self._named: dict[int, list[tuple[int, str]]] = {}
+        self._looks = Looks(conn, self.seed)
 
     # Events
 
@@ -493,6 +497,10 @@ class PlayerView:
             " ORDER BY since DESC LIMIT 1", (npc_id, self.as_of)).fetchone()
         return " ".join(row) if row else f"Person {npc_id}"
 
+    def _look(self, npc_id: int) -> dict:
+        """What anyone who met them on the viewed date would see (N-014)."""
+        return dataclasses.asdict(self._looks.at(npc_id, self.as_of))
+
     def _summary(self, npc_id: int, born: int, died: int | None, settlement: str) -> dict:
         dead = died is not None and died <= self.as_of
         return {"id": npc_id, "name": self._name(npc_id), "alive": not dead,
@@ -515,7 +523,7 @@ class PlayerView:
                 "SELECT birth_time, death_time FROM npc WHERE id = ?", (other,)).fetchone()
             person = self._summary(other, born, died, "")
             found.append({key: person[key] for key in ("id", "name", "age", "alive")}
-                         | {"relation": relation}
+                         | {"relation": relation, "look": self._look(other)}
                          | (self._school_and_job(other) if person["alive"] else
                             {"school": None, "job": None}))
         return sorted(found, key=lambda r: (r["relation"], r["id"]))
@@ -535,13 +543,14 @@ class PlayerView:
         # Moves are not replayed in M1, so a past date cannot claim where someone lived.
         return {**self._summary(npc_id, born, died,
                                 settlement if current else NOT_RECORDED),
+                "look": self._look(npc_id),
                 "household": members if current else NOT_RECORDED,
                 "relatives": self._relatives(npc_id),
                 **self._school_and_job(npc_id)}
 
     def people(self, query: str = "", settlement: str | None = None, after: int = 0,
                limit: int = 50, ages: str | None = None) -> dict:
-        found, wanted = [], query.strip().lower()
+        found, wanted = [], plain(query)
         youngest, oldest = AGE_GROUPS.get(ages, (0, 10_000))
         rows = self.conn.execute(
             "SELECT n.id, n.birth_time, n.death_time, r.name FROM npc n"
@@ -552,14 +561,14 @@ class PlayerView:
                 place = NOT_RECORDED  # today's place would show a later move
             if settlement and place != settlement:
                 continue
-            if wanted and wanted not in self._name(npc_id).lower():
+            if wanted and wanted not in plain(self._name(npc_id)):
                 continue
             person = self._summary(npc_id, born, died, place)
             if not youngest <= person["age"] <= oldest:
                 continue
             if len(found) == limit:
                 return {"people": found, "next": found[-1]["id"]}
-            found.append(person)
+            found.append(person | {"look": self._look(npc_id)})
         return {"people": found, "next": None}
 
     def settlements(self) -> list[str]:

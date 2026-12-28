@@ -15,13 +15,13 @@
 
 Both were saved at WebP quality 90. The lettering is part of each picture, so these are references: the game needs real text and buttons over a plain background.
 
-The game can already make, list and open worlds. It has no Settings, Credits or Quit.
+**In the game since 2026-12-27:** the title screen and a menu with Continue, New World, Load World, Settings and Quit, in real text. There is no Credits. The background is `title-screen.webp` with its lettering covered: the sky was filled with its own colors and new small stars, and the road behind "Press any key" was taken from the menu picture. Titles use a slab font if the computer has one.
 
 ## Needed next
 
 | Piece | Status |
 |---|---|
-| Title background without lettering or menu | not made |
+| Title background without lettering or menu | covered copy in use; clean one not made |
 | Title lettering on a transparent background | not made |
 | Menu panel, and a button in its normal, selected, pressed and unavailable states | not made |
 | Loading bar, empty and full | not made |

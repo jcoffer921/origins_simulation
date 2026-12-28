@@ -8,7 +8,7 @@ Origin is a single-player, 2D civilization simulation set from 2026 to 3026. The
 
 The Simulation Agent and Overseer Agent in [docs/simulation.md](docs/simulation.md) are parts of the game design, not instructions for coding agents.
 
-**Status: prototype.** Alongside the design documents the repository holds a Python engine and a local browser observer, built through Stage 1A M2A, the first step of M2B and parts 1 to 3 of step A. In the test region children go to school and high school and may study further, people look for work, change jobs, are promoted, lose jobs, leave and retire, and workplaces grow, shrink, close and open; there are no births, deaths or moves yet. The owner accepted M1, M2A and the first step of M2B ([plan](docs/superpowers/specs/2026-12-25-m2b-plan.md)), and approved the [step A plan](docs/superpowers/specs/2026-12-26-m2b-step-a-plan.md). Its part 1 is [accepted](docs/benchmarks/stage1a-m2b-step-a.md). Part 2 is [accepted](docs/benchmarks/stage1a-m2b-step-a-part-2.md). Part 3, promotions only, was built with high school and the first five privacy fixes and is [accepted](docs/benchmarks/stage1a-m2b-step-a-part-3.md). Portraits are built but on no page: their picture awaits the owner's approval ([N-014](docs/npc-system.md)). Step 1 of the approved [speed plan](docs/superpowers/specs/2026-12-26-m2b-speed-plan.md) is accepted and brought year ten below its 9.4 s mark, so steps 2 and 3 are not to be done now. The [M3 design](docs/superpowers/specs/2026-12-27-m3-how-people-affect-each-other.md) v1.2 is accepted as a design. The order of what remains is in the [Stage 1A design](docs/superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 8. **No further runtime code is authorized.** Every later part needs its own authorization.
+**Status: prototype.** Alongside the design documents the repository holds a Python engine and a local browser observer, built through Stage 1A M2A, the first step of M2B and parts 1 to 3 of step A. In the test region children go to school and high school and may study further, people look for work, change jobs, are promoted, lose jobs, leave and retire, and workplaces grow, shrink, close and open; there are no births, deaths or moves yet. The owner accepted M1, M2A and the first step of M2B ([plan](docs/superpowers/specs/2026-12-25-m2b-plan.md)), and approved the [step A plan](docs/superpowers/specs/2026-12-26-m2b-step-a-plan.md). Its part 1 is [accepted](docs/benchmarks/stage1a-m2b-step-a.md). Part 2 is [accepted](docs/benchmarks/stage1a-m2b-step-a-part-2.md). Part 3, promotions only, was built with high school and the first five privacy fixes and is [accepted](docs/benchmarks/stage1a-m2b-step-a-part-3.md). The portraits are approved ([N-014](docs/npc-system.md)) and on the pages. The title screen, menu, settings, town scenes and new naming rules are built and await the owner's review. Step 1 of the approved [speed plan](docs/superpowers/specs/2026-12-26-m2b-speed-plan.md) is accepted and brought year ten below its 9.4 s mark, so steps 2 and 3 are not to be done now. The [M3 design](docs/superpowers/specs/2026-12-27-m3-how-people-affect-each-other.md) v1.2 is accepted as a design. The order of what remains is in the [Stage 1A design](docs/superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 8. **No further runtime code is authorized.** Every later part needs its own authorization.
 
 Python 3.14 and SQLite, standard library only. An optional Rust part makes the engine faster ([rust/README.md](rust/README.md)); without it the same world runs in Python. pyo3 and blake2 are its only approved dependencies: ask before adding any other.
 
@@ -33,9 +33,9 @@ Python 3.14 and SQLite, standard library only. An optional Rust part makes the e
 | `src/origin/engine/` | Time, scheduler, timers, lifecycle, commands. The only writer of world state after generation |
 | `rust/` | The optional Rust part: source, lock file and build instructions |
 | `src/origin/store/` | Save files, schema and migrations, history, digests |
-| `src/origin/world/` | Test region and benchmark population generators |
+| `src/origin/world/` | Test region and benchmark population generators; the name lists and the blocked names (N-008), which the player never sees |
 | `src/origin/knowledge/` | Read-only player and developer views |
-| `src/origin/web/` | Loopback-only page server |
+| `src/origin/web/` | Loopback-only page server. `/` is the title screen, `/menu` the menu; `assets/` holds the pictures it serves |
 | `src/origin/bench/` | Benchmark harness |
 | `tests/` | `unittest` suite |
 | `tools/` | Test runner, coverage, measurements for M1 to M2B, sample lives, portrait parts and the real-browser acceptance run |
@@ -59,6 +59,7 @@ py -3.14 tools/m2a_report.py same <empty folder>            # also: timed, activ
 py -3.14 tools/m2b_first_step.py bases <empty folder>       # then: balance, same, killed, timed, deciding
 py -3.14 tools/portrait_sheet.py <empty folder>              # residents and families, light and dark
 py -3.14 tools/step_a.py quiet <empty folder>                # quiet lives, lost jobs, posts; also: forty, large, usual
+py -3.14 -m origin.world.names                              # check the name lists after a change
 py -3.14 -m origin.bench --size N --workload events --out <folder>
 ```
 

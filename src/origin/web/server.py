@@ -1,4 +1,5 @@
 """The local observer. Loopback only; it asks the command service and the views."""
+import contextlib
 import datetime
 import functools
 import pathlib
@@ -17,8 +18,13 @@ from origin.engine.commands import CommandError, Saves
 from origin.knowledge import developer, player
 from origin.store.db import SaveError
 from origin.web import pages
+from origin.web.viewer import Viewer
 
 _CSS = pathlib.Path(__file__).with_name("style.css")
+_ASSETS = _CSS.with_name("assets")
+# The only pictures served, by the name in their address.
+_ART = {"title": _ASSETS / "title" / "background.webp"} | {
+    name: _ASSETS / "towns" / f"{name}.webp" for names in pages.SCENES.values() for name in names}
 _MOST_BYTES = 10_000
 _SLOT = r"([A-Za-z0-9_-]{1,40})"
 # Connections wait on their own threads, but requests are answered one at a time, so
@@ -39,20 +45,27 @@ class Handler(BaseHTTPRequestHandler):
 
     def __init__(self, *args, saves: Saves, token: str, developer_mode: bool):
         self.saves, self.token, self.developer_mode = saves, token, developer_mode
+        self.viewer = Viewer(saves.folder)
         super().__init__(*args)
 
     def log_message(self, *_):
         pass  # requests name people; they are not kept
 
-    def _send(self, status: int, body: str = "", *, kind: str = "text/html",
+    def _send(self, status: int, body: str | bytes = "", *, kind: str = "text/html",
               location: str | None = None) -> None:
-        data = body.encode()
+        picture = isinstance(body, bytes)
+        if kind == "text/html" and body:
+            chosen = self.viewer.read()
+            body = body.replace('<html lang="en">', f'<html lang="en" data-theme="{chosen["theme"]}"'
+                                                    f' data-text="{chosen["text"]}">', 1)
+        data = body if picture else body.encode()
         self.send_response(status)
-        self.send_header("Content-Type", f"{kind}; charset=utf-8")
+        self.send_header("Content-Type", kind if picture else f"{kind}; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "max-age=3600" if picture else "no-store")
         self.send_header("Content-Security-Policy",
-                         "default-src 'none'; style-src 'self'; form-action 'self'")
+                         "default-src 'none'; style-src 'self'; img-src 'self' data:; "
+                         "form-action 'self'")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "same-origin")
         if location:
@@ -99,12 +112,35 @@ class Handler(BaseHTTPRequestHandler):
             raise _NotFound
         return path
 
+    def _continue(self) -> str | None:
+        """The world last looked at, or else the newest. Never one that would not open."""
+        last = self.viewer.read()["last"]
+        names = sorted((save["name"] for save in self.saves.list()), reverse=True, key=lambda name: (
+            name == last, self.saves.path(name).stat().st_mtime))
+        for name in names:
+            with contextlib.suppress(SaveError):
+                player.open_read(self.saves.path(name)).close()
+                return name
+        return None
+
     def _get(self, url) -> None:
         query = {key: values[0] for key, values in parse_qs(url.query).items()}
         if url.path == "/":
-            return self._send(200, pages.home(
+            return self._send(200, pages.title())
+        if url.path == "/menu":
+            return self._send(200, pages.menu(self._continue(), self.token))
+        if url.path == "/worlds":
+            return self._send(200, pages.worlds(
                 [save | {"before": player.made_before(self.saves.path(save["name"]))}
-                 for save in self.saves.list()], self.token))
+                 for save in self.saves.list()]))
+        if url.path == "/new":
+            return self._send(200, pages.new_world(self.token))
+        if url.path == "/settings":
+            return self._send(200, pages.settings(self.viewer.read(), self.token))
+        if art := re.fullmatch(r"/art/([a-z-]+)\.webp", url.path):
+            if art[1] not in _ART:
+                raise _NotFound
+            return self._send(200, _ART[art[1]].read_bytes(), kind="image/webp")
         if url.path == "/style.css":
             return self._send(200, _CSS.read_text("utf-8"), kind="text/css")
         match = re.fullmatch(rf"/w/{_SLOT}(/.*)?", url.path)
@@ -131,6 +167,8 @@ class Handler(BaseHTTPRequestHandler):
             datetime.date.fromisoformat(as_of)) + DAY - 1 if as_of else None)
         if rest == "":
             marks = [p for p in map(view.profile, self.saves.bookmarks(slot)) if p]
+            with contextlib.suppress(OSError):  # only Continue would miss it
+                self.viewer.change(last=slot)
             changes = view.since_last_advance([p["id"] for p in marks]) or {}
             marks = [p | {"changes": changes.get(p["id"], [])} for p in marks]
             return self._send(200, pages.world(
@@ -181,6 +219,14 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/new":
             self.saves.new_world(fields.get("name", ""), seed=int(fields.get("seed", "")))
             return self._send(303, location=f"/w/{fields['name']}")
+        if url.path == "/settings":
+            self.viewer.change(theme=fields.get("theme", ""), text=fields.get("text", ""))
+            return self._send(303, location="/settings")
+        if url.path == "/quit":
+            self._send(200, pages.goodbye())
+            # From another thread, since stopping waits for the loop that started this request, and
+            # late enough for the browser to fetch the style and picture of the page just sent.
+            return threading.Timer(1.5, self.server.shutdown).start()
         match = re.fullmatch(rf"/w/{_SLOT}/(advance|resume|cancel|copy|bookmark)", url.path)
         if not match:
             raise _NotFound

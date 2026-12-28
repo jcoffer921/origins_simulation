@@ -474,3 +474,17 @@ Rules are in [mysteries.md](../docs/mysteries.md) and [singularities.md](../docs
 | MYS-T6 / S-008 | An ordinary person comes to believe that they are a Singularity. | PROPOSED: valid. The belief is recorded as a belief, and no marker appears. |
 | MYS-T7 / S-006 | A player records a right theory and a wrong one. | PROPOSED: both get the same response. Only sufficient valid evidence unlocks the marker. |
 | MYS-T8 / N-016 | In M3, someone dies while looking, holding offers, having accepted a job, or working. | Their job, search, applications and accepted job end at once, and their post is advertised. |
+
+## Names, portraits and menu
+
+Rules are in [npc-system.md](../docs/npc-system.md) (N-008, names in a new world; N-014, portraits).
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| LOOK-T1 / N-008 | Make new worlds and compare full names. | No one shares one with a parent, child, brother, sister or partner. |
+| LOOK-T2 / N-008 | Make the same world with two different name lists. | Everything but the names is the same. |
+| LOOK-T6 / N-008 | Make 20 new worlds. | No one has a blocked full or last name, first names suit the year of birth, and no close family have first names one letter apart. |
+| LOOK-T7 / N-008 | Search for "Renee", "Colon" and "OBrien". | Renée, Colón and O'Brien are found, and shown correctly on every page. |
+| LOOK-T3 / N-014 | View someone today and on a past date. | The portrait has the age of the date viewed, and the world is unchanged. |
+| LOOK-T4 | Go from the title to a world and back with the keyboard only, then at phone width. | Every choice can be reached, the chosen one is visible, and no page is wider than the screen. |
+| LOOK-T5 | Quit from the menu. | Everything is saved, the page says so, and the program stops. |

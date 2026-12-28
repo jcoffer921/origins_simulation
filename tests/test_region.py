@@ -38,7 +38,7 @@ class Region(StoreCase):
                          [("Crestwood County",)])
         policy = read_policy(store)
         self.assertEqual((policy.scheduling, policy.preset, policy.preset_version),
-                         ("event", "three-settlements", 6))
+                         ("event", "three-settlements", 8))
         self.assertEqual(check_invariants(store), [])
 
     def test_households_stay_inside_one_settlement(self):
@@ -80,7 +80,7 @@ class Region(StoreCase):
         self.assertGreater(max(ages), 75)
         names = self.rows(store, "SELECT given, family FROM person_name")
         self.assertEqual(len(names), 2000)
-        self.assertLess(len(set(names)), 2000)  # duplicates are allowed, ids stay distinct
+        self.assertGreater(len(set(names)), 1960)  # test_names.py says who may share one
 
     def test_ages_follow_the_life_table_in_every_settlement(self):
         """As in a population with steady births: no bulge anywhere."""
