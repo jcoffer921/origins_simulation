@@ -285,6 +285,6 @@ An older world, continued for two years by the version before this and by this o
 
 ## 6. What remains
 
-1. Step 3's miss on speed and memory. It is being solved now, before step 4 and before subjects (Jay, 2026-12-28; [report](../../benchmarks/stage1a-social-speed.md)). The limits do not change.
+1. Step 3's miss on speed and memory. Solved, and awaiting Jay's review, before step 4 and before subjects (Jay, 2026-12-28; [report](../../benchmarks/stage1a-social-speed.md)). The limits do not change.
 2. Argument subjects, with the 28 lines that wait for them. Not authorized. Their weights come to Jay before any world uses them.
 3. Money as a subject, once household means follow people's work ([step A plan](2026-12-26-m2b-step-a-plan.md), part 5).

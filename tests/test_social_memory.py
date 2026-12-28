@@ -81,11 +81,11 @@ class OnePerson(unittest.TestCase):
 @unittest.skipUnless(rust_built(), "the Rust part is not built")
 class BothVersions(unittest.TestCase):
     def test_several_draws_from_one_hash(self):
-        rust = versions.part()[0].draw_many
+        rust = versions.part()[0].draw_raw
         for count in (2, 6, 8):
             for number in range(300):
                 key = (4611686018427387904 - number, number * 977, f"social {number}:x", number)
-                self.assertEqual(rust(*key, count), rng.draw_many(*key, count))
+                self.assertEqual(rust(*key, count), rng.draw_raw(*key, count))
         self.assertRaises(ValueError, rust, 1, 1, "x", 1, 3)
 
     def test_every_question_in_a_made_up_town(self):

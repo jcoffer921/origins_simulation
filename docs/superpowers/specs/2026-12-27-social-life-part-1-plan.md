@@ -1,6 +1,6 @@
 # Social life, part 1: measurements and plan
 
-2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are accepted (section 13). Step 3's behavior is accepted, pending Jay's play test. Its speed and memory are not: they are solved now, before step 4 (section 10), and the limits do not change. Steps 4 and 5 are not authorized.** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
+2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are accepted (section 13). Step 3's behavior is accepted, pending Jay's play test. Its speed and memory are not: they were solved before step 4 (section 10), now meet the limits, and await his review. The limits do not change. Steps 4 and 5 are not authorized.** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
 
 ## 1. Result
 
@@ -13,7 +13,7 @@
 
 **How.** A throwaway copy of the engine outside the game, with a rough version of Part 1: who can meet, what they choose, the other's answer, the place, the line, and what each side keeps. It ran inside real worlds, with the real job market. Its odds are first guesses, and it is not game code.
 
-**Limits (CONFIRMED, 2026-12-27).** If one is missed, stop and report. Never thin out lives.
+**Limits (CONFIRMED, 2026-12-27).** If one is missed, stop and report. Never thin out lives. The 0.2 s applies with and without the Rust part, and the limits for 100,000 people are judged with it (CONFIRMED, 2026-12-28).
 
 | More than today | 2,000 people, a year | 100,000 people, a year |
 |---|---|---|
@@ -205,6 +205,11 @@ It will be rare: about once or twice a year in a world of 2,000.
 Each ends with something Jay can look at, and stops there. **The order of steps 3 and 4 is Jay's (CONFIRMED, 2026-12-27):** he follows children, so they must not be empty in step 3.
 
 **Changed again by Jay (CONFIRMED, 2026-12-28):** the speed and memory of step 3 are solved as a whole before step 4 and before argument subjects, not in step 5. Python stays the reference, and no social rule moves to Rust without his approval. The work is in the [speed report](../../benchmarks/stage1a-social-speed.md).
+
+**Decided by Jay (CONFIRMED, 2026-12-28):**
+
+- **The limit of 0.2 s at 2,000 people applies with and without the Rust part.** It still covers Parts 1 and 2 together. The limits for 100,000 people (6 s for Part 1, 300 MB for both parts) are judged with Rust. No limit is raised.
+- **Two rules move to Rust:** choosing whom to turn to, and choosing what to do with what personality does to it. Python stays the complete reference. No third rule moves, nor the loop over moments, without his approval.
 
 | Step | What is built | What Jay checks |
 |---|---|---|

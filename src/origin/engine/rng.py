@@ -2,7 +2,9 @@
 import hashlib
 import struct
 
-_NUMBERS = [struct.Struct(f">{count}Q").unpack for count in range(1, 9)]
+UNIT = 2**-53  # (number >> 11) * UNIT is in [0, 1)
+_NUMBERS = {8 * count: struct.Struct(f">{count}Q").unpack for count in range(1, 9)}
+_EIGHT, _hash = _NUMBERS[64], hashlib.blake2b
 
 
 def draw(seed: int, subject_id: int, purpose: str, occurrence: int) -> float:
@@ -11,14 +13,23 @@ def draw(seed: int, subject_id: int, purpose: str, occurrence: int) -> float:
     return (number >> 11) / 2**53
 
 
+def draw_raw(seed: int, subject_id: int, purpose: str, occurrence: int,
+             count: int) -> tuple[int, ...]:
+    """The numbers behind `draw_many`, for whoever may need only the first few of them."""
+    if not 1 <= count <= 8:  # blake2b gives at most 64 bytes
+        raise ValueError("one hash carries one to eight values")
+    if count == 8:  # what is wanted most often, and what blake2b gives of itself
+        return _EIGHT(_hash(f"{seed}:{subject_id}:{purpose}:{occurrence}".encode()).digest())
+    size = 8 * count
+    return _NUMBERS[size](_hash(
+        f"{seed}:{subject_id}:{purpose}:{occurrence}".encode(), digest_size=size).digest())
+
+
 def draw_many(seed: int, subject_id: int, purpose: str, occurrence: int,
               count: int) -> list[float]:
     """Up to eight values from one hash, each in [0, 1)."""
-    if not 1 <= count <= 8:  # blake2b gives at most 64 bytes
-        raise ValueError("one hash carries one to eight values")
-    key = f"{seed}:{subject_id}:{purpose}:{occurrence}".encode()
-    digest = hashlib.blake2b(key, digest_size=count * 8).digest()
-    return [(number >> 11) * 2**-53 for number in _NUMBERS[count - 1](digest)]
+    return [(number >> 11) * UNIT
+            for number in draw_raw(seed, subject_id, purpose, occurrence, count)]
 
 
 def draw_int(seed: int, subject_id: int, purpose: str, occurrence: int, upper: int) -> int:

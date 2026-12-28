@@ -2,7 +2,7 @@
 
 A faster copy of the engine's page loop, timers, job search and hiring. The game runs without it: the same world, only slower. Python stays the complete reference.
 
-**Status (2026-12-26): built, and every world compared so far matches Python** ([results](../docs/benchmarks/stage1a-m2b-measurements.md#the-rust-part-in-the-project)). It passes the time limits of the first step. Part 1 of step A is in it too: leaving and retiring change people whom it holds in memory, and doing that from Python would mean reading the whole job market again each time. School and training rules exist only in Python (`src/origin/engine/education.py`), and so do the reviews, closures and openings of workplaces since part 2 (`src/origin/engine/workplaces.py`). The Rust part asks for both, and itself does what touches a job or a vacancy. Since 2026-12-28 it also holds what the step between people remembers ([memory.rs](src/memory.rs), a copy of `src/origin/engine/social_memory.py`). The rules of that step are only in Python.
+**Status (2026-12-28): built, and every world compared so far matches Python** ([results](../docs/benchmarks/stage1a-m2b-measurements.md#the-rust-part-in-the-project)). It passes the time limits of the first step. Part 1 of step A is in it too: leaving and retiring change people whom it holds in memory, and doing that from Python would mean reading the whole job market again each time. School and training rules exist only in Python (`src/origin/engine/education.py`), and so do the reviews, closures and openings of workplaces since part 2 (`src/origin/engine/workplaces.py`). The Rust part asks for both, and itself does what touches a job or a vacancy. Since 2026-12-28 it also holds what the step between people remembers ([memory.rs](src/memory.rs), a copy of `src/origin/engine/social_memory.py`). Of the rules of that step it has two, approved by Jay that day: choosing whom to turn to, and choosing what to do with what personality does to it ([choosing.rs](src/choosing.rs), a copy of `src/origin/engine/social_choice.py`). Its other rules are only in Python, and none moves without his approval.
 
 ## Build it on Windows
 
@@ -34,7 +34,7 @@ The runner, the page server and the foot of every page say so. `ORIGIN_ENGINE` c
 ## Adding or changing a rule
 
 1. Write it in Python, with its tests.
-2. Copy it here only when a recorded benchmark shows it is a real cost. The table at the top of [world.rs](src/world.rs) says which file copies which. Otherwise leave it in Python, as births and deaths are.
+2. Copy it here only when a recorded benchmark shows it is a real cost. The table at the top of [world.rs](src/world.rs) says which file copies which there. The acts people may choose and their weights are data: `OPTIONS` in `social_choice.py` is handed to both versions, so changing a weight or adding an act of a known kind needs no Rust. An act with a new condition, such as an age, does. Otherwise leave it in Python, as births and deaths are.
 3. When `RULES_VERSION` changes, change `RULES` in [lib.rs](src/lib.rs) too.
 4. Build, run `tools/run_tests.py`, then compare whole worlds with `tools/m2b_first_step.py same` and `killed`.
 

@@ -13,22 +13,23 @@ on exactly as without it. Both versions of the engine use this one.
 Each side keeps to itself. A choice reads the chooser's own feelings and reasons, and what the
 other visibly did.
 
-What it remembers about people is in social_memory.py, which only holds facts. It is read again only
-where it changed (docs/benchmarks/stage1a-social-speed.md).
+Whom somebody turns to and what they do is chosen in social_choice.py. What the step remembers about
+people is in social_memory.py, which only holds facts. It is read again only where it changed (docs/benchmarks/stage1a-social-speed.md).
 """
 import collections
+import functools
 import heapq
 from array import array
 
 from origin.config import Config
-from origin.engine import calendar, social_memory, social_rules, versions
+from origin.engine import calendar, social_choice, social_memory, social_rules, versions
 from origin.engine.clock import DAY, YEAR
 from origin.engine.job_rules import first_working_time
-from origin.engine.rng import draw, draw_many
-from origin.engine.social_memory import FAULT, MARK, OPEN, OWN, THEIR, WAYS
+from origin.engine.rng import UNIT, draw, draw_raw
+from origin.engine.social_choice import CLOSE
+from origin.engine.social_memory import FAULT, MARK, OPEN, OWN, THEIR
 from origin.engine.social_rules import (
-    ACCEPTING, AGREEING, APOLOGIZING, ARGUING, HELPING, HELPING_FAMILY, QUALITIES, by_quality, decide,
-    pick, says_yes)
+    ACCEPTING, AGREEING, APOLOGIZING, ARGUING, QUALITIES, says_yes)
 from origin.store import encounters
 from origin.store.db import Store
 from origin.world import lines
@@ -38,22 +39,38 @@ GROWN = 18
 NEIGHBORS = 10  # CONFIRMED: households in a group, which is fixed and never shown
 FORMER_YEARS = 5  # CONFIRMED: how long the people of someone's last workplace count (A-05)
 INDOORS = ("Business", "Hospitality")  # CONFIRMED: inside these is a public place
-# Those who may meet again soon after a quarrel, because they are near each other anyway.
-_SHARED = ("household", "coworkers", "schoolmates", "neighbors")
-_CLOSE = ("household", "family")
 _BATCH = 500
-# So that a large world needs little memory: moments worked through before saving, and feelings (24
-# bytes each) that then stay in memory. Neither changes anything that happens.
-_AT_ONCE, _KEPT = 40_000, 5_000_000
+# So that a large world needs little memory: moments worked through before saving, and feelings that
+# then stay in memory, in about 32 bytes each with the Rust part and 90 without. Neither changes
+# anything that happens.
+_AT_ONCE, _KEPT = 40_000, {"rust": 5_000_000, "python": 1_500_000}
 _QUARRELS = 10_000  # the same for quarrels
 _FEELING = ("SELECT from_id, to_id, trust | (affection << 7) | (resentment << 14)"
             f" | (ifnull(open, 0) << {OPEN}) | {MARK}, -times FROM feeling")
-_NO_TRAITS = social_rules.leanings(frozenset())
 _TIE = {tie: number for number, tie in enumerate(encounters.TIES)}
 _ACT = {act: number for number, act in enumerate(lines.ACTS)}
 _ANSWER = {answer: number for number, answer in enumerate(lines.ANSWERS)}
 _WHY = {(reason, state): encounters.why_code(reason, state)
         for reason in encounters.REASONS for state in encounters.STATES}
+
+
+@functools.lru_cache(maxsize=50_000)  # the same people are read again in every advance
+def _birthdays(born: int) -> tuple[int, int]:
+    """The first second at which they are 6, and at which they are 18."""
+    return first_working_time(born, FROM_AGE), first_working_time(born, GROWN)
+
+
+@functools.lru_cache(maxsize=1)
+def _neighbors(draw, seed: int, households: tuple[tuple[int, int], ...]) -> list[list[int]]:
+    """The groups of neighbors: which households are in each, from (household, settlement)."""
+    places, groups = collections.defaultdict(list), []
+    for house, region in households:
+        places[region].append((draw(seed, house, "neighbors", 0), house))
+    for houses in places.values():
+        houses.sort()
+        groups += ([house for _, house in houses[first:first + NEIGHBORS]]
+                   for first in range(0, len(houses), NEIGHBORS))
+    return groups
 
 
 def active(store: Store) -> bool:
@@ -70,12 +87,10 @@ class Social:
     def __init__(self, store: Store, config: Config):
         self.store, self.conn, self.seed = store, store.conn, store.seed
         self.rules = config.social
-        # (number, weight) of each way to meet, for children and for the grown.
-        self.reach = [[(way, self.rules["reach"][tie][grown]) for way, tie in enumerate(WAYS)]
-                      for grown in (0, 1)]
+        self.kept = _KEPT[versions.chosen()]
         self._read_people()
         numbered = lines.of_world(self.conn)
-        self.lines = lines.Lines(tuple(numbered.values()))
+        self.lines = lines.to_choose_from(self.conn)
         self.numbers = {line.code: number for number, line in numbered.items()}
         self.codes = {number: line.code for number, line in numbered.items()}
         self.quarrels: dict[int, tuple] = {}  # encounter -> (place, inside, line code, who began)
@@ -93,9 +108,9 @@ class Social:
         find = self.conn.execute
         named = ", ".join(map(str, social_rules.NAMES))
         now = (self.store.sim_time,)  # whoever died before it takes part in nothing
-        # Both versions of these answer alike. The rules here are the same for both.
+        # Both versions of these, and of the two choices below, answer alike. All other rules are here.
         rust = versions.part()[0] if versions.chosen() == "rust" else None
-        self.draws, self.draw = (rust.draw_many, rust.draw) if rust else (draw_many, draw)
+        self.raw, self.draw = (rust.draw_raw, rust.draw) if rust else (draw_raw, draw)
         self.memory = (rust or social_memory).Memory(
             lambda time: calendar.to_date(time).year, FORMER_YEARS)
         traits: dict[int, tuple] = {}
@@ -103,34 +118,26 @@ class Social:
                                   " ORDER BY npc_id, trait_id"):
             traits[npc_id] = (*traits.get(npc_id, ()), trait)
         # Everyone's qualities, three after another, and where each person's are. First the average.
-        self.qualities, self.minds = array("d", (0.5,) * len(QUALITIES)), {}
+        qualities, minds = array("d", (0.5,) * len(QUALITIES)), {}
         for npc_id, one, two, three in find(
                 f"SELECT npc_id, {', '.join(QUALITIES)} FROM psychology WHERE npc_id IN"
                 " (SELECT id FROM npc WHERE death_time IS NULL OR death_time >= ?)", now):
-            self.minds[npc_id] = len(self.qualities)
-            self.qualities.extend((one, two, three))
-        sets, self.leanings = {}, {}  # one for each set of traits, for all who have it
-        for npc_id, in find("SELECT id FROM npc WHERE death_time IS NULL OR death_time >= ?", now):
-            of = traits.get(npc_id)
-            if of is not None:
-                if of not in sets:
-                    sets[of] = social_rules.leanings(frozenset(map(social_rules.NAMES.get, of)))
-                self.leanings[npc_id] = sets[of]
+            minds[npc_id] = len(qualities)
+            qualities.extend((one, two, three))
+        sets = {of: social_rules.leanings(frozenset(map(social_rules.NAMES.get, of)))
+                for of in set(traits.values())}  # one for each set of traits, for all who have it
+        leaning = {npc_id: sets[of] for npc_id, of in traits.items()}
         self.number_of_people = self.memory.people(
             find("SELECT id, birth_time, death_time, region_id, household_id FROM npc"
                  " WHERE death_time IS NULL OR death_time >= ? ORDER BY id", now),
-            now[0] - (GROWN + 1) * 366 * DAY,
-            lambda born: (first_working_time(born, FROM_AGE), first_working_time(born, GROWN)))
+            now[0] - (GROWN + 1) * 366 * DAY, _birthdays)
+        self.choice = (rust or social_choice).Choice(
+            self.memory, self.seed, self.rules, social_choice.ways(self.rules["reach"]),
+            social_choice.table(social_choice.OPTIONS, self.rules["acts"]), minds, qualities, leaning,
+            social_rules.leanings(frozenset()), QUALITIES)
         # Everyone in a household ever made counts, so a group never shifts when somebody dies.
-        places = collections.defaultdict(list)
-        for house, region in find("SELECT id, region_id FROM household"):
-            places[region].append((self.draw(self.seed, house, "neighbors", 0), house))
-        groups = []
-        for houses in places.values():
-            houses.sort()
-            groups += ([house for _, house in houses[first:first + NEIGHBORS]]
-                       for first in range(0, len(houses), NEIGHBORS))
-        self.memory.neighbors(groups)
+        self.memory.neighbors(_neighbors(self.draw, self.seed, tuple(
+            find("SELECT id, region_id FROM household"))))
         self.memory.families(find(
             "SELECT from_id, to_id FROM family_edge WHERE kind IN ('biological', 'adoptive')"))
 
@@ -183,13 +190,6 @@ class Social:
                 [place for place in places if self._open(place, at)])
         return kept[2]
 
-    def _lean(self, npc_id: int, which: int) -> tuple[float, str]:
-        """(how personality moves one of social_rules.ASKED, the strongest reason)."""
-        found = self.leanings.get(npc_id, _NO_TRAITS)[which]
-        if type(found) is int:
-            return by_quality(self.qualities[self.minds.get(npc_id, 0) + found], QUALITIES[found])
-        return found
-
     # Feelings
 
     def _load(self, wanted: list[int] | None) -> None:
@@ -221,15 +221,16 @@ class Social:
         found = self.memory.feeling(one, two)
         if found is not None:
             return found
-        middle, spread = self.rules["starts"][0 if tie in _CLOSE else 1], self.rules["starts"][2]
-        trust, affection = (int(middle - spread + 2 * spread * roll) for roll in
-                            self.draws(self.seed, one, f"first feeling:{two}", 0, 2))
-        return MARK | affection << 7 | trust
+        close, others, spread = self.rules["starts"]
+        least = (close if tie in CLOSE else others) - spread
+        trust, affection = self.raw(self.seed, one, f"first feeling:{two}", 0, 2)
+        return (MARK | int(least + 2 * spread * ((affection >> 11) * UNIT)) << 7
+                | int(least + 2 * spread * ((trust >> 11) * UNIT)))
 
     def _with_fault(self, npc_id: int, other: int, feeling: int) -> int:
-        """The same feeling, with whose fault this person thinks the open quarrel was. That stands on
-        their own side and nobody else's."""
-        if not feeling & (OWN | THEIR):
+        """The same feeling, with whose fault this person thinks the open quarrel was, if there is
+        one. That stands on their own side and nobody else's."""
+        if not feeling & (OWN | THEIR) and (feeling ^ MARK) >> OPEN:
             why, = self.conn.execute(
                 "SELECT why FROM encounter_side WHERE encounter_id = ? AND npc_id = ?",
                 ((feeling ^ MARK) >> OPEN, npc_id)).fetchone()
@@ -254,7 +255,7 @@ class Social:
             return
         self._read_facts(since, until)
         if len(free) * 4 > self.number_of_people and self.conn.execute(
-                "SELECT COUNT(*) FROM feeling").fetchone()[0] <= _KEPT:
+                "SELECT COUNT(*) FROM feeling").fetchone()[0] <= self.kept:
             self._load(None)  # most of it is needed, and all at once is faster
         free = sorted(free)
         for first in range(0, len(free) or 1, _AT_ONCE):
@@ -282,7 +283,7 @@ class Social:
         # All of it is saved, so it can be read again.
         if len(self.quarrels) > _QUARRELS:
             self.quarrels.clear()
-        if self.memory.size() > _KEPT:
+        if self.memory.size() > self.kept:
             self.memory.forget()
             self.whole = False
 
@@ -294,86 +295,26 @@ class Social:
 
     def _turn(self, at: int, me: int, which: int) -> tuple | None:
         """One free moment. Returns the meeting that a quarrel leaves behind, if any."""
-        drawn = self.draws(self.seed, me, "social", which, 8)
-        if drawn[0] >= self.rules["turns"] or not self.memory.here(me, at):
+        turns, way, one, two, three, mishap, whose, what = self.raw(self.seed, me, "social", which, 8)
+        if (turns >> 11) * UNIT >= self.rules["turns"] or not self.memory.here(me, at):
             return None
-        found = self._whom(at, me, which, drawn)
+        found = self.choice.whom(at, me, which, (way >> 11) * UNIT, (
+            (one >> 11) * UNIT, (two >> 11) * UNIT, (three >> 11) * UNIT))
         if found is None:
             return None  # nobody is within reach, and the moment passes
         other, tie, felt = found
-        if drawn[5] < self.rules["mishap"]:  # something small goes wrong between them
-            one, two = (me, other) if drawn[6] < 0.5 else (other, me)
-            factor, why = self._lean(one, APOLOGIZING)
+        if (mishap >> 11) * UNIT < self.rules["mishap"]:  # something small goes wrong between them
+            one, two = (me, other) if (whose >> 11) * UNIT < 0.5 else (other, me)
+            factor, why = self.choice.lean(one, APOLOGIZING)
             sorry, silent = self.rules["mishap_apology"]
-            if not says_yes(sorry, factor, silent, drawn[7]):
+            if not says_yes(sorry, factor, silent, (what >> 11) * UNIT):
                 return None
             return self._act(at, one, two, tie, "apologize", why, "mishap", which, me, mishap=True)
-        if felt is None:
-            felt = self._feeling(me, other, tie)
-        act, why, felt = self._choose(me, other, tie, felt, drawn[7], again=False)
+        felt = self._feeling(me, other, tie) if felt is None else self._with_fault(me, other, felt)
+        act, why = self.choice.act(me, tie, felt, (what >> 11) * UNIT, False)
         if act == "nothing":
             return None
         return self._act(at, me, other, tie, act, why, "turn", which, me, mine=felt)
-
-    def _whom(self, at: int, me: int, which: int, drawn) -> tuple[int, str, int] | None:
-        """(the other person, how they come to meet, what they feel about them if anything ever
-        happened between them), from those who are really within reach."""
-        # CONFIRMED: adults meet adults, and children meet children.
-        grown, *others = self.memory.around(me, at)
-        ways = [way for way, count in zip(self.reach[grown], others) if count]
-        if not ways:
-            return None
-        way = pick(ways, drawn[1])
-        # A few who happen to be there, and those they know best or have something to settle with.
-        there, known = self.memory.there(way, (drawn[2], drawn[3], drawn[4]))
-        fit, tie, felt = set(there), WAYS[way], None
-        # How much they are drawn to each. Someone new is as anyone at the start.
-        start, unsettled = self.rules["starts"][0 if tie in _CLOSE else 1], self.rules["unsettled_draws"]
-        pulled = {}
-        if known:
-            for other, feeling in known:
-                pulled[other] = ((feeling >> 7 & 127) - (feeling >> 14 & 127)
-                                 + (unsettled if (feeling ^ MARK) >> OPEN else 0))
-            fit.update(pulled if len(pulled) <= 5 else
-                       sorted(pulled, key=lambda other: (-pulled[other], other))[:5])
-        chance = self.rules["chance_draws"]
-        best, other = -1000.0, None
-        # In the order of their IDs, so that the first of two equals has the lowest.
-        for i, roll in zip(sorted(fit), self.draws(self.seed, me, "social whom", which, 8)):
-            draws = chance * roll + pulled.get(i, start)
-            if draws > best:
-                best, other = draws, i
-        if other in pulled:
-            felt = dict(known)[other]
-        if tie == "neighbors" and self.memory.classmates(me, other, at):
-            tie = "schoolmates"  # CONFIRMED: children who share a school count as schoolmates
-        return other, tie, felt
-
-    def _choose(self, me: int, other: int, tie: str, felt: int, roll: float,
-                again: bool) -> tuple[str, str, int]:
-        """(what they do, their strongest reason, what they feel), from their own side alone."""
-        acts = self.rules["acts"]
-        resentment = felt >> 14 & 127
-        argues, argues_why = self._lean(me, ARGUING)
-        options = [("argue", acts["argue"] + resentment * acts["resentment"], argues),
-                   ("nothing", acts["nothing"], 1.0)]
-        helps_why = sorry_why = ""
-        if not again:
-            helps, helps_why = self._lean(me, HELPING_FAMILY if tie in _CLOSE else HELPING)
-            options.insert(0, ("help", acts["help"], helps))
-        if (felt ^ MARK) >> OPEN:
-            felt = self._with_fault(me, other, felt)
-            if felt & OWN:
-                sorry, sorry_why = self._lean(me, APOLOGIZING)
-                options.append(("apologize", acts["apologize"], sorry))
-        act = decide(options, roll)
-        if act == "help":
-            why = helps_why or ("fond of them" if felt >> 7 & 127 >= 60 else "")
-        elif act == "argue":
-            why = "resentment" if resentment >= 20 else argues_why
-        else:
-            why = "" if act == "nothing" else sorry_why or "the quarrel"
-        return act, why, felt
 
     def _again(self, at: int, one: int, two: int, quarrel: int) -> tuple | None:
         """Two people who quarreled meet again, because they are near each other anyway. Either may
@@ -388,7 +329,8 @@ class Social:
             if (felt ^ MARK) >> OPEN != quarrel:
                 continue  # it is settled for them, or something newer matters more
             roll = self.draw(self.seed, me, "social again", quarrel)
-            act, why, felt = self._choose(me, other, tie, felt, roll, again=True)
+            felt = self._with_fault(me, other, felt)
+            act, why = self.choice.act(me, tie, felt, roll, True)
             if act != "nothing":
                 return self._act(at, me, other, tie, act, why, "again", quarrel, me,
                                  earlier=quarrel, mine=felt)
@@ -402,11 +344,12 @@ class Social:
         """`one` acts and `two` answers, each for their own reasons. The draws are keyed to `whose`
         moment it is, and to which. `mine` is what `one` feels, if that was asked already."""
         rules = self.rules
-        drawn = self.draws(self.seed, whose, f"social act:{label}", which, 8)
+        answered, my_fault, their_fault, mine_by, theirs_by, again, days, begins = self.raw(
+            self.seed, whose, f"social act:{label}", which, 8)
         if mine is None:
             mine = self._feeling(one, two, tie)
         theirs = self._feeling(two, one, tie)
-        answer, outcome, their_why = self._answer(two, act, mishap, theirs, drawn[0])
+        answer, outcome, their_why = self._answer(two, act, mishap, theirs, (answered >> 11) * UNIT)
         place = self._place(at, one, two, tie, label, whose, which, earlier)
         # The quarrel still open for each of them, with whose fault they think it was.
         opens, their_open = (mine ^ MARK) >> FAULT, (theirs ^ MARK) >> FAULT
@@ -416,9 +359,9 @@ class Social:
         if act == "argue":
             opens = their_open = number << 2 | 2
             my_state = their_state = encounters.THEIR_FAULT
-            if drawn[1] < rules["fault"][0]:
+            if (my_fault >> 11) * UNIT < rules["fault"][0]:
                 opens, my_state = number << 2 | 1, encounters.OWN_FAULT
-            if drawn[2] < rules["fault"][1]:
+            if (their_fault >> 11) * UNIT < rules["fault"][1]:
                 their_open, their_state = number << 2 | 1, encounters.OWN_FAULT
         elif act == "apologize":
             accepted = outcome == "accepted"
@@ -428,15 +371,16 @@ class Social:
                 if accepted and (their_open >> 2 or None) == follows:
                     their_open = 0
         effects = rules["effects"]["mishap" if mishap else act][outcome]
-        self._feel(number, 0, one, two, mine, effects[0], drawn[3],
+        self._feel(number, 0, one, two, mine, effects[0], mine_by,
                    _WHY["a mishap" if mishap else why, my_state], opens)
-        self._feel(number, 1, two, one, theirs, effects[1], drawn[4],
+        self._feel(number, 1, two, one, theirs, effects[1], theirs_by,
                    _WHY[their_why, their_state], their_open)
         planned = None
-        if (act == "argue" and drawn[5] < rules["again"]
-                and self.memory.share(one, two, at) in _SHARED):
-            first, second = (one, two) if drawn[7] < 0.5 else (two, one)
-            planned = (at + DAY + int(drawn[6] * (rules["again_days"] - 1) * DAY),
+        # They may meet again soon after a quarrel if they are near each other anyway.
+        if (act == "argue" and (again >> 11) * UNIT < rules["again"]
+                and self.memory.share(one, two, at)):
+            first, second = (one, two) if (begins >> 11) * UNIT < 0.5 else (two, one)
+            planned = (at + DAY + int((days >> 11) * UNIT * (rules["again_days"] - 1) * DAY),
                        first, second, number)
         line = None
         if place is not None:
@@ -452,15 +396,20 @@ class Social:
         return planned
 
     def _feel(self, number: int, role: int, me: int, other: int, felt: int, effect: list,
-              roll: float, why: int, opens: int) -> None:
+              number_drawn: int, why: int, opens: int) -> None:
         """What an act changes for one of the two, and their side of it."""
-        strength = 0.6 + 0.8 * roll
-        trust = (felt & 127) + round(strength * effect[0])
-        trust = 0 if trust < 0 else 100 if trust > 100 else trust
-        affection = (felt >> 7 & 127) + round(strength * effect[1])
-        affection = 0 if affection < 0 else 100 if affection > 100 else affection
-        resentment = (felt >> 14 & 127) + round(strength * effect[2])
-        resentment = 0 if resentment < 0 else 100 if resentment > 100 else resentment
+        strength = 0.6 + 0.8 * ((number_drawn >> 11) * UNIT)
+        by_trust, by_affection, by_resentment = effect
+        trust, affection, resentment = felt & 127, felt >> 7 & 127, felt >> 14 & 127
+        if by_trust:
+            trust += round(strength * by_trust)
+            trust = 0 if trust < 0 else 100 if trust > 100 else trust
+        if by_affection:
+            affection += round(strength * by_affection)
+            affection = 0 if affection < 0 else 100 if affection > 100 else affection
+        if by_resentment:
+            resentment += round(strength * by_resentment)
+            resentment = 0 if resentment < 0 else 100 if resentment > 100 else resentment
         self.memory.felt(number, role, me, other, why, felt,
                          MARK | opens << FAULT | resentment << 14 | affection << 7 | trust)
 
@@ -470,20 +419,20 @@ class Social:
         answers = self.rules["answers"]
         affection, resentment = felt >> 7 & 127, felt >> 14 & 127
         if act == "help":
-            factor, why = self._lean(npc_id, AGREEING)
+            factor, why = self.choice.lean(npc_id, AGREEING)
             yes, no = answers["help"]
             yes = max(5, yes + (affection - 50 - resentment) / 2)
             if says_yes(yes, factor, no, roll):
                 return "accepted", "accepted", why or ("fond of them" if affection >= 60 else "")
             return "refused", "refused", "resentment" if resentment >= 20 else ""
         if act == "argue":
-            factor, why = self._lean(npc_id, ARGUING)
+            factor, why = self.choice.lean(npc_id, ARGUING)
             back, quiet = answers["argue"]
             if says_yes(back, factor, quiet, roll):
                 return "answered", "answered", "resentment" if resentment >= 20 else why
             return "none", "answered", ""
         # Whether an apology is accepted stays with whoever hears it.
-        factor, why = self._lean(npc_id, ACCEPTING)
+        factor, why = self.choice.lean(npc_id, ACCEPTING)
         yes, no = answers["mishap" if mishap else "apologize"]
         if says_yes(yes, factor, no, roll):
             return "none", "accepted", why
@@ -494,8 +443,9 @@ class Social:
     def _place(self, at: int, one: int, two: int, tie: str, label: str, whose: int, which: int,
                earlier: int | None) -> tuple[int, bool] | None:
         """(a workplace, whether inside) if it was where others could see. None: it was not."""
-        drawn = self.draws(self.seed, whose, f"social place:{label}", which, 6)
-        if earlier is not None and drawn[5] < self.rules["same_place"]:
+        seen, outside, town, spot, which_spot, same = self.raw(
+            self.seed, whose, f"social place:{label}", which, 6)
+        if earlier is not None and (same >> 11) * UNIT < self.rules["same_place"]:
             # Often where the quarrel was. If that was private, so is this, and so such meetings
             # are no more often in public than any others.
             place, inside, *_ = self._quarrel(earlier)
@@ -503,28 +453,29 @@ class Social:
                 return None
             if all(self._belongs(npc_id, place, at) for npc_id in (one, two)):
                 return place, inside
-        public, seen = self.rules["public"], drawn[0]
+        public, seen = self.rules["public"], (seen >> 11) * UNIT
         if tie == "coworkers":
             work = self.memory.job(one, at)
             indoors = self.places[work][1] in INDOORS
             if seen >= public["coworkers indoors" if indoors else "coworkers"]:
                 return None
-            return work, indoors and drawn[1] >= self.rules["outside"]
+            return work, indoors and (outside >> 11) * UNIT >= self.rules["outside"]
         young = tie == "household" and not self.memory.grown(one, at) and not self.memory.grown(two, at)
         if seen >= public["household, children" if young else tie]:
             return None
         grown = self.memory.grown(one, at) and self.memory.grown(two, at)
         towns = sorted({self.memory.person(one)[1], self.memory.person(two)[1]})
-        town = towns[int(drawn[2] * len(towns))]
-        if not grown and self.memory.classmates(one, two, at) and drawn[3] < self.rules["at_school"]:
+        town, spot = towns[int((town >> 11) * UNIT * len(towns))], (spot >> 11) * UNIT
+        if not grown and self.memory.classmates(one, two, at) and spot < self.rules["at_school"]:
             schools = self._opens(town, "Education", at)
             if schools:
                 return schools[0], False
-        sector = INDOORS[drawn[3] * 1000 % 1 >= 0.5]
+        sector = INDOORS[spot * 1000 % 1 >= 0.5]
         spots = self._opens(town, sector, at)
         if not spots:
             return None
-        return spots[int(drawn[4] * len(spots))], drawn[1] >= self.rules["outside"]
+        return (spots[int((which_spot >> 11) * UNIT * len(spots))],
+                (outside >> 11) * UNIT >= self.rules["outside"])
 
     def _belongs(self, npc_id: int, place: int, at: int) -> bool:
         """Whether this person has an ordinary reason to be at a place on this date."""
@@ -552,5 +503,5 @@ class Social:
             act, answer, tuple(calendar.age(self.memory.person(i)[0], at) for i in (one, two)),
             frozenset(ties or {"others"}), self.places[place[0]][1], place[1],
             calendar.to_date(at).month, mishap, about)
-        first, second = self.draws(self.seed, whose, f"social line:{label}", which, 2)
-        return self.lines.choose(moment, first, second).code
+        first, second = self.raw(self.seed, whose, f"social line:{label}", which, 2)
+        return self.lines.choose(moment, (first >> 11) * UNIT, (second >> 11) * UNIT).code

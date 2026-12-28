@@ -1,6 +1,6 @@
 //! What the step between people remembers: a faster and smaller copy of engine/social_memory.py,
-//! which is the reference and explains every question. Facts only. Every rule about what people do
-//! with them is in Python (engine/social.py).
+//! which is the reference and explains every question. Facts only. Whom somebody turns to and
+//! what they do is chosen in choosing.rs, and every other rule is in Python (engine/social.py).
 use pyo3::exceptions::{PyKeyError, PyValueError};
 use pyo3::prelude::*;
 use std::collections::HashMap;
@@ -10,7 +10,7 @@ const ALWAYS: i64 = 1 << 62;
 const NOBODY: u32 = u32::MAX;
 const HOUSEHOLD: usize = 0;
 const FAMILY: usize = 1;
-const NEIGHBORS: usize = 2;
+pub const NEIGHBORS: usize = 2;
 const COWORKERS: usize = 3;
 const FORMER: usize = 4;
 const SCHOOLMATES: usize = 5;
@@ -30,8 +30,8 @@ struct Feeling {
 
 type Side = (i64, i64, i64, i64, i64, i64, i64, Option<i64>);
 type Felt = (i64, i64, i64, i64, i64, i64, Option<i64>);
-const MARK: i64 = 1 << 62;
-const OPEN: i64 = 23;
+pub const MARK: i64 = 1 << 62;
+pub const OPEN: i64 = 23;
 
 /// People are numbered in the order of their IDs. Every list holds those numbers.
 struct Person {
@@ -102,12 +102,16 @@ fn insert(list: &mut Vec<u32>, one: u32) {
 }
 
 impl Memory {
-    fn known(&self, id: i64) -> Option<u32> {
+    pub fn count(&self) -> usize {
+        self.people.len()
+    }
+
+    pub fn known(&self, id: i64) -> Option<u32> {
         let found = usize::try_from(id).ok().and_then(|id| self.numbers.get(id));
         found.copied().filter(|number| *number != NOBODY)
     }
 
-    fn number(&self, id: i64) -> PyResult<usize> {
+    pub fn number(&self, id: i64) -> PyResult<usize> {
         self.known(id).map(|n| n as usize).ok_or_else(|| PyKeyError::new_err(id))
     }
 
@@ -367,7 +371,7 @@ impl Memory {
         Ok(self.of(id)?.year(at))
     }
 
-    fn classmates(&self, one: i64, two: i64, at: i64) -> PyResult<bool> {
+    pub fn classmates(&self, one: i64, two: i64, at: i64) -> PyResult<bool> {
         Ok(Self::are_classmates(self.of(one)?, self.of(two)?, at))
     }
 
@@ -393,7 +397,7 @@ impl Memory {
     }
 
     #[allow(clippy::type_complexity)]
-    fn around(&mut self, me: i64, at: i64)
+    pub fn around(&mut self, me: i64, at: i64)
         -> PyResult<(bool, usize, usize, usize, usize, usize, usize)> {
         let number = self.number(me)?;
         self.me = number as u32;
@@ -436,7 +440,7 @@ impl Memory {
     }
 
     #[allow(clippy::type_complexity)]
-    fn there(&self, way: usize, shares: (f64, f64, f64)) -> PyResult<(Vec<i64>, Vec<(i64, i64)>)> {
+    pub fn there(&self, way: usize, shares: (f64, f64, f64)) -> PyResult<(Vec<i64>, Vec<(i64, i64)>)> {
         let nobody = || PyValueError::new_err("nobody is there");
         let person = &self.people[self.me as usize];
         let beyond: Vec<u32>;

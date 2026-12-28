@@ -108,7 +108,7 @@ class OneWorld(Worlds):
             self.assertEqual(self.played(version, step=31 * DAY + 7, page_size=300), self.whole, version)
 
     def test_what_is_kept_in_memory_changes_nothing(self):
-        with mock.patch.object(social, "_KEPT", 0), mock.patch.object(social, "_AT_ONCE", 70):
+        with mock.patch.object(social, "_KEPT", {"python": 0, "rust": 0}), mock.patch.object(social, "_AT_ONCE", 70):
             self.assertEqual(self.played(page_size=900), self.whole)
 
     def test_closed_and_reopened_after_every_page_it_is_one_world(self):

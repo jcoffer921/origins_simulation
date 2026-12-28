@@ -111,9 +111,12 @@ class Lines:
     lines: tuple[Line, ...]
     waiting: tuple[Line, ...] = ()
 
+    @functools.cached_property
+    def _plain(self) -> dict[tuple[str, str], Line]:
+        return {(line.act, line.answer): line for line in reversed(self.lines) if line.plain}
+
     def plain(self, act: str, answer: str) -> Line:
-        return next(line for line in self.lines
-                    if line.plain and (line.act, line.answer) == (act, answer))
+        return self._plain[act, answer]
 
     @functools.cached_property
     def _details(self) -> dict[tuple, list[Line]]:
@@ -131,12 +134,19 @@ class Lines:
         found = self._scenes.get(key)
         if found is None:
             found = self._scenes[key] = [
-                line for line in self._details.get(key[:3], ()) if _suits_scene(line, moment)]
-        return [line for line in found if _suits_people(line, moment)]
+                (line, *line.ages[0], *line.ages[-1])
+                for line in self._details.get(key[:3], ()) if _suits_scene(line, moment)]
+        (one, two), school = moment.ages, "schoolmates" in moment.ties
+        # The ages here are the first question of _suits_ages, and rule out most lines at once.
+        return [line for line, a, b, c, d in found
+                if (a <= one <= b and c <= two <= d or c <= one <= d and a <= two <= b
+                    or school and _suits_ages(line, moment))
+                and (not line.after or _suits_people(line, moment))]
 
     @functools.cached_property
-    def _scenes(self) -> dict[tuple, list[Line]]:
-        """Those that suit a kind of moment, whoever it is between. Filled as they are met."""
+    def _scenes(self) -> dict[tuple, list[tuple]]:
+        """Those that suit a kind of moment, whoever it is between, each with its ages. Filled as
+        they are met."""
         return {}
 
     def choose(self, moment: Moment, first: float, second: float) -> Line:
@@ -377,8 +387,22 @@ def _stored(text: str) -> Line:
 
 def of_world(conn: sqlite3.Connection) -> dict[int, Line]:
     """number -> the line, as the world was made with it."""
-    return {number: _stored(line) for number, line in conn.execute(
-        "SELECT number, line FROM moment_line ORDER BY number")}
+    return dict(_kept(conn)[0])
+
+
+def to_choose_from(conn: sqlite3.Connection) -> Lines:
+    """The same lines, to choose from."""
+    return _kept(conn)[1]
+
+
+def _kept(conn: sqlite3.Connection) -> tuple[dict[int, Line], Lines]:
+    return _understood(tuple(conn.execute("SELECT number, line FROM moment_line ORDER BY number")))
+
+
+@functools.lru_cache(maxsize=4)  # a world never changes its lines, and is moved forward many times
+def _understood(rows: tuple[tuple[int, str], ...]) -> tuple[dict[int, Line], Lines]:
+    numbered = {number: _stored(line) for number, line in rows}
+    return numbered, Lines(tuple(numbered.values()))
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ import pathlib
 import unittest
 
 from origin.config import CONFIG_PATH, load_config
-from origin.engine.rng import draw, draw_int, draw_many
+from origin.engine.rng import UNIT, draw, draw_int, draw_many, draw_raw
 
 SRC = pathlib.Path(__file__).resolve().parents[1] / "src" / "origin"
 
@@ -40,6 +40,14 @@ class Basics(unittest.TestCase):
         self.assertNotEqual(values, draw_many(42, 7, "review", 4, 8))
         self.assertEqual(len(set(values)), 8)
         self.assertTrue(all(0 <= value < 1 for value in values))
+
+    def test_the_numbers_behind_several_draws(self):
+        for count in range(1, 9):
+            numbers = draw_raw(42, 7, "review", 3, count)
+            self.assertEqual([(number >> 11) * UNIT for number in numbers],
+                             draw_many(42, 7, "review", 3, count))
+        self.assertEqual(draw_many(42, 7, "trait", 0, 1), [draw(42, 7, "trait", 0)])
+        self.assertEqual(draw_many(42, 7, "review", 3, 8)[0].hex(), "0x1.e8b99ea155840p-2")
 
     def test_draw_many_refuses_more_than_eight(self):
         for count in (0, 9):

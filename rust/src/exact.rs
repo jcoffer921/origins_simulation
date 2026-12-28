@@ -3,6 +3,7 @@ use blake2::digest::consts::{U16, U48, U64, U8};
 use blake2::{Blake2b, Digest};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use pyo3::types::PyTuple;
 use std::io::Write;
 
 type Hash = Blake2b<U8>;
@@ -16,10 +17,34 @@ pub fn draw(seed: i64, subject: i64, purpose: &str, occurrence: impl std::fmt::D
     (u64::from_be_bytes(digest.into()) >> 11) as f64 / (1u64 << 53) as f64
 }
 
-/// draw_many of rng.py: several values from one hash, for the lengths that are used often.
+pub const UNIT: f64 = 1.0 / (1u64 << 53) as f64;
+
+/// draw_raw of rng.py for eight numbers.
+pub fn raw(seed: i64, subject: i64, purpose: &str, occurrence: i64) -> [u64; 8] {
+    let mut key = [0u8; 160];
+    let mut rest = &mut key[..];
+    write!(rest, "{seed}:{subject}:{purpose}:{occurrence}").expect("a key is short");
+    let left = rest.len();
+    let digest = Blake2b::<U64>::digest(&key[..160 - left]);
+    std::array::from_fn(|n| u64::from_be_bytes(digest[8 * n..8 * n + 8].try_into().unwrap()))
+}
+
+/// Python's `sum` of floats, which makes up for what rounding loses on the way.
+pub fn sum(values: impl Iterator<Item = f64>) -> f64 {
+    let (mut high, mut low) = (0.0f64, 0.0f64);
+    for value in values {
+        let together = high + value;
+        low += if high.abs() >= value.abs() { (high - together) + value }
+               else { (value - together) + high };
+        high = together;
+    }
+    if low != 0.0 && low.is_finite() { high + low } else { high }
+}
+
+/// draw_raw of rng.py: several numbers from one hash, for the lengths that are used often.
 #[pyfunction]
-fn draw_many(seed: i64, subject: i64, purpose: &str, occurrence: i64, count: usize)
-    -> PyResult<Vec<f64>> {
+fn draw_raw<'py>(py: Python<'py>, seed: i64, subject: i64, purpose: &str, occurrence: i64,
+                 count: usize) -> PyResult<Bound<'py, PyTuple>> {
     let mut key = [0u8; 160];
     let mut rest = &mut key[..];
     write!(rest, "{seed}:{subject}:{purpose}:{occurrence}")
@@ -27,15 +52,14 @@ fn draw_many(seed: i64, subject: i64, purpose: &str, occurrence: i64, count: usi
     let left = rest.len();
     let key = &key[..160 - left];
     let values = |bytes: &[u8]| {
-        let numbers = bytes.chunks_exact(8).map(|b| u64::from_be_bytes(b.try_into().unwrap()));
-        numbers.map(|number| (number >> 11) as f64 / (1u64 << 53) as f64).collect()
+        PyTuple::new(py, bytes.chunks_exact(8).map(|b| u64::from_be_bytes(b.try_into().unwrap())))
     };
-    Ok(match count {
+    match count {
         2 => values(&Blake2b::<U16>::digest(key)),
         6 => values(&Blake2b::<U48>::digest(key)),
         8 => values(&Blake2b::<U64>::digest(key)),
-        _ => return Err(PyValueError::new_err("2, 6 or 8 values")),
-    })
+        _ => Err(PyValueError::new_err("2, 6 or 8 values")),
+    }
 }
 
 pub fn wait(seed: i64, subject: i64, kind: &str, occurrence: i64, mean: i64) -> i64 {
@@ -93,7 +117,7 @@ fn py_round(value: f64) -> i64 {
 
 pub fn add(m: &Bound<PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(py_draw, m)?)?;
-    m.add_function(wrap_pyfunction!(draw_many, m)?)?;
+    m.add_function(wrap_pyfunction!(draw_raw, m)?)?;
     m.add_function(wrap_pyfunction!(py_wait, m)?)?;
     m.add_function(wrap_pyfunction!(py_rescaled, m)?)?;
     m.add_function(wrap_pyfunction!(py_floor_div, m)?)?;

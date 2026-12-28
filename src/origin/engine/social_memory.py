@@ -1,16 +1,16 @@
 """What the step between people (social.py) remembers about them: who is where, and who feels what.
 
-Facts only, as the save has them. What anyone does with them is decided in social.py. The Rust part
+Facts only, as the save has them. What anyone does with them is decided in social.py and
+social_choice.py. The Rust part
 has the same class, faster and smaller (rust/src/memory.rs); this one is the reference, and both
 must answer every question alike (tests/test_social_memory.py).
 
 What one person feels about another is one number: trust, affection and resentment (0 to 100, 7 bits
 each), whose fault they think the open quarrel was (2 bits, 0 if not read yet), and the encounter
-that quarrel is. MARK is always added, so that looking for a person's ID finds no feeling.
+that quarrel is. MARK is always added.
 """
 import bisect
 import collections
-from array import array
 
 from origin.engine.clock import YEAR
 
@@ -21,6 +21,9 @@ OWN, THEIR = 1 << FAULT, 2 << FAULT
 WAYS = ("household", "family", "neighbors", "coworkers", "former coworkers", "schoolmates")
 _HOUSEHOLD, _FAMILY, _NEIGHBORS, _COWORKERS, _FORMER, _SCHOOLMATES = range(6)
 _MANY = 40  # from this many people on, a group is also kept as a set
+# How often two had to do with each other is kept above the feeling, in the same number.
+_TIMES = 63
+_FELT = (1 << _TIMES) - 1
 
 
 class _Person:
@@ -92,17 +95,22 @@ class Memory:
         """(id, workplace, began, ended) of jobs that are new or changed, each person's in order.
         Nothing before `since` is asked about from now on."""
         self.since = since
+        people, jobs = self.of, self.jobs
         for npc_id, place, started, ended in rows:
-            if npc_id not in self.of:
+            if npc_id not in people:
                 continue
             job = place, started, ALWAYS if ended is None else ended
-            # Of the jobs that ended before `since`, only the last can still matter.
-            kept = [old for old in self.jobs.get(npc_id, ()) if old[1] != started]
-            if len(kept) > 1:
-                past = max((old for old in kept if old[2] < since), default=None,
-                           key=lambda old: (old[2], old[0]))
-                kept = [old for old in kept if old[2] >= since or old is past]
-            self.jobs[npc_id] = (*kept, job)
+            before = jobs.get(npc_id)
+            if before is None:
+                jobs[npc_id] = (job,)
+            else:
+                # Of the jobs that ended before `since`, only the last can still matter.
+                kept = [old for old in before if old[1] != started]
+                if len(kept) > 1:
+                    past = max((old for old in kept if old[2] < since), default=None,
+                               key=lambda old: (old[2], old[0]))
+                    kept = [old for old in kept if old[2] >= since or old is past]
+                jobs[npc_id] = (*kept, job)
             self.groups.pop((_COWORKERS, place, 0), None)
             if job[2] >= since:
                 staff = self.staff[place]
@@ -177,47 +185,59 @@ class Memory:
         return None
 
     def around(self, me: int, at: int) -> tuple:
-        """(whether they are grown, then how many others are in each of WAYS)."""
+        """(whether they are grown, then how many others are in each of WAYS). They are here."""
         people, person = self.of, self.of[me]
         grown = at >= person.grown
-        household = [i for i in person.house
-                     if i != me and (one := people[i]).six <= at <= one.died]
-        family = [i for i in person.elsewhere if (one := people[i]).six <= at <= one.died]
+        household, family, alike = [], [], 0
+        for i in person.house:
+            one = people[i]
+            if one.six <= at <= one.died:
+                alike += (at >= one.grown) == grown  # they are in the group of neighbors too
+                if i != me:
+                    household.append(i)
+        if person.elsewhere:
+            family = [i for i in person.elsewhere if (one := people[i]).six <= at <= one.died]
         # CONFIRMED: adults meet adults, and children meet children.
         near = self._those(_NEIGHBORS, person.near, grown, at)
-        beyond = len(near[2]) - sum([i in near[2] for i in person.house])
-        work, last, pupils = _NOBODY, _NOBODY, _NOBODY
-        if (place := self.job(me, at)) is not None:
-            work = self._those(_COWORKERS, place, 0, at)
-        elif grown and (place := self.last_job(me, at)) is not None:
-            last = self._those(_COWORKERS, place, 0, at)
-        if (year := self.year(me, at)) is not None:
-            pupils = self._those(_SCHOOLMATES, person.home, year, at)
+        work = last = pupils = _NOBODY
+        fellows = former = classmates = 0
+        for place, started, ended in self.jobs.get(me, ()):
+            if started < at <= ended:
+                work = self._those(_COWORKERS, place, 0, at)
+                fellows = max(0, len(work[2]) - 1)
+                break
+        else:
+            if grown and (place := self.last_job(me, at)) is not None:
+                last = self._those(_COWORKERS, place, 0, at)
+                former = len(last[2])
+        found = self.school.get(me)
+        if found and found[1] < at <= found[2]:
+            pupils = self._those(_SCHOOLMATES, person.home, found[0], at)
+            classmates = max(0, len(pupils[2]) - 1)
         self.asked = me, (household, family, near, work, last, pupils)
-        return (grown, len(household), len(family), beyond, max(0, len(work[2]) - 1), len(last[2]),
-                max(0, len(pupils[2]) - 1))
+        return (grown, len(household), len(family), len(near[2]) - alike, fellows, former,
+                classmates)
 
     def there(self, way: int, shares: tuple) -> tuple[list[int], list[tuple[int, int]]]:
         """In the group of WAYS that `around` was last asked about: (whoever stands at each of these
         shares of it, everyone they already feel something about, with the feeling)."""
         me, groups = self.asked
-        there, many = groups[way], None
+        there = many = groups[way]
         if way >= _NEIGHBORS:
             _, _, there, many = there
-        if way == _NEIGHBORS:
-            house = self.of[me].house
-            there = [i for i in there if i not in house]
+            if way == _NEIGHBORS:
+                house = self.of[me].house
+                there = many = [i for i in there if i not in house]
         size = own = len(there)  # `own` is where they themselves are in it, if they are
-        if way in (_COWORKERS, _SCHOOLMATES):
+        if way == _COWORKERS or way == _SCHOOLMATES:
             own = there.index(me)
             size -= 1
-        found = []
-        for share in shares:
-            place = int(share * size)
-            found.append(there[place if place < own else place + 1])
+        one, two, three = shares
+        one, two, three = int(one * size), int(two * size), int(three * size)
         known = self.feelings[me]
-        felt = dict(zip(known[::3], known[1::3]))
-        return found, [(i, felt[i]) for i in felt.keys() & (many or there)]
+        return [there[one if one < own else one + 1], there[two if two < own else two + 1],
+                there[three if three < own else three + 1]], [
+            (i, known[i] & _FELT) for i in known.keys() & (many or there)] if known else []
 
     def _those(self, kind: int, of: int, part: int,
                at: int) -> tuple[int, int, list[int], frozenset | None]:
@@ -225,110 +245,114 @@ class Memory:
         many). It is kept until someone joins or leaves, for most moments find it as the one before
         did."""
         kept = self.groups.get((kind, of, part))
-        if kept is None or not kept[0] <= at < kept[1]:
-            begins, ends, found = -ALWAYS, ALWAYS, []
-            for npc_id, first, last in self._spans(kind, of, part):
-                person = self.of[npc_id]
-                first, last = max(first, person.six), min(last, person.died + 1)
-                if first >= last:
-                    continue
-                for edge in (first, last):
-                    if edge > at:
-                        ends = min(ends, edge)
-                    else:
-                        begins = max(begins, edge)
-                if first <= at < last:
-                    found.append(person.id)
-            kept = self.groups[kind, of, part] = (
-                begins, ends, found, frozenset(found) if len(found) > _MANY else None)
+        if kept is not None and kept[0] <= at < kept[1]:
+            return kept
+        begins, ends, found = -ALWAYS, ALWAYS, []
+        for npc_id, first, last in self._spans(kind, of, part):  # empty if they never belong to it
+            if last <= at:
+                if last > begins and first < last:
+                    begins = last
+            elif first > at:
+                if first < ends and first < last:
+                    ends = first
+            else:
+                found.append(npc_id)
+                if first > begins:
+                    begins = first
+                if last < ends:
+                    ends = last
+        kept = self.groups[kind, of, part] = (
+            begins, ends, found, frozenset(found) if len(found) > _MANY else None)
         return kept
 
-    def _spans(self, kind: int, of: int, part: int):
-        """(who, the first second they belong to the group, the first second they no longer do)."""
+    def _spans(self, kind: int, of: int, part: int) -> list[tuple[int, int, int]]:
+        """(who, the first second they belong to the group, the first second they no longer do).
+        Nobody belongs to one before they are 6 or after they die."""
+        people = self.of
+        if kind == _NEIGHBORS:  # grown or not
+            those = [people[npc_id] for npc_id in self.nears[of]]
+            if part:
+                return [(one.id, one.grown, one.died + 1) for one in those]
+            return [(one.id, one.six, min(one.grown, one.died + 1)) for one in those]
+        spans = []
         if kind == _COWORKERS:
+            since, jobs = self.since, self.jobs
             for npc_id in self.staff.get(of, ()):
-                for place, started, ended in self.jobs[npc_id]:
-                    if place == of and ended >= self.since:
-                        yield npc_id, started + 1, ended + 1
-        elif kind == _SCHOOLMATES:  # of one settlement, who began within a year of `part`
+                for place, started, ended in jobs[npc_id]:
+                    if place == of and ended >= since:
+                        one = people[npc_id]
+                        spans.append((one.id, max(started + 1, one.six), min(ended, one.died) + 1))
+        else:  # schoolmates, of one settlement, who began within a year of `part`
             for year in (part - 1, part, part + 1):
                 for npc_id in self.classes.get((of, year), ()):
-                    _, started, ended = self.school[npc_id]
-                    yield npc_id, started + 1, ended + 1
-        else:  # neighbors, grown or not
-            for npc_id in self.nears[of]:
-                birthday = self.of[npc_id].grown
-                yield (npc_id, birthday, ALWAYS) if part else (npc_id, -ALWAYS, birthday)
+                    one, (_, started, ended) = people[npc_id], self.school[npc_id]
+                    spans.append((one.id, max(started + 1, one.six), min(ended, one.died) + 1))
+        return spans
 
     # Feelings, and everyone's newest encounter
 
     def forget(self) -> None:
-        # Whose -> for each other person: their ID, the feeling, minus the times they had to do with
-        # each other. In one array, because it takes a tenth of what lists do.
-        self.feelings: dict[int, array] = {}
+        self.feelings: dict[int, dict[int, int]] = {}  # whose -> about whom -> the feeling
         self.last: dict[int, int] = {}
         self.sides: list[tuple] = []  # what `rows` gives next
         self.changed: set[tuple[int, int]] = set()
 
     def size(self) -> int:
         """How many feelings are kept."""
-        return sum(map(len, self.feelings.values())) // 3
+        return sum(map(len, self.feelings.values()))
 
     def missing(self, wanted: list[int] | None) -> list[int]:
         """Those of these people, or of everyone, whose feelings are not kept yet. From now on they
         count as kept, so whoever asks has to read them."""
         found = [i for i in (self.of if wanted is None else wanted) if i not in self.feelings]
         for npc_id in found:
-            self.feelings[npc_id] = array("q")
+            self.feelings[npc_id] = {}
         return found
 
     def keep(self, rows) -> None:
         """(whose, about whom, the feeling, minus the times), each person's together."""
-        before = add = None
-        for one, *feeling in rows:
+        before = known = None
+        for one, two, feeling, times in rows:
             if one != before:
-                before, known = one, self.feelings.get(one)
-                add = (array("q") if known is None else known).extend  # not of the dead
-            add(feeling)
+                before, known = one, self.feelings.get(one, {})  # the dead have none
+            known[two] = feeling - (times << _TIMES)
 
     def newest(self, rows) -> None:
         """(id, encounter)."""
         self.last.update(rows)
 
     def feeling(self, one: int, two: int) -> int | None:
-        known = self.feelings[one]
-        return known[known.index(two) + 1] if two in known else None
+        found = self.feelings[one].get(two)
+        return None if found is None else found & _FELT
 
     def mark(self, one: int, two: int, feeling: int) -> None:
         """The same feeling, with more known about it."""
         known = self.feelings[one]
-        known[known.index(two) + 1] = feeling
+        known[two] = known[two] >> _TIMES << _TIMES | feeling
 
     def felt(self, encounter: int, role: int, one: int, two: int, why: int, old: int,
              new: int) -> None:
         """Something happened between two people, and one of them now feels `new` instead of `old`."""
-        known = self.feelings[one]
-        self.sides.append((encounter, role, one, why, *(
-            (new >> part & 127) - (old >> part & 127) for part in (0, 7, 14)), self.last.get(one)))
-        self.last[one] = encounter
+        known, last = self.feelings[one], self.last
+        self.sides.append((encounter, role, one, why, (new & 127) - (old & 127),
+                           (new >> 7 & 127) - (old >> 7 & 127),
+                           (new >> 14 & 127) - (old >> 14 & 127), last.get(one)))
+        last[one] = encounter
         self.changed.add((one, two))
-        if two in known:
-            place = known.index(two)
-            known[place + 1] = new
-            known[place + 2] -= 1
-        else:
-            known.extend((two, new, -1))
+        known[two] = ((known.get(two, 0) >> _TIMES) + 1 << _TIMES) + new
 
     def rows(self) -> tuple[list[tuple], list[tuple], list[tuple]]:
         """What to save since the last time: rows of encounter_side, feeling and last_encounter."""
-        felt = []
+        felt, newest, before = [], [], None
         for one, two in sorted(self.changed):
-            known = self.feelings[one]
-            place = known.index(two)
-            feeling = known[place + 1] ^ MARK
+            if one != before:
+                before, known = one, self.feelings[one]
+                newest.append((one, self.last[one]))
+            whole = known[two]
+            feeling = whole & _FELT ^ MARK
             felt.append((one, two, feeling & 127, feeling >> 7 & 127, feeling >> 14 & 127,
-                         -known[place + 2], feeling >> OPEN or None))
-        sides, newest = self.sides, [(i, self.last[i]) for i in sorted({i for i, _ in self.changed})]
+                         whole >> _TIMES, feeling >> OPEN or None))
+        sides = self.sides
         self.sides, self.changed = [], set()
         return sides, felt, newest
 
