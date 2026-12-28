@@ -2,6 +2,7 @@
 use pyo3::panic::PanicException;
 use pyo3::prelude::*;
 mod exact;
+mod memory;
 mod world;
 
 /// RULES_VERSION of store/db.py that this code copies. Python never uses a part that differs.
@@ -14,5 +15,6 @@ fn origin_rust(m: &Bound<PyModule>) -> PyResult<()> {
     m.add("SOURCE", option_env!("ORIGIN_SOURCE").unwrap_or(""))?;
     m.add("PanicException", m.py().get_type::<PanicException>())?;
     m.add_class::<world::World>()?;
+    m.add_class::<memory::Memory>()?;
     exact::add(m)
 }

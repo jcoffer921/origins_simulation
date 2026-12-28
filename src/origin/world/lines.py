@@ -126,8 +126,18 @@ class Lines:
 
     def fitting(self, moment: Moment) -> list[Line]:
         """Every detail line that is true of this."""
-        return [line for line in self._details.get((moment.act, moment.answer, moment.inside), ())
-                if fits(line, moment)]
+        key = (moment.act, moment.answer, moment.inside, moment.sector, moment.month, moment.ties,
+               moment.mishap)
+        found = self._scenes.get(key)
+        if found is None:
+            found = self._scenes[key] = [
+                line for line in self._details.get(key[:3], ()) if _suits_scene(line, moment)]
+        return [line for line in found if _suits_people(line, moment)]
+
+    @functools.cached_property
+    def _scenes(self) -> dict[tuple, list[Line]]:
+        """Those that suit a kind of moment, whoever it is between. Filled as they are met."""
+        return {}
 
     def choose(self, moment: Moment, first: float, second: float) -> Line:
         """The line for a public act, from two keyed draws in [0, 1). There always is one."""
@@ -147,22 +157,34 @@ def _within(age: int, limits: tuple[int, int]) -> bool:
 def _suits_ages(line: Line, moment: Moment) -> bool:
     one, two = moment.ages
     first, last = line.ages[0], line.ages[-1]
-    if _within(one, first) and _within(two, last) or _within(one, last) and _within(two, first):
+    if (first[0] <= one <= first[1] and last[0] <= two <= last[1]
+            or last[0] <= one <= last[1] and first[0] <= two <= first[1]):
         return True
+    if "schoolmates" not in moment.ties:
+        return False
     # CONFIRMED: classmates of 12 and 13 use either school table, and those of 17 and 18 the teens'.
     pair = tuple(sorted(moment.ages))
-    return "schoolmates" in moment.ties and (
+    return (
         pair == (12, 13) and line.code[0] in "CT" and any(_within(a, first) for a in pair)
         or pair == (17, 18) and line.code[0] == "T" and _within(17, first))
 
 
 def fits(line: Line, moment: Moment) -> bool:
     """Whether a detail line is true of this. Nothing private is looked at."""
+    return _suits_scene(line, moment) and _suits_people(line, moment)
+
+
+def _suits_scene(line: Line, moment: Moment) -> bool:
     sector, inside = PLACES[line.place]
-    if ((line.act, line.answer) != (moment.act, moment.answer) or inside != moment.inside
-            or sector not in (None, moment.sector) or not moment.ties.intersection(line.who)
-            or line.season and moment.month not in SEASONS[line.season]
-            or line.mishap and not moment.mishap or not _suits_ages(line, moment)):
+    return ((line.act, line.answer) == (moment.act, moment.answer) and inside == moment.inside
+            and sector in (None, moment.sector) and bool(moment.ties.intersection(line.who))
+            and (not line.season or moment.month in SEASONS[line.season])
+            and (moment.mishap or not line.mishap))
+
+
+def _suits_people(line: Line, moment: Moment) -> bool:
+    """Their ages, and what they did before."""
+    if not _suits_ages(line, moment):
         return False
     if not line.after:
         return True

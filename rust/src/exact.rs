@@ -1,6 +1,7 @@
 //! Draws, waits and rounding. Every result must equal Python's, bit for bit.
-use blake2::digest::consts::U8;
+use blake2::digest::consts::{U16, U48, U64, U8};
 use blake2::{Blake2b, Digest};
+use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use std::io::Write;
 
@@ -13,6 +14,28 @@ pub fn draw(seed: i64, subject: i64, purpose: &str, occurrence: impl std::fmt::D
     let left = rest.len();
     let digest = Hash::digest(&key[..160 - left]);
     (u64::from_be_bytes(digest.into()) >> 11) as f64 / (1u64 << 53) as f64
+}
+
+/// draw_many of rng.py: several values from one hash, for the lengths that are used often.
+#[pyfunction]
+fn draw_many(seed: i64, subject: i64, purpose: &str, occurrence: i64, count: usize)
+    -> PyResult<Vec<f64>> {
+    let mut key = [0u8; 160];
+    let mut rest = &mut key[..];
+    write!(rest, "{seed}:{subject}:{purpose}:{occurrence}")
+        .map_err(|_| PyValueError::new_err("a key is short"))?;
+    let left = rest.len();
+    let key = &key[..160 - left];
+    let values = |bytes: &[u8]| {
+        let numbers = bytes.chunks_exact(8).map(|b| u64::from_be_bytes(b.try_into().unwrap()));
+        numbers.map(|number| (number >> 11) as f64 / (1u64 << 53) as f64).collect()
+    };
+    Ok(match count {
+        2 => values(&Blake2b::<U16>::digest(key)),
+        6 => values(&Blake2b::<U48>::digest(key)),
+        8 => values(&Blake2b::<U64>::digest(key)),
+        _ => return Err(PyValueError::new_err("2, 6 or 8 values")),
+    })
 }
 
 pub fn wait(seed: i64, subject: i64, kind: &str, occurrence: i64, mean: i64) -> i64 {
@@ -70,6 +93,7 @@ fn py_round(value: f64) -> i64 {
 
 pub fn add(m: &Bound<PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(py_draw, m)?)?;
+    m.add_function(wrap_pyfunction!(draw_many, m)?)?;
     m.add_function(wrap_pyfunction!(py_wait, m)?)?;
     m.add_function(wrap_pyfunction!(py_rescaled, m)?)?;
     m.add_function(wrap_pyfunction!(py_floor_div, m)?)?;

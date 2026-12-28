@@ -18,7 +18,7 @@ def draw_many(seed: int, subject_id: int, purpose: str, occurrence: int,
         raise ValueError("one hash carries one to eight values")
     key = f"{seed}:{subject_id}:{purpose}:{occurrence}".encode()
     digest = hashlib.blake2b(key, digest_size=count * 8).digest()
-    return [(number >> 11) / 2**53 for number in _NUMBERS[count - 1](digest)]
+    return [(number >> 11) * 2**-53 for number in _NUMBERS[count - 1](digest)]
 
 
 def draw_int(seed: int, subject_id: int, purpose: str, occurrence: int, upper: int) -> int:

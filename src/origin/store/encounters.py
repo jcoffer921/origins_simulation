@@ -4,6 +4,7 @@ An encounter is one act between two people. Each of them has a side of their own
 or meant is never saved with the other. If others could see it, it also has a place and a line.
 """
 import dataclasses
+import itertools
 import sqlite3
 
 from origin.store.db import Store
@@ -22,6 +23,7 @@ REASONS = ("", "Outgoing", "Reserved", "Compassionate", "Loyal", "Generous", "Fo
            "aggression", "fond of them", "resentment", "the quarrel", "a mishap")
 STATES = ("", OWN_FAULT, THEIR_FAULT, ACCEPTED, NOT_ACCEPTED)
 _STATE = 100
+_ROWS = 50
 
 
 @dataclasses.dataclass(frozen=True)
@@ -109,14 +111,25 @@ def why(code: int) -> tuple[str, str]:
 def write(conn: sqlite3.Connection, moments: list, sides: list, feelings: list, newest: list,
           until: int, meetings: list) -> None:
     """What one stretch of time brought, in rows of the tables. Meetings up to `until` are over."""
-    many = conn.executemany
-    many("INSERT INTO encounter (id, at, act, answer, tie, place, inside, line, follows, mishap)"
-         " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", moments)
-    many("INSERT INTO encounter_side VALUES (?, ?, ?, ?, ?, ?, ?, ?)", sides)
-    many("INSERT OR REPLACE INTO feeling VALUES (?, ?, ?, ?, ?, ?, ?)", feelings)
-    many("INSERT OR REPLACE INTO last_encounter VALUES (?, ?)", newest)
+    _put(conn, "INSERT INTO encounter (id, at, act, answer, tie, place, inside, line, follows, mishap)",
+         moments)
+    _put(conn, "INSERT INTO encounter_side", sides)
+    _put(conn, "INSERT OR REPLACE INTO feeling", feelings)
+    _put(conn, "INSERT OR REPLACE INTO last_encounter", newest)
     conn.execute("DELETE FROM meeting_due WHERE at <= ?", (until,))
-    many("INSERT OR IGNORE INTO meeting_due VALUES (?, ?, ?, ?)", meetings)
+    _put(conn, "INSERT OR IGNORE INTO meeting_due", meetings)
+
+
+def _put(conn: sqlite3.Connection, into: str, rows: list[tuple]) -> None:
+    """Many rows in one statement, which is faster than one by one."""
+    if not rows:
+        return
+    row = f"({', '.join('?' * len(rows[0]))})"
+    whole = len(rows) // _ROWS * _ROWS
+    conn.executemany(f"{into} VALUES {', '.join([row] * _ROWS)}", (
+        tuple(itertools.chain.from_iterable(rows[first:first + _ROWS]))
+        for first in range(0, whole, _ROWS)))
+    conn.executemany(f"{into} VALUES {row}", rows[whole:])
 
 
 def of_person(conn: sqlite3.Connection, npc_id: int):

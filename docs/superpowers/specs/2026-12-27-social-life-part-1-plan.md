@@ -1,6 +1,6 @@
 # Social life, part 1: measurements and plan
 
-2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are accepted (section 13). Step 3's behavior is accepted, pending Jay's play test. Its speed and memory are not: the miss is carried until step 5, and the limits do not change (section 14). Steps 4 and 5 are not authorized.** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
+2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are accepted (section 13). Step 3's behavior is accepted, pending Jay's play test. Its speed and memory are not: they are solved now, before step 4 (section 10), and the limits do not change. Steps 4 and 5 are not authorized.** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
 
 ## 1. Result
 
@@ -204,6 +204,8 @@ It will be rare: about once or twice a year in a world of 2,000.
 
 Each ends with something Jay can look at, and stops there. **The order of steps 3 and 4 is Jay's (CONFIRMED, 2026-12-27):** he follows children, so they must not be empty in step 3.
 
+**Changed again by Jay (CONFIRMED, 2026-12-28):** the speed and memory of step 3 are solved as a whole before step 4 and before argument subjects, not in step 5. Python stays the reference, and no social rule moves to Rust without his approval. The work is in the [speed report](../../benchmarks/stage1a-social-speed.md).
+
 | Step | What is built | What Jay checks |
 |---|---|---|
 | **1. The lines** | The data file, its checks, and a developer page that shows every line with invented names | Reads the lines and tags. No world changes |
@@ -292,7 +294,7 @@ At 6 to 12, play has a detail 69% of the time and asking to join 80%.
 
 ## 14. Step 3 as built
 
-**Jay's review (CONFIRMED, 2026-12-28):** behavior accepted, pending his play test. Speed and memory not accepted; the miss may be carried until step 5. The limits do not change, and nobody gets fewer chances to act.
+**Jay's review (CONFIRMED, 2026-12-28):** behavior accepted, pending his play test. Speed and memory not accepted; the miss may be carried until step 5 (changed later that day: solved now, section 10). The limits do not change, and nobody gets fewer chances to act.
 
 **Everyone from age 6 now helps, argues and apologizes, for reasons of their own.** Playing, asking to join, competing and C-08 wait for step 4. New worlds have social life; older ones go on without it.
 
@@ -339,6 +341,8 @@ The forecast had playing and asking to join in it for children. Until step 4 the
 **Most repeated in one world,** of 5,321 public moments with 182 different lines: "offered to help … No, thanks" 770 times, one person raising their voice 716, a plain "I'm sorry" 519. The most used detail line is NH14 (loose papers), 140 times. New lines for declined help and for one raised voice would do the most.
 
 ### Cost
+
+**Superseded on 2026-12-28 by the [speed report](../../benchmarks/stage1a-social-speed.md).** The figures here are those of the first version.
 
 **With the rules in Python, step 3 misses the limits for time and memory.** Nobody gets fewer chances to act because of it. Step 5 (Rust) is where the plan solves this, and it has to do more than move the rules.
 

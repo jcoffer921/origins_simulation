@@ -146,9 +146,15 @@ def _advance(store: Store, config: Config, to_time: int,
 def _between_people(store: Store, config: Config, since: int) -> None:
     """The free moments of the page just run and the meetings that came due (social.py), saved
     together with it or not at all."""
-    if store.social is None:
-        store.social = social.Social(store, config)
-    store.social.step(store.free, since, store.sim_time)
+    looking = gc.isenabled()
+    gc.disable()  # it leaves nothing that needs it, and looking takes longer the more people there are
+    try:
+        if store.social is None:
+            store.social = social.Social(store, config)
+        store.social.step(store.free, since, store.sim_time)
+    finally:
+        if looking:
+            gc.enable()
 
 
 def _run_page(store: Store, config: Config, rows: list[tuple], limit: int) -> int:

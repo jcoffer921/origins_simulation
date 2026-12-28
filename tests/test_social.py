@@ -464,6 +464,29 @@ class Choices(StoreCase):
         self.assertAlmostEqual(weights["help"] / weights["argue"], 3)
         self.assertAlmostEqual(weights["help"] / weights["nothing"], 3 ** 0.5)
 
+    def test_the_quick_answers_are_the_plain_ones(self):
+        """leanings, by_quality and says_yes beside pull, weigh and pick."""
+        rolls = draw_many(3, 1, "x", 0, 8)
+        names = list(social_rules.TRAITS)
+        for number in range(1500):
+            values = draw_many(3, number, "mind", 0, 8)
+            traits = frozenset(names[int(v * 12)] for v in values[:number % 5])
+            mind = Mind(traits, dict(zip(social_rules.QUALITIES, values[5:])))
+            for asked, found in zip(social_rules.ASKED, social_rules.leanings(traits)):
+                if isinstance(found, int):
+                    name = social_rules.QUALITIES[found]
+                    found = social_rules.by_quality(mind.qualities[name], name)
+                self.assertEqual(found, pull(mind, *asked))
+                plain = weigh([("yes", 5 + 60 * values[5], found[0]), ("no", 35, 1.0)])
+                for roll in rolls:
+                    options = [("a", 20 * values[6], found[0]), ("b", 20, 1.0),
+                               ("c", 45, 3 - 2.6 * values[7])]
+                    self.assertEqual(social_rules.decide(options, roll),
+                                     social_rules.pick(weigh(options), roll))
+                    self.assertEqual(
+                        social_rules.says_yes(5 + 60 * values[5], found[0], 35, roll),
+                        social_rules.pick(plain, roll) == "yes")
+
     def test_the_traits_have_the_numbers_of_the_catalog(self):
         text = (ROOT / "docs" / "npc-catalogs.md").read_text("utf-8")
         for name, number in social_rules.TRAITS.items():
