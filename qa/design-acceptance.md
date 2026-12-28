@@ -255,6 +255,7 @@ When the owner confirms exact numerical mechanics, add boundary-value and proper
 | LIN-11 | Player bookmarks an ordinary NPC in 2026 and later visits lineage. | Bookmark resolves using stable identity/branch scope through deaths, name changes, generations and role discoveries. |
 | LIN-12 | Load a large genealogy and zoom, pan, expand, collapse, search or select a node. | Responsive scoped navigation and correct living/archive detail. Required role markers are legible and not conveyed by color alone. |
 | LIN-13 | Query player-visible family abilities and potential. | Known abilities/class and validated inheritance can be displayed; exact hidden potential and unrelated protected profile attributes are not leaked. |
+| LIN-14 / N-014 | View the family of an only child, someone with one shared parent, an adopted child, a sibling in another town, an earlier date, and a parent the player cannot see. | Siblings come after parents and before children, oldest first, all called "sibling". An earlier date shows only those born or adopted by then. A hidden parent leaves no gap and changes no count or order. |
 | TECH-01 | Register a new trait, aspiration or career while retaining a prior save. | Stable IDs and prior assignments are preserved; no migrations that silently re-roll profiles or change confirmed canon. |
 | TECH-02 | Reprocess the same validated birth or family event. | Idempotent updates: no duplicate NPC IDs, family edges, or birth records. |
 | TECH-03 | Attempt invalid self-parent or ancestry cycle. | Transaction rejected with no corruption of graph or archival records, except where explicit existing canon authorizes and defines a different temporal treatment; never invent an exception. |
@@ -392,6 +393,9 @@ Rules are in the [M3 design](../docs/superpowers/specs/2026-12-27-m3-how-people-
 | REL-16 / SIM-011 | Change one rate, then make a new world and continue an old one. | Only the new world uses it. Results are reported against the realistic and the game value. | Every part |
 | REL-17 / M3 design | Run one world with the social parts off, beside the same world without them built. | Identical. | Part 1 |
 | REL-14 / N-012 | A household moves within the region. | It joins a neighbor group where it now lives. No group appears on any player page. | Part 3 |
+| REL-18 / M3 design | Two people apologize many times, with a line that fits. Then they help each other many times. | About a third of the apologies read plainly. Help always has its detail. A line written for the very argument is preferred. | Part 1 |
+| REL-19 / M3 design | Draw every line many times where its place, age, season, answer, earlier event or mishap is untrue. Add a line Jay has not approved. | None is used. | Part 1 |
+| REL-20 / Stage 1A 6.2 | Open a world made before social life, then continue it. | It says so, opens and goes on without small moments. The file is not converted. | Part 1 |
 
 ## Progression, lifespan and investigation scenarios
 

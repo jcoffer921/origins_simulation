@@ -19,6 +19,7 @@ from origin.knowledge import developer, player
 from origin.store.db import SaveError
 from origin.web import pages
 from origin.web.viewer import Viewer
+from origin.world import lines
 
 _CSS = pathlib.Path(__file__).with_name("style.css")
 _ASSETS = _CSS.with_name("assets")
@@ -137,6 +138,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, pages.new_world(self.token))
         if url.path == "/settings":
             return self._send(200, pages.settings(self.viewer.read(), self.token))
+        if url.path == "/lines" and self.developer_mode:
+            try:
+                return self._send(200, pages.lines_page(lines.read(), ""))
+            except lines.LinesError as error:
+                return self._send(200, pages.lines_page(None, str(error)))
         if art := re.fullmatch(r"/art/([a-z-]+)\.webp", url.path):
             if art[1] not in _ART:
                 raise _NotFound
@@ -170,10 +176,13 @@ class Handler(BaseHTTPRequestHandler):
             with contextlib.suppress(OSError):  # only Continue would miss it
                 self.viewer.change(last=slot)
             changes = view.since_last_advance([p["id"] for p in marks]) or {}
-            marks = [p | {"changes": changes.get(p["id"], [])} for p in marks]
+            small = view.small_since_last_advance([p["id"] for p in marks])
+            marks = [p | {"changes": changes.get(p["id"], []), "small": small.get(p["id"], [])}
+                     for p in marks]
             return self._send(200, pages.world(
                 slot, view.overview(), marks, view.recent(), view.last_advance(),
-                self.saves.status(slot), self.token, secrets.token_hex(16), self.developer_mode, as_of))
+                self.saves.status(slot), self.token, secrets.token_hex(16), self.developer_mode, as_of,
+                view.example))
         if rest == "/people":
             wanted, place = query.get("q", ""), query.get("settlement", "")
             ages = query.get("ages", "")
@@ -192,8 +201,9 @@ class Handler(BaseHTTPRequestHandler):
             if data is None:
                 raise _NotFound
             return self._send(200, pages.profile(
-                slot, data, view.timeline(data["id"]), data["id"] in self.saves.bookmarks(slot),
-                self.token, as_of, self.developer_mode))
+                slot, data, view.timeline(data["id"]), view.small_moments(data["id"]),
+                data["id"] in self.saves.bookmarks(slot), self.token, as_of, self.developer_mode,
+                view.example))
         if not self.developer_mode:
             raise _NotFound
         if rest == "/dev":

@@ -12,7 +12,9 @@ from origin.store import log_check
 from origin.store.ownership import SUFFIX, Ownership
 
 APPLICATION_ID = 0x4F52474E  # "ORGN"
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
+# Opened as it is. A world of schema 9 has no place for small moments, and goes on without them.
+_ALSO_OPENED = 9
 RULES_VERSION = 8
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
@@ -24,7 +26,7 @@ _SCHEMA = pathlib.Path(__file__).with_name("schema.sql")
 # MIGRATIONS[i] upgrades version i + 1 to i + 2. Append only.
 MIGRATIONS: list[str] = [
     pathlib.Path(__file__).with_name(f"schema_v{number}.sql").read_text(encoding="utf-8")
-    for number in (2, 3, 4, 5, 6, 7, 8, 9)]
+    for number in (2, 3, 4, 5, 6, 7, 8, 9, 10)]
 
 
 class SaveError(Exception):
@@ -349,7 +351,7 @@ def save_version(path: pathlib.Path) -> int:
 def check_current(path: pathlib.Path) -> None:
     """Refuse, with the reason, anything this version cannot open as it is."""
     path = pathlib.Path(path)
-    if _check(path) < SCHEMA_VERSION:
+    if _check(path) not in (_ALSO_OPENED, SCHEMA_VERSION):
         raise SaveError(f"{path.name} is from an older version: upgrade it to a new file with "
                         "python -m origin upgrade OLD NEW")
 

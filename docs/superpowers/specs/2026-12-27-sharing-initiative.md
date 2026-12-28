@@ -1,6 +1,6 @@
 # One rule for sharing a person's initiative
 
-2026-12-27. **PROPOSED, awaiting the owner's review, except two decisions of 2026-12-27 (CONFIRMED): turning to others starts at age 6, and takes three quarters of free moments, as a game value. No code is authorized.** The owner asked for one rule that covers work, step B and other people, to be settled before M3 part 1.
+2026-12-27. **The order is CONFIRMED by the owner (2026-12-27): work, then their own direction, then other people. So are two earlier decisions: turning to others starts at age 6, and takes three quarters of free moments, as a game value. The details below are PROPOSED. No code is authorized for it yet.** The owner asked for one rule that covers work, step B and other people, to be settled before M3 part 1.
 
 ## The rule
 
@@ -85,6 +85,6 @@ Three ordinary worlds of 2,000 people, ten years each (seeds 11 to 13), counting
 | Someone with nobody in reach | The moment passes. Nothing is made up later |
 | Skipping, stepping, stopping and resuming | One world, in both versions |
 
-## Question for Jay
+## Answered
 
-**Is the order right: work, then their own direction, then other people?** I recommend it. The share in step 3 is recorded in the [list of rates](2026-12-27-liveliness-rates.md).
+**The order is right:** work, then their own direction, then other people (CONFIRMED, 2026-12-27). The share in step 3 is recorded in the [list of rates](2026-12-27-liveliness-rates.md).

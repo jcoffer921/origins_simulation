@@ -35,6 +35,7 @@ ul.plain, ul.events { list-style: none; margin: 0; padding: 0; }
 ul.events { background: var(--card); border: solid var(--line); border-width: 1px 0; }
 ul.events li { display: flex; gap: 1rem; padding: .4rem .8rem; }
 ul.events li + li { border-top: 1px solid var(--line); }
+li.small { color: var(--soft); }
 ul.events li:target { background: var(--note); }
 .why { margin-left: .5rem; }
 .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem;

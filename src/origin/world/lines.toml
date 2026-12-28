@@ -1,0 +1,1975 @@
+# The lines a player reads for small moments between people: Part 1.
+#
+# Jay may edit this file. Check it afterwards, from the repository root:
+#
+#     $env:PYTHONPATH = 'src'
+#     py -3.14 -m origin.world.lines
+#
+# or open "Lines" in the developer view. A mistake is named with the line it is in.
+#
+# WHO DECIDES. A line is used only when it says  approved = true , and only Jay approves one. A new
+# line without it is checked and listed as "waiting for Jay", and never reaches a player.
+# Every world keeps the lines it was made with, so a change here reaches new worlds only.
+#
+# A NEW LINE. Take the next free number in its table: CP16 after CP15. There is no most. The first
+# letter is the table (C children, T teens, W coworkers, N neighbors, F family). The second is what
+# was done (P play, J ask to join, H help, A argue, X apologize).
+#
+#     [lines.CP16]
+#     text = "{A} did something with {B}’s hat. {B.He} laughed."
+#     ages = "6-12"
+#     place = "Outside school"
+#
+# text      {A} is whoever acts: the one who helps, asks, starts the argument or says sorry.
+#           {B} is the other. {A.he} {A.him} {A.his} become the right pronoun, and {A.He} starts a
+#           sentence. Spoken words go between “curly quotes”. The game adds the last names, the
+#           place, and the other person's name if the line only speaks it.
+# ages      "6-12", "13-17", "18+", "6-12 and 13-17" (one of each), or another range such as "6-8".
+# place     "Trading" and "Kitchen" are inside. "Outside school", "Outside shop", "Outside
+#           restaurant", "Outside depot" and "Outside workshop" are at the door. "Any exterior" is
+#           outside any place where the two may meet.
+# season    "Winter", "Spring", "Summer", "Fall" or "Not winter". Leave it out for any season.
+# who       Which pairs it suits: "family", "coworkers", "schoolmates", "others". Leave it out for
+#           anyone of those ages. "others" are two people whose pages show no tie between them.
+#           The game never says that two people are neighbors.
+# answer    For asking to join: "accepted", "refused", or "none" when others saw no answer.
+# after     The line needs something that really happened before, in public, between the same two:
+#           the ID of that line, or "any argument".
+# swapped   With after: whoever is {A} here was {B} then.
+# mishap    The line is about something small that has just gone wrong, such as spilled ink.
+
+# Plain wording, for every act that others can see. {place} becomes "outside Millbrook School 1" or
+# "at Millbrook Kitchen 1". It is used when no line fits, and for some apologies when one does.
+
+[plain.play]
+accepted = "{A} and {B} played together {place}."
+refused = "{A} asked {B} to play {place}. {B} said “No.”"
+
+[plain.join]
+accepted = "{A} asked to play with {B} {place}. {B} made room."
+none = "{A} asked to play with {B} {place}."
+refused = "{A} asked to play with {B} {place}. {B} said “No.”"
+
+[plain.help]
+accepted = "{A} helped {B} {place}."
+refused = "{A} offered to help {B} {place}. {B} said “No, thanks.”"
+
+[plain.argue]
+answered = "{A} and {B} raised their voices at each other {place}."
+none = "{A} raised {A.his} voice at {B} {place}."
+
+[plain.apologize]
+none = "{A} said “I’m sorry” to {B} {place}."
+
+[plain.compete]
+accepted = "{A} and {B} raced each other {place}."
+
+[plain.protect]
+none = "{A} stood beside {B} {place} and said “Leave {B.him} alone.”"
+
+
+# Children: play
+
+[lines.CP01]
+text = "{A} bounced a red ball to {B}. {B.He} bounced it back."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CP02]
+text = "{A} and {B} took turns hopping through chalk squares."
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+approved = true
+
+[lines.CP03]
+text = "At the display board, {A} played tic-tac-toe with {B}."
+ages = "6-12"
+place = "Trading"
+approved = true
+
+[lines.CP04]
+text = "A paper airplane sailed from {A} to {B} and back again."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CP05]
+text = "On a paper placemat, {A} and {B} joined dots to make boxes."
+ages = "6-12"
+place = "Kitchen"
+approved = true
+
+[lines.CP06]
+text = "{A} stretched a loop of string between {A.his} hands. {B} lifted two strands to make a star."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CP07]
+text = "“Rock, paper, scissors!” called {A} and {B}. Both showed scissors."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CP08]
+text = "{A} and {B} raced their fingers along the top of a low wall."
+ages = "6-12"
+place = "Any exterior"
+approved = true
+
+[lines.CP09]
+text = "{A} stacked three paper cups. {B} added a fourth."
+ages = "6-12"
+place = "Kitchen"
+approved = true
+
+[lines.CP10]
+text = "{A} skipped a rope while {B} counted the jumps aloud."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CP11]
+text = "{A} traced a circle in the air. {B} copied it, then drew a square for {A}."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CP12]
+text = "{A} spun a top across the toy counter. {B} caught it and spun it back."
+ages = "6-12"
+place = "Trading"
+approved = true
+
+[lines.CP13]
+text = "At the end of the table, {A} slid a folded paper football past {B}’s fingers."
+ages = "6-12"
+place = "Kitchen"
+approved = true
+
+[lines.CP14]
+text = "{A} clapped twice. {B} answered with three claps, and the two kept going."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CP15]
+text = "Two marbles came to rest inside the chalk ring, one from {A} and one from {B}."
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+approved = true
+
+
+# Children: ask to join
+
+[lines.CJ01]
+text = "“Can I have the next turn?” {A} called as the ball came back. {B} tossed it to {A.him}."
+ages = "6-12"
+place = "Outside school"
+answer = "accepted"
+approved = true
+
+[lines.CJ02]
+text = "{A} pointed to {B}’s word puzzle. “Can I do one?”"
+ages = "6-12"
+place = "Kitchen"
+answer = "none"
+approved = true
+
+[lines.CJ03]
+text = "“Can I hop the blue squares?” {A} asked. {B} shook {B.his} head and kept going."
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+answer = "refused"
+approved = true
+
+[lines.CJ04]
+text = "At the checkerboard {A} pointed to the red pieces. “Can I play red?” {B} slid them over."
+ages = "6-12"
+place = "Trading"
+answer = "accepted"
+approved = true
+
+[lines.CJ05]
+text = "{A} held up a paper plane. “Can I fly mine with yours, {B}?”"
+ages = "6-12"
+place = "Outside school"
+answer = "none"
+approved = true
+
+[lines.CJ06]
+text = "{A} held out both hands. “Can we do the string game together, {B}?”"
+ages = "6-12"
+place = "Outside school"
+answer = "none"
+approved = true
+
+[lines.CJ07]
+text = "{A} tapped the empty end of the bench. “Can I play jacks too, {B}?”"
+ages = "6-12"
+place = "Any exterior"
+answer = "none"
+approved = true
+
+[lines.CJ08]
+text = "{A} asked for a turn with {B}’s jump rope. “After ten,” {B.he} said."
+ages = "6-12"
+place = "Outside school"
+answer = "accepted"
+approved = true
+
+[lines.CJ09]
+text = "{A} uncapped a pen beside {B}’s maze. “Can I draw the next bit?” {B} moved the page out of reach."
+ages = "6-12"
+place = "Kitchen"
+answer = "refused"
+approved = true
+
+[lines.CJ10]
+text = "“Can I shoot for the same ring?” {A} held up a marble. {B} drew a second circle."
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+answer = "none"
+approved = true
+
+[lines.CJ11]
+text = "“How about I do the edge?” {A} said to {B} over the jigsaw."
+ages = "6-12"
+place = "Trading"
+answer = "none"
+approved = true
+
+[lines.CJ12]
+text = "“You throw and I’ll catch?” {A} called to {B}."
+ages = "6-12"
+place = "Outside school"
+answer = "none"
+approved = true
+
+[lines.CJ13]
+text = "{A} asked to join the card game. {B} put the deck away and said “No.”"
+ages = "6-12"
+place = "Kitchen"
+answer = "refused"
+approved = true
+
+[lines.CJ14]
+text = "{A} clapped once to {B}’s beat. “Can I do that part?”"
+ages = "6-12"
+place = "Outside school"
+answer = "none"
+approved = true
+
+[lines.CJ15]
+text = "{A} offered {B} a second piece of chalk. “Want to draw together?”"
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+answer = "none"
+approved = true
+
+
+# Children: help
+
+[lines.CH01]
+text = "{A} gathered the pencils that rolled out of {B}’s case."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CH02]
+text = "{A} held the gate while {B} wheeled a bike through."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CH03]
+text = "{A} steadied {B}’s tray as {B.he} set it down."
+ages = "6-12"
+place = "Kitchen"
+approved = true
+
+[lines.CH04]
+text = "{A} lifted a coloring book off the shelf and passed it to {B}."
+ages = "6-12"
+place = "Trading"
+approved = true
+
+[lines.CH05]
+text = "“Your mitten, {B}!” {A} called, holding it up."
+ages = "6-12"
+place = "Outside school"
+season = "Winter"
+approved = true
+
+[lines.CH06]
+text = "{A} untangled {B}’s jump rope."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CH07]
+text = "{B} pointed to a word on the school sign. {A} sounded it out for {B.him}."
+ages = "6-8"
+place = "Outside school"
+approved = true
+
+[lines.CH08]
+text = "{A} held {B}’s bag open while {B.he} packed away a model."
+ages = "6-12"
+place = "Any exterior"
+approved = true
+
+[lines.CH09]
+text = "{A} passed {B} a handful of napkins for the spill."
+ages = "6-12"
+place = "Kitchen"
+approved = true
+
+[lines.CH10]
+text = "{A} pointed out the missing piece of {B}’s puzzle under the bench."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CH11]
+text = "{A} and {B} slid a long roll of paper back into its sleeve."
+ages = "6-12"
+place = "Trading"
+approved = true
+
+[lines.CH12]
+text = "{A} zipped the back pocket of {B}’s backpack."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CH13]
+text = "{A} held up a picture book. {B} turned the pages."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CH14]
+text = "{A} caught one end of {B}’s poster before it folded over."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CH15]
+text = "{A} opened the carton and handed it back to {B}."
+ages = "6-12"
+place = "Kitchen"
+approved = true
+
+
+# Children: argue
+
+[lines.CA01]
+text = "“It was in!” {A} called. {B} pointed beyond the chalk line and said “Out.”"
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+approved = true
+
+[lines.CA02]
+text = "{A} and {B} talked over each other about who got the first ride on the scooter."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CA03]
+text = "{A} reached for a game piece. “It’s still my turn,” {B} said. “No, it’s mine,” {A} replied."
+ages = "6-12"
+place = "Trading"
+approved = true
+
+[lines.CA04]
+text = "“That was four jumps,” {A} said. “Five!” {B} called back."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CA05]
+text = "{A} and {B} argued over which end of the maze was the start."
+ages = "6-12"
+place = "Kitchen"
+approved = true
+
+[lines.CA06]
+text = "“That’s the finish,” {A} said. {B} moved the marker back. “No, here.”"
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CA07]
+text = "“The steps are safe,” {A} called. “There’s no safe spot,” {B} answered."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CA08]
+text = "{A} pointed to a seat beside {B}. “I was there.” {B} replied, “You moved.”"
+ages = "6-12"
+place = "Any exterior"
+approved = true
+
+[lines.CA09]
+text = "{A} crossed out a score. {B} wrote it back and said “That counts.”"
+ages = "6-12"
+place = "Kitchen"
+approved = true
+
+[lines.CA10]
+text = "“I picked that leaf!” {A} said. {B} held up the red maple leaf. “I did.”"
+ages = "6-12"
+place = "Outside school"
+season = "Fall"
+approved = true
+
+[lines.CA11]
+text = "“Two tries each,” {A} said. “We said three,” {B} replied."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CA12]
+text = "{A} and {B} put the same puzzle piece in different corners and argued about where it went."
+ages = "6-12"
+place = "Trading"
+approved = true
+
+[lines.CA13]
+text = "{A} called a restart. {B} held up the ball and said “Keep going.”"
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CA14]
+text = "{A} and {B} argued over whose drawing belonged on the front of the card."
+ages = "6-12"
+place = "Kitchen"
+approved = true
+
+[lines.CA15]
+text = "“No hands,” {A} called. {B} answered, “You just used yours.”"
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+
+# Children: apologize
+
+[lines.CX01]
+text = "“Sorry, {B},” {A} said, passing the ball back."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CX02]
+text = "At the gate, {A} handed {B} the scooter. “Sorry I went first.”"
+ages = "6-12"
+place = "Outside school"
+after = "CA02"
+swapped = true
+approved = true
+
+[lines.CX03]
+text = "At the display board {A} put the sliding tile back. “Sorry, {B}.”"
+ages = "6-12"
+place = "Trading"
+approved = true
+
+[lines.CX04]
+text = "{A} straightened {B}’s paper wing. “Sorry about the bend.”"
+ages = "6-12"
+place = "Outside school"
+mishap = true
+approved = true
+
+[lines.CX05]
+text = "“I’m sorry,” {A} said to {B} over the torn placemat."
+ages = "6-12"
+place = "Kitchen"
+mishap = true
+approved = true
+
+[lines.CX06]
+text = "“Sorry I pulled so hard.” {A} handed {B} the string."
+ages = "6-12"
+place = "Outside school"
+mishap = true
+approved = true
+
+[lines.CX07]
+text = "{A} turned back at the steps. “Sorry, {B}. Want to start over?”"
+ages = "6-12"
+place = "Outside school"
+after = "CA07"
+swapped = true
+approved = true
+
+[lines.CX08]
+text = "“Sorry,” {A} said, sliding over to give {B} room on the bench."
+ages = "6-12"
+place = "Any exterior"
+approved = true
+
+[lines.CX09]
+text = "{A} apologized to {B} and rubbed out the extra mark on the scorecard."
+ages = "6-12"
+place = "Kitchen"
+after = "CA09"
+swapped = true
+approved = true
+
+[lines.CX10]
+text = "{A} laid the red leaf on {B}’s notebook. “Sorry, {B}.”"
+ages = "6-12"
+place = "Outside school"
+season = "Fall"
+after = "CA10"
+swapped = true
+approved = true
+
+[lines.CX11]
+text = "{A} held the puzzle piece out to {B}. “Sorry, here you go.”"
+ages = "6-12"
+place = "Trading"
+approved = true
+
+[lines.CX12]
+text = "“Sorry, {B}. You go first,” {A} said, rolling the ball back."
+ages = "6-12"
+place = "Outside school"
+approved = true
+
+[lines.CX13]
+text = "{B} started {B.his} story again after {A} apologized for interrupting."
+ages = "6-12"
+place = "Outside school"
+mishap = true
+approved = true
+
+[lines.CX14]
+text = "{A} put down the chalk. “Sorry about your picture, {B}.”"
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+mishap = true
+approved = true
+
+[lines.CX15]
+text = "{A} passed {B} a clean napkin and said “Sorry about that.”"
+ages = "6-12"
+place = "Kitchen"
+mishap = true
+approved = true
+
+
+# Teens: help
+
+[lines.TH01]
+text = "{A} held {B}’s folder together while {B} clipped the spine back on."
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TH02]
+text = "{A} pulled out a chair for {B}, who was carrying a tray in each hand."
+ages = "13-17"
+place = "Kitchen"
+approved = true
+
+[lines.TH03]
+text = "{A} ran a finger down the outdoor directory and showed {B} the room number."
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TH04]
+text = "{A} helped {B} compare the sizes marked on two picture frames."
+ages = "13-17"
+place = "Trading"
+approved = true
+
+[lines.TH05]
+text = "{A} unfastened a strap caught around the handle of {B}’s case."
+ages = "13-17"
+place = "Any exterior"
+approved = true
+
+[lines.TH06]
+text = "{A} took one end of {B}’s rolled-up backdrop."
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TH07]
+text = "{A} brought a second cloth and helped {B} wipe the table."
+ages = "13-17"
+place = "Kitchen"
+approved = true
+
+[lines.TH08]
+text = "{A} held {B}’s binder together while {B.he} threaded the pages back onto the rings."
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TH09]
+text = "{A} gathered {B}’s loose sheets of music and handed them back in a stack."
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TH10]
+text = "“There’s another page,” {A} told {B}, turning the menu over."
+ages = "13-17"
+place = "Kitchen"
+approved = true
+
+[lines.TH11]
+text = "{A} offered {B} a spare pen. {B} took it and finished the form."
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TH12]
+text = "{A} held up a hand mirror so {B} could see the back of the hat."
+ages = "13-17"
+place = "Trading"
+approved = true
+
+[lines.TH13]
+text = "{A} opened the outer door for {B}, who had an instrument case in each hand."
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TH14]
+text = "“{B}, is this yours?” {A} held up a glove from the bench. {B} took it."
+ages = "13-17"
+place = "Any exterior"
+season = "Winter"
+approved = true
+
+[lines.TH15]
+text = "{A} steadied a stack of plates while {B} freed a sleeve caught underneath."
+ages = "13-17"
+place = "Kitchen"
+approved = true
+
+
+# Teens: argue
+
+[lines.TA01]
+text = "“You moved the bags,” {A} said. {B} replied, “The goal was always there.”"
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TA02]
+text = "{A} and {B} disputed the spelling of the last word in their puzzle."
+ages = "13-17"
+place = "Kitchen"
+approved = true
+
+[lines.TA03]
+text = "{A} called the kick a miss. {B} pointed to a mark on the wall and called it a hit."
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TA04]
+text = "“That piece only moves sideways,” {A} said. “It goes up too,” {B} answered."
+ages = "13-17"
+place = "Trading"
+approved = true
+
+[lines.TA05]
+text = "“Slow down,” {A} told {B}, tapping the bench. “You’re the one speeding up,” {B} said."
+ages = "13-17"
+place = "Any exterior"
+approved = true
+
+[lines.TA06]
+text = "{A} asked {B} to stop tapping the bottle. {B} answered, “I’m still playing.”"
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TA07]
+text = "{A} and {B} raised their voices over which words the game allowed."
+ages = "13-17"
+place = "Kitchen"
+approved = true
+
+[lines.TA08]
+text = "“Short!” {A} called. {B} pointed to the beanbag. “It’s on the line.”"
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TA09]
+text = "{A} and {B} called out different scores and stopped the rally."
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TA10]
+text = "“That’s the copy I was using,” {A} said. {B} answered, “You handed it to me.”"
+ages = "13-17"
+place = "Kitchen"
+approved = true
+
+[lines.TA11]
+text = "“You started early,” {A} said as the toy cars rolled past. “We started together,” {B} replied."
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TA12]
+text = "“Leave it up,” {A} told {B}. “It’s upside down,” {B} replied, turning the sign."
+ages = "13-17"
+place = "Any exterior"
+approved = true
+
+[lines.TA13]
+text = "“Mine landed first,” {A} said. {B} pointed at the two maple seeds. “That one’s mine.”"
+ages = "13-17"
+place = "Outside school"
+season = "Spring"
+approved = true
+
+[lines.TA14]
+text = "{A} moved a block back onto the tower. {B} objected to the extra turn."
+ages = "13-17"
+place = "Trading"
+approved = true
+
+[lines.TA15]
+text = "{A} and {B} both claimed the last blank sheet and talked over each other."
+ages = "13-17"
+place = "Kitchen"
+approved = true
+
+
+# Teens: apologize
+
+[lines.TX01]
+text = "{A} nudged the ball back to {B}. “Sorry for cutting in.”"
+ages = "13-17"
+place = "Outside school"
+mishap = true
+approved = true
+
+[lines.TX02]
+text = "“Sorry about the ink.” {A} passed {B} the crossword."
+ages = "13-17"
+place = "Kitchen"
+mishap = true
+approved = true
+
+[lines.TX03]
+text = "{A} apologized to {B} and offered another try with the footbag."
+ages = "13-17"
+place = "Outside school"
+approved = true
+
+[lines.TX04]
+text = "By the display table, {A} told {B}, “I’m sorry about the pieces.”"
+ages = "13-17"
+place = "Trading"
+mishap = true
+approved = true
+
+[lines.TX05]
+text = "{A} stopped tapping the bench and said “Sorry, {B}.”"
+ages = "13-17"
+place = "Any exterior"
+mishap = true
+approved = true
+
+[lines.TX06]
+text = "“I’m sorry, {B}.” {A} started gathering the scattered cups."
+ages = "13-17"
+place = "Outside school"
+mishap = true
+approved = true
+
+[lines.TX07]
+text = "{A} apologized to {B} for interrupting the word game."
+ages = "13-17"
+place = "Kitchen"
+mishap = true
+approved = true
+
+[lines.TX08]
+text = "“I called it too soon. Sorry,” {A} said to {B}."
+ages = "13-17"
+place = "Outside school"
+after = "TA08"
+approved = true
+
+[lines.TX09]
+text = "{A} lowered the racket. “Sorry, {B}. I got the score wrong.”"
+ages = "13-17"
+place = "Outside school"
+after = "TA09"
+swapped = true
+approved = true
+
+[lines.TX10]
+text = "{A} brought {B} a fresh sheet of paper. “Sorry about the first one.”"
+ages = "13-17"
+place = "Kitchen"
+mishap = true
+approved = true
+
+[lines.TX11]
+text = "{A} apologized to {B} and set the cars back at the line."
+ages = "13-17"
+place = "Outside school"
+after = "TA11"
+swapped = true
+approved = true
+
+[lines.TX12]
+text = "{A} set the model back on the stand. “I’m sorry, {B}.”"
+ages = "13-17"
+place = "Trading"
+mishap = true
+approved = true
+
+[lines.TX13]
+text = "Outside the school doors, {A} said to {B}, “Sorry I kept talking.”"
+ages = "13-17"
+place = "Outside school"
+mishap = true
+approved = true
+
+[lines.TX14]
+text = "“Sorry, {B}. I sat on it.” {A} lifted a scarf off the bench."
+ages = "13-17"
+place = "Any exterior"
+season = "Winter"
+mishap = true
+approved = true
+
+[lines.TX15]
+text = "{A} offered {B} the blank side of the page and apologized."
+ages = "13-17"
+place = "Kitchen"
+after = "TA15"
+swapped = true
+approved = true
+
+
+# Coworkers: help
+
+[lines.WH01]
+text = "{A} took the bottom carton while {B} lifted the top two off the stack."
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+approved = true
+
+[lines.WH02]
+text = "{A} held a tray of water glasses steady as {B} set out coasters."
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+approved = true
+
+[lines.WH03]
+text = "{A} and {B} guided a loaded cart over the lip of the depot entrance."
+ages = "18+"
+place = "Outside depot"
+who = ["coworkers"]
+approved = true
+
+[lines.WH04]
+text = "{A} held the display board upright while {B} slipped the feet into place."
+ages = "18+"
+place = "Outside school"
+who = ["coworkers"]
+approved = true
+
+[lines.WH05]
+text = "“A little to the left,” {A} called as {B} straightened the shelf label."
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+approved = true
+
+[lines.WH06]
+text = "{A} took a stack of menus from {B} and laid them out along the counter."
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+approved = true
+
+[lines.WH07]
+text = "{A} gathered the wooden wedges that slipped out of {B}’s box."
+ages = "18+"
+place = "Outside workshop"
+who = ["coworkers"]
+approved = true
+
+[lines.WH08]
+text = "{A} unrolled the shop sign while {B} fixed the far end to the stand."
+ages = "18+"
+place = "Outside shop"
+who = ["coworkers"]
+approved = true
+
+[lines.WH09]
+text = "{A} brought a clean cloth and joined {B} at the other end of the long table."
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+approved = true
+
+[lines.WH10]
+text = "{A} moved an empty basket rack out of {B}’s way."
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+approved = true
+
+[lines.WH11]
+text = "{A} held the outer door as {B} backed through with a folding chair."
+ages = "18+"
+place = "Any exterior"
+who = ["coworkers"]
+approved = true
+
+[lines.WH12]
+text = "{A} passed {B} the loose end of the packing strap outside the depot."
+ages = "18+"
+place = "Outside depot"
+who = ["coworkers"]
+approved = true
+
+[lines.WH13]
+text = "{A} pulled one way, {B} the other. The two trays came apart."
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+approved = true
+
+[lines.WH14]
+text = "{A} walked ahead of {B}’s cart, moving empty cartons out of the aisle."
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+approved = true
+
+[lines.WH15]
+text = "{A} caught the edge of {B}’s curling sign and held it flat."
+ages = "18+"
+place = "Any exterior"
+who = ["coworkers"]
+approved = true
+
+
+# Coworkers: argue
+
+[lines.WA01]
+text = "{A} pointed to the lower shelf. {B} said “Up here,” and moved the box back to the top."
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+approved = true
+
+[lines.WA02]
+text = "“That table’s done,” {A} said. {B} pointed to the rings left on it. “Look again.”"
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+approved = true
+
+[lines.WA03]
+text = "{A} and {B} called out different totals for the crates beside the depot."
+ages = "18+"
+place = "Outside depot"
+who = ["coworkers"]
+approved = true
+
+[lines.WA04]
+text = "{A} pointed to the back of the board. “This side out.” {B} turned it over. “No, this side.”"
+ages = "18+"
+place = "Outside school"
+who = ["coworkers"]
+approved = true
+
+[lines.WA05]
+text = "{A} and {B} raised their voices over which aisle to clear first."
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+approved = true
+
+[lines.WA06]
+text = "{A} reached for the menus. {B} held on. “We’re still using those.” “These are the old ones,” {A} replied."
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+approved = true
+
+[lines.WA07]
+text = "“It’s level,” {A} said. “Look at this gap,” {B} replied, rocking the frame."
+ages = "18+"
+place = "Outside workshop"
+who = ["coworkers"]
+approved = true
+
+[lines.WA08]
+text = "“You take that end,” {A} said, lifting the sign. “I took it last time,” {B} answered."
+ages = "18+"
+place = "Outside shop"
+who = ["coworkers"]
+approved = true
+
+[lines.WA09]
+text = "{A} and {B} talked over each other about who would clear the counter."
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+approved = true
+
+[lines.WA10]
+text = "{A} objected when {B} wheeled the basket rack back across the aisle."
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+approved = true
+
+[lines.WA11]
+text = "{A} started folding the sign. {B} unfolded it. “It stays out.” {A} shook {A.his} head."
+ages = "18+"
+place = "Any exterior"
+who = ["coworkers"]
+approved = true
+
+[lines.WA12]
+text = "{A} and {B} argued over where the empty pallets should go."
+ages = "18+"
+place = "Outside depot"
+who = ["coworkers"]
+approved = true
+
+[lines.WA13]
+text = "“Four settings,” {A} said. {B} laid out a fifth and said “Five.”"
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+approved = true
+
+[lines.WA14]
+text = "{A} and {B} each pointed to a different spot for the returns bin and raised their voices."
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+approved = true
+
+[lines.WA15]
+text = "“That side first,” {A} called. {B} answered, “No, this side,” and lifted the other end of the case."
+ages = "18+"
+place = "Any exterior"
+who = ["coworkers"]
+approved = true
+
+
+# Coworkers: apologize
+
+[lines.WX01]
+text = "{A} picked up the empty cartons. “Sorry I left those in your way, {B}.”"
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+mishap = true
+approved = true
+
+[lines.WX02]
+text = "{A} apologized to {B} and went back over the table with a cloth."
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+after = "WA02"
+approved = true
+
+[lines.WX03]
+text = "{A} crossed out the count on the pad. “Sorry, {B}. You had it right.”"
+ages = "18+"
+place = "Outside depot"
+who = ["coworkers"]
+after = "WA03"
+swapped = true
+approved = true
+
+[lines.WX04]
+text = "At the school entrance, {A} offered {B} a hand with the board and said “I’m sorry.”"
+ages = "18+"
+place = "Outside school"
+who = ["coworkers"]
+approved = true
+
+[lines.WX05]
+text = "{A} apologized to {B} for interrupting at the display rack."
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+mishap = true
+approved = true
+
+[lines.WX06]
+text = "{A} slid a menu across the counter to {B}. “Sorry, I missed this one.”"
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+mishap = true
+approved = true
+
+[lines.WX07]
+text = "“Sorry about the mix-up.” {A} handed {B} the shorter strip of wood."
+ages = "18+"
+place = "Outside workshop"
+who = ["coworkers"]
+mishap = true
+approved = true
+
+[lines.WX08]
+text = "{A} lowered {A.his} end of the sign and apologized to {B}."
+ages = "18+"
+place = "Outside shop"
+who = ["coworkers"]
+approved = true
+
+[lines.WX09]
+text = "{B} set the tray on the counter as {A} said, “Sorry I spoke over you.”"
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+after = "WA09"
+swapped = true
+approved = true
+
+[lines.WX10]
+text = "{A} waved {B}’s cart through. “Sorry I blocked you.”"
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+mishap = true
+approved = true
+
+[lines.WX11]
+text = "{A} stood the folding sign back up and said “Sorry about that, {B}.”"
+ages = "18+"
+place = "Any exterior"
+who = ["coworkers"]
+mishap = true
+approved = true
+
+[lines.WX12]
+text = "{A} apologized to {B} as they stacked the last empty crate."
+ages = "18+"
+place = "Outside depot"
+who = ["coworkers"]
+approved = true
+
+[lines.WX13]
+text = "“I’m sorry,” {A} said to {B}, gathering up the extra cutlery."
+ages = "18+"
+place = "Kitchen"
+who = ["coworkers"]
+after = "WA13"
+swapped = true
+approved = true
+
+[lines.WX14]
+text = "{A} held the label out to {B}. “Sorry, I read it wrong.”"
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+mishap = true
+approved = true
+
+[lines.WX15]
+text = "{A} put the case down beside {B} and apologized for walking ahead."
+ages = "18+"
+place = "Any exterior"
+who = ["coworkers"]
+mishap = true
+approved = true
+
+
+# Neighbors: help
+
+[lines.NH01]
+text = "{A} held out a spare cloth bag while {B} gathered {B.his} groceries."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.NH02]
+text = "{A} read the smaller print on the menu aloud for {B}."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.NH03]
+text = "{A} set down {A.his} parcel to hold the shop door for {B}."
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+approved = true
+
+[lines.NH04]
+text = "{A} found the end of the tape and peeled it back for {B}."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.NH05]
+text = "{A} helped {B} move a chair out from under the table."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.NH06]
+text = "{A} took one handle of {B}’s full shopping basket and they carried it together."
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+approved = true
+
+[lines.NH07]
+text = "{A} held two rolls side by side while {B} compared their widths."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.NH09]
+text = "{A} held one corner of the shop sign while {B} slipped it into the frame."
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+approved = true
+
+[lines.NH10]
+text = "{A} carried the far end of {B}’s rolled rug past the counter."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.NH11]
+text = "{A} untwisted the handles of {B}’s shopping bags."
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+approved = true
+
+[lines.NH12]
+text = "{A} moved {A.his} tray to make room for {B}’s plates."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.NH13]
+text = "{A} reached a packet down for {B} and read out the flavor."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.NH14]
+text = "{A} picked up {B}’s loose papers while {B.he} held the folder open."
+ages = "18+"
+place = "Any exterior"
+who = ["family", "others"]
+approved = true
+
+[lines.NH15]
+text = "{A} fetched a spoon for {B} and set it beside {B.his} bowl."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+
+# Neighbors: argue
+
+[lines.NA01]
+text = "“The line starts here,” {A} told {B}. {B} pointed the other way. “Back there.”"
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.NA02]
+text = "{A} said the window table was free. {B} replied, “There’s a coat on that chair.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.NA03]
+text = "{A} and {B} raised their voices over where to leave the cart by the door."
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+approved = true
+
+[lines.NA04]
+text = "{A} asked {B} to return the basket. {B} answered, “I haven’t finished with it.”"
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.NA05]
+text = "{A} drew the chair closer to {A.his} table. {B} pulled it back and said “That one’s in use.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.NA06]
+text = "“Put the box by the wall,” {A} said. {B} replied, “It’ll cover the notice.”"
+ages = "18+"
+place = "Any exterior"
+who = ["family", "others"]
+approved = true
+
+[lines.NA07]
+text = "“You counted that tile twice,” {A} said. {B} spread out the dominoes. “Count them.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.NA09]
+text = "{A} asked {B} to turn the music down. “It’s not mine,” {B.he} replied, holding up {B.his} phone."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.NA10]
+text = "“I’m still trying it,” {A} said when {B} reached for the keyboard. {B} replied, “You said I was next.”"
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.NA11]
+text = "“I had it first,” {A} said, reaching for the cart. {B} kept a hand on it. “I was here first.”"
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+approved = true
+
+[lines.NA12]
+text = "{A} asked {B} to leave the aisle clear. {B} pointed to the space beside the chair and said “It is clear.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.NA13]
+text = "{A} told {B} to stop the toy truck at the end of the ramp. {B} said the race ended on the mat."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.NA14]
+text = "{A} and {B} talked over each other about whose turn it was to carry the box."
+ages = "18+"
+place = "Any exterior"
+who = ["family", "others"]
+approved = true
+
+[lines.NA15]
+text = "“I’m using that,” {A} told {B}, reaching for the salt. “So am I,” {B} replied."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+
+# Neighbors: apologize
+
+[lines.NX01]
+text = "“Go ahead, {B}. Sorry,” {A} said, moving {A.his} basket aside."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.NX02]
+text = "{A} apologized to {B} and took the coat off the spare chair."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+after = "NA02"
+swapped = true
+approved = true
+
+[lines.NX03]
+text = "At the shop entrance, {A} turned the cart around. “Sorry, {B}.”"
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+approved = true
+
+[lines.NX04]
+text = "{A} handed {B} an empty basket and said “Sorry I took so long.”"
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+after = "NA04"
+swapped = true
+approved = true
+
+[lines.NX05]
+text = "{A} apologized to {B} as {A.he} pushed the chair back under the table."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+after = "NA05"
+swapped = true
+approved = true
+
+[lines.NX06]
+text = "{A} picked the box up again. “Sorry, {B}. I missed that sign.”"
+ages = "18+"
+place = "Any exterior"
+who = ["family", "others"]
+after = "NA06"
+swapped = true
+approved = true
+
+[lines.NX07]
+text = "{A} counted the dominoes again and told {B}, “I’m sorry. That was my mistake.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+after = "NA07"
+approved = true
+
+[lines.NX09]
+text = "As the music stopped, {A} said to {B}, “I’m sorry I said that.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+after = "NA09"
+approved = true
+
+[lines.NX10]
+text = "{A} stepped away from the keyboard. “Sorry for reaching across you, {B}.”"
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+mishap = true
+approved = true
+
+[lines.NX11]
+text = "{A} apologized to {B} and wheeled the cart back to the rack."
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+approved = true
+
+[lines.NX12]
+text = "“Sorry about the squeeze,” {A} told {B}, pulling {A.his} chair in."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+mishap = true
+approved = true
+
+[lines.NX13]
+text = "{A} picked up the toy truck and apologized to {B} for stopping it early."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+mishap = true
+approved = true
+
+[lines.NX14]
+text = "{A} lowered the box onto the bench beside {B}. “Sorry I snapped.”"
+ages = "18+"
+place = "Any exterior"
+who = ["family", "others"]
+after = "any argument"
+approved = true
+
+[lines.NX15]
+text = "“Sorry, {B}.” {A} slid the salt along the counter."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+after = "NA15"
+approved = true
+
+
+# Family: play
+
+[lines.FP01]
+text = "{A} and {B} drew chalk mazes side by side and raced to finish them."
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+who = ["family"]
+approved = true
+
+[lines.FP05]
+text = "{A} hid a paper star under one of three napkins. {B} picked the middle one."
+ages = "6-12"
+place = "Kitchen"
+who = ["family"]
+approved = true
+
+[lines.FP07]
+text = "{A} drummed a beat on a paper cup. {B} answered with two spoons."
+ages = "6-12 and 13-17"
+place = "Kitchen"
+who = ["family"]
+approved = true
+
+[lines.FP09]
+text = "{A} steered a toy bus between the cups. {B} drove it back the other way."
+ages = "6-12"
+place = "Any exterior"
+who = ["family"]
+approved = true
+
+[lines.FP11]
+text = "{A} drew a long chalk line. {B} hopped across it on one foot, then {A} followed."
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+who = ["family"]
+approved = true
+
+[lines.FP14]
+text = "{A} made a rabbit with {A.his} fingers. {B} copied it and added wiggling ears."
+ages = "6-12 and 13-17"
+place = "Any exterior"
+who = ["family"]
+approved = true
+
+
+# Family: ask to join
+
+[lines.FJ01]
+text = "“Can I draw the way out?” {A} traced the edge of {B}’s chalk maze with one finger."
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+who = ["family"]
+answer = "none"
+approved = true
+
+[lines.FJ05]
+text = "“Can I hide the star now?” {A} asked. {B} passed it across the table."
+ages = "6-12"
+place = "Kitchen"
+who = ["family"]
+answer = "accepted"
+approved = true
+
+[lines.FJ07]
+text = "{A} held up two spoons. “Want me to play along, {B}?”"
+ages = "6-12 and 13-17"
+place = "Kitchen"
+who = ["family"]
+answer = "none"
+approved = true
+
+[lines.FJ09]
+text = "{A} held out a toy truck to {B}. “Can this one drive through too?”"
+ages = "6-12"
+place = "Any exterior"
+who = ["family"]
+answer = "none"
+approved = true
+
+[lines.FJ11]
+text = "{B} reached the last chalk square. “Can I hop it with you this time?” {A} asked."
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+who = ["family"]
+answer = "none"
+after = "FP11"
+approved = true
+
+[lines.FJ14]
+text = "{A} asked {B} to do the finger game with {A.him} one more time."
+ages = "6-12 and 13-17"
+place = "Any exterior"
+who = ["family"]
+answer = "none"
+after = "FP14"
+approved = true
+
+
+# Family: help
+
+[lines.FH01]
+text = "{A} held one end of {B}’s model bridge as they carried it past the school doors."
+ages = "6-12"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FH02]
+text = "{A} held {B}’s coat open while {B} slipped an arm into the sleeve."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.FH03]
+text = "{A} helped {B} lift two boxes off the cart outside the shop."
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+approved = true
+
+[lines.FH04]
+text = "{A} showed {B} how to release the catch on {B.his} folding basket."
+ages = "18+"
+place = "Any exterior"
+who = ["family", "others"]
+approved = true
+
+[lines.FH05]
+text = "{A} turned the lid while {B} held the jar steady."
+ages = "6-12"
+place = "Kitchen"
+who = ["family"]
+approved = true
+
+[lines.FH06]
+text = "{A} used a spare elastic to hold {B}’s bundle of notebooks together."
+ages = "13-17"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FH07]
+text = "{B} held the kit and {A} helped {B.him} match the pieces to the pictures on the box."
+ages = "6-12 and 13-17"
+place = "Trading"
+who = ["family"]
+approved = true
+
+[lines.FH08]
+text = "With {B} carrying the menus, {A} brought {B.him} a glass of water."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.FH09]
+text = "{A} stepped between {B} and a swinging shop door and held it open."
+ages = "6-12"
+place = "Outside shop"
+who = ["family"]
+approved = true
+
+[lines.FH10]
+text = "{A} helped {B} fit the lid onto a large takeaway box."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.FH11]
+text = "{A} handed {B} the strap that had slipped behind {B.his} backpack."
+ages = "6-12"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FH12]
+text = "{A} held a strip of fabric taut while {B} rolled it back onto the bolt."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.FH13]
+text = "{A} gathered {B}’s loose binder rings and dropped them into a pencil case."
+ages = "13-17"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FH14]
+text = "{A} held the loops while {B} tied {B.his} shoelace."
+ages = "6-12 and 13-17"
+place = "Any exterior"
+who = ["family"]
+approved = true
+
+[lines.FH15]
+text = "{A} read out the numbers on the shelf tags while {B} checked them against a list."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+
+# Family: argue
+
+[lines.FA01]
+text = "“You crossed my line,” {A} told {B}. “That’s the way out,” {B} replied."
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+who = ["family"]
+approved = true
+
+[lines.FA02]
+text = "{A} asked {B} to put the drawing away. {B} replied, “I’m still showing you.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.FA03]
+text = "“I carried the last two,” {A} said beside the cart. {B} set {B.his} box down. “You carried one.”"
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+approved = true
+
+[lines.FA04]
+text = "“Let me carry it,” {A} said. {B} kept hold of the parcel and said “I’ve got it.”"
+ages = "18+"
+place = "Outside restaurant"
+who = ["family", "others"]
+approved = true
+
+[lines.FA05]
+text = "“No peeking,” {A} told {B}. “My eyes were shut,” {B} answered."
+ages = "6-12"
+place = "Kitchen"
+who = ["family"]
+approved = true
+
+[lines.FA06]
+text = "{A} and {B} argued over whose throw landed nearest the center."
+ages = "13-17"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FA07]
+text = "{A} asked {B} to put the spoons down. {B} tapped once more and said “One last beat.”"
+ages = "6-12 and 13-17"
+place = "Kitchen"
+who = ["family"]
+approved = true
+
+[lines.FA08]
+text = "“Outer ring,” {A} called. {B} pointed to the magnetic dart. “That’s inside.”"
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.FA09]
+text = "{A} moved a cup across the toy bus route. {B} put it back and said “You can’t close that part.”"
+ages = "6-12"
+place = "Any exterior"
+who = ["family"]
+approved = true
+
+[lines.FA10]
+text = "“The bridge goes here,” {A} said. {B} drew a second crossing and replied, “It goes up here.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.FA11]
+text = "“Then play without me,” {A} said, handing {B} the chalk. {B} put it down. “Fine.”"
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+who = ["family"]
+approved = true
+
+[lines.FA12]
+text = "{A} reached for the drawing. {B} pulled it back. “Wait.” “You said you were done,” {A} replied."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+[lines.FA13]
+text = "“That lid fits,” {A} said. {B} lifted the box and the lid came off. “It doesn’t.”"
+ages = "13-17"
+place = "Trading"
+who = ["family"]
+approved = true
+
+[lines.FA14]
+text = "“Give me my bag,” {A} said. “After we get past the door,” {B} answered. “Now,” {A} repeated."
+ages = "6-12 and 13-17"
+place = "Any exterior"
+who = ["family"]
+approved = true
+
+[lines.FA15]
+text = "“That’s not a word,” {A} said. {B} pointed to the menu and read it aloud."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+approved = true
+
+
+# Family: apologize
+
+[lines.FX01]
+text = "{A} offered {B} a fresh piece of chalk. “Sorry I went over your lines.”"
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+who = ["family"]
+after = "FA01"
+swapped = true
+approved = true
+
+[lines.FX02]
+text = "{A} folded the sketch. “Sorry, {B}. I should’ve put it away.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+after = "FA02"
+swapped = true
+approved = true
+
+[lines.FX03]
+text = "{A} reached for the top box on the cart. “Sorry I got the count wrong, {B}.”"
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+after = "FA03"
+approved = true
+
+[lines.FX04]
+text = "At the restaurant door, {A} said to {B}, “Sorry for grabbing the parcel.”"
+ages = "18+"
+place = "Outside restaurant"
+who = ["family", "others"]
+after = "FA04"
+approved = true
+
+[lines.FX05]
+text = "{A} pushed the paper star across to {B}. “Sorry. Your turn.”"
+ages = "6-12"
+place = "Kitchen"
+who = ["family"]
+approved = true
+
+[lines.FX06]
+text = "{A} apologized to {B} and handed {B.him} the beanbag."
+ages = "13-17"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FX07]
+text = "{A} set down the spoons. “Sorry about the noise, {B}.”"
+ages = "6-12 and 13-17"
+place = "Kitchen"
+who = ["family"]
+after = "FA07"
+swapped = true
+approved = true
+
+[lines.FX08]
+text = "{A} turned away from the dartboard to apologize to {B}."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+approved = true
+
+[lines.FX09]
+text = "“Sorry, {B},” {A} said, opening a gap between the cups."
+ages = "6-12"
+place = "Any exterior"
+who = ["family"]
+after = "FA09"
+approved = true
+
+[lines.FX10]
+text = "“I’m sorry I drew over the bridge,” {A} told {B}, handing back the pen."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+after = "FA10"
+swapped = true
+approved = true
+
+[lines.FX11]
+text = "{A} left the chalk beside {B}. “I’m sorry I walked off.”"
+ages = "6-12"
+place = "Outside school"
+season = "Not winter"
+who = ["family"]
+after = "FA11"
+approved = true
+
+[lines.FX12]
+text = "{A} smoothed out the folded drawing and said “I’m sorry, {B}.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+mishap = true
+approved = true
+
+[lines.FX13]
+text = "{A} put the lid beside {B}’s hand and apologized for talking over {B.him}."
+ages = "13-17"
+place = "Trading"
+who = ["family"]
+mishap = true
+approved = true
+
+[lines.FX14]
+text = "{A} passed the bag back to {B}. “Sorry I didn’t ask.”"
+ages = "6-12 and 13-17"
+place = "Any exterior"
+who = ["family"]
+after = "FA14"
+swapped = true
+approved = true
+
+[lines.FX15]
+text = "{A} closed the menu. “I’m sorry about what I said, {B}.”"
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+after = "any argument"
+approved = true

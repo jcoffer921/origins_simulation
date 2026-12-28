@@ -6,7 +6,7 @@ from origin.engine.clock import DAY
 from origin.knowledge import developer, player
 from origin.store.db import create_save
 from origin.store.digest import world_digest
-from origin.store.people import insert_person
+from origin.store.people import add_household, add_region, insert_person
 from origin.store.events import character_history, record_event
 from tests.helpers import StoreCase, build_world
 
@@ -566,3 +566,105 @@ class Knowledge(StoreCase):
         self.event("birth", 10)
         self.assertEqual(self.view().overview()["births"], 1)
         self.assertFalse(found["working_lives"])
+
+
+class Siblings(StoreCase):
+    """Brothers and sisters are worked out from the parents that both people's pages show."""
+
+    def setUp(self):
+        super().setUp()
+        self.store = self.track(create_save(self.directory / "w.save", seed=2, cap=40,
+                                            scheduling="event"))
+        (self.mother, self.father, self.other), self.region, self.home = build_world(
+            self.store, 3, birth_time=-50 * 365 * DAY)
+        self.store.sim_time = NOW
+
+    def child(self, years: float, *parents, home=None, region=None) -> int:
+        born = NOW - int((years + 0.5) * 365 * DAY)
+        npc_id = insert_person(self.store, birth_time=born, sex="f", traits=(1, 2, 3),
+                               region_id=region or self.region, household_id=home or self.home)
+        for parent in parents:
+            self.link(parent, npc_id, "biological", born)
+        return npc_id
+
+    def link(self, parent, child, kind, since):
+        self.store.conn.execute("INSERT INTO family_edge VALUES (?, ?, ?, ?)",
+                                (parent, child, kind, since))
+
+    def view(self, at=NOW, hidden=()):
+        """`hidden` are links from a parent to a child that the player cannot see. Nothing in the
+        prototype hides one yet, so the test hides them where every page reads its links."""
+        conn = player.open_read(self.store.path)
+        self.addCleanup(conn.close)
+        view = player.PlayerView(conn, as_of=at)
+        real = view._links
+        view._links = lambda npc_id: [link for link in real(npc_id) if
+                                      ((link[0], npc_id) if link[2] else (npc_id, link[0])) not in hidden]
+        return view
+
+    def family(self, npc_id, relation=None, **options):
+        found = self.view(**options).profile(npc_id)["relatives"]
+        return [r["id"] for r in found if r["relation"] == (relation or r["relation"])]
+
+    def test_an_only_child_has_none(self):
+        only = self.child(9, self.mother, self.father)
+        self.child(8, self.other)
+        self.assertEqual(self.family(only), [self.mother, self.father])
+
+    def test_they_come_after_parents_and_before_children_oldest_first(self):
+        young, me, old = (self.child(age, self.mother, self.father) for age in (20, 30, 40))
+        mine = self.child(5, me)
+        self.assertEqual(self.family(me), [self.mother, self.father, old, young, mine])
+        self.assertEqual(self.family(young, "sibling"), [old, me])
+
+    def test_two_shared_parents_list_someone_once_and_one_is_enough(self):
+        me, full = self.child(9, self.mother, self.father), self.child(7, self.mother, self.father)
+        shared = self.child(5, self.mother, self.other)
+        relatives = self.view().profile(me)["relatives"]
+        self.assertEqual([(r["id"], r["relation"]) for r in relatives[2:]],
+                         [(full, "sibling"), (shared, "sibling")])
+
+    def test_an_adopted_child_is_a_sibling_from_the_day_of_the_adoption(self):
+        me, joined = self.child(20, self.mother), self.child(15, self.other)
+        self.link(self.mother, joined, "adoptive", 400 * DAY)
+        for one, two in ((me, joined), (joined, me)):
+            self.assertEqual(self.family(one, "sibling"), [two])
+            self.assertEqual(self.family(one, "sibling", at=399 * DAY), [])
+
+    def test_a_guardian_does_not_make_siblings(self):
+        me, ward = self.child(9, self.mother), self.child(8, self.other)
+        self.link(self.mother, ward, "guardian", 0)
+        self.assertEqual(self.family(me, "sibling"), [])
+
+    def test_an_earlier_date_shows_nobody_born_later(self):
+        me, baby = self.child(9, self.mother), self.child(1, self.mother)
+        self.assertEqual(self.family(me, "sibling"), [baby])
+        self.assertEqual(self.family(me, "sibling", at=NOW - 600 * DAY), [])
+
+    def test_a_sibling_in_another_town_has_the_same_details_as_other_family(self):
+        town = add_region(self.store, "Another town")
+        me = self.child(30, self.mother)
+        away = self.child(28, self.mother, region=town, home=add_household(self.store, town))
+        parent, sibling = self.view().profile(me)["relatives"]
+        self.assertEqual(sibling["id"], away)
+        self.assertEqual(set(sibling), set(parent))
+        self.assertEqual((sibling["age"], sibling["alive"]), (28, True))
+
+    def test_a_parent_the_player_cannot_see_leaves_no_trace(self):
+        """Everything reads as if that link did not exist, except faces: they follow biological
+        parents, and whether that is a clue or a leak is OPEN (N-014)."""
+        def read(view):
+            found = [view.profile(i) for i in everyone]
+            for person in found:
+                for one in (person, *person["relatives"]):
+                    del one["look"]
+            return found
+
+        me = self.child(30, self.mother, self.father)
+        half, full = self.child(28, self.other), self.child(26, self.mother, self.father)
+        everyone = (self.mother, self.father, self.other, me, half, full)
+        plain = read(self.view())
+        self.link(self.father, half, "biological", 0)
+        self.assertEqual(self.family(me, "sibling"), [half, full])
+        hidden = self.view(hidden={(self.father, half)})
+        self.assertEqual(read(hidden), plain)

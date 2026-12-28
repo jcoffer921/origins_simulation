@@ -50,7 +50,7 @@ class SmallerRecords(StoreCase):
 
     def test_an_upgraded_save_is_smaller(self):
         many = [(i + 1, i // 10 + 1, i % 97, "occupation", "unknown", "observed", 0.5, i)
-                for i in range(20_000)]
+                for i in range(40_000)]  # enough that the empty tables of later schemas hardly count
         store, _ = self.upgraded(knowledge=many)
         store.close()
         self.assertLess(store.path.stat().st_size,

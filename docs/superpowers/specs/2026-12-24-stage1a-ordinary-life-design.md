@@ -309,7 +309,7 @@ The later Unity client could reuse these operations and data definitions. Whethe
 **Order of what remains (CONFIRMED, owner, 2026-12-27).** Parts 1 and 2 of step A are accepted.
 
 1. Step A, part 3: promotions only ([plan](2026-12-26-m2b-step-a-plan.md)). Built with high school and the privacy fixes, and accepted ([results](../../benchmarks/stage1a-m2b-step-a-part-3.md)).
-2. M3, parts 1 and 2: encounters and friends ([M3 design](2026-12-27-m3-how-people-affect-each-other.md)). Before part 1: the [privacy audit](../../benchmarks/stage1a-privacy-audit.md), [one rule for sharing a person's initiative](2026-12-27-sharing-initiative.md), and the cost measurement, after which the owner sets M3's limits.
+2. M3, parts 1 and 2: encounters and friends ([M3 design](2026-12-27-m3-how-people-affect-each-other.md)). Before part 1: the [privacy audit](../../benchmarks/stage1a-privacy-audit.md), [one rule for sharing a person's initiative](2026-12-27-sharing-initiative.md), and the cost measurement. All three are done, and the owner has set the limits for parts 1 and 2 ([plan](2026-12-27-social-life-part-1-plan.md)).
 3. Step A, part 5, with household means and generated closures (CONFIRMED, 2026-12-27).
 4. Step B, then a short second privacy check.
 5. M2 speed check, with the social parts switched off, so it times M2 alone. It decides timing only. The `silence` check is brought forward to it.

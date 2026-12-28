@@ -11,7 +11,10 @@ from origin.config import default_config
 from origin.engine.clock import YEAR
 from origin.engine.scheduler import advance
 from origin.knowledge import player
+from origin.store import encounters
 from origin.store.db import open_save
+from origin.store.encounters import Side
+from origin.world import lines
 from origin.world.region import create_world
 from tests.helpers import StoreCase
 
@@ -22,7 +25,7 @@ PRIVATE = ("search", "application", "refusal", "refusal_mark", "exposure", "trai
            "household_means", "worker", "queue", "process", "course", "workplace_level",
            "workplace_need", "people_served", "relationship", "catastrophe", "pregnancy",
            "restoration_hold", "applied_command", "recent_change", "world_revision", "term",
-           "known", "save_identity")
+           "known", "save_identity", "feeling", "meeting_due")
 # What remains in a public row but is nobody's business: how a job was left, how a round ended,
 # that a post was cut, and why anyone chose what they did.
 HIDDEN = (
@@ -33,6 +36,10 @@ HIDDEN = (
     " cut_event IS NULL OR cut_event NOT IN (SELECT id FROM event WHERE kind = 'closure')",
     "UPDATE event SET payload = '{}' WHERE kind NOT IN ('closure', 'workplace_opened')",
     "UPDATE event SET cause_event_id = NULL WHERE cause_event_id NOT IN (SELECT id FROM event)",
+    # Of a small moment only the date, the place, the line and the two people are public.
+    "UPDATE encounter SET follows = NULL, mishap = 0, tie = 0, act = 0, answer = 0",
+    "UPDATE encounter_side SET why = 0, trust = 0, affection = 0, resentment = 0",
+    "UPDATE moment_line SET code = number, line = json_object('text', json_extract(line, '$.text'))",
 )
 
 
@@ -72,13 +79,30 @@ class PrivateRecords(StoreCase):
         ids = people or [row[0] for row in conn.execute("SELECT id FROM npc")]
         found["marks"] = view.since_last_advance(ids[:200])
         for i in ids:
-            found[i] = view.profile(i), view.timeline(i)
+            found[i] = view.profile(i), view.timeline(i), view.small_moments(i)
         return {name: json.dumps(answer) for name, answer in found.items()}
+
+    @staticmethod
+    def moments(store):
+        """Prepared small moments, public and private in turn, until people can act themselves."""
+        kept = lines.read()
+        encounters.begin(store, kept)
+        place, = store.conn.execute("SELECT id FROM workplace WHERE sector = 'Business'").fetchone()
+        people = [row[0] for row in store.conn.execute("SELECT id FROM npc ORDER BY id LIMIT 40")]
+        first = None
+        for number, (one, two) in enumerate(zip(people, people[1:])):
+            line = ("FA03", "FX03", None)[number % 3]
+            act, answer = (("argue", "answered"), ("apologize", "none"), ("help", "refused"))[number % 3]
+            first = encounters.save(
+                store, at=number * YEAR // 40, act=act, answer=answer, tie="neighbors", line=line,
+                sides=[Side(one, number, 3, 4, 5), Side(two, 7, -6, 0, 1)], place=line and place,
+                follows=first, mishap=act == "apologize")
 
     def test_without_its_private_records_a_world_reads_exactly_the_same(self):
         whole, bare = self.directory / "whole.save", self.directory / "bare.save"
         create_world(whole, seed=11)
         store = open_save(whole)
+        self.moments(store)
         advance(store, default_config(), YEARS * YEAR)
         store.close()
         removed = stripped(whole, bare)
@@ -87,6 +111,7 @@ class PrivateRecords(StoreCase):
         for at in (None, 2 * YEAR):
             one, other = self.answers(whole, at), self.answers(bare, at)
             self.assertGreater(len(one), 1900)
+            self.assertIn("I carried the last two", "".join(one.values()))
             self.assertEqual([name for name in one if one[name] != other[name]], [])
         # And it would notice: the same comparison, with one private kind let through.
         conn = sqlite3.connect(whole)
@@ -103,7 +128,8 @@ class PrivateRecords(StoreCase):
         public = {"world", "world_policy", "npc", "person_name", "region", "household", "family_edge",
                   "event", "event_participant", "event_link", "event_meta", "disclosure",
                   "disclosure_order", "command_record", "education", "job", "retirement",
-                  "workplace", "post", "vacancy"}
+                  "workplace", "post", "vacancy", "social_life", "moment_line", "encounter",
+                  "encounter_side", "last_encounter"}
         create_world(self.directory / "w.save", seed=11)
         store = self.track(open_save(self.directory / "w.save"))
         tables = {row[0] for row in store.conn.execute(

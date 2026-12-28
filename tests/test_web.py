@@ -1,11 +1,9 @@
 import http.client
 import io
 import json
-import pathlib
 import re
 import shutil
 import socket
-import tempfile
 import threading
 import time
 import urllib.parse
@@ -13,64 +11,16 @@ from unittest import mock
 
 from origin.config import default_config
 from origin.engine.clock import DAY
-from origin.engine.commands import Saves
 from origin.engine.scheduler import advance
 from origin.store.db import open_save
 from origin.store.digest import world_digest
 from origin.store.events import record_event
 from origin.web import __main__ as launcher
 from origin.web.server import make_server
-from tests.helpers import StoreCase
+from tests.web_case import WebCase
 
 
-class Web(StoreCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.template = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(cls.template.cleanup)
-        Saves(cls.template.name).new_world("home", seed=3)
-
-    def setUp(self):
-        super().setUp()
-        shutil.copyfile(pathlib.Path(self.template.name) / "home.save",
-                        self.directory / "home.save")
-        self.saves = Saves(self.directory)
-
-    def serve(self, developer=False):
-        server = make_server(self.directory, port=0, developer=developer)
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        self.addCleanup(thread.join)
-        self.addCleanup(server.server_close)
-        self.addCleanup(server.shutdown)
-        self.server = server
-        self.host = f"127.0.0.1:{server.server_address[1]}"
-        return server
-
-    def request(self, method, path, form=None, host=None, origin="same"):
-        conn = http.client.HTTPConnection(*self.server.server_address, timeout=60)
-        self.addCleanup(conn.close)
-        headers = {"Host": host or self.host}
-        body = None
-        if form is not None:
-            body = urllib.parse.urlencode(form)
-            headers["Content-Type"] = "application/x-www-form-urlencoded"
-            if origin:
-                headers["Origin"] = f"http://{self.host}" if origin == "same" else origin
-        conn.request(method, path, body, headers)
-        response = conn.getresponse()
-        return response.status, response.read().decode(), dict(response.getheaders())
-
-    def get(self, path):
-        status, body, _ = self.request("GET", path)
-        return status, body
-
-    def form(self, page, action):
-        """The hidden fields of the form on `page` that posts to `action`."""
-        body = self.get(page)[1]
-        block = re.search(rf'<form method="post" action="{action}">(.*?)</form>', body, re.S)[1]
-        return dict(re.findall(r'type="hidden" name="(\w+)" value="([^"]*)"', block))
-
+class Web(WebCase):
     def digest(self):
         store = open_save(self.directory / "home.save")
         try:

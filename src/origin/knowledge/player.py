@@ -16,9 +16,11 @@ from origin.engine import calendar
 from origin.engine.education import high_school_day
 from origin.engine.occupations import GRADE_YEARS, GRADES, OCCUPATIONS, pay, studied, study
 from origin.knowledge.looks import Looks
+from origin.store import encounters
 from origin.store.db import check_current
 from origin.store.work import LOST, STOPPED
 from origin.text import plain
+from origin.world import lines
 
 UNKNOWN = "Reason unknown"
 NOT_MODELLED = "Not yet modelled"
@@ -26,6 +28,7 @@ NOT_RECORDED = "Not recorded for past dates"
 # For anyone whose present job is not public. It never says that there is none.
 NOT_KNOWN = "Not known"
 CLOSED_NOTICES_DAYS = 30
+PARENTS = ("biological", "adoptive")  # the links that make two children siblings
 AGE_GROUPS = {"child": (0, 17), "adult": (18, 64), "older": (65, 200)}
 DEATH_CAUSES = ("old age", "illness", "injury", "unknown")
 # kind -> what may explain it: None (never), "public" (any public earlier event),
@@ -118,6 +121,7 @@ class PlayerView:
         self._began = self._last_advance_began()
         self._named: dict[int, list[tuple[int, str]]] = {}
         self._looks = Looks(conn, self.seed)
+        self.social_life, self.example = encounters.has_social_life(conn)
 
     # Events
 
@@ -489,13 +493,63 @@ class PlayerView:
                 "note": "This workplace is closing" if closing else None})
         return {"notices": found, "next": after + limit if len(rows) > limit else None}
 
+    # Small moments: what two people did where others could see it. They are kept apart from events,
+    # so nothing else here can read them, and they are never news, a count or a reason for anything.
+
+    def small_moments(self, npc_id: int, after: int | None = None) -> list[dict]:
+        """Oldest first: the date, the line as others would tell it, and where. The same for both
+        people. Nothing says why, how they know each other, or that a line was chosen."""
+        if not self.social_life:
+            return []
+        born, = self.conn.execute("SELECT birth_time FROM npc WHERE id = ?", (npc_id,)).fetchone()
+        found = []
+        for encounter_id, role in encounters.of_person(self.conn, npc_id):
+            at, place, inside, text = self.conn.execute(
+                "SELECT e.at, w.name, e.inside, json_extract(l.line, '$.text') FROM encounter e"
+                " LEFT JOIN workplace w ON w.id = e.place LEFT JOIN moment_line l"
+                " ON l.number = e.line WHERE e.id = ?", (encounter_id,)).fetchone()
+            if after is not None and at <= after:
+                break  # they come newest first
+            # Whoever a sibling was protected from reads only the quarrel itself.
+            if at <= self.as_of and place is not None and text is not None and role != "third":
+                found.append({"date": _day(at), "age": calendar.age(born, at),
+                              **self._told(encounter_id, text,
+                                           f"{'at' if inside else 'outside'} {place}")})
+        # By what is shown alone, so that nothing tells which of two on one day came first.
+        return sorted(found, key=lambda item: (item["date"], json.dumps(item["pieces"]),
+                                               json.dumps(item["where"])))
+
+    def _told(self, encounter_id: int, text: str, place: str) -> dict:
+        first, other = (self._person(npc_id) for npc_id, in self.conn.execute(
+            "SELECT npc_id FROM encounter_side WHERE encounter_id = ? AND role < 2 ORDER BY role",
+            (encounter_id,)))
+        pieces, unnamed = lines.fill(text, first, other, place)
+        where = [] if "{place}" in text else [place[0].upper() + place[1:]]
+        for person in unnamed:  # the line speaks only their first name
+            where += [", with " if where else "With ", {"id": person.id,
+                                                        "name": f"{person.given} {person.family}".strip()}]
+        return {"pieces": [piece if isinstance(piece, str) else
+                           {"id": piece[0].id, "name": piece[1]} for piece in pieces],
+                "where": where}
+
+    def small_since_last_advance(self, npc_ids: list[int]) -> dict[int, list[dict]]:
+        return {} if self._began is None else {
+            npc_id: self.small_moments(npc_id, self._began) for npc_id in npc_ids}
+
     # People
 
-    def _name(self, npc_id: int) -> str:
+    def _person(self, npc_id: int) -> lines.Person:
+        sex, = self.conn.execute("SELECT sex FROM npc WHERE id = ?", (npc_id,)).fetchone()
+        return lines.Person(npc_id, *self._names(npc_id), sex)
+
+    def _names(self, npc_id: int) -> tuple[str, str]:
         row = self.conn.execute(
             "SELECT given, family FROM person_name WHERE npc_id = ? AND since <= ?"
             " ORDER BY since DESC LIMIT 1", (npc_id, self.as_of)).fetchone()
-        return " ".join(row) if row else f"Person {npc_id}"
+        return row or (f"Person {npc_id}", "")
+
+    def _name(self, npc_id: int) -> str:
+        return " ".join(self._names(npc_id)).strip()
 
     def _look(self, npc_id: int) -> dict:
         """What anyone who met them on the viewed date would see (N-014)."""
@@ -507,25 +561,38 @@ class PlayerView:
                 "age": calendar.age(born, died if dead else self.as_of),
                 "settlement": settlement}
 
+    def _links(self, npc_id: int) -> list[tuple[int, str, bool]]:
+        """(person, kind, whether they are the older side) of the family links that this page
+        shows. Every page reads its links here, so one that must stay hidden is left out here."""
+        return self.conn.execute(
+            "SELECT from_id, kind, 1 FROM family_edge WHERE to_id = ? AND since <= ?"
+            " UNION ALL SELECT to_id, kind, 0 FROM family_edge WHERE from_id = ?"
+            " AND since <= ?", (npc_id, self.as_of, npc_id, self.as_of)).fetchall()
+
+    def _siblings(self, npc_id: int) -> set[int]:
+        """Everyone with a parent who is shown on both their pages. A parent shown on neither, or
+        on only one, is never counted, so nothing here hints at them."""
+        def linked(one: int, older: bool) -> set[int]:
+            return {other for other, kind, above in self._links(one)
+                    if above == older and kind in PARENTS}
+
+        return {child for parent in linked(npc_id, True) for child in linked(parent, False)
+                if parent in linked(child, True)} - {npc_id}
+
     def _relatives(self, npc_id: int) -> list[dict]:
-        """Partner, parents, children, then anyone else, with the oldest first in each group. Only
-        these links are recorded: brothers and sisters, once shown, go before children."""
+        """Partner, parents, siblings, children, then anyone else, with the oldest first in each
+        group."""
         found = []
-        for other, kind, older in self.conn.execute(
-                "SELECT from_id, kind, 1 FROM family_edge WHERE to_id = ? AND since <= ?"
-                " UNION ALL SELECT to_id, kind, 0 FROM family_edge WHERE from_id = ?"
-                " AND since <= ?", (npc_id, self.as_of, npc_id, self.as_of)).fetchall():
-            if kind == "partner":
-                relation = "partner"
-            elif kind == "guardian":
-                relation = "guardian" if older else "ward"
-            else:
-                relation = f"{kind} {'parent' if older else 'child'}"
+        links = [(other, "partner" if kind == "partner" else
+                  ("guardian" if older else "ward") if kind == "guardian" else
+                  f"{kind} {'parent' if older else 'child'}")
+                 for other, kind, older in self._links(npc_id)]
+        for other, relation in links + [(one, "sibling") for one in self._siblings(npc_id)]:
             born, died = self.conn.execute(
                 "SELECT birth_time, death_time FROM npc WHERE id = ?", (other,)).fetchone()
             person = self._summary(other, born, died, "")
-            group = next((place for place, end in enumerate(("partner", "parent", "child"))
-                          if relation.endswith(end)), 3)
+            group = next((place for place, end in enumerate(("partner", "parent", "sibling", "child"))
+                          if relation.endswith(end)), 4)
             # By the day of birth, never the hour, which is not public.
             found.append((group, born // 86_400, other,
                          {key: person[key] for key in ("id", "name", "age", "alive")}
@@ -599,4 +666,4 @@ class PlayerView:
                                 if self.as_of == self.now],
                 # None recorded: births and deaths are not built, so 0 would claim too much.
                 "births": since_start.get("birth"), "deaths": since_start.get("death"),
-                "working_lives": self.working_lives}
+                "working_lives": self.working_lives, "social_life": self.social_life}

@@ -6,7 +6,7 @@
 
 **Status**
 
-- Jay's twenty-three decisions below are CONFIRMED. Everything else is PROPOSED unless marked, including every number, example, test and part.
+- Jay's twenty-five decisions below are CONFIRMED. Everything else is PROPOSED unless marked, including every number, example, test and part.
 - Design only. It authorizes no code, measurement, commit or push. Two later decisions (CONFIRMED, 2026-12-27) replace guesses here: turning to others starts at age 6, and takes three quarters of free moments. The estimates in sections 9 and 10 were made for people from 13 and for half, so the cost measurement must replace them.
 - The speed work is accepted (2026-12-27): year ten takes 7.89 s, or 9.07 s by the stricter figure ([speed plan](2026-12-26-m2b-speed-plan.md)).
 - Nothing was run for this document. Its estimates are arithmetic on stated guesses.
@@ -58,7 +58,8 @@
 
 **Added on 2026-12-27, with the approval of the social life design:**
 
-24. **Part 1 is wider and has its own lines.** It adds playing and asking to join for ages 6 to 12, and for siblings when one is 6 to 12. The [detail tables](2026-12-27-part-1-detail-tables.md), with Jay's changes, say what the player reads. The wording in section 1 is used when no detail fits, and for a share of the acts where one does. Where they differ from this design, they win. The order is in the [social life design](2026-12-27-first-century-social-life.md), and how part 1 is built is in the [plan](2026-12-27-social-life-part-1-plan.md), whose measurements replace the estimates in sections 9 and 10 for parts 1 and 2.
+24. **Part 1 is wider and has its own lines.** It adds playing and asking to join for ages 6 to 12, and for siblings when one is 6 to 12. The [detail tables](2026-12-27-part-1-detail-tables.md), with Jay's changes, say what the player reads. The wording in section 1 is used when no detail fits, and for a third of the apologies where one does. Where they differ from this design, they win. The order is in the [social life design](2026-12-27-first-century-social-life.md), and how part 1 is built is in the [plan](2026-12-27-social-life-part-1-plan.md), whose measurements replace the estimates in sections 9 and 10 for parts 1 and 2.
+25. **Limits for parts 1 and 2,** and Jay's other answers, are in the [plan](2026-12-27-social-life-part-1-plan.md), sections 2 and 12.
 
 ## 1. What the player can read
 
@@ -483,7 +484,7 @@ Each part ends with a report and waits for Jay.
 
 ## 10. Time and save size at 100,000 people
 
-**These are guesses about unbuilt work, not measurements.** For parts 1 and 2 the [measurements of 2026-12-27](2026-12-27-social-life-part-1-plan.md) replace them. Jay's provisional limits are there too.
+**These are guesses about unbuilt work, not measurements.** For parts 1 and 2 the [measurements of 2026-12-27](2026-12-27-social-life-part-1-plan.md) replace them. Jay's limits are there too.
 
 ### The expected year
 
@@ -525,7 +526,7 @@ The test region is worked out as a fiftieth of 100,000 people. Its true cost may
 
 ### M2 and M3 separately (100,000 people)
 
-**CONFIRMED:** 12.0 s covers M2. M3 gets its own limits, set by Jay after measurement.
+**CONFIRMED:** 12.0 s covers M2. M3 gets its own limits, set by Jay after measurement. Those for parts 1 and 2 are set (decision 25).
 
 | Year ten, seconds | Measured basis | Stricter basis |
 |---|---|---|
@@ -640,7 +641,7 @@ The test region is worked out as a fiftieth of 100,000 people. Its true cost may
 
 Both questions of v1.2 are answered (decisions 20 to 22).
 
-**Still open:** the rule for sharing initiative, the fixes in the privacy audit, M3's limits after measurement, and how Origin discovers small moments in the full game.
+**Still open:** the limits for part 3 of M3 onward, the last two fixes in the privacy audit (due before births), and how Origin discovers small moments in the full game.
 
 **Sources in the repository:** [N-009, N-010, N-012 and N-015](../../npc-system.md), [C-001](../../npc-catalogs.md), [mysteries](../../mysteries.md), [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), [M2B plan](2026-12-25-m2b-plan.md), [step A plan](2026-12-26-m2b-step-a-plan.md), [part 2 results](../../benchmarks/stage1a-m2b-step-a-part-2.md), [speed plan](2026-12-26-m2b-speed-plan.md), and the present code on `phase1/stage1a-m2a`, which was read but not run. Outside sources are linked in section 4.
 

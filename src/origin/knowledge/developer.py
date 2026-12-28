@@ -6,7 +6,9 @@ from origin.engine import aspirations, calendar
 from origin.engine.job_rules import first_working_time
 from origin.engine.occupations import GRADES, OCCUPATIONS
 from origin.engine.population import failed_checks
+from origin.store import encounters
 from origin.store import work as codes
+from origin.world.lines import ACTS, ANSWERS
 
 
 def _rows(conn: sqlite3.Connection, sql: str, *values) -> list[dict]:
@@ -144,6 +146,25 @@ def work(conn: sqlite3.Connection, npc_id: int, at: int | None = None) -> dict:
     }
 
 
+def small_moments(conn: sqlite3.Connection, npc_id: int, most: int = 100) -> list[dict]:
+    """Newest first, private ones included, with every side of each."""
+    if not encounters.has_social_life(conn)[0]:
+        return []
+    found = []
+    for encounter_id, role in encounters.of_person(conn, npc_id):
+        row, = _rows(conn, "SELECT e.*, l.code AS line FROM encounter e LEFT JOIN moment_line l"
+                           " ON l.number = e.line WHERE e.id = ?", encounter_id)
+        sides = _rows(conn, "SELECT * FROM encounter_side WHERE encounter_id = ? ORDER BY role",
+                      encounter_id)
+        found.append(row | {
+            "date": _date(row["at"]), "act": ACTS[row["act"]], "answer": ANSWERS[row["answer"]],
+            "tie": encounters.TIES[row["tie"]], "their_role": role,
+            "sides": [side | {"role": encounters.ROLES[side["role"]]} for side in sides]})
+        if len(found) == most:
+            break
+    return found
+
+
 def profile(conn: sqlite3.Connection, npc_id: int, *, events: int = 100,
             at: int | None = None) -> dict | None:
     person = _rows(conn, "SELECT * FROM npc WHERE id = ?", npc_id)
@@ -165,5 +186,6 @@ def profile(conn: sqlite3.Connection, npc_id: int, *, events: int = 100,
         "timers": _rows(conn, "SELECT kind, occurrence, mean, next_due, remaining"
                               " FROM process WHERE npc_id = ? ORDER BY kind", npc_id),
         "work": work(conn, npc_id, at),
+        "small_moments": small_moments(conn, npc_id),
         "events": history,
     }

@@ -1,6 +1,6 @@
 # Social life, part 1: measurements and plan
 
-2026-12-27. **For Jay's review. No game code is authorized.** The approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Everything here that they do not already say is PROPOSED, and every number is a first guess that Jay may change before a world is made.
+2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are built (section 13). Step 3 is not authorized.** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
 
 ## 1. Result
 
@@ -13,7 +13,12 @@
 
 **How.** A throwaway copy of the engine outside the game, with a rough version of Part 1: who can meet, what they choose, the other's answer, the place, the line, and what each side keeps. It ran inside real worlds, with the real job market. Its odds are first guesses, and it is not game code.
 
-**Provisional limits for Parts 1 and 2 together:** 0.2 s and 1 MB more a year at 2,000 people, 9 s more a year at 100,000.
+**Limits (CONFIRMED, 2026-12-27).** If one is missed, stop and report. Never thin out lives.
+
+| More than today | 2,000 people, a year | 100,000 people, a year |
+|---|---|---|
+| **Part 1 alone** | | 6 s |
+| **Parts 1 and 2 together** | 0.2 s, 1 MB | 9 s, 15 MB, and 300 MB more memory |
 
 ### 2,000 people, ten years, middle of three worlds
 
@@ -32,8 +37,8 @@ Tighter layout, rules in Rust, year ten of one run each:
 |---|---|---|---|---|
 | Seconds, year one | 7.2 | 10.2 (**+3.0**) | 11.6 (**+4.4**) | +9 |
 | Seconds, year ten | 8.5 | 13.4 (**+4.9**) | 15.8 (**+7.3**) | +9 |
-| Save size, year ten, MB | 7.0 | 16.7 (**+9.7**) | 18.3 (**+11.3**) | none set |
-| Most memory used, MB | 335 | 570 (**+235**) | 586 (**+251**) | none set |
+| Save size, year ten, MB | 7.0 | 16.7 (**+9.7**) | 18.3 (**+11.3**) | +15 |
+| Most memory used, MB | 335 | 570 (**+235**) | 586 (**+251**) | +300 |
 
 - **The extra time grows for five years, then stays level:** for both parts it was +7.5 s in year five and between +6.9 and +7.4 s after that.
 - **The first layout missed the limit.** Year ten took +8.9 s for Part 1 and +10.6 s for both, with 822 MB of memory.
@@ -69,11 +74,11 @@ Four worlds of 2,000 people, ten years, by age at the start. **Judge it by play.
 | **Everyone from 6** | **3.4** | **5.2** | **6.5** | **1%** |
 
 - **Low, expected and high** are the shares of moments that happen in a public place: 15, 24 and 30%, as in M3 section 9. This share is the strongest guess of all. The share with none is 5% in the low case.
-- **More than M3's first guess of three.** That guess came before children from 6 and three quarters of free moments were decided. Question 1 asks which one Jay wants.
+- **More than M3's first guess of three.** That guess came before children from 6 and three quarters of free moments were decided. Jay chose about five (answer 1).
 - **Two people read the same moment,** so a world of 2,000 has about 520 public moments a year.
 - **Children:** seven years give about 4 small moments, plus starting school and high school. That is inside the approved 3 to 11. **Teens:** five years give about 3, plus school. That is at the lower end of 4 to 13, and clubs and friends come in Part 2.
 - **About 22 moments each in ten years happen in all,** seen or not.
-- **About 4 in 10 public moments would have one of the 264 lines.** For another 4 in 10 no line fits, mostly because help was declined, only one person raised their voice, or the ages differ. The rest get plain wording on purpose.
+- **About 6 in 10 public moments would have one of the 264 lines,** since plain wording by choice is now for apologies only. For nearly 4 in 10 no line fits (section 13).
 
 ## 4. What is saved
 
@@ -118,9 +123,9 @@ Measured in two worlds over three years. The second column includes meetings aga
 5. **Where it happened,** and whether others could see or hear it.
 6. **What each side keeps.** Only then is the line drawn.
 
-**An apology needs a reason:** a quarrel or a refusal that this person thinks was their fault, or a mishap of that moment (question 3).
+**An apology needs a reason:** a quarrel or a refusal that this person thinks was their fault, or a mishap that really happened in that moment (answer 3).
 
-**After a quarrel or a refusal,** the two may meet again within three weeks, six times in ten. Either may then apologize, argue again or let it be. This uses nobody's free moment, because they live, study or work near each other anyway. Without it most apologies would come half a year late (question 4).
+**After a quarrel or a refusal,** the two may meet again within three weeks, six times in ten, if they share a home, neighbor group, workplace or school at that time. Either may then apologize, argue again or let it be. This uses nobody's free moment, because they live, study or work near each other anyway. Family living elsewhere need a real occasion (answer 4).
 
 **Traits shift the odds and never decide,** by the approved first trial: a strong trait doubles a choice, a mild one multiplies it by 1.4, a quality by up to 1.5, and everything together by 3 at most.
 
@@ -134,14 +139,14 @@ Measured in two worlds over three years. The second column includes meetings aga
 | Say yes to a game or to help | Outgoing, mildly; affection | Reserved; resentment |
 | Stand up for a brother or sister | Loyal; Impulsive, mildly; aggression | Patient, mildly |
 
-**Neighbors:** adults meet adults, and children meet children (question 6). Children who share a school count as schoolmates.
+**Neighbors:** adults meet adults, and children meet children (answer 6). Children who share a school count as schoolmates.
 
 **Not steered:** nothing reads bookmarks, the page being viewed, or how quiet a life has been.
 
 ## 6. The line
 
 1. After the outcome, keep the lines whose people, ages, place, season, answer and earlier event are all true.
-2. If some remain, use plain wording a third of the time, and otherwise draw one, keyed to the moment. If none remains, use plain wording.
+2. If some remain, draw one, keyed to the moment. If none remains, use plain wording. **For apologies only,** use plain wording a third of the time even when a line fits. Otherwise prefer the line written for the very argument being apologized for (answer 9).
 3. Save the number of the line with the moment. Names are filled in when the page is read: full names first, then given names, as in the approved examples. If both have the same given name, use full names throughout. The page adds the place.
 
 **One data file** holds the lines, tags and plain wording. Python checks it when it loads and names the line at fault: unknown place, tag or age, a missing name, a dependency that points nowhere, an earlier act that comes from a private place, or an approved act without plain wording.
@@ -159,7 +164,7 @@ Measured in two worlds over three years. The second column includes meetings aga
 
 **The rough version failed this at first,** in two ways that the tests must cover: it used someone's school before they had started, and it kept a passing thought in memory that a reopened world did not have. After both were corrected, the Python rules gave one and the same world over four years when done at once, in stretches of 90 days, in stretches of 7 days, and month by month with a reopening each time. Being killed part way was not tried.
 
-**Worlds:** new worlds only. Older worlds keep opening and go on without social life (question 8). The rules version, the save format and the world preset each go up by one.
+**Worlds:** new worlds only. Older worlds keep opening and go on without social life (answer 8). The save format went up with step 2. The rules version and the world preset go up with step 3.
 
 ## 8. Protecting a sibling (C-08)
 
@@ -168,7 +173,7 @@ Measured in two worlds over three years. The second column includes meetings aga
 3. **They choose:** step in, ask later in private, or stand back.
 4. **The sibling answers:** glad of it, or would rather handle it alone. **The third child** backs down or answers back.
 5. **What is saved:** a moment of its own, linked in private to the quarrel, with **three sides**. Each holds only what that child saw. The one who stepped in may have misread a friendly game.
-6. **What the player reads:** the line on the pages of the two siblings only. The third child's page shows the quarrel, if it was public, and no more (question 7).
+6. **What the player reads:** the line on the pages of the two siblings only. The third child's page shows the quarrel, if it was public, and no more (answer 7).
 
 It will be rare: about once or twice a year in a world of 2,000.
 
@@ -197,35 +202,88 @@ It will be rare: about once or twice a year in a world of 2,000.
 
 ## 10. Steps
 
-Each ends with something Jay can look at, and stops there.
+Each ends with something Jay can look at, and stops there. **The order of steps 3 and 4 is Jay's (CONFIRMED, 2026-12-27):** he follows children, so they must not be empty in step 3.
 
 | Step | What is built | What Jay checks |
 |---|---|---|
 | **1. The lines** | The data file, its checks, and a developer page that shows every line with invented names | Reads the lines and tags. No world changes |
 | **2. The page** | The save format, the switch, and the player pages, tested with prepared cases marked as such | How moments look on a page and in the bookmark summary, and the test of two private causes |
-| **3. Adults and teens** | Help, arguments and apologies for every tie, feelings, meeting again, A-01 to A-06 and T-03 | Plays ten years in a new world. Follows someone retired, out of work, living alone and at school |
-| **4. Children** | Playing, asking to join, and C-01 to C-09, with C-08 | Follows a child and a pair of siblings |
+| **3. Everyone from age 6** | Help, arguments and apologies for every tie, feelings, meeting again. The time at 2,000 people, with a new estimate for 100,000 | Plays ten years in a new world. Follows a child, and someone retired, out of work, living alone and at school |
+| **4. Playing** | Playing, asking to join, competing, and protecting a sibling (C-08). The time again, with a new estimate | Follows a child and a pair of siblings |
 | **5. Speed** | The rule step in Rust, whole-world comparisons, and the timings against the limits | The figures |
 | **6. Report** | Real numbers beside this forecast, by age, work and household, and three lives to read | Accepts Part 1, or changes the odds for new worlds |
 
 ## 11. Found on the way
 
 - **Nothing was attached to Jay's message.** I used `First-Century-Part-1-Details.md` from the design folder. Its counts match the message exactly: 375 lines, 108 held, 3 left out, 264 for Part 1.
-- **That folder also has Part 2 lines,** saved later the same day. They match the 108 held lines. I have not used them or copied them here.
+- **That folder also has Part 2 lines.** With Jay's approval they are now in the [Part 2 detail tables](2026-12-27-part-2-detail-tables.md), and are not built.
 - **No line shows help being declined,** so that always gets plain wording. If Jay wants variety there, it is the most useful place for new lines.
 - **The tag for CJ10 is unclear.** Nora draws a second circle, which could mean yes or no. I tagged it "none".
 
-## 12. Questions for Jay
+## 12. Jay's answers (CONFIRMED, 2026-12-27)
 
-| # | Question | Suggested answer |
+| # | Question | Answer |
 |---|---|---|
-| 1 | How visible should life be? About 5 small moments each in ten years, or about 3 as first guessed? | **5.** Start at 24% of moments in public and judge by play |
-| 2 | Keep the provisional limits? The rough version fits, with 1.7 s to spare at 100,000 people | **Yes, make them final,** and add at 100,000 people: 15 MB and 300 MB of memory more. If the real rules go over, I stop and report. I do not thin out lives to fit |
-| 3 | 26 apologies are for a small mishap, such as "Sorry about the ink". May a mishap of the moment be a reason to apologize? | **Yes.** Without it those lines would be untrue and could not be used |
-| 4 | May two people meet again within three weeks of a quarrel, without using a free moment? | **Yes,** six times in ten |
-| 5 | A-05 needs a former coworker, who is not among the five ties. Add that tie? | **Yes, for this case only:** an adult out of work, and people from their last workplace, for five years |
-| 6 | May children turn to adult neighbors, or adults to neighbors' children? | **Not in Part 1.** Children meet neighbors under 18, and adults meet adults. Family is not affected |
-| 7 | When a child protects a sibling, should the third child's page show it? | **No.** It names only the siblings, so it stays on their pages |
-| 8 | What happens to worlds made before this? | **They go on without social life.** Only new worlds have it |
-| 9 | How often should a plain line replace a detail that fits? | **A third of the time** |
-| 10 | The order of the [initiative rule](2026-12-27-sharing-initiative.md) still awaits an answer: work, then their own direction, then other people. Confirm it? | **Yes.** This plan and the measurements use it |
+| 1 | How visible should life be? | **About five small moments each in ten years,** starting with 24% in public. A forecast, never a target |
+| 2 | The limits | **Final, as in section 2.** If one is missed, the work stops and is reported. Lives are never thinned out to fit |
+| 3 | May a mishap be a reason to apologize? | **Yes.** It must really happen first, in the same moment. Apologizing for one does not settle an older quarrel. It sometimes gets plain wording too |
+| 4 | May two people meet again within three weeks of a quarrel, without using a free moment? | **Yes, six times in ten,** but only if they share a home, neighbor group, workplace or school at that time. Family living elsewhere need a real occasion |
+| 5 | A tie for a former coworker, for A-05? | **Yes, for this case only:** an adult out of work, and people from their last workplace, for five years |
+| 6 | Children and adult neighbors? | **Not in Part 1.** Children meet neighbors under 18, and adults meet adults. Family is not affected |
+| 7 | When a child protects a sibling, does the third child's page show it? | **No.** Only the two siblings' pages do |
+| 8 | Worlds made before this | **They go on without social life,** and say so when opened |
+| 9 | Plain wording by choice | **A third of the time, for apologies only.** For other acts a detail is always used when one fits, because the fit depends only on what the player can see. When an apology's own earlier argument is true, that line is preferred, as with FX03 after FA03 |
+| 10 | The order of the [initiative rule](2026-12-27-sharing-initiative.md) | **Yes:** work, then their own direction, then other people |
+
+Jay also changed the order of the steps (section 10).
+
+## 13. Steps 1 and 2 as built
+
+**No simulated person acts yet.** A world changes in nothing but the empty tables it has room for.
+
+- **The lines** are in `src/origin/world/lines.toml`, with instructions for editing at the top. The file takes new IDs and any number of lines in a table. A line without Jay's approval is checked and listed as waiting, and is never used. `py -3.14 -m origin.world.lines` checks the file.
+- **The save format is 10.** Saves of format 9 open and continue as they are, without being changed. The rules version (8) and the preset (9) do not go up until step 3, because nothing in a world behaves differently.
+- **Worlds made now have no social life either,** and say so, until step 3 switches it on for new worlds.
+- **The two private causes test passes.** Two worlds with the same public acts and different private reasons, ties, feelings and hidden meetings gave identical pages, summaries, errors and earlier dates. Five leaks planted on purpose were each noticed.
+
+**The fit depends only on what the player can see,** with three things to watch:
+
+| Case | What was done |
+|---|---|
+| Neighbor groups are private | Lines are chosen by the ties both pages show: family, coworkers, schoolmates or "others". Neighbors and former coworkers are both "others" |
+| A mishap is not visible | It affects apologies only, and those have the plain third |
+| A hidden parent, in a later milestone | Family lines must then follow the family the pages show, not the real one |
+
+### How often a detail line is used
+
+20,398 public acts from the rough version of section 2 (four worlds of 2,000 people, ten years), with the lines chosen by the game's own code. It assumes that a third of requests to join get no visible answer. "Plain by choice" is the third for apologies.
+
+| Act | Detail line | Plain by choice | No line fits |
+|---|---|---|---|
+| Play | 69% | 0% | 31% |
+| Ask to join | 77% | 0% | 23% |
+| Help | 65% | 0% | 35% |
+| Argue | 55% | 0% | 45% |
+| Apologize | 35% | 18% | 47% |
+| **All** | **58%** | **3%** | **39%** |
+
+| Age | All acts | Help | Argue | Apologize |
+|---|---|---|---|---|
+| 6–12 | 55% | 46% | 38% | 37% |
+| 13–17 | 45% | 50% | 44% | 31% |
+| 18–29 | 58% | 66% | 58% | 33% |
+| 30–44 | 57% | 66% | 55% | 32% |
+| 45–64 | 59% | 66% | 57% | 34% |
+| 65–74 | 62% | 70% | 60% | 39% |
+| 75 and over | 63% | 71% | 57% | 43% |
+
+At 6 to 12, play has a detail 69% of the time and asking to join 80%.
+
+**Where new lines would help most:** help that is declined (17% of all public acts), one person raising their voice while the other does not (11%), apologies outside a shop or restaurant with no earlier argument, a child with an adult of the family, and declined games.
+
+**An apology's own argument line is rare:** 23 of 3,075 apologies, because the two seldom meet again at the same place.
+
+### For step 3
+
+- Read workplaces that open or close by date. The rough version read them once and missed new ones.
+- Report the time at 2,000 people after step 3 and again after step 4, each with a new estimate for 100,000.

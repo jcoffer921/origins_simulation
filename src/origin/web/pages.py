@@ -9,6 +9,7 @@ from origin.engine.occupations import studied
 from origin.knowledge.looks import Look
 from origin.web import portrait
 from origin.web.viewer import CHOICES
+from origin.world import lines as words
 
 
 NOT_BUILT = "Not built yet"
@@ -24,6 +25,10 @@ PART_THREE = ("This world was made before high school and promotions were built.
               "date for either, so it cannot be continued.")
 COLLEGE = ("This world was made when people who had dropped out of high school could go to college. "
            "They no longer can, so it cannot be continued.")
+NO_SOCIAL_LIFE = ("This world was made before social life. It goes on as it always has, and no small "
+                  "moments between people will appear in it.")
+EXAMPLE = ("EXAMPLE. These small moments were written by hand to show this page. Nobody in this world "
+           "chose them.")
 NEW_WORLD = "To see working lives, make a new test world: choose New World in the menu."
 _MADE_BEFORE = {"work": "Made before working lives existed",
                 "school": "Made before school and retiring were built",
@@ -46,6 +51,7 @@ _WORDS = {
     "carer_change": "Change of carer", "closure": "Workplace announced that it will close",
     "workplace_opened": "New workplace"}
 _CHANGES_SHOWN = 5
+_SMALL_SHOWN = 3
 # Town -> its scenes by day and by night. Millbrook's night scene shows rain, and the game has no
 # weather, so its day scene is darkened instead.
 SCENES = {"Millbrook": ("millbrook-day",), "Fairmont": ("fairmont-day", "fairmont-night"),
@@ -217,14 +223,30 @@ def _others(slot: str, item: dict, known: set, as_of: str, viewer: int | None) -
     return f" ({', '.join(found)})" if found else ""
 
 
-def _changes(slot: str, items: list[dict], person: int) -> str:
-    if not items:
+def small_moment(slot: str, item: dict, as_of: str = "", viewer: int | None = None) -> str:
+    """What others saw two people do. The person whose page this is is named, but not linked."""
+    def told(pieces: list) -> str:
+        return "".join(e(piece) if isinstance(piece, str) else e(piece["name"])
+                       if piece["id"] == viewer else person_link(slot, piece, as_of)
+                       for piece in pieces)
+
+    where = f' <span class="why">{told(item["where"])}</span>' if item["where"] else ""
+    return told(item["pieces"]) + where
+
+
+def _changes(slot: str, items: list[dict], small: list[dict], person: int) -> str:
+    """The larger changes, and below them a few small moments. Those are never counted."""
+    if not items and not small:
         return "Nothing public changed"
     lines = [f"<li><time>{e(i['date'])}</time> {happened(slot, i, viewer=person)}"
              + (f". {e(i['reason'])}" if i["reason"] else "") + "</li>"
              for i in items[::-1][:_CHANGES_SHOWN]]
     if len(items) > _CHANGES_SHOWN:
         lines.append(f"<li>{len(items) - _CHANGES_SHOWN} earlier, on their own page</li>")
+    lines += [f'<li class="small"><time>{e(i["date"])}</time> {small_moment(slot, i, viewer=person)}</li>'
+              for i in small[::-1][:_SMALL_SHOWN]]
+    if len(small) > _SMALL_SHOWN:
+        lines.append('<li class="small">More on their own page</li>')
     return f'<ul class="plain">{"".join(lines)}</ul>'
 
 
@@ -271,8 +293,10 @@ def old_world(before: str, text: str) -> str:
 
 
 def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dict | None,
-          status: dict, token: str, operation: str, developer: bool, as_of: str = "") -> str:
-    """`marks` are profiles, each with its public `changes` since `run`, the last advance."""
+          status: dict, token: str, operation: str, developer: bool, as_of: str = "",
+          example: bool = False) -> str:
+    """`marks` are profiles, each with its public `changes` since `run`, the last advance, and the
+    `small` moments since then."""
     def built(number) -> str:
         return e(NOT_BUILT if number is None else number)
 
@@ -284,6 +308,8 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
                "people can be promoted or lose a job. Not built yet, so they happen only in the "
                "past: births, deaths and moving home.</p>") if data["working_lives"] else
               f'<p class="note">{e(OLD_WORLD)} {e(NEW_WORLD)}</p>')
+    if not data["social_life"]:
+        facts += f'<p class="note">{e(NO_SOCIAL_LIFE)}</p>'
     controls = _run_controls(slot, status, token, operation)
     save = form(f"/w/{slot}/copy", {"token": token},
                 '<label>Save a copy as <input name="dest" required maxlength="40"></label> '
@@ -295,7 +321,7 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
                         "Not recorded for past dates" if as_of else "None")
     heads = ["Person"] + ([f"Last advance, {run['from']} to {run['to']}"] if run else [])
     bookmarks = table("Bookmarks", heads, [
-        [_who(slot, p, as_of)] + ([_changes(slot, p["changes"], p["id"])] if run else [])
+        [_who(slot, p, as_of)] + ([_changes(slot, p["changes"], p["small"], p["id"])] if run else [])
         for p in marks], "Nobody yet. Open a person and choose Bookmark to follow them here")
     news = "<h2>Recent public events</h2>" + (
         '<ul class="events">' + "".join(
@@ -305,7 +331,8 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
     links = ('<p class="links">' + link(f"/w/{slot}/people", "Find people", as_of) + " · "
              + link(f"/w/{slot}/notices", "Vacancy notices", as_of))
     if developer:
-        links += f' · <a href="/w/{e(slot)}/dev">Developer diagnostics</a>'
+        links += (f' · <a href="/w/{e(slot)}/dev">Developer diagnostics</a>'
+                  ' · <a href="/lines">Lines for small moments</a>')
     if as_of:  # the clock and saves belong to the present
         controls, save = past_notice(f"/w/{slot}", as_of), ""
     towns = "".join(
@@ -314,7 +341,7 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
         for s in data["settlements"] if s["name"] in SCENES)
     towns = f'<ul class="towns">{towns}</ul>' if towns else ""
     return layout(f"World {slot}", towns + facts + f'<div class="controls">{controls}</div>' + links
-                  + "</p>" + bookmarks + news + settlements + save)
+                  + "</p>" + bookmarks + news + settlements + save, top=_example(example))
 
 
 def people(slot: str, found: dict, names: list[str], query: str, settlement: str,
@@ -386,8 +413,14 @@ def _work_or_school(person: dict) -> str:
     return school if school.startswith(("At school", "In ")) else person["job"]
 
 
-def _life(slot: str, timeline: list[dict], person: int, as_of: str) -> str:
-    """The newest stage first, and the newest event first within it."""
+def _example(shown: bool) -> str:
+    return f'<p class="developer">{e(EXAMPLE)}</p>' if shown else ""
+
+
+def _life(slot: str, timeline: list[dict], small: list[dict], person: int, as_of: str) -> str:
+    """The newest stage first, and the newest event first within it. Small moments stand among the
+    events by date, in quieter type."""
+    timeline = sorted(timeline + small, key=lambda item: item["date"])
     parts = []
     above = None
     for start, name in STAGES:
@@ -398,6 +431,10 @@ def _life(slot: str, timeline: list[dict], person: int, as_of: str) -> str:
             continue
         lines = []
         for item in reversed(items):
+            if "pieces" in item:
+                lines.append(f'<li class="small"><time>{e(item["date"])}</time> <span>'
+                             f"{small_moment(slot, item, as_of, person)}</span></li>")
+                continue
             why = e(item["reason"] or "")
             if item["cause"]:
                 why = f'<a href="#event-{e(item["cause"])}">Related event</a>'
@@ -409,8 +446,8 @@ def _life(slot: str, timeline: list[dict], person: int, as_of: str) -> str:
     return "<h2>Life so far</h2>" + ("".join(parts) or "<p>Nothing public is recorded</p>")
 
 
-def profile(slot: str, data: dict, timeline: list[dict], marked: bool, token: str,
-            as_of: str, developer: bool) -> str:
+def profile(slot: str, data: dict, timeline: list[dict], small: list[dict], marked: bool,
+            token: str, as_of: str, developer: bool, example: bool = False) -> str:
     household = data["household"]
     household = (e(household) if isinstance(household, str) else
                  ", ".join(person_link(slot, p, as_of) for p in household) or "Lives alone")
@@ -443,13 +480,55 @@ def profile(slot: str, data: dict, timeline: list[dict], marked: bool, token: st
         links += f' · <a href="/w/{e(slot)}/dev/p/{int(data["id"])}">Developer record</a>'
     return layout(data["name"], links + "</p>" + past_notice(f"/w/{slot}/p/{data['id']}", as_of)
                   + summary + f'<div class="controls">{bookmark}{view}</div>' + relatives
-                  + _life(slot, timeline, data["id"], as_of), top=_town(data["settlement"]))
+                  + _life(slot, timeline, small, data["id"], as_of),
+                  top=_example(example) + _town(data["settlement"]))
 
 
 def developer(slot: str, title: str, data: dict) -> str:
     text = e(json.dumps(data, indent=2, default=str, ensure_ascii=False))
     return layout(title, f'<p><a href="/w/{e(slot)}">Overview</a></p><pre>{text}</pre>',
                   developer=True)
+
+
+def _line_row(line, number: int) -> list[str]:
+    """One line as a player would read it, between two invented people who change places."""
+    people = (words.Person(1, "Maya", "Reed", "f"), words.Person(2, "Eli", "Hart", "m"))
+    pieces, missing = words.fill(line.text, *(people if number % 2 else people[::-1]),
+                                 "outside Millbrook School 1")
+    read = "".join(piece if isinstance(piece, str) else piece[1] for piece in pieces)
+    if missing:
+        read += "".join(f" [With {p.given} {p.family}]" for p in missing)
+    if line.plain:
+        return [e(line.act), e(line.answer), e(read)]
+    ages = " and ".join(f"{a}+" if b >= 200 else f"{a}-{b}" for a, b in line.ages)
+    needs = [f"after {line.after}" + (", other way round" if line.swapped else "")] if line.after else []
+    needs += ["a mishap"] if line.mishap else []
+    return [e(line.code), e(read), e(line.place), e(ages), e(line.season or "Any"),
+            e("anyone" if line.who == words.WHO else ", ".join(line.who)),
+            e(line.answer if line.act == "join" else ""), e(", ".join(needs)),
+            "Yes" if line.approved else "<strong>Waiting for Jay</strong>"]
+
+
+def lines_page(kept, fault: str) -> str:
+    """Every line in the file, for whoever edits it. `fault` says why the file cannot be used."""
+    if kept is None:
+        return layout("Lines for small moments", "<p>lines.toml cannot be used until this is put "
+                      f"right:</p><pre>{e(fault)}</pre>", developer=True)
+    details = [line for line in (*kept.lines, *kept.waiting) if not line.plain]
+    body = (f"<p>{len(details) - len(kept.waiting)} approved, {len(kept.waiting)} waiting for Jay. "
+            "The names are invented. This is the file as it is now: a world keeps the lines it was "
+            "made with.</p>"
+            + table("Plain wording", ["Act", "Answer others saw", "What the player reads"],
+                    [_line_row(line, n) for n, line in enumerate(kept.lines, 1) if line.plain]))
+    for letter, name in words.TABLES.items():
+        for act in words.ACTS:
+            own = [line for line in details if line.code[0] == letter and line.act == act]
+            if own:
+                body += table(f"{name}: {'ask to join' if act == 'join' else act}",
+                              ["ID", "What the player reads", "Place", "Ages", "Season", "Who",
+                               "Answer", "Needs", "Approved"],
+                              [_line_row(line, n) for n, line in enumerate(own, 1)])
+    return layout("Lines for small moments", body, developer=True)
 
 
 def message(title: str, text: str) -> str:

@@ -1,11 +1,11 @@
 # First Century: Before Origin — Part 1 detail tables
 
-**Approved by Jay on 2026-12-27 (CONFIRMED), with the changes below.** No code is authorized. The rules behind the lines are in the [social life design](2026-12-27-first-century-social-life.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Where they differ, Jay's changes below win, then these tables, then the social life design, then M3. How Part 1 is built is in the [plan](2026-12-27-social-life-part-1-plan.md).
+**Approved by Jay on 2026-12-27 (CONFIRMED), with the changes below.** The lines, tags and plain wording are in the game's file, `src/origin/world/lines.toml`, which is what the game reads. The rules behind the lines are in the [social life design](2026-12-27-first-century-social-life.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Where they differ, Jay's changes below win, then these tables, then the social life design, then M3. How Part 1 is built is in the [plan](2026-12-27-social-life-part-1-plan.md).
 
 | | Lines |
 |---|---:|
 | In the tables | 375 |
-| Held for Part 2: marked "Part 2" | 108 |
+| Held for Part 2: marked "Part 2". Their final wording is in the [Part 2 tables](2026-12-27-part-2-detail-tables.md) | 108 |
 | Left out, because neighbors do not meet at a school: marked "Not used" | 3 |
 | **In Part 1** | **264** |
 
@@ -16,14 +16,14 @@
 3. **The detail is part of what happened.** It is saved with the event, so later edits never change an existing world. Objects and shop stock are not simulated.
 4. **Each line is tagged with the answer it shows:** accepted, refused or none. A line is used only when it is true.
 5. **Each line that depends on something earlier is tagged.** FX03 is used only when the count argument in FA03 really happened, in public, between those two people.
-6. **Every public act of an approved kind gets a line.** If no detail fits, it gets the plain wording in M3 section 1, never silence. Plain wording is also used for a share of the acts where a detail fits, so that a plain line never hints at a private cause.
+6. **Every public act of an approved kind gets a line.** If no detail fits, it gets the plain wording in M3 section 1, never silence. **For apologies only,** plain wording is also used a third of the time when a detail fits, so that a plain line never hints at a private cause. When the apology's own earlier argument is true, that line is preferred. For other acts a detail is always used when one fits, because the fit depends only on what the player can see. (Changed by Jay later on 2026-12-27.)
 7. **Lines are chosen by age and place, not only by table.** Siblings may use the Children and Teens lines. Adults may share lines that suit both. Classmates of 12 and 13 may use either school table, and classmates of 17 and 18 the Teens table. Pairs with no suitable table use plain lines.
 8. **Outdoor chalk lines are not used in winter.** CH07 is for ages 6 to 8.
 9. **Schoolmates may meet outside their school or inside a Trading or Kitchen.** Otherwise the places in M3 apply, with its limits on Clinics, Law offices and Care offices. "Any exterior" never widens where two people may meet.
 10. **Full names and correct pronouns.** A line's ID, tags or table is never shown.
 11. **Small moments stay on the two people's pages and in the bookmark summary.** Never in news, search or counts.
 
-[Children](#children) · [Teens](#teens) · [Coworkers](#coworkers) · [Neighbors](#neighbors) · [Family](#family) · [Tags](#tags-proposed) · [Plain wording](#plain-wording-proposed) · [25 shuffled lines](#sample-page)
+[Children](#children) · [Teens](#teens) · [Coworkers](#coworkers) · [Neighbors](#neighbors) · [Family](#family) · [Tags](#tags) · [Plain wording](#plain-wording) · [25 shuffled lines](#sample-page)
 
 ## The approved order
 
@@ -586,9 +586,9 @@ Use real siblings for the childhood examples. Mixed ages of 6–12 and 13–17 m
 | FX14 | Bag handed back | Any exterior | 2 | 6–12 + 13–17 | Any | Cleo passed the bag back to Max. “Sorry I didn’t ask.” |
 | FX15 | Menu closed | Kitchen | 2 | 18+ | Any | Don closed the menu. “I’m sorry about what I said, Mara.” |
 
-## Tags (PROPOSED)
+## Tags
 
-Made for Part 1 from the exact words. Jay may change any of them in the data file.
+Made for Part 1 from the exact words, in the plan Jay approved. Jay may change any of them in the data file. The three marked **new** were added when the file was built and are PROPOSED.
 
 **Answer shown.** Only asking to join needs a tag here. A declined game or offer always uses plain wording, because no line shows one.
 
@@ -606,17 +606,18 @@ Made for Part 1 from the exact words. Jay may change any of them in the data fil
 | Any earlier public argument between them | FX15, NX14 |
 | The same game before, because of "this time" and "one more time" | FJ11 (FP11), FJ14 (FP14) |
 
-**A mishap of the moment.** 26 apologies are for something small that has just happened, such as "Sorry about the ink": CX04, CX05, CX06, CX13, CX14, FX12, FX13, NX10, NX12, NX13, TX02, TX04, TX05, TX06, TX07, TX10, TX12, TX13, TX14, WX01, WX05, WX06, WX07, WX10, WX14, WX15. They are true only when a mishap was the reason ([plan](2026-12-27-social-life-part-1-plan.md), question 3).
+**A mishap of the moment.** 29 apologies are for something small that has just happened, such as "Sorry about the ink": CX04, CX05, CX06, CX13, CX14, FX12, FX13, NX10, NX12, NX13, TX02, TX04, TX05, TX06, TX07, TX10, TX12, TX13, TX14, WX01, WX05, WX06, WX07, WX10, WX14, WX15, and **new**: CX15, TX01, WX11. They are used only when a mishap really happened first, in the same moment ([plan](2026-12-27-social-life-part-1-plan.md), answer 3).
 
 **Roles.** Each line also says who acts and who answers, so that whoever helped or said sorry in the world does so in the line.
 
-## Plain wording (PROPOSED)
+## Plain wording
 
 M3 section 1 has the wording for a shared task, raised voices, an apology and an approach turned away from. Part 1 also needs:
 
 | What happened | What the player reads |
 |---|---|
 | They played together | "Maya Reed and Chloe Bennett played together outside Millbrook School 1." |
+| One asked the other to play, and was refused (PROPOSED, added when the file was built) | "Maya Reed asked Chloe Bennett to play outside Millbrook School 1. Chloe said “No.”" |
 | One competed with a sibling | "Ava and Daniel Brooks raced each other outside Fairmont School 1." |
 | One asked to join, and was let in | "Eli Hart asked to play with Nora Bell outside Oakridge School 1. Nora made room." |
 | One asked to join, with no answer that others could see or hear | "Eli Hart asked to play with Nora Bell outside Oakridge School 1." |
