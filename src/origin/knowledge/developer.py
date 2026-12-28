@@ -159,7 +159,9 @@ def small_moments(conn: sqlite3.Connection, npc_id: int, most: int = 100) -> lis
         found.append(row | {
             "date": _date(row["at"]), "act": ACTS[row["act"]], "answer": ANSWERS[row["answer"]],
             "tie": encounters.TIES[row["tie"]], "their_role": role,
-            "sides": [side | {"role": encounters.ROLES[side["role"]]} for side in sides]})
+            "sides": [side | {"role": encounters.ROLES[side["role"]],
+                              "why": ", ".join(filter(None, encounters.why(side["why"])))}
+                      for side in sides]})
         if len(found) == most:
             break
     return found

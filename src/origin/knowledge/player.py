@@ -498,7 +498,8 @@ class PlayerView:
 
     def small_moments(self, npc_id: int, after: int | None = None) -> list[dict]:
         """Oldest first: the date, the line as others would tell it, and where. The same for both
-        people. Nothing says why, how they know each other, or that a line was chosen."""
+        people, except that each goes by first name on their own page. Nothing says why, how they
+        know each other, or that a line was chosen."""
         if not self.social_life:
             return []
         born, = self.conn.execute("SELECT birth_time FROM npc WHERE id = ?", (npc_id,)).fetchone()
@@ -513,21 +514,22 @@ class PlayerView:
             # Whoever a sibling was protected from reads only the quarrel itself.
             if at <= self.as_of and place is not None and text is not None and role != "third":
                 found.append({"date": _day(at), "age": calendar.age(born, at),
-                              **self._told(encounter_id, text,
+                              **self._told(npc_id, encounter_id, text,
                                            f"{'at' if inside else 'outside'} {place}")})
         # By what is shown alone, so that nothing tells which of two on one day came first.
         return sorted(found, key=lambda item: (item["date"], json.dumps(item["pieces"]),
                                                json.dumps(item["where"])))
 
-    def _told(self, encounter_id: int, text: str, place: str) -> dict:
+    def _told(self, own: int, encounter_id: int, text: str, place: str) -> dict:
         first, other = (self._person(npc_id) for npc_id, in self.conn.execute(
             "SELECT npc_id FROM encounter_side WHERE encounter_id = ? AND role < 2 ORDER BY role",
             (encounter_id,)))
-        pieces, unnamed = lines.fill(text, first, other, place)
+        pieces, unnamed = lines.fill(text, first, other, place, own)
+        own = own if first.given != other.given else None
         where = [] if "{place}" in text else [place[0].upper() + place[1:]]
         for person in unnamed:  # the line speaks only their first name
             where += [", with " if where else "With ", {"id": person.id,
-                                                        "name": f"{person.given} {person.family}".strip()}]
+                                                        "name": person.called(own)}]
         return {"pieces": [piece if isinstance(piece, str) else
                            {"id": piece[0].id, "name": piece[1]} for piece in pieces],
                 "where": where}

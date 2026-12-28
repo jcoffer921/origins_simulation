@@ -252,7 +252,8 @@ def _run(store, config, rows, limit) -> int:
             world.join_row(row)
     try:
         while item := world.run():
-            store.desk = None  # a command may change anything
+            store.desk = store.social = None  # a command may change anything
+            store.free += world.take_free()
             store.set_item_time(item[0])
             store.on_scheduled, store.on_cancelled = join, world.drop_ids
             _handle(store, config, item)
@@ -263,6 +264,7 @@ def _run(store, config, rows, limit) -> int:
     finally:
         store.on_scheduled = store.on_cancelled = None
     store.set_item_time(world.now)
+    store.free += world.take_free()
     tally = world.take_tally()
     if store.tally is not None:
         most = max(store.tally["most_open"], tally.pop("most_open", 0))

@@ -1,4 +1,4 @@
-"""Saving small moments between people (M3, part 1). Nothing calls this during a run yet.
+"""Saving small moments between people (M3, part 1). engine/social.py decides what happens.
 
 An encounter is one act between two people. Each of them has a side of their own, so what one felt
 or meant is never saved with the other. If others could see it, it also has a place and a line.
@@ -14,6 +14,14 @@ SOCIAL_RULES = 1
 TIES = ("household", "family", "neighbors", "coworkers", "schoolmates", "former coworkers")
 # In "protect", the first stood up for the other against the third.
 ROLES = ("first", "other", "third")
+# A side's `why` is the strongest reason of that person's own, and what they made of it.
+OWN_FAULT, THEIR_FAULT = "thinks it was their own fault", "thinks it was the other's fault"
+ACCEPTED, NOT_ACCEPTED = "accepted it", "did not accept it"
+REASONS = ("", "Outgoing", "Reserved", "Compassionate", "Loyal", "Generous", "Forgiving", "Patient",
+           "Impulsive", "Stubborn", "Diplomatic", "Selfish", "Vindictive", "empathy", "integrity",
+           "aggression", "fond of them", "resentment", "the quarrel", "a mishap")
+STATES = ("", OWN_FAULT, THEIR_FAULT, ACCEPTED, NOT_ACCEPTED)
+_STATE = 100
 
 
 @dataclasses.dataclass(frozen=True)
@@ -86,6 +94,29 @@ def save(store: Store, *, at: int, act: str, answer: str, tie: str, sides: list[
                          " DO UPDATE SET encounter_id = excluded.encounter_id",
                          (side.npc_id, encounter_id))
     return encounter_id
+
+
+def why_code(reason: str, state: str = "") -> int:
+    return REASONS.index(reason) + _STATE * STATES.index(state)
+
+
+def why(code: int) -> tuple[str, str]:
+    """(their strongest reason, what they made of it). Either may be empty."""
+    state, reason = divmod(code, _STATE)
+    return REASONS[reason], STATES[state]
+
+
+def write(conn: sqlite3.Connection, moments: list, sides: list, feelings: list, newest: list,
+          until: int, meetings: list) -> None:
+    """What one stretch of time brought, in rows of the tables. Meetings up to `until` are over."""
+    many = conn.executemany
+    many("INSERT INTO encounter (id, at, act, answer, tie, place, inside, line, follows, mishap)"
+         " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", moments)
+    many("INSERT INTO encounter_side VALUES (?, ?, ?, ?, ?, ?, ?, ?)", sides)
+    many("INSERT OR REPLACE INTO feeling VALUES (?, ?, ?, ?, ?, ?, ?)", feelings)
+    many("INSERT OR REPLACE INTO last_encounter VALUES (?, ?)", newest)
+    conn.execute("DELETE FROM meeting_due WHERE at <= ?", (until,))
+    many("INSERT OR IGNORE INTO meeting_due VALUES (?, ?, ?, ?)", meetings)
 
 
 def of_person(conn: sqlite3.Connection, npc_id: int):

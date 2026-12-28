@@ -43,7 +43,9 @@ Each tuned rate gets one row here: realistic value, game value, reason, date.
 | Rate | Realistic value | Game value | Reason | Set by Jay on |
 |---|---|---|---|---|
 | Leaving school before 12 years | About 13% did not graduate within four years of starting high school, US, 2021-22 [10]. The game had about 40% | **About 10%**, 6.25% after 10 years and 3.75% after 11, in generated histories too | Jay's decision. 40% was far above the real figure | 2026-12-27 |
-| Turning to other people (M3, no code yet) | None that compares. 30% of people socialize on an average day [6] | **Three quarters** of free moments, from age 6 | Jay's decision | 2026-12-27 |
+| Turning to other people (M3 part 1, built) | None that compares. 30% of people socialize on an average day [6] | **Three quarters** of free moments, from age 6 | Jay's decision | 2026-12-27 |
+
+**First guesses in play:** the other rates of [social life, step 3](2026-12-27-social-life-part-1-plan.md), section 14. None compares with a real figure I have.
 
 **Kept as a first guess (Jay, 2026-12-27):** 10% of promotions are declined. **Waiting for Jay:** the chances of an offer (now those of the generated past).
 

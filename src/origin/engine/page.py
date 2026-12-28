@@ -131,7 +131,7 @@ class Page:
         """For commands that read and write the database themselves."""
         store = self.store
         self.write()
-        store.desk = None  # a command may change anything the job market remembers
+        store.desk = store.social = None  # a command may change anything they remember
         store.page, store.on_scheduled, store.on_cancelled = None, self.join, self.gone.update
         try:
             yield

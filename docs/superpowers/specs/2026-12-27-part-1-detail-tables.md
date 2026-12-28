@@ -20,7 +20,7 @@
 7. **Lines are chosen by age and place, not only by table.** Siblings may use the Children and Teens lines. Adults may share lines that suit both. Classmates of 12 and 13 may use either school table, and classmates of 17 and 18 the Teens table. Pairs with no suitable table use plain lines.
 8. **Outdoor chalk lines are not used in winter.** CH07 is for ages 6 to 8.
 9. **Schoolmates may meet outside their school or inside a Trading or Kitchen.** Otherwise the places in M3 apply, with its limits on Clinics, Law offices and Care offices. "Any exterior" never widens where two people may meet.
-10. **Full names and correct pronouns.** A line's ID, tags or table is never shown.
+10. **Full names and correct pronouns.** On their own page a person goes by first name only ([plan](2026-12-27-social-life-part-1-plan.md), answer 12). A line's ID, tags or table is never shown.
 11. **Small moments stay on the two people's pages and in the bookmark summary.** Never in news, search or counts.
 
 [Children](#children) · [Teens](#teens) · [Coworkers](#coworkers) · [Neighbors](#neighbors) · [Family](#family) · [Tags](#tags) · [Plain wording](#plain-wording) · [25 shuffled lines](#sample-page)
@@ -588,7 +588,7 @@ Use real siblings for the childhood examples. Mixed ages of 6–12 and 13–17 m
 
 ## Tags
 
-Made for Part 1 from the exact words, in the plan Jay approved. Jay may change any of them in the data file. The three marked **new** were added when the file was built and are PROPOSED.
+Made for Part 1 from the exact words, in the plan Jay approved. Jay may change any of them in the data file. The three marked **new** were added when the file was built and accepted by Jay (CONFIRMED, 2026-12-27).
 
 **Answer shown.** Only asking to join needs a tag here. A declined game or offer always uses plain wording, because no line shows one.
 
@@ -617,7 +617,7 @@ M3 section 1 has the wording for a shared task, raised voices, an apology and an
 | What happened | What the player reads |
 |---|---|
 | They played together | "Maya Reed and Chloe Bennett played together outside Millbrook School 1." |
-| One asked the other to play, and was refused (PROPOSED, added when the file was built) | "Maya Reed asked Chloe Bennett to play outside Millbrook School 1. Chloe said “No.”" |
+| One asked the other to play, and was refused (CONFIRMED, 2026-12-27) | "Maya Reed asked Chloe Bennett to play outside Millbrook School 1. Chloe said “No.”" |
 | One competed with a sibling | "Ava and Daniel Brooks raced each other outside Fairmont School 1." |
 | One asked to join, and was let in | "Eli Hart asked to play with Nora Bell outside Oakridge School 1. Nora made room." |
 | One asked to join, with no answer that others could see or hear | "Eli Hart asked to play with Nora Bell outside Oakridge School 1." |

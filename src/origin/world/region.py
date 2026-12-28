@@ -17,14 +17,14 @@ from origin.config import Config, default_config
 from origin.engine import calendar, population, processes
 from origin.engine.occupations import SECTORS
 from origin.engine.rng import draw, draw_int
-from origin.store import people
+from origin.store import encounters, people
 from origin.store.db import SaveError, Store, create_save, discard, set_aside
 from origin.store.events import record_event
 from origin.store.policy import effective_config
-from origin.world import names
+from origin.world import lines, names
 from origin.world.working import Economy
 
-PRESET, PRESET_VERSION = "three-settlements", 9
+PRESET, PRESET_VERSION = "three-settlements", 10
 REGION = "Crestwood County"
 SETTLEMENTS = (("Millbrook", 1100), ("Fairmont", 600), ("Oakridge", 300))
 CAP = 2600
@@ -336,8 +336,10 @@ def generate_region(store: Store, config: Config) -> None:
                            (PRESET, PRESET_VERSION))
 
 
-def create_world(path: pathlib.Path, *, seed: int, config: Config | None = None) -> None:
-    """Built beside the destination, so a half-made world never carries its name."""
+def create_world(path: pathlib.Path, *, seed: int, config: Config | None = None,
+                 social: bool = True) -> None:
+    """Built beside the destination, so a half-made world never carries its name. Without `social`
+    its people never act towards each other, and all else is the same."""
     path = pathlib.Path(path)
     if path.exists():
         raise SaveError(f"{path.name} already exists")
@@ -348,6 +350,8 @@ def create_world(path: pathlib.Path, *, seed: int, config: Config | None = None)
                             config=config or default_config())
         try:
             generate_region(store, effective_config(store, config or default_config()))
+            if social:
+                encounters.begin(store, lines.read())
         finally:
             store.close()  # the last close folds the log in, leaving one file
         set_aside(path)  # a log left by a deleted world must not reach this one

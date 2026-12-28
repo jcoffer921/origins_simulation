@@ -12,6 +12,7 @@ with, so a change to the file is for new worlds only.
 """
 import collections
 import dataclasses
+import functools
 import json
 import pathlib
 import re
@@ -97,6 +98,10 @@ class Person:
     family: str
     sex: str = ""
 
+    def called(self, own: int | None = None) -> str:
+        """The full name, or only the first on the page of the person with the ID `own`."""
+        return self.given if self.id == own else f"{self.given} {self.family}".strip()
+
 
 @dataclasses.dataclass(frozen=True)
 class Lines:
@@ -108,9 +113,19 @@ class Lines:
         return next(line for line in self.lines
                     if line.plain and (line.act, line.answer) == (act, answer))
 
+    @functools.cached_property
+    def _details(self) -> dict[tuple, list[Line]]:
+        """By what was done and how it was answered, so that fewer have to be tried."""
+        found: dict[tuple, list[Line]] = {}
+        for line in self.lines:
+            if not line.plain:
+                found.setdefault((line.act, line.answer, PLACES[line.place][1]), []).append(line)
+        return found
+
     def fitting(self, moment: Moment) -> list[Line]:
         """Every detail line that is true of this."""
-        return [line for line in self.lines if not line.plain and fits(line, moment)]
+        return [line for line in self._details.get((moment.act, moment.answer, moment.inside), ())
+                if fits(line, moment)]
 
     def choose(self, moment: Moment, first: float, second: float) -> Line:
         """The line for a public act, from two keyed draws in [0, 1). There always is one."""
@@ -157,10 +172,12 @@ def fits(line: Line, moment: Moment) -> bool:
     return line.after == ANY_ARGUMENT or (argument == line.after and was_first != line.swapped)
 
 
-def fill(text: str, a: Person, b: Person, place: str) -> tuple[list, list[Person]]:
+def fill(text: str, a: Person, b: Person, place: str,
+         own: int | None = None) -> tuple[list, list[Person]]:
     """(the line in pieces, whoever it does not name in full). A piece is a str, or a (Person, name)
     where someone is first named: by full name, and afterwards by first name. Inside a quotation
-    only the first name is spoken. If the two share a first name, the full one is always used."""
+    only the first name is spoken. Whoever has the ID `own`, whose page it is, always goes by first
+    name. If the two share a first name, the full one is always used."""
     pieces, named, spoken, at = [], [], False, 0
     both = {"A": a, "B": b}
 
@@ -187,7 +204,7 @@ def fill(text: str, a: Person, b: Person, place: str) -> tuple[list, list[Person
             add(person.given)
         elif person not in named:
             named.append(person)
-            pieces.append((person, f"{person.given} {person.family}".strip()))
+            pieces.append((person, person.called(own if a.given != b.given else None)))
         else:
             add(f"{person.given} {person.family}".strip() if a.given == b.given else person.given)
     add(text[at:])

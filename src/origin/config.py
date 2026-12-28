@@ -35,13 +35,15 @@ class Config:
     hiring_reference: bool = False
     # Rates and rules of work: generated lives and the simulation read the same ones.
     work: dict = dataclasses.field(default_factory=dict)
+    # How often people turn to each other, and what comes of it. See engine/social.py.
+    social: dict = dataclasses.field(default_factory=dict)
 
 
 # Settings that change outcomes. Paging, caching, the log switches and the way hiring
 # is computed do not.
 RULE_FIELDS = ("review_interval_seconds", "quiet_decay_seconds", "p_milestone", "p_escalate",
                "reference_period_seconds", "initiative_mean_seconds", "chance_mean_seconds",
-               "p_chance_escalate", "age_rates", "initiative_longest_mean_seconds", "work")
+               "p_chance_escalate", "age_rates", "initiative_longest_mean_seconds", "work", "social")
 # Settings that only shape a newly generated world.
 GENERATION_FIELDS = ("p_same_sex_partnership",)
 

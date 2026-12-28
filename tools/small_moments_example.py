@@ -3,7 +3,7 @@
 Usage: py -3.14 tools/small_moments_example.py <empty folder>
 
 Makes a new world called EXAMPLE there and lives one year in it. Every page of it that shows a small
-moment says that it is an example: people cannot act towards each other yet. It then says how to
+moment says that it is an example, and nobody in it acts of their own accord. It then says how to
 open it, and whose pages to look at. Your own worlds are not touched.
 """
 import datetime
@@ -22,6 +22,7 @@ from origin.store import encounters  # noqa: E402
 from origin.store.db import open_save  # noqa: E402
 from origin.store.encounters import Side  # noqa: E402
 from origin.world import lines  # noqa: E402
+from origin.world.region import create_world  # noqa: E402
 
 NAME = "EXAMPLE"
 PUPIL = ("EXISTS (SELECT 1 FROM education WHERE npc_id = {0}.id AND occupation = 0 AND started < 0"
@@ -59,7 +60,7 @@ def main(folder: pathlib.Path) -> tuple[int, int]:
     if folder.exists() and any(folder.iterdir()):
         raise SystemExit(f"{folder} is not empty")
     saves = Saves(folder)
-    saves.new_world(NAME, seed=2026)
+    create_world(saves.path(NAME), seed=2026, social=False)
     store = open_save(saves.path(NAME))
     kept = lines.read()
     encounters.begin(store, kept, example=True)

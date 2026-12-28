@@ -1,6 +1,6 @@
 # Social life, part 1: measurements and plan
 
-2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are built (section 13). Step 3 is not authorized.** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
+2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are accepted (section 13). Step 3 is built and awaits review (section 14). Step 4 is not authorized.** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
 
 ## 1. Result
 
@@ -125,7 +125,7 @@ Measured in two worlds over three years. The second column includes meetings aga
 
 **An apology needs a reason:** a quarrel or a refusal that this person thinks was their fault, or a mishap that really happened in that moment (answer 3).
 
-**After a quarrel or a refusal,** the two may meet again within three weeks, six times in ten, if they share a home, neighbor group, workplace or school at that time. Either may then apologize, argue again or let it be. This uses nobody's free moment, because they live, study or work near each other anyway. Family living elsewhere need a real occasion (answer 4).
+**After a quarrel or a refusal,** the two may meet again within three weeks, six times in ten, if they share a home, neighbor group, workplace or school at that time. Either may then apologize, argue again or let it be. This uses nobody's free moment, because they live, study or work near each other anyway. Family living elsewhere need a real occasion (answer 4). **They often meet at the same place** if both still have an ordinary reason to be there. This must not raise the share of moments in public (answer 11).
 
 **Traits shift the odds and never decide,** by the approved first trial: a strong trait doubles a choice, a mild one multiplies it by 1.4, a quality by up to 1.5, and everything together by 3 at most.
 
@@ -147,7 +147,7 @@ Measured in two worlds over three years. The second column includes meetings aga
 
 1. After the outcome, keep the lines whose people, ages, place, season, answer and earlier event are all true.
 2. If some remain, draw one, keyed to the moment. If none remains, use plain wording. **For apologies only,** use plain wording a third of the time even when a line fits. Otherwise prefer the line written for the very argument being apologized for (answer 9).
-3. Save the number of the line with the moment. Names are filled in when the page is read: full names first, then given names, as in the approved examples. If both have the same given name, use full names throughout. The page adds the place.
+3. Save the number of the line with the moment. Names are filled in when the page is read: full names first, then given names, as in the approved examples. On their own page and in their bookmark row a person goes by first name only (answer 12). If both have the same given name, use full names throughout. The page adds the place.
 
 **One data file** holds the lines, tags and plain wording. Python checks it when it loads and names the line at fault: unknown place, tag or age, a missing name, a dependency that points nowhere, an earlier act that comes from a private place, or an approved act without plain wording.
 
@@ -234,12 +234,14 @@ Each ends with something Jay can look at, and stops there. **The order of steps 
 | 8 | Worlds made before this | **They go on without social life,** and say so when opened |
 | 9 | Plain wording by choice | **A third of the time, for apologies only.** For other acts a detail is always used when one fits, because the fit depends only on what the player can see. When an apology's own earlier argument is true, that line is preferred, as with FX03 after FA03 |
 | 10 | The order of the [initiative rule](2026-12-27-sharing-initiative.md) | **Yes:** work, then their own direction, then other people |
+| 11 | Quarrels taken up again at the same place? | **Often,** if both still have an ordinary reason to be there. It must not raise the 24% share in public |
+| 12 | How do small moments look? | **Normal dark text at normal size.** Only the date and place are lighter, and larger events may stay bold. A person's own page and bookmark row use only their first name. The act and its wording otherwise match on both pages |
 
 Jay also changed the order of the steps (section 10).
 
 ## 13. Steps 1 and 2 as built
 
-**No simulated person acts yet.** A world changes in nothing but the empty tables it has room for.
+**Accepted by Jay (2026-12-27).** At that point no simulated person acted. The notes below describe that state; section 14 has what changed since.
 
 - **The lines** are in `src/origin/world/lines.toml`, with instructions for editing at the top. The file takes new IDs and any number of lines in a table. A line without Jay's approval is checked and listed as waiting, and is never used. `py -3.14 -m origin.world.lines` checks the file.
 - **The save format is 10.** Saves of format 9 open and continue as they are, without being changed. The rules version (8) and the preset (9) do not go up until step 3, because nothing in a world behaves differently.
@@ -287,3 +289,74 @@ At 6 to 12, play has a detail 69% of the time and asking to join 80%.
 
 - Read workplaces that open or close by date. The rough version read them once and missed new ones.
 - Report the time at 2,000 people after step 3 and again after step 4, each with a new estimate for 100,000.
+
+## 14. Step 3 as built
+
+**Everyone from age 6 now helps, argues and apologizes, for reasons of their own.** Playing, asking to join, competing and C-08 wait for step 4. New worlds have social life; older ones go on without it.
+
+Rules version 9 and preset 10. The save format is still 10. The rules are in `src/origin/engine/social.py` and `social_rules.py`. All figures below come from `tools/social_report.py`.
+
+### Visible moments, six worlds of 2,000 people over ten years
+
+| At the start | Moments each | Forecast | With none | Forecast |
+|---|---|---|---|---|
+| 0–5 | **3.4** | 3.7 | 8% | 5% |
+| 6–12 | **5.8** | 5.8 | 1% | 1% |
+| 13–17 | **6.1** | 5.6 | 1% | under 1% |
+| 18–29 | **5.9** | 5.6 | 1% | 1% |
+| 30–44 | **5.4** | 5.2 | 1% | 1% |
+| 45–64 | **5.5** | 5.3 | 1% | 1% |
+| 65–74 | **4.8** | 4.7 | 1% | 1% |
+| 75 and over | **4.3** | 4.3 | 2% | 2% |
+| **Everyone from 6** | **5.4** | 5.2 | 1% | 1% |
+| Retired all ten years | **4.6** | | 2% | |
+| Out of work half the time or more, 18 to 55 at the start | **5.4** | | 1% | |
+| Living alone | **5.4** | | 1% | |
+
+The forecast had playing and asking to join in it for children. Until step 4 their free moments go to help and arguments instead, so **children argue more now than they will later.**
+
+### What happens
+
+| | |
+|---|---|
+| **In public** | 24.1% of all moments with the same-place rule, 24.0% without it (the same six worlds) |
+| **After a public quarrel** | 45% of what follows happens at the same place. Without the rule: 11% |
+| **Arguments followed by an apology** | 32%, of which 58% are accepted. Whoever apologizes is never told if it was not |
+| **Public arguments followed by an apology that a player can see** | 17% |
+| **Apologies for a mishap** | 82% accepted |
+
+### Detail lines
+
+| Act | Detail | Plain by choice | No line fits |
+|---|---|---|---|
+| Help | 66% | 0% | 34% |
+| Argue | 56% | 0% | 44% |
+| Apologize | 47% | 22% | 31% |
+| **All** | **59%** | **4%** | **37%** |
+
+**Most repeated in one world,** of 5,321 public moments with 182 different lines: "offered to help … No, thanks" 770 times, one person raising their voice 716, a plain "I'm sorry" 519. The most used detail line is NH14 (loose papers), 140 times. New lines for declined help and for one raised voice would do the most.
+
+### Cost
+
+**With the rules in Python, step 3 misses the limits for time and memory.** Nobody gets fewer chances to act because of it. Step 5 (Rust) is where the plan solves this, and it has to do more than move the rules.
+
+| Added each year | Now, rules in Python | Limit |
+|---|---|---|
+| 2,000 people, seconds | **+0.29** (0.12 to 0.41, three worlds) | +0.2 for Parts 1 and 2 |
+| 2,000 people, MB | +0.19 | +1 for both |
+| 100,000 people, seconds in year ten | **about +26** (8.5 to 34.3, one run) | +6 for Part 1 |
+| 100,000 people, MB in year ten | +9.7 | +15 for both |
+| 100,000 people, most memory, MB | **+328** (334 to 662) | +300 for both |
+
+**Estimate for 100,000 people after step 5: about 6 s, right at the limit.** That is the rough version's measured 4.9 s with a quarter added for the more careful real rules. It is not yet shown by this code. Of the 26 s, about 16 s is the rules, which Rust should bring to about 2 s, as in the rough version. The other 10 s is mostly reading feelings back (6 s), people, jobs and schools (2 s) and saving (1 s). **If only the rules move to Rust, the result is about 12 s, twice the limit.** The reading must also get faster, as it was in the rough version.
+
+### Values
+
+All are in `config/prototype-values.json` under `social`, and are saved with each world. **Only two are Jay's:** three quarters of free moments, and meeting again six times in ten. The rest are first guesses: how often each act is chosen, whom people turn to, how answers fall, how feelings change, and a mishap in 8% of meetings. "Often at the same place" is set at 6 in 10.
+
+### How it stays the same
+
+- One world whether skipped, stepped, reopened after every stretch, or in either version. Killed five times while saving, it still gives that world.
+- Work, hirings and searches are the same with social life on and off.
+- Nothing reads bookmarks or how quiet a life is.
+- **Found and corrected:** at first a passing thought about someone stayed in memory but not in the save, so a reopened world drifted apart. The test caught it.

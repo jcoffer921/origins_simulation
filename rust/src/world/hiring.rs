@@ -3,22 +3,23 @@ use super::choice::{strongest, tilt, Turn};
 use super::*;
 
 impl World {
+    /// Whether work used this moment.
     pub(super) fn initiative(
         &mut self,
         py: Python,
         npc: i64,
         occurrence: i64,
         average: i64,
-    ) -> PyResult<()> {
-        let Some(stands) = self.stands(npc) else { return Ok(()) };
+    ) -> PyResult<bool> {
+        let Some(stands) = self.stands(npc) else { return Ok(false) };
         if !self.old_enough(py, stands.2)? {
-            return Ok(());
+            return Ok(false);
         }
         self.count("considered", 1);
         let roll = self.draw(npc, "work", occurrence);
         let turn = self.may_act(stands, average, self.now, roll);
         if turn == Turn::Nothing || !self.known(py, npc)? {
-            return Ok(());
+            return Ok(false);
         }
         let p = self.person(npc);
         if turn == Turn::Leave {
@@ -26,25 +27,27 @@ impl World {
             let chance =
                 self.leaves(stands, average, self.now) * tilt(&why, self.rules.leave_usual);
             if roll >= 1.0 - chance {
-                self.go(py, npc, LEFT, None, None, Some(strongest(why)))?
+                self.go(py, npc, LEFT, None, None, Some(strongest(why)))?;
+                return Ok(true);
             }
-            return Ok(());
+            return Ok(false);
         }
         let chance = self.likely(stands, average, self.now);
         if roll >= 0.95f64.min(chance * p.circumstances()) {
-            return Ok(());
+            return Ok(false);
         }
         if p.accepted.is_some() {
             self.look(py, npc)?;
-            self.think_again(py, npc, occurrence)
+            self.think_again(py, npc, occurrence)?
         } else if p.state == WORKING {
-            self.look(py, npc)
+            self.look(py, npc)?
         } else if p.state == LOOKING {
-            self.stop_looking(py, npc)
+            self.stop_looking(py, npc)?
         } else {
             self.count("searches_on_initiative", 1);
-            self.start_looking(py, npc)
+            self.start_looking(py, npc)?
         }
+        Ok(true)
     }
 
     pub(super) fn start_looking(&mut self, py: Python, npc: i64) -> PyResult<()> {

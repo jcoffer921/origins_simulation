@@ -308,6 +308,9 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
                "people can be promoted or lose a job. Not built yet, so they happen only in the "
                "past: births, deaths and moving home.</p>") if data["working_lives"] else
               f'<p class="note">{e(OLD_WORLD)} {e(NEW_WORLD)}</p>')
+    if data["social_life"] and not example:
+        facts += ("<p>People help each other, argue and apologize. When it happens where others can "
+                  "see, it stands among the small moments on both their pages.</p>")
     if not data["social_life"]:
         facts += f'<p class="note">{e(NO_SOCIAL_LIFE)}</p>'
     controls = _run_controls(slot, status, token, operation)
@@ -419,7 +422,7 @@ def _example(shown: bool) -> str:
 
 def _life(slot: str, timeline: list[dict], small: list[dict], person: int, as_of: str) -> str:
     """The newest stage first, and the newest event first within it. Small moments stand among the
-    events by date, in quieter type."""
+    events by date, in plain type where those are bold."""
     timeline = sorted(timeline + small, key=lambda item: item["date"])
     parts = []
     above = None

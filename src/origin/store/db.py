@@ -15,11 +15,12 @@ APPLICATION_ID = 0x4F52474E  # "ORGN"
 SCHEMA_VERSION = 10
 # Opened as it is. A world of schema 9 has no place for small moments, and goes on without them.
 _ALSO_OPENED = 9
-RULES_VERSION = 8
+RULES_VERSION = 9
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
-SUPPORTED_RULES = (RULES_VERSION,)
-QUARTERLY_RULES = (1, 2, 3, 4, 5, 6, 7, RULES_VERSION)  # M2 changed nothing for quarterly worlds
+# Rules 9 added social life, which a world of rules 8 does not have and goes on without.
+SUPPORTED_RULES = (8, RULES_VERSION)
+QUARTERLY_RULES = (1, 2, 3, 4, 5, 6, 7, 8, RULES_VERSION)  # M2 changed nothing for quarterly worlds
 SUPPORTED_CALENDARS = (CALENDAR,)
 _LOOKS = 10
 _SCHEMA = pathlib.Path(__file__).with_name("schema.sql")
@@ -49,6 +50,8 @@ class Store:
         self.on_cancelled = None
         self.page = None  # page memory, while an event-driven world works through a page
         self.desk = None  # the job market in memory, during an advance (engine/desk.py)
+        self.social = None  # what the social step remembers, during an advance (engine/social.py)
+        self.free = []  # moments of initiative that work left free, in the page being run
         self.tally = None  # a Counter, when a measurement wants to know what hiring did
         self._depth = 0
         self.ownership = Ownership(path)

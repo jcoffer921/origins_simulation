@@ -396,6 +396,9 @@ Rules are in the [M3 design](../docs/superpowers/specs/2026-12-27-m3-how-people-
 | REL-18 / M3 design | Two people apologize many times, with a line that fits. Then they help each other many times. | About a third of the apologies read plainly. Help always has its detail. A line written for the very argument is preferred. | Part 1 |
 | REL-19 / M3 design | Draw every line many times where its place, age, season, answer, earlier event or mishap is untrue. Add a line Jay has not approved. | None is used. | Part 1 |
 | REL-20 / Stage 1A 6.2 | Open a world made before social life, then continue it. | It says so, opens and goes on without small moments. The file is not converted. | Part 1 |
+| REL-21 / M3 part 1 | Two people quarrel in a public place and meet again soon. Compare whole worlds with and without the same-place rule. | They are often at the same place, if both still have a reason to be there. The share of moments in public does not rise by more than chance. | Part 1 |
+| REL-22 / Stage 1A 6.2 | Open the pages of both people in one small moment, then of two who share a first name. | The words are the same, except that each goes by first name on their own page. Two with one first name always have full names. The text is as dark as other text. | Part 1 |
+| REL-23 / M3 part 1 | Live one world with social life and one without. Kill the first while it saves, then continue. | The same searches, hirings and departures. The interrupted world is the uninterrupted one. | Part 1 |
 
 ## Progression, lifespan and investigation scenarios
 

@@ -409,6 +409,8 @@ pub struct World {
     sent: HashMap<i64, Vec<i64>>,
     marks: HashMap<(i64, i64), HashSet<i64>>,
     last_vacancy: i64,
+    /// Moments of initiative that work left free: (when, who, which of theirs)
+    free: Vec<(i64, i64, i64)>,
     pending: [Rows; TABLES],
     /// workplace -> its (posts, vacancies) that changed and are not written yet
     unwritten: HashMap<i64, [BTreeSet<i64>; 2]>,
@@ -445,6 +447,7 @@ impl World {
             last_place: 0,
             last_event: 0,
             tally: HashMap::new(),
+            free: Vec::new(),
             people: HashMap::new(),
             standing: standing
                 .into_iter()
@@ -665,6 +668,9 @@ impl World {
 
     fn take_tally(&mut self) -> HashMap<&'static str, i64> {
         std::mem::take(&mut self.tally)
+    }
+    fn take_free(&mut self) -> Vec<(i64, i64, i64)> {
+        std::mem::take(&mut self.free)
     }
     #[getter]
     fn now(&self) -> i64 {

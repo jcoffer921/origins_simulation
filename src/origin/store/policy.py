@@ -29,4 +29,6 @@ def effective_config(store: Store, config: Config) -> Config:
     if store.scheduling != "event":
         return config
     saved = read_policy(store).settings
-    return dataclasses.replace(config, **{name: saved[name] for name in RULE_FIELDS})
+    # A world from before social life saved no rates for it, and does without.
+    return dataclasses.replace(config, **{
+        name: saved.get(name, {}) if name == "social" else saved[name] for name in RULE_FIELDS})

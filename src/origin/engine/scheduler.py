@@ -6,7 +6,7 @@ import json
 from collections.abc import Callable
 
 from origin.config import Config
-from origin.engine import versions
+from origin.engine import social, versions
 from origin.engine.page import TIMER, Page, last_id, set_last_id
 from origin.engine.rng import draw, draw_int
 from origin.store import journal
@@ -97,11 +97,11 @@ def advance(store: Store, config: Config, to_time: int, *,
     """
     versions.start()
     with store.owned():
-        store.desk = None
+        store.desk = store.social = None
         try:
             return _advance(store, config, to_time, should_stop)
         finally:
-            store.desk = None
+            store.desk = store.social = None
 
 
 def _advance(store: Store, config: Config, to_time: int,
@@ -110,6 +110,7 @@ def _advance(store: Store, config: Config, to_time: int,
         raise ValueError("time only moves forward")
     config = effective_config(store, config)
     timed = store.scheduling == "event"
+    people_act = social.active(store)
     processed = 0
     pages = 0
     while True:
@@ -121,7 +122,9 @@ def _advance(store: Store, config: Config, to_time: int,
             first = min((row[0] for row in store.conn.execute(_FIRST[timed])
                          if row[0] is not None), default=None)
             if first is None or first > to_time:
-                store.sim_time = to_time
+                since, store.sim_time, store.free = store.sim_time, to_time, []
+                if people_act:
+                    _between_people(store, config, since)
                 return AdvanceResult(to_time, processed, False)
             limit = min(to_time, first + config.page_span_seconds)
             rows = store.conn.execute(
@@ -131,10 +134,21 @@ def _advance(store: Store, config: Config, to_time: int,
             if timed:
                 rows = sorted(rows + store.conn.execute(
                     _DUE_TIMERS, (limit, config.page_size)).fetchall())[:config.page_size]
+            since, store.free = store.sim_time, []
             processed += (_run_event_page if timed else _run_page)(store, config, rows, limit)
+            if people_act:
+                _between_people(store, config, since)
             store.persist_time()
             journal.prune(store, store.sim_time, config.journal_retention_seconds)
         pages += 1
+
+
+def _between_people(store: Store, config: Config, since: int) -> None:
+    """The free moments of the page just run and the meetings that came due (social.py), saved
+    together with it or not at all."""
+    if store.social is None:
+        store.social = social.Social(store, config)
+    store.social.step(store.free, since, store.sim_time)
 
 
 def _run_page(store: Store, config: Config, rows: list[tuple], limit: int) -> int:

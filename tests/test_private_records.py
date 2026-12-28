@@ -11,10 +11,7 @@ from origin.config import default_config
 from origin.engine.clock import YEAR
 from origin.engine.scheduler import advance
 from origin.knowledge import player
-from origin.store import encounters
 from origin.store.db import open_save
-from origin.store.encounters import Side
-from origin.world import lines
 from origin.world.region import create_world
 from tests.helpers import StoreCase
 
@@ -82,27 +79,10 @@ class PrivateRecords(StoreCase):
             found[i] = view.profile(i), view.timeline(i), view.small_moments(i)
         return {name: json.dumps(answer) for name, answer in found.items()}
 
-    @staticmethod
-    def moments(store):
-        """Prepared small moments, public and private in turn, until people can act themselves."""
-        kept = lines.read()
-        encounters.begin(store, kept)
-        place, = store.conn.execute("SELECT id FROM workplace WHERE sector = 'Business'").fetchone()
-        people = [row[0] for row in store.conn.execute("SELECT id FROM npc ORDER BY id LIMIT 40")]
-        first = None
-        for number, (one, two) in enumerate(zip(people, people[1:])):
-            line = ("FA03", "FX03", None)[number % 3]
-            act, answer = (("argue", "answered"), ("apologize", "none"), ("help", "refused"))[number % 3]
-            first = encounters.save(
-                store, at=number * YEAR // 40, act=act, answer=answer, tie="neighbors", line=line,
-                sides=[Side(one, number, 3, 4, 5), Side(two, 7, -6, 0, 1)], place=line and place,
-                follows=first, mishap=act == "apologize")
-
     def test_without_its_private_records_a_world_reads_exactly_the_same(self):
         whole, bare = self.directory / "whole.save", self.directory / "bare.save"
         create_world(whole, seed=11)
         store = open_save(whole)
-        self.moments(store)
         advance(store, default_config(), YEARS * YEAR)
         store.close()
         removed = stripped(whole, bare)
@@ -111,7 +91,7 @@ class PrivateRecords(StoreCase):
         for at in (None, 2 * YEAR):
             one, other = self.answers(whole, at), self.answers(bare, at)
             self.assertGreater(len(one), 1900)
-            self.assertIn("I carried the last two", "".join(one.values()))
+            self.assertIn("raised", "".join(one.values()))  # there are small moments
             self.assertEqual([name for name in one if one[name] != other[name]], [])
         # And it would notice: the same comparison, with one private kind let through.
         conn = sqlite3.connect(whole)

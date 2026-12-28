@@ -346,7 +346,7 @@ Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-a
 
 ### M3 · Relationships and generations
 
-- **How people affect each other:** [M3 design](2026-12-27-m3-how-people-affect-each-other.md). Accepted (owner, 2026-12-27). No code is authorized. Parts 1 and 2 come earlier than the rest (the order above).
+- **How people affect each other:** [M3 design](2026-12-27-m3-how-people-affect-each-other.md). Accepted (owner, 2026-12-27). [Part 1](2026-12-27-social-life-part-1-plan.md) is built up to its step 3, which awaits review; nothing after that is authorized. Parts 1 and 2 come earlier than the rest (the order above).
 - **Before part 3 (CONFIRMED, 2026-12-27):** partnerships with end dates, and dated households.
 - **Also before part 3 (CONFIRMED, 2026-12-26 and 27):** births and deaths without reloading the job market, aiming for 0.5 s a quarter. Above 1 s, work stops ([plan](2026-12-26-births-deaths-memory.md)).
 - Death is permanent in the prototype, ends a person's working life at once and holds no place under the cap ([N-016](../../npc-system.md)).

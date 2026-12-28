@@ -1,7 +1,9 @@
 """Small moments: how they are saved, and what the player's pages show of them.
 
-Every case here is prepared by hand. No simulated person does anything yet."""
+Every case here is prepared by hand, in worlds where nobody acts of their own accord. What people do
+themselves is tested in test_social.py."""
 import json
+import pathlib
 import re
 import shutil
 import sqlite3
@@ -16,7 +18,9 @@ from origin.store import db, encounters
 from origin.store.db import create_save, open_save
 from origin.store.digest import world_digest
 from origin.store.encounters import Side
+from origin.web import pages as style
 from origin.world import lines
+from origin.world.region import create_world
 from tests.helpers import StoreCase, build_world
 from tests.web_case import WebCase
 
@@ -133,18 +137,44 @@ class Saving(Prepared):
 class OnThePage(Prepared):
     def test_both_people_read_the_same_line_and_nobody_else_does(self):
         self.save(10, "CP01")
-        line = ("Dana Cole bounced a red ball to Eli Cole. He bounced it back. "
-                "Outside Millbrook School 1")
-        self.assertEqual([self.read(i) for i in self.ids], [[line], [line], [], []])
+        place = "Outside Millbrook School 1"
+        self.assertEqual([self.read(i) for i in self.ids], [
+            [f"Dana bounced a red ball to Eli Cole. He bounced it back. {place}"],
+            [f"Dana Cole bounced a red ball to Eli. He bounced it back. {place}"], [], []])
+
+    def test_only_the_owner_of_the_page_goes_by_first_name_and_nothing_else_differs(self):
+        """Every line there is, on both pages."""
+        for day, line in enumerate(KEPT.lines, 10):
+            if line.act != "protect":
+                self.save(day, line.code)
+        one, two = (self.view().small_moments(i) for i in self.ids[:2])
+        self.assertEqual(len(one), len(KEPT.lines) - 1)
+
+        def bare(items, names):
+            text = json.dumps(items)
+            for name, instead in names:
+                text = text.replace(f'"name": "{name}"', f'"name": "{instead}"')
+            return json.loads(text)
+
+        self.assertNotIn('"Dana Cole"', json.dumps(one))
+        self.assertNotIn('"Eli Cole"', json.dumps(two))
+        self.assertEqual(bare(one, [("Dana", "Dana Cole")]), bare(two, [("Eli", "Eli Cole")]))
+
+    def test_two_people_with_one_first_name_keep_their_full_names(self):
+        self.store.conn.execute("UPDATE person_name SET given = 'Dana', family = 'Hart'"
+                                " WHERE npc_id = ?", (self.ids[1],))
+        self.save(10, "CP01")
+        for npc_id in self.ids[:2]:
+            self.assertIn("Dana Cole bounced a red ball to Dana Hart.", self.read(npc_id)[0])
 
     def test_a_name_that_is_only_spoken_is_given_beside_the_place(self):
         self.save(10, "CX01")
-        self.assertEqual(self.read(), ["“Sorry, Eli,” Dana Cole said, passing the ball back. "
+        self.assertEqual(self.read(), ["“Sorry, Eli,” Dana said, passing the ball back. "
                                        "Outside Millbrook School 1, with Eli Cole"])
 
     def test_plain_wording_has_the_place_in_it(self):
         self.save(10, "plain.help.refused", place=3, inside=True)
-        self.assertEqual(self.read(), ["Dana Cole offered to help Eli Cole at Millbrook Kitchen 1. "
+        self.assertEqual(self.read(), ["Dana offered to help Eli Cole at Millbrook Kitchen 1. "
                                        "Eli said “No, thanks.”"])
 
     def test_nothing_private_is_there_and_no_internal_name(self):
@@ -175,11 +205,13 @@ class OnThePage(Prepared):
         dana, eli, june, _ = self.ids
         quarrel = self.save(10, "CA02", eli, june)
         self.save(10, "plain.protect.none", dana, eli, june, tie="household", follows=quarrel)
-        stood = "Dana Cole stood beside Eli Cole outside Millbrook School 1 and said “Leave him alone.”"
-        argued = ("Eli Cole and June Hart talked over each other about who got the first ride on "
+        stood = "{} stood beside {} outside Millbrook School 1 and said “Leave him alone.”"
+        argued = ("{} and {} talked over each other about who got the first ride on "
                   "the scooter. Outside Millbrook School 1")
-        self.assertEqual([self.read(i) for i in (dana, eli, june)],
-                         [[stood], [stood, argued], [argued]])
+        self.assertEqual([self.read(i) for i in (dana, eli, june)], [
+            [stood.format("Dana", "Eli Cole")],
+            [stood.format("Dana Cole", "Eli"), argued.format("Eli", "June Hart")],
+            [argued.format("Eli Cole", "June")]])
         self.assertEqual(self.store.conn.execute(
             "SELECT COUNT(*) FROM encounter_side WHERE encounter_id = ?", (quarrel + 1,)).fetchone(), (3,))
 
@@ -201,7 +233,7 @@ class OnThePage(Prepared):
         self.addCleanup(conn.close)
         found = developer.profile(conn, self.ids[0])["small_moments"][0]
         self.assertEqual((found["act"], found["tie"], found["place"]), ("argue", "household", None))
-        self.assertEqual([side["why"] for side in found["sides"]], [5, 6])
+        self.assertEqual([side["why"] for side in found["sides"]], ["Generous", "Forgiving"])
 
 
 class PrivateCauses(Prepared):
@@ -313,13 +345,20 @@ class OlderWorlds(Prepared):
                           for table in ("event", "npc", "process", "event_participant", "queue")])
         self.assertEqual(*found)
 
-    def test_a_new_world_is_made_without_it_until_people_can_act(self):
+    def test_a_world_without_it_says_so(self):
         self.assertFalse(self.view(store=self.prepare("new.save", social=False)).overview()["social_life"])
         self.assertTrue(self.view().overview()["social_life"])
 
 
 class InTheBrowser(WebCase):
     """The same prepared acts in a real world, over the real server."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        path = pathlib.Path(cls.template.name) / "home.save"
+        path.unlink()
+        create_world(path, seed=3, social=False)
 
     def prepared(self, grudge, folder):
         """Two real people, an adult pair, with the same public acts and different causes."""
@@ -389,6 +428,19 @@ class InTheBrowser(WebCase):
         self.assertNotIn("2 earlier", world)
         news = world[world.index("Recent public events"):]
         self.assertNotIn("I’m sorry", news)
+
+    def test_the_words_are_in_normal_text_and_only_the_date_and_place_are_lighter(self):
+        css = (pathlib.Path(style.__file__).parent / "style.css").read_text("utf-8")
+        for rule in re.findall(r"([^{}]*)\{([^{}]*)\}", css):
+            if "small" in rule[0].replace("small,", "") or "li.small" in rule[0]:
+                self.assertNotIn("color", rule[1], rule)
+        people = self.prepared(True, self.directory / "one")
+        page = self.pages(self.directory / "one", people)[f"/w/home/p/{people[0]}"][1]
+        small = re.findall(r'<li class="small">.*?</li>', page)
+        self.assertTrue(small)
+        for item in small:
+            self.assertRegex(item, r'^<li class="small"><time>[^<]+</time> <span>')
+        self.assertIn('<span class="why">Outside', "".join(small))
 
     def test_the_other_person_is_a_link_and_no_code_is_in_the_page(self):
         people = self.prepared(True, self.directory / "one")

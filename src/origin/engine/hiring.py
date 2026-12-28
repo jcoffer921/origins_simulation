@@ -55,25 +55,27 @@ class Hiring:
 
     # Someone's own initiative
 
-    def initiative(self, npc_id: int, occurrence: int, average: int) -> None:
+    def initiative(self, npc_id: int, occurrence: int, average: int) -> bool:
+        """Whether work used this moment."""
         stands = self.desk.stands(npc_id)
         if stands is None or not job_rules.old_enough(stands[2], self.now):
-            return
+            return False
         self._count("considered")
         roll = draw(self.seed, npc_id, "work", occurrence)
         turn = job_rules.may_act(self.rules, stands, average, self.now, roll)
         person = turn and self.desk.person(npc_id)
         if not person:
-            return  # not even the most driven person would act
+            return False  # not even the most driven person would act
         if turn == "leave":
             why = job_rules.leaving(person, self.now)
             if roll >= 1 - job_rules.leaves(self.rules, stands, average, self.now) * (
                     job_rules.tilt(why, self.rules["leave_usual"])):
                 self.depart(npc_id, LEFT, reasons=job_rules.strongest(why))
-            return
+                return True
+            return False
         chance = job_rules.likely(self.rules, stands, average, self.now)
         if roll >= min(0.95, chance * job_rules.circumstances(person)):
-            return
+            return False
         if person.accepted is not None:
             self.look(person)
             self._think_again(person, occurrence)
@@ -84,6 +86,7 @@ class Hiring:
         else:
             self._count("searches_on_initiative")
             self._start_looking(person)
+        return True
 
     def _start_looking(self, person: Person) -> None:
         if person.state == RETIRED:  # once a year they may think of retiring again
@@ -637,18 +640,19 @@ def begin_page(store: Store, config, rows: list[tuple]) -> None:
         _desk(store, config).prepare(rows)
 
 
-def on_initiative(store: Store, config, npc_id: int, occurrence: int, average: int) -> None:
+def on_initiative(store: Store, config, npc_id: int, occurrence: int, average: int) -> bool:
+    """Whether work used this moment. If not, it is free for something else."""
     if not config.work:
-        return
+        return False
     if config.hiring_reference:
         with store.page.outside():
-            Hiring(store, _desk(store, config)).initiative(npc_id, occurrence, average)
+            return Hiring(store, _desk(store, config)).initiative(npc_id, occurrence, average)
     elif (desk := _desk(store, config)).leads_nowhere(
             npc_id, occurrence, average, store.sim_time):
         if store.tally is not None and npc_id in desk.standing:
             store.tally["considered"] += 1
-    else:
-        Hiring(store, desk).initiative(npc_id, occurrence, average)
+        return False
+    return Hiring(store, desk).initiative(npc_id, occurrence, average)
 
 
 def on_sixtieth_birthday(store: Store, config, npc_id: int) -> None:

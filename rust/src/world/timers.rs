@@ -14,7 +14,10 @@ impl World {
         let due = self.now + wait(self.seed, npc, kind, occurrence + 1, mean);
         self.set_timer(npc, initiative, occurrence + 1, mean, due);
         if initiative {
-            return self.initiative(py, npc, occurrence, mean);
+            if !self.initiative(py, npc, occurrence, mean)? {
+                self.free.push((self.now, npc, occurrence));
+            }
+            return Ok(());
         }
         if self.draw(npc, "placeholder:raise", occurrence) < self.rules.p_escalate
             && self.level(py, npc)?.0 == "background"

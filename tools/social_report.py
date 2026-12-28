@@ -1,0 +1,240 @@
+"""What small moments come to in ordinary worlds (M3 part 1). Nobody is made to do anything.
+
+Usage: py -3.14 tools/social_report.py TASK OUT_DIR
+
+moments   Six worlds of 2,000 people over ten years: visible moments for each person by age, and
+          for people retired, out of work and living alone; arguments and apologies; how often a
+          detail line is used; the most repeated lines. Each world is run twice, with and without
+          the rule that a quarrel is often taken up again at the same place, to compare the share
+          of moments in public. About a minute, side by side; not for timing.
+timed     Seconds and megabytes a year at 2,000 people with social life on and off, one at a time.
+lives     Three lives over ten years as the player's page tells them. Who is chosen is fixed below.
+
+The rule for `lives`, set before any world of that seed was made: in world 2612, the lowest
+person ID at the start among (1) children of 6 to 12, (2) people of 25 to 54 in work, (3) retired
+people. The three are from different households.
+"""
+import collections
+import concurrent.futures
+import dataclasses
+import html
+import json
+import pathlib
+import re
+import statistics
+import sys
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from origin.config import default_config  # noqa: E402
+from origin.engine import versions  # noqa: E402
+from origin.engine.clock import DAY, YEAR  # noqa: E402
+from origin.engine.scheduler import advance  # noqa: E402
+from origin.knowledge import player  # noqa: E402
+from origin.store import encounters  # noqa: E402
+from origin.store.db import discard, open_save  # noqa: E402
+from origin.web import pages  # noqa: E402
+from origin.world import lines  # noqa: E402
+from origin.world.region import create_world  # noqa: E402
+
+SEEDS, YEARS, CHOSEN_SEED = (21, 22, 23, 24, 25, 26), 10, 2612
+AGES = {"0-5": (0, 6), "6-12": (6, 13), "13-17": (13, 18), "18-29": (18, 30), "30-44": (30, 45),
+        "45-64": (45, 65), "65-74": (65, 75), "75+": (75, 200), "everyone from 6": (6, 200)}
+FORECAST = {"0-5": (3.7, 5), "6-12": (5.8, 1), "13-17": (5.6, 1), "18-29": (5.6, 1), "30-44": (5.2, 1),
+            "45-64": (5.3, 1), "65-74": (4.7, 1), "75+": (4.3, 2), "everyone from 6": (5.2, 1)}
+
+
+def play(out: pathlib.Path, seed: int, same_place: float, name: str = "moments"):
+    """A world after ten years, and how each visible line was chosen."""
+    config = default_config()
+    config = dataclasses.replace(config, social=config.social | {"same_place": same_place})
+    path = out / f"{name}-{seed}-{same_place}.save"
+    discard(path)
+    create_world(path, seed=seed, config=config)
+    versions.start()
+    how, choose = collections.Counter(), lines.Lines.choose
+
+    def counted(self, moment, *rolls):
+        line = choose(self, moment, *rolls)
+        how[moment.act, "detail" if not line.plain else
+            "plain by choice" if self.fitting(moment) else "none fits"] += 1
+        return line
+
+    lines.Lines.choose = counted
+    try:
+        store = open_save(path)
+        advance(store, config, YEARS * YEAR)
+    finally:
+        lines.Lines.choose = choose
+    return store, how
+
+
+def groups(find) -> dict[str, set]:
+    """People by age at the start, and by how they lived through the ten years."""
+    end = YEARS * YEAR
+    found = {name: {i for i, in find("SELECT id FROM npc WHERE death_time IS NULL AND"
+                                     " -birth_time >= ? AND -birth_time < ?", low * YEAR, high * YEAR)}
+             for name, (low, high) in AGES.items()}
+    worked = collections.Counter()
+    for npc_id, started, ended in find("SELECT npc_id, started, ended FROM job"):
+        worked[npc_id] += max(0, min(end, end if ended is None else ended) - max(0, started))
+    retired = {i for i, in find("SELECT npc_id FROM retirement WHERE retired_at < 0")}
+    grown = {i for i, in find("SELECT id FROM npc WHERE death_time IS NULL AND -birth_time"
+                              " BETWEEN ? AND ?", 18 * YEAR, 55 * YEAR)}
+    found["retired throughout"] = {i for i in retired if not worked[i]}
+    found["out of work half the time or more"] = {
+        i for i in grown - retired if worked[i] <= end / 2}
+    found["living alone"] = {i for i, in find("SELECT MIN(id) FROM npc WHERE death_time IS NULL"
+                                              " GROUP BY household_id HAVING COUNT(*) = 1")}
+    return found
+
+
+def measure(out: str, seed: int, same_place: float) -> dict:
+    store, how = play(pathlib.Path(out), seed, same_place)
+
+    def find(sql, *values):
+        return store.conn.execute(sql, values).fetchall()
+
+    seen = collections.Counter(i for i, in find(
+        "SELECT s.npc_id FROM encounter e JOIN encounter_side s ON s.encounter_id = e.id"
+        " WHERE e.place IS NOT NULL AND s.role < 2"))
+    act = {name: number for number, name in enumerate(lines.ACTS)}
+    apologies = {}
+    for quarrel, why, place in find(
+            "SELECT e.follows, s.why, e.place FROM encounter e JOIN encounter_side s ON"
+            " s.encounter_id = e.id AND s.role = 1 WHERE e.act = ? AND e.follows IS NOT NULL"
+            " ORDER BY e.at DESC", act["apologize"]):  # the first one after each quarrel stands
+        apologies[quarrel] = encounters.why(why)[1] == encounters.ACCEPTED, place
+    quarrels = find("SELECT id, at, place FROM encounter WHERE act = ?", act["argue"])
+    early = [row for row in quarrels if row[1] < (YEARS - 1) * YEAR]
+    both = [row for row in early if row[0] in apologies]
+    public = [row for row in both if row[2] is not None]
+    again = find("SELECT q.place, e.place FROM encounter e JOIN encounter q ON q.id = e.follows"
+                 " WHERE q.place IS NOT NULL")
+    mishaps = [encounters.why(why)[1] == encounters.ACCEPTED for why, in find(
+        "SELECT s.why FROM encounter e JOIN encounter_side s ON s.encounter_id = e.id AND s.role = 1"
+        " WHERE e.mishap = 1")]
+    result = {
+        "groups": {name: [seen[i] for i in who] for name, who in groups(find).items()},
+        "all": find("SELECT COUNT(*) FROM encounter")[0][0],
+        "public": find("SELECT COUNT(*) FROM encounter WHERE place IS NOT NULL")[0][0],
+        "acts": {lines.ACTS[number]: [count, shown] for number, count, shown in find(
+            "SELECT act, COUNT(*), COUNT(place) FROM encounter GROUP BY act")},
+        "quarrels": len(early), "apologized": len(both),
+        "accepted": sum(apologies[row[0]][0] for row in both),
+        "public quarrels": len([row for row in early if row[2] is not None]),
+        "seen to be apologized for": sum(apologies[row[0]][1] is not None for row in public),
+        "again": len(again), "again there": sum(one == two for one, two in again),
+        "mishaps": len(mishaps), "mishaps accepted": sum(mishaps),
+        "how": [[*key, count] for key, count in how.items()],
+        "repeated": find("SELECT l.code, json_extract(l.line, '$.text'), COUNT(*) FROM encounter e"
+                         " JOIN moment_line l ON l.number = e.line GROUP BY 1 ORDER BY 3 DESC, 1"),
+    }
+    path = store.path
+    store.close()
+    discard(path)
+    return result
+
+
+def moments(out: pathlib.Path) -> None:
+    keys = [(seed, share) for share in (default_config().social["same_place"], 0.0) for seed in SEEDS]
+    with concurrent.futures.ProcessPoolExecutor(6) as pool:
+        found = dict(zip(keys, pool.map(measure, [str(out)] * len(keys), *zip(*keys))))
+    (out / "moments.json").write_text(json.dumps([[*key, value] for key, value in found.items()]))
+    kept = [found[key] for key in keys[:len(SEEDS)]]
+    total = lambda what: sum(world[what] for world in kept)  # noqa: E731
+    share = lambda part, whole: f"{100 * part / whole:.0f}%"  # noqa: E731
+    print(f"\n{'':34}people  each  forecast  none  forecast  each by world")
+    for name in kept[0]["groups"]:
+        each = [count for world in kept for count in world["groups"][name]]
+        means = [statistics.fmean(world["groups"][name]) for world in kept]
+        guess = FORECAST.get(name, ("", ""))
+        print(f"{name:34}{len(each):6}{statistics.fmean(each):6.1f}{guess[0]:>10}"
+              f"{100 * each.count(0) / len(each):5.1f}%{guess[1]:>8}   {min(means):.1f}-{max(means):.1f}")
+    for title, chosen in (("with", keys[:len(SEEDS)]), ("without", keys[len(SEEDS):])):
+        some = [found[key] for key in chosen]
+        print(f"\n{title} the same-place rule: "
+              f"{100 * sum(w['public'] for w in some) / sum(w['all'] for w in some):.2f}% in public; "
+              f"after a public quarrel {share(sum(w['again there'] for w in some), sum(w['again'] for w in some))}"
+              f" of what follows is at the same place; by world "
+              + " ".join(f"{100 * w['public'] / w['all']:.1f}" for w in some))
+    print("moments each world:", [world["all"] for world in kept])
+    for act in kept[0]["acts"]:
+        print(f"  {act}: {sum(w['acts'][act][0] for w in kept)}, "
+              f"{share(sum(w['acts'][act][1] for w in kept), sum(w['acts'][act][0] for w in kept))} public")
+    print(f"arguments {total('quarrels')}: followed by an apology {share(total('apologized'), total('quarrels'))},"
+          f" accepted {share(total('accepted'), total('apologized'))}")
+    print(f"public arguments {total('public quarrels')}: an apology a player can see "
+          f"{share(total('seen to be apologized for'), total('public quarrels'))}")
+    print(f"apologies for a mishap {total('mishaps')}, accepted {share(total('mishaps accepted'), total('mishaps'))}")
+    how = collections.Counter()
+    for world in kept:
+        for act, kind, count in world["how"]:
+            how[act, kind] += count
+            how["all", kind] += count
+    for act in ("help", "argue", "apologize", "all"):
+        whole = sum(count for (one, _), count in how.items() if one == act)
+        print(f"  {act:10}", *(f"{kind} {share(how[act, kind], whole)}" for kind in
+                               ("detail", "plain by choice", "none fits")))
+    rows = kept[0]["repeated"]
+    print(f"world {SEEDS[0]}: {kept[0]['public']} public moments, {len(rows)} different lines")
+    for code, text, count in rows[:14]:
+        print(f"  {count:4}  {code:24} {text}")
+
+
+def timed(out: pathlib.Path) -> None:
+    versions.start()
+    for seed in SEEDS[:3]:
+        for social in (False, True, True, False):
+            path = out / f"timed-{seed}.save"
+            discard(path)
+            create_world(path, seed=seed, social=social)
+            store, size = open_save(path), path.stat().st_size
+            started = time.perf_counter()
+            for year in range(1, YEARS + 1):
+                advance(store, default_config(), year * YEAR)
+            took = time.perf_counter() - started
+            store.close()
+            print(f"seed {seed} social {'on ' if social else 'off'} {took / YEARS:.3f} s a year, "
+                  f"{(path.stat().st_size - size) / YEARS / 1e6:.3f} MB a year", flush=True)
+            discard(path)
+
+
+def lives(out: pathlib.Path) -> None:
+    store, _ = play(out, CHOSEN_SEED, default_config().social["same_place"], "lives")
+
+    def first(sql: str, *values) -> tuple:
+        return store.conn.execute(sql + " ORDER BY n.id LIMIT 1", values).fetchone()
+
+    start = "SELECT n.id, n.household_id FROM npc n WHERE n.death_time IS NULL AND "
+    child = first(start + "-n.birth_time >= ? AND -n.birth_time < ?", 6 * YEAR, 13 * YEAR)
+    worker = first(start + "-n.birth_time >= ? AND -n.birth_time < ? AND n.household_id != ? AND EXISTS"
+                   " (SELECT 1 FROM job WHERE npc_id = n.id AND started < 0 AND (ended IS NULL OR"
+                   " ended > 0))", 25 * YEAR, 55 * YEAR, child[1])
+    retired = first(start + "n.household_id NOT IN (?, ?) AND EXISTS (SELECT 1 FROM retirement"
+                    " WHERE npc_id = n.id AND retired_at < 0) AND NOT EXISTS (SELECT 1 FROM job"
+                    " WHERE npc_id = n.id AND ended IS NULL)", child[1], worker[1])
+    path = store.path
+    store.close()
+    conn = player.open_read(path)
+    view = player.PlayerView(conn)
+    for who, (npc_id, _) in (("CHILD", child), ("WORKING ADULT", worker), ("RETIRED", retired)):
+        page = pages.profile(path.stem, view.profile(npc_id), view.timeline(npc_id),
+                             view.small_moments(npc_id), False, "", "", False)
+        page = re.sub(r"<(form|svg).*?</\1>", "", page[page.index("<main"):page.index("</main>")],
+                      flags=re.S)
+        page = re.sub(r"</(li|dd|h\d|tr|caption|p|div)>", "\n", re.sub(r"</t[dh]>|</dt>|</time>", "  ", page))
+        text = html.unescape(re.sub(r"<[^>]+>", "", page))
+        print(f"\n===== {who}, person {npc_id}\n" + re.sub(r"\n\s*\n+", "\n", text))
+    conn.close()
+    print(f"kept: {path}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] not in ("moments", "timed", "lives"):
+        raise SystemExit(__doc__)
+    folder = pathlib.Path(sys.argv[2])
+    folder.mkdir(parents=True, exist_ok=True)
+    {"moments": moments, "timed": timed, "lives": lives}[sys.argv[1]](folder)

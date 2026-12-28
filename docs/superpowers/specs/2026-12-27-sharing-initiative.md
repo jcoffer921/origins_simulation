@@ -1,6 +1,6 @@
 # One rule for sharing a person's initiative
 
-2026-12-27. **The order is CONFIRMED by the owner (2026-12-27): work, then their own direction, then other people. So are two earlier decisions: turning to others starts at age 6, and takes three quarters of free moments, as a game value. The details below are PROPOSED. No code is authorized for it yet.** The owner asked for one rule that covers work, step B and other people, to be settled before M3 part 1.
+2026-12-27. **The order is CONFIRMED by the owner (2026-12-27): work, then their own direction, then other people. So are two earlier decisions: turning to others starts at age 6, and takes three quarters of free moments, as a game value. The details below are PROPOSED. Orders 1 and 3 are built for M3 part 1, step 3.** The owner asked for one rule that covers work, step B and other people, to be settled before M3 part 1.
 
 ## The rule
 

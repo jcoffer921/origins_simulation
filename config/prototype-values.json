@@ -98,5 +98,30 @@
     "significant_training_years": 2,
     "significant_importance": 70,
     "aspiration_mix": [[10, [0.75, 0.20, 0.05, 0, 0, 0]], [13, [0.50, 0.30, 0.14, 0.05, 0.01, 0]], [16, [0.25, 0.25, 0.20, 0.15, 0.10, 0.05]]]
+  },
+  "social": {
+    "note": "M3 part 1, step 3. CONFIRMED by Jay on 2026-12-27: turns (a game value) and again. Everything else is a first guess. 'reach' and 'fault' are pairs: under 18 and grown, and whoever began it and the other. 'starts' is the middle for household and family, the middle for others, and the spread. Effects are trust, affection and resentment, for whoever acts and then for the other.",
+    "turns": 0.75,
+    "reach": { "household": [3, 2], "family": [1, 2.5], "neighbors": [1, 1.5], "coworkers": [3, 3], "schoolmates": [5, 5], "former coworkers": [0, 0.7] },
+    "starts": [65, 45, 15],
+    "chance_draws": 40,
+    "unsettled_draws": 20,
+    "acts": { "help": 28, "argue": 14, "resentment": 0.25, "apologize": 45, "nothing": 20 },
+    "answers": { "help": [60, 25], "argue": [60, 40], "apologize": [50, 35], "mishap": [50, 10] },
+    "fault": [0.6, 0.45],
+    "mishap": 0.08,
+    "mishap_apology": [60, 25],
+    "again": 0.6,
+    "again_days": 21,
+    "same_place": 0.6,
+    "public": { "household": 0.132, "household, children": 0.21, "family": 0.27, "neighbors": 0.33, "coworkers": 0.15, "coworkers indoors": 0.36, "schoolmates": 0.3, "former coworkers": 0.27 },
+    "at_school": 0.7,
+    "outside": 0.35,
+    "effects": {
+      "help": { "accepted": [[2, 3, 0], [7, 4, -5]], "refused": [[-2, -3, 5], [0, -1, 1]] },
+      "argue": { "answered": [[-4, -3, 8], [-5, -4, 10]] },
+      "apologize": { "accepted": [[1, 2, -3], [4, 3, -12]], "refused": [[1, 2, -3], [0, 0, 0]] },
+      "mishap": { "accepted": [[0, 1, 0], [1, 1, 0]], "refused": [[0, 1, 0], [0, -1, 2]] }
+    }
   }
 }

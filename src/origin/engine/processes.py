@@ -157,7 +157,8 @@ def fire(store: Store, config: Config, item: tuple) -> None:
     page.set_timer(npc_id, kind, occurrence + 1, average, page.next_place(),
                    due + wait(store.seed, npc_id, kind, occurrence + 1, average))
     if kind == "initiative":
-        hiring.on_initiative(store, config, npc_id, occurrence, average)
+        if not hiring.on_initiative(store, config, npc_id, occurrence, average):
+            store.free.append((due, npc_id, occurrence))
         page = store.page
     # A labelled stand-in for consequential events, so level changes are exercised.
     if (kind == "chance" and draw(store.seed, npc_id, "placeholder:raise", occurrence)
