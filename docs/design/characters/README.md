@@ -25,7 +25,7 @@ Large, waist up, for conversations in "The Heron Vase" (`tools/heron_case.py`), 
 | [nora.webp](millbrook-pottery/nora.webp) | Nora Castell, purple, dark bun | Stand-in |
 | [edith.webp](millbrook-pottery/edith.webp) | Edith Marlow, gray bun, glasses, green shirt | Stand-in |
 
-The stand-ins are the small painted figures from the room, enlarged, because their portraits were not attached. The real ones replace them under the same names.
+The stand-ins are the small painted figures from the room, enlarged, because their portraits have not arrived: not with the first order, and not with the second (2026-12-29). The real ones replace them under the same names.
 
 ### Character sheets
 
@@ -113,7 +113,7 @@ The extracted files in this folder are in version control, so a clone needs no e
 | Portraits at 64 × 64, high puff and afro included | made, awaiting approval |
 | A tall resident with a high puff or afro at walking size, to test headroom | not made |
 | Portraits of Theo, Nora and Edith in the style of Imani's, for the third handwritten case | not received |
-| A walk for the person in the yellow sweater, painted like the pottery studio | not made |
+| Head and hair for each person, three drawings each, to go on the shared walk ([N-014](../../npc-system.md#walking-animation)) | not made |
 | The seven builds side by side at map size | not made |
 
 ## Updating this folder

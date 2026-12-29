@@ -4,7 +4,7 @@
 
 **On hold until a second handwritten case has been played (CONFIRMED, Jay, 2026-12-29).** He played the first: following truths and lies to an answer works and was entertaining, but the player only clicks questions and reads. The second, `tools/kitchen_case.py`, tests walking, looking, time, comparing and accusing with evidence. Sections 3 and 4 may change with the result.
 
-**Since then:** Jay accepted the second case as that test (2026-12-29) and authorized a third, `tools/heron_case.py`, which tests whether real graphics make a case more fun. It awaits his play. Whether this design waits for it too is OPEN. Nothing here is authorized either way.
+**Since then:** Jay accepted the second case as that test (2026-12-29) and authorized a third, `tools/heron_case.py`, which tests whether real graphics make a case more fun. Its look is accepted; he has not played it yet. **This design waits until he has (CONFIRMED, Jay, 2026-12-29).** Nothing here is authorized.
 
 ## In short
 
@@ -212,6 +212,16 @@ Jay found answers vague and repetitive. The reason is in the save: an argument k
 - **A lead follows naturally:** the answer names a person, a place or a date the player can open.
 - It changes the rule in Rust for what an argument is about, and needs new lines. So it needs its own approval.
 
+### Residents who act on their own (later)
+
+**Asked for by Jay on 2026-12-29, to record and not to build.** Inside a case, residents act on their own, in this order:
+
+1. Small movements in place.
+2. Walking between spots on a schedule.
+3. Choosing where to go from what they want, know and fear.
+
+Steps 1 and 2 need the shared walk and other art ([N-014](../../npc-system.md#walking-animation)). Not decided: whether what they do counts as something a player can see and use as evidence.
+
 ## 9. Steps
 
 Each ends with something to play and stops for Jay.
@@ -223,7 +233,7 @@ Each ends with something to play and stops for Jay.
 | **2. Asking** | The case page, answers with facts, passing things on, the twelve questions, the lines | Solve real cases on paper. Nothing can be named yet |
 | **3. Naming** | The command and what follows, in both versions | The whole game, for ten years |
 | **4. Report** | How often, how many could be solved, time and size, privacy check | Accept, or change the odds |
-| **Later** | Arguments with real facts. Suspicion among the people themselves. Robbery. Homes and strangers | |
+| **Later** | [Residents who act on their own](#residents-who-act-on-their-own-later) inside a case. Arguments with real facts. Suspicion among the people themselves. Robbery. Homes and strangers | |
 
 **If step 0 is not fun, stop there.** The rest would only make more of it.
 

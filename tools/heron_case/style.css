@@ -139,15 +139,27 @@ div.portrait, .card div.face { display: grid; place-items: center; font-size: 20
 .big-sheet { top: 126px; width: 1400px; padding: 6px 30px; display: flex; flex-direction: column; }
 .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 12px 0; }
 .card { border: 20px solid; border-image: url(/row.svg) 20 fill; text-align: center; font-size: 25px; line-height: 1.1; }
-.card[aria-pressed=true], .card:focus, .card:hover { border-image-source: url(/row-on.svg); }
+.card[aria-pressed=true] { border-image-source: url(/row-on.svg); }
+.card:focus, .card:hover { box-shadow: 0 0 0 3px var(--cream); }
 .card[aria-pressed=true] { color: var(--gold); font-weight: 600; }
 .card .face { display: block; width: 100%; height: 218px; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; margin: -8px 0 8px; }
 .card div.face { display: grid; font-size: 110px; }
-.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 10px 0 12px; }
-.slot { border: 20px solid; border-image: url(/row.svg) 20 fill; min-height: 150px; display: flex; gap: 14px; font-size: 21px; line-height: 1.12; align-items: center; }
+.line { display: flex; gap: 14px; align-items: stretch; margin-top: 12px; padding-top: 12px; border-top: 1.5px solid #5d5230; }
+.line h3 { width: 92px; flex: none; align-self: center; font-size: 34px; color: var(--gold); }
+.line .cards { width: 520px; flex: none; margin: 0; gap: 8px; }
+.line .card { font-size: 23px; line-height: 1; border-width: 14px; }
+.line .card .face { height: 112px; margin: -4px 0 4px; }
+.line .card div.face, .named div.face { font-size: 60px; }
+.line .card span, .line .card small { display: block; } .line .card small { font-size: 17px; color: var(--soft); font-weight: 400; }
+.slot { flex: 1; min-width: 0; border: 20px solid; border-image: url(/row.svg) 20 fill; min-height: 122px; display: flex; gap: 12px; font-size: 19px; line-height: 1.08; align-items: center; }
+.slot.none-yet { justify-content: center; border: 3px dashed #7d6d3c; border-image: none; border-radius: 10px; font-size: 27px; font-style: italic; color: var(--soft); background: none; }
+button.none-yet:focus, button.none-yet:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+.named { width: 260px; flex: none; display: flex; align-items: center; gap: 12px; font-size: 27px; } .named .face { width: 110px; height: 126px; object-fit: contain; image-rendering: pixelated; }
+.point { font-size: 32px; line-height: 1.22; margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--low); }
+.tone { font-style: italic; font-size: 24px; color: var(--soft); }
 .slot > * { margin: -6px 0; }
-.slot .pic { width: 118px; height: 91px; padding: 5px; }
-.slot .stamp { font-size: 12px; right: 5px; bottom: 5px; }
+.slot .pic { width: 100px; height: 77px; padding: 5px; }
+.slot .stamp { display: none; }
 .slot b { display: block; color: var(--gold); }
 .slot:focus, .slot:hover { border-image-source: url(/row-on.svg); }
 .big-sheet > .buttons { padding-top: 16px; }

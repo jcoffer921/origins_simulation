@@ -10,7 +10,7 @@ no world: what the player did is in EXAMPLE.heron.json, in the folder. To throw 
 tools/heron_case.py, tools/heron_case/ and tests/test_heron_case.py.
 
 The rules, the clock, the file and the server are those of tools/kitchen_case.py. This file has only
-what differs. To swap a picture, replace the file of that name in tools/heron_case/art.
+what differs, above all how somebody is accused. To swap a picture, replace the file of that name in tools/heron_case/art.
 """
 import importlib.util
 import pathlib
@@ -31,25 +31,147 @@ FILES = {"/" if file.name == "page.html" else "/" + file.relative_to(HERE).as_po
          for file in sorted(HERE.rglob("*")) if file.suffix in _KINDS}
 
 
-class Evening(base.Evening):
-    """One game: the case, and what the player has done so far."""
+LINES = (2, 2, 1)  # how many notes fit on the lines WHO, HOW and WHY
+WHY = {"crack", "dent", "letter", "i8", "e8", "e9", "e13"}  # what speaks of the damage, or of what it would cost
 
-    def _accuse(self, who: str, shown: list[str]) -> dict:
-        super()._accuse(who, shown)
-        if self.ending in ("home", "found"):
-            self.ending = "home" if "crack" in self.notes else "found"
+
+class Evening(base.Evening):
+    """One game: the case, and what the player has done so far.
+
+    Accusing takes three steps. The player fills in a theory, which can be changed at any time. They
+    say it to that person, who answers once. Then they hold to it, or step back."""
+
+    def __init__(self, case: dict, done=()):
+        self.theory: list = [None, [], [], []]  # the person, and the notes for WHO, HOW and WHY
+        self.facing: dict | None = None  # who has just answered, and waits to hear what comes next
+        self.cool: dict[str, int] = {}  # who has been stepped back from, and how often they answered since
+        self.tones: dict[str, str] = {}
+        self.replies = {reply["id"]: reply for reply in case["reply"]}
+        super().__init__(case, done)
+
+    def do(self, what: str, *which) -> dict:
+        """Do one thing. What came of it, for the page."""
+        action = {"look": self._look, "ask": self._ask, "compare": self._compare, "theory": self._theory, "say": self._say,
+                  "accuse": self._accuse, "step back": self._step_back, "let go": self._let_go}.get(what)
+        late = self.minute >= self.case["ends"]
+        if self.ending:
+            raise NotPossible("The evening is over.")
+        if not action:
+            raise NotPossible("That cannot be done.")
+        if self.facing and what not in ("accuse", "step back") and not (late and what == "let go"):
+            raise NotPossible("They have answered you. Decide that first.")
+        if late and what in ("look", "ask", "compare", "step back"):
+            raise NotPossible("It is eight o'clock. There is no time left.")
+        before = self.minute
+        result = action(*which)
+        if what == "theory" and self.done and self.done[-1][0] == "theory":  # only the last one counts
+            self.done.pop()
+        self.done.append([what, *which])
+        gone = [person["gone"] for person in self.case["people"].values()
+                if before < person["leaves"] <= self.minute and person["leaves"] < self.case["ends"]]
+        return result | {"gone": gone}
+
+    def _ask(self, question: str) -> dict:
+        result = super()._ask(question)
+        who = self.questions[question]["who"]
+        if who in self.cool:
+            tones = self.case["people"][who]["cool"]
+            self.tones[question] = tones[self.cool[who] % len(tones)]
+            self.cool[who] += 1
+        return result
+
+    def _theory(self, who: str | None, *lines: list[str]) -> dict:
+        if who is not None and who not in self.case["people"]:
+            raise NotPossible("There is nobody by that name here.")
+        notes = [note for line in lines for note in line]
+        if (len(lines) != len(LINES) or any(type(line) is not list or len(line) > most for line, most in zip(lines, LINES))
+                or len(set(notes)) != len(notes) or not set(notes) <= set(self.notes)):
+            raise NotPossible("Fill in different things from the notebook.")
+        self.theory = [who, *(list(line) for line in lines)]
         return {}
 
+    def _shown(self) -> set:
+        return {note for line in self.theory[1:] for note in line}
+
+    def _say(self) -> dict:
+        who = self.theory[0]
+        if not who:
+            raise NotPossible("Choose a person first.")
+        reply = next((i for i, r in self.replies.items() if r["who"] == who and i not in self.notes
+                      and ("when" not in r or self._shown() & set(r["when"]))
+                      and not set(r.get("unless", ())) & set(self.notes)), None)
+        self.facing = {"who": who, "text": self.replies[reply]["answer"] if reply else self.case["again"][who],
+                       "called": None if self.here(who) or self.case["people"][who]["leaves"] >= self.case["ends"] else
+                       f"{self._caller()} calls {self._first(who)}, who comes back through the rain."}
+        if reply:
+            self.notes.append(reply)
+        return {"note": reply}
+
+    def _step_back(self) -> dict:
+        if not self.facing:
+            raise NotPossible("There is nobody to step back from.")
+        self._spend("step")
+        self.cool.setdefault(self.facing["who"], 0)
+        self.facing = None
+        return {}
+
+    def _accuse(self) -> dict:
+        if not self.facing:
+            raise NotPossible("They have to hear it first.")
+        self.facing = None
+        if self.theory[0] != self.case["thief"]:
+            self.ending = "wrong"
+        elif len(self._holds()) < 2:
+            self.ending = "weak"
+        else:
+            self.ending = "home" if self._why() in ("why", "found") else "found"
+        return {}
+
+    def _let_go(self) -> dict:
+        self.facing = None
+        return super()._let_go()
+
+    def _why(self) -> str:
+        """How the line WHY stands. It is known by whoever has seen the crack, unless they say something else."""
+        why, crack = set(self.theory[3]), "crack" in self.notes
+        if not why:
+            return "found" if crack else "empty"
+        return "wrong" if not why & WHY else "why" if crack else "near"
+
     def proves(self, shown: set) -> bool:
-        """Two of these three: she was not where she said, she had the vase out at 6:18, and she
-        had a hand in hiding it."""
-        carried = bool({"i4", "n7"} & shown)
-        elsewhere = (bool({"e5", "e12"} & shown) or bool({"e2", "e4"} & shown) and carried
-                     or "rug" in shown and ("e2" in shown or "step" in self.found))
-        had_it = ("photo" in shown and ("e10" in shown or "sealed" in self.found) or "e11" in shown
+        return len(self.kinds(shown)) >= 2
+
+    def _holds(self) -> list[str]:
+        return self.kinds(self._shown())
+
+    def kinds(self, shown: set) -> list[str]:
+        """What it shows of these three, and two are enough: she was not where she said, she had the
+        vase out at 6:18, and she had a hand in hiding it."""
+        carried = bool({"i4", "n7", "i13"} & shown)
+        outside = bool({"e2", "re4"} & shown)
+        elsewhere = (bool({"e5", "e12", "e19"} & shown) or (outside or bool({"e4", "re3"} & shown)) and carried
+                     or "rug" in shown and (outside or "step" in self.found))
+        had_it = ("photo" in shown and ("e10" in shown or "sealed" in self.found) or bool({"e11", "e18"} & shown)
+                  or {"re2", "t12"} <= shown
                   or "news" in shown and (bool({"photo", "photo2", "e3"} & shown) or "camera" in self.found))
-        hid_it = "glove" in shown or carried and bool({"crack", "pot", "n8", "slip", "card", "i7", "t9"} & shown)
-        return elsewhere + had_it + hid_it >= 2
+        hid_it = ("glove" in shown or "t14" in shown and bool({"crack", "plant", "pot", "n8", "t10"} & shown)
+                  or carried and bool({"crack", "pot", "n8", "slip", "card", "i7", "t9", "t14"} & shown))
+        return [name for name, held in (("elsewhere", elsewhere), ("had_it", had_it), ("hid_it", hid_it)) if held]
+
+    def _point(self) -> str:
+        """The exact point where the theory broke or held."""
+        who, held = self.theory[0], self.case["held"]
+        if not who:
+            return held["nobody"]
+        if who != self.case["thief"]:
+            return next(b["text"] for b in self.case["break"]
+                        if b["who"] == who and ("when" not in b or self._shown() & set(b["when"])))
+        holds = self._holds()
+        if len(holds) < 2:
+            return held[holds[0]] if holds else held["nothing"]
+        because = [held["because_" + name] for name in holds]
+        text = (", ".join(because[:-1]) + " and " + because[-1]).removeprefix("she")
+        return held["won"] + self._first(who) + text + ". " + held[self._why()]
 
     # What the page may know
 
@@ -69,8 +191,12 @@ class Evening(base.Evening):
 
     def note(self, which: str) -> dict:
         thing = self.things.get(which)
+        if which in self.replies:
+            said = self.replies[which]
+            return {"id": which, "from": self.case["people"][said["who"]]["name"], "asked": "You took the heron vase.",
+                    "text": said["answer"], "who": said["who"]}
         if not thing:
-            return super().note(which)
+            return super().note(which) | {"tone": self.tones.get(which)}
         first = self.things.get(thing.get("after"), thing)
         title = first.get("title") or first["name"].capitalize()
         return {"id": which, "from": title + (", closer" if "after" in thing else ""), "text": thing["text"],
@@ -82,9 +208,9 @@ class Evening(base.Evening):
         for who, p in case["people"].items():
             asks = [{"id": i, "text": q["ask"], "shows": self.shows(q)}
                     for i, q in ((i, self.questions[i]) for i in self.asks(who))]
-            people.append({key: p[key] for key in ("name", "role", "about", "box", "solid", "by", "mark",
+            people.append({key: p[key] for key in ("name", "role", "box", "solid", "by", "mark",
                                              "foot", "shape")}
-                          | {"id": who, "asks": asks,
+                          | {"id": who, "asks": asks, "about": p["cooled" if who in self.cool else "about"],
                              "here": self.here(who) or self.minute >= case["ends"] <= p["leaves"]}
                           | ({"until": clock(p["leaves"])} if told else {}))
         things = [{"id": i, "name": t["name"], "at": t["at"], "by": t["by"], "reach": t.get("reach"),
@@ -93,23 +219,30 @@ class Evening(base.Evening):
         shown = {"title": case["title"], "place": case["place"], "intro": case["intro"], "floor": case["floor"],
                  "front": case["front"], "light": case["light"], "minutes": case["minutes"], "clock": clock(self.minute),
                  "left": case["ends"] - self.minute, "people": people, "things": things,
-                 "notes": [self.note(i) for i in self.notes], "began": bool(self.done)}
+                 "notes": [self.note(i) for i in self.notes], "began": bool(self.done),
+                 "theory": {"who": self.theory[0], "lines": self.theory[1:]}, "facing": self.facing}
         if self.ending:
             shown["ending"] = self._end()
         return shown
 
     def _end(self) -> dict:
-        end = super()._end()
+        accused, end = self.theory[0], self.case["end"][self.ending]
         fate = self.case["vase"]["found" if "crack" in self.notes else "lost"]
-        end["text"] = [line.replace("{vase}", fate) for line in end["text"]]
-        if end["text"][0].startswith("Walt calls"):  # the second case's own line
-            end["text"][0] = f"{self._caller()} calls {self.case['people'][self.accused]['name'].split(' ')[0]}, " \
-                             "who comes back through the rain."
-        return end
+        words = {"{vase}": fate, "{hurt}": self.case["hurt"].get(accused, ""),
+                 "{named}": self._first(accused) if accused else ""}
+        text = end["text"]
+        for word, value in words.items():
+            text = [line.replace(word, value) for line in text]
+        return {"title": end["title"], "won": end["won"], "said": self.ending != "nobody", "point": self._point(),
+                "text": text, "happened": self.case["happened"],
+                "clues": [{"what": clue["what"], "found": bool(set(clue["notes"]) & set(self.notes))}
+                          for clue in self.case["clue"]]}
+
+    def _first(self, who: str) -> str:
+        return self.case["people"][who]["name"].split(" ")[0]
 
     def _caller(self) -> str:
-        last = max(self.case["people"].values(), key=lambda p: p["leaves"])
-        return last["name"].split(" ")[0]
+        return self._first(max(self.case["people"], key=lambda who: self.case["people"][who]["leaves"]))
 
 
 class Handler(base.Handler):

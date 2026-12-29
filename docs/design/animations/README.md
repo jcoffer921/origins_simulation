@@ -36,6 +36,7 @@ Provisional: nothing in the game uses it. The rule for walking is in [N-014](../
 
 | Piece | Status |
 |---|---|
+| The shared walk as confirmed on 2026-12-29: one plain body in the style and size of the pottery room, front, back and side ([N-014](../../npc-system.md#walking-animation)) | not made, not authorized to build |
 | The same walk on a second adult with a different build | not made |
 | The same walk on a child and on an older person | not made |
 

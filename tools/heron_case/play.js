@@ -4,7 +4,7 @@
    case (tools/kitchen_case/play.js); places are pixels of the room picture instead of squares. */
 const $ = id => document.getElementById(id);
 const stage = $("stage"), room = $("room"), g = room.getContext("2d"), panel = $("panel"), tip = $("tip");
-const FOOT = { w: 30, h: 12 }, CELL = 16, REACH = 55;
+const FOOT = { w: 30, h: 12 }, CELL = 16, REACH = 55, NEARBY = 230;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let state, token, floor, art = {}, base, mask, fronts = [], glow, cells;
 let me = { x: 0, y: 0, way: 0, walked: 0, moving: false };
@@ -69,7 +69,8 @@ async function begin() {
   [me.x, me.y] = first.at && !hits(...first.at) ? first.at : floor.start;
   requestAnimationFrame(frame);
   if (state.ending) theEnd();
-  else if (!state.left) accuse();
+  else if (state.facing) facing();
+  else if (!state.left) theory();
   else if (!state.began && !first.at) help(true);
   else room.focus();
 }
@@ -263,17 +264,22 @@ function paint(now, seconds) {
   if (art.maya) g.drawImage(art.maya, pose * 32, me.way * 48, 32, 48, x - 16 * big, y - 46 * big, 32 * big, 48 * big);
   else { g.fillStyle = "#e0a92e"; g.fillRect(x - 24, y - 168, 48, 168); }
   for (const one of fronts) if (one.foot > y && one.x < x + 16 * big && one.x + one.w > x - 16 * big && one.y < y) g.drawImage(one.c, one.x, one.y);
-  if (near && panel.hidden) corners(near);
+  if (!panel.hidden) return;
+  for (const one of targets()) if ((!near || one.id !== near.id) && apart(one, me.x, me.y) < NEARBY) corners(one, true);
+  if (near) corners(near);
 }
 
-/* Four gold corners around what can be used from here. */
-function corners(one) {
+/* Four gold corners around what can be used from here, and faint ones around what is a few steps away.
+   They are the same for everything, whether it matters or not. */
+function corners(one, faint = false) {
   const [x, y, w, h] = one.person ? [one.mark[0] - 46, one.mark[1] - 4, 92, 96] : one.at, n = Math.min(16, w / 3, h / 3);
-  for (const [color, wide] of [["#120d14", 7], ["#f0d264", 3]]) {
+  g.globalAlpha = faint ? 0.8 : 1;
+  for (const [color, wide] of faint ? [["#120d14", 6], ["#f0d264", 2]] : [["#120d14", 7], ["#f0d264", 3]]) {
     g.strokeStyle = color; g.lineWidth = wide; g.beginPath();
     for (const [a, b, c, d] of [[x - 5, y - 5, 1, 1], [x + w + 5, y - 5, -1, 1], [x - 5, y + h + 5, 1, -1], [x + w + 5, y + h + 5, -1, -1]]) { g.moveTo(a + n * c, b); g.lineTo(a, b); g.lineTo(a, b + n * d); }
     g.stroke();
   }
+  g.globalAlpha = 1;
 }
 
 let told = "";
@@ -287,6 +293,7 @@ function tell(open) {
   told = now; tip.hidden = !now;
   if (!now) return;
   tip.replaceChildren(make("kbd", {}, "E"), ...(near.person ? [`Talk to ${near.name.split(" ")[0]}`]
+    : near.seen && near.more ? [`Look closer at the ${near.name}`, dot(), `${state.minutes.look} min`]
     : near.seen ? [`Look again at the ${near.name}`] : [`Examine ${near.name}`, dot(), `${state.minutes.look} min`]));
   const [x, y, w, h] = shown, half = tip.offsetWidth / 2;
   tip.classList.toggle("under", Boolean(under));
@@ -324,7 +331,7 @@ function close() {
   if (over === false) return;
   const after = over; over = null;
   if (after) return after();
-  if (state && !state.left && !state.ending) return accuse();
+  if (state && !state.left && !state.ending) return theory();
   panel.hidden = true; panel.replaceChildren();
   for (const one of ["open-notes", "keys"]) $(one).hidden = false;
   room.tabIndex = 0; room.focus();
@@ -348,17 +355,19 @@ function use(one) {
 }
 
 async function look(thing, closer = false) {
+  const again = thing.seen && !closer;  // back for the closer look
   let found = null;
-  if (!thing.seen || closer) {
+  if (!again) {
     found = await act("look", thing.id);
     if (!found) return;
     thing = state.things.find(t => t.id === thing.id);
   }
   const seen = state.notes.filter(n => n.of === thing.id), latest = seen[seen.length - 1];
   const more = thing.more && state.left ? green(`Look closer (${state.minutes.look} min)`, () => look(thing, true)) : null;
+  const done = green("Done", close);
   show(make("section", { className: "frame sheet look" }, picture(latest),
     make("div", {}, make("h2", {}, seen[0].from), ...seen.map(n => make("p", { className: n === latest ? "" : "old", "aria-live": "polite" }, n.text)),
-      make("div", { className: "buttons" }, green("Done", close), more))), { dim: false });
+      make("div", { className: "buttons" }, more, done))), { dim: false, focus: again && more || done });
 }
 
 function talk(who, note = null) {
@@ -374,7 +383,8 @@ function talk(who, note = null) {
   show([make("section", { className: "frame talk" },
     make("div", { className: "who" }, make("h2", {}, who.name), make("i", {}, who.role + (who.until ? `, here until ${who.until}` : "")),
       make("div", { className: "buttons" }, button([key("N"), " Notebook"], () => notebook([], again), { className: "link", tabIndex: -1 }),
-        button(`Accuse ${first(who.name)}…`, () => accuse(who.id, [], again), { className: "link", tabIndex: -1 }))),
+        button(`Accuse ${first(who.name)}…`, () => name(who.id, again), { className: "link", tabIndex: -1 }))),
+    said && said.tone ? make("p", { className: "tone" }, said.tone) : null,
     ...words, make("div", { className: rows.length > 4 ? "asks two" : "asks" }, ...rows)), portrait(who, "portrait")],
   { dim: false, focus: rows[0], title: who.name, keys: event => {
     const number = /^(?:Digit|Numpad)([1-9])$/.exec(event.code);
@@ -407,13 +417,13 @@ function notebook(picked = [], back = null, message = "", focus = null) {
     const result = await act("compare", ...two);
     if (result) again(two, heard(result));
   };
-  const same = button([key("E"), "I think these don’t match", dot(), `${state.minutes.compare} min`], compare, { className: "frame over act", disabled: !(two[0] && two[1] && two[0] !== two[1] && state.left) });
+  const same = button([key("E"), "I think these don’t match", dot(), `${state.minutes.compare} min`], compare, { className: "frame over act", disabled: !(two[0] && two[1] && two[0] !== two[1] && state.left && !state.facing) });
   const says = message || (state.notes.length ? "" : "What you see and hear is kept here.");
   show([make("section", { className: "book" }, make("div", { className: "pages" }, page(0), page(1)), make("div", { className: "ribbon" })),
     make("h2", { className: "frame over top" }, "Compare notes"),
     says ? make("p", { className: "frame over says", role: "status" }, says) : null, same,
     button([key("Esc"), "Back"], close, { className: "frame corner left" }),
-    button("Accuse someone…", () => accuse(null, [], () => again([])), { className: "frame corner right" })].filter(Boolean),
+    state.facing ? null : button("Your theory…", () => theory(() => again([])), { className: "frame corner right" })].filter(Boolean),
   { closed: back, title: "Compare notes", keys: event => { if (event.code === "KeyE") { compare(); return true; } if (event.code === "KeyN") { close(); return true; } } });
   const at = focus === null ? (same.disabled ? panel.querySelector(".change button:not(:disabled)") : same) : focus === 0 && !two[1] ? panel.querySelector("[data-side='1']") : same.disabled ? panel.querySelector(`[data-side='${focus}']`) : same;
   (at || panel.querySelector(".corner.left")).focus();
@@ -454,36 +464,72 @@ function choose(done, without = [], drop = null) {
   open(of(shelf.kind).length ? shelf.kind : "all", shelf.at);
 }
 
-function accuse(who = null, shown = [], back = null, focus = null) {
-  const late = !state.left, named = state.people.find(p => p.id === who);
-  const again = (w, s, at) => accuse(w, s, back, at);
-  const cards = state.people.map(p => button([portrait(p, "face"), (p.id === who ? "✓ " : "") + p.name + (p.here ? "" : " (gone home)")], () => again(p.id, shown, p.id), { className: "card", "aria-pressed": p.id === who }));
-  const slots = [0, 1, 2].map(i => {
-    const note = state.notes.find(n => n.id === shown[i]);
-    return button(note ? [picture(note), make("span", {}, make("b", {}, note.from), note.asked || "Something you saw", make("br"), make("span", { className: "soft" }, "Change"))] : ["Show something from your notebook"],
-      () => choose(id => { const next = [...shown]; if (id) next[Math.min(i, next.length)] = id; again(who, next, `slot${i}`); }, shown.filter((_, n) => n !== i),
-        note ? () => again(who, shown.filter((_, n) => n !== i), `slot${i}`) : null),
-      { className: "slot", disabled: i > shown.length || !state.notes.length });
+/* The theory: WHO, HOW and WHY, filled in from the notebook. It is kept as it is changed, and nothing
+   here says whether it is any good. */
+const LINES = [["WHO", 2], ["HOW", 2], ["WHY", 1]];
+async function name(who, back) {
+  if (state.theory.who === who || await act("theory", who, ...state.theory.lines)) theory(back);
+}
+function theory(back = null, focus = null) {
+  const late = !state.left, { who, lines } = state.theory, named = state.people.find(p => p.id === who);
+  const keep = async (next, at, person = who) => { await act("theory", person, ...next); theory(back, at); };
+  const cards = state.people.map(p => button([portrait(p, "face"), make("span", {}, (p.id === who ? "✓ " : "") + first(p.name)), p.here ? null : make("small", {}, "gone home")], () => keep(lines, p.id, p.id), { className: "card", "aria-pressed": p.id === who, "aria-label": `WHO: ${p.name}${p.here ? "" : ", gone home"}` }));
+  const all = lines.flat(), slots = {};
+  const rows = LINES.map(([word, most], n) => {
+    const boxes = Array.from({ length: most }, (_, i) => {
+      const note = state.notes.find(one => one.id === lines[n][i]), at = `${word}${i}`;
+      const put = id => { if (!id) return theory(back, at); const next = lines.map(line => [...line]); next[n][Math.min(i, next[n].length)] = id; keep(next, at); };
+      const drop = () => { const next = lines.map(line => [...line]); next[n].splice(i, 1); keep(next, at); };
+      return slots[at] = button(note ? [picture(note), make("span", {}, make("b", {}, note.asked ? `${first(note.from)}: ${note.asked}` : note.from), note.text)] : ["Empty"],
+        () => choose(put, all.filter(id => !note || id !== note.id), note ? drop : null),
+        { className: note ? "slot" : "slot none-yet", disabled: !state.notes.length, "aria-label": `${word}: ${note ? note.from + ". " + note.text : "empty"}` });
+    });
+    return make("div", { className: "line" }, make("h3", {}, word), n ? null : make("div", { className: "cards" }, ...cards), ...boxes);
   });
-  const go = green(named ? `Accuse ${first(named.name)} with ${shown.length} of 3` : "Choose a person", async () => { if (await act("accuse", who, shown)) theEnd(); }, { disabled: !named });
+  const go = green(named ? `Say it to ${first(named.name)}` : "Choose a person", async () => { if (await act("say")) facing(); }, { disabled: !named });
   const give = green(late ? "Let it go" : "Let it go and leave", async () => { if (await act("let go")) theEnd(); });
-  show(sheetOf(late ? "Eight o’clock" : "Accuse someone",
-    make("p", {}, `${late ? "The courier is at the door. " : ""}You can accuse one person, once. This ends the evening. Someone who has gone home is called back.`),
-    make("div", { className: "cards" }, ...cards), make("p", { className: "soft" }, "Show up to three things from your notebook."),
-    make("div", { className: "slots" }, ...slots), make("div", { className: "buttons" }, late ? null : green("Not yet", close), go, give)),
-  { closed: late ? false : back });
-  const next = focus && focus.startsWith("slot") ? slots[shown.length] || go : cards[state.people.findIndex(p => p.id === focus)];
-  if (next) (next.disabled ? cards[0] : next).focus();
+  show(sheetOf(late ? "Eight o’clock: your theory" : "Your theory",
+    make("p", {}, late ? "The courier is at the door. Say it to one person, who answers once. Then accuse them, or let it go."
+      : `Say it to one person, and they answer once. Then accuse them, which ends the evening, or step back (${state.minutes.step} min).`),
+    ...rows, make("div", { className: "buttons" }, late ? null : green("Not yet", close), go, give)),
+  { closed: late ? false : back, title: "Your theory" });
+  const next = slots[focus] || cards[state.people.findIndex(p => p.id === focus)] || (named ? go : cards[0]);
+  (next.disabled ? cards[0] : next).focus();
+}
+
+/* They have heard it, and answer once. It looks the same whoever they are. */
+function facing() {
+  const { who: id, text, called } = state.facing, who = state.people.find(p => p.id === id), late = !state.left;
+  const rows = [button([key(1), `I accuse you, ${first(who.name)}.`, make("span", { className: "cost" }, "ends the evening")], async () => { if (await act("accuse")) theEnd(); }, { className: "row" }),
+    late ? button([key(2), "Let it go.", make("span", { className: "cost" }, "ends the evening")], async () => { if (await act("let go")) theEnd(); }, { className: "row" })
+      : button([key(2), "Step back, and keep looking.", make("span", { className: "cost" }, `${state.minutes.step} min`)], async () => { if (await act("step back")) { over = null; close(); } }, { className: "row" })];
+  show([make("section", { className: "frame talk" },
+    make("div", { className: "who" }, make("h2", {}, who.name), make("i", {}, who.role),
+      make("div", { className: "buttons" }, button([key("N"), " Notebook"], () => notebook([], facing), { className: "link", tabIndex: -1 }))),
+    make("p", { className: "asked" }, `${called ? called + " " : ""}You say what you think happened.`), make("p", { className: `said ${sizeOf(text)}`, "aria-live": "polite" }, text),
+    make("div", { className: "asks" }, ...rows)), portrait(who, "portrait")],
+  { closed: false, dim: false, focus: rows[1], title: who.name, keys: event => {
+    const number = /^(?:Digit|Numpad)([12])$/.exec(event.code);
+    if (number) { rows[number[1] - 1].click(); return true; }
+    if (event.code === "KeyN") { notebook([], facing); return true; }
+  } });
 }
 
 function theEnd(part = 0) {
   const end = state.ending, table = (rows, small) => make("table", { className: small ? "small" : "" }, ...rows.map(row => make("tr", {}, ...row.map(cell => make("td", {}, cell)))));
-  const parts = [[end.title, () => make("div", { className: "end" }, picture({ shot: "photo", draw: "unmarked" }), make("div", {}, ...end.text.map(t => make("p", {}, t))))],
-    ["What really happened", () => table(end.happened.map(h => [h.when, h.what]))],
-    ["What pointed to it", () => table(end.clues.map(c => [c.found ? "Found" : "Missed", c.what]), true)]];
-  const names = ["The ending", "What really happened", "What pointed to it"];
-  show(sheetOf(parts[part][0], parts[part][1](), make("div", { className: "buttons" }, ...names.map((name, i) => i === part ? null : green(name, () => theEnd(i))),
-    make("span", { className: "soft", style: "font-size:24px" }, `You stopped at ${state.clock}. To play again, start the tool with another empty folder.`))), { closed: false });
+  const { who, lines } = state.theory, named = state.people.find(p => p.id === who);
+  const mine = () => [...LINES.map(([word], n) => make("div", { className: "line said-line" }, make("h3", {}, word),
+    n ? null : make("div", { className: named ? "named" : "slot none-yet" }, ...(named ? [portrait(named, "face"), named.name] : ["Empty"])),
+    ...lines[n].map(id => { const note = state.notes.find(one => one.id === id); return make("div", { className: "slot" }, picture(note), make("span", {}, make("b", {}, note.asked ? `${first(note.from)}: ${note.asked}` : note.from), note.text)); }),
+    n && !lines[n].length ? make("div", { className: "slot none-yet" }, "Empty") : null)),
+    end.said || !named ? null : make("p", { className: "soft" }, "You kept this theory to yourself."), make("p", { className: "point" }, end.point)];
+  const parts = [["Your theory", mine], [end.title, () => [make("div", { className: "end" }, picture({ shot: "photo", draw: "unmarked" }), make("div", {}, ...end.text.map(t => make("p", {}, t))))]],
+    ["What really happened", () => [table(end.happened.map(h => [h.when, h.what]))]],
+    ["What pointed to it", () => [table(end.clues.map(c => [c.found ? "Found" : "Missed", c.what]), true)]]];
+  const names = ["Your theory", "What came of it", "What really happened", "What pointed to it"], next = part + 1 < parts.length ? part + 1 : 0;
+  const tabs = names.map((text, i) => i === part ? null : green(text, () => theEnd(i)));
+  show(sheetOf(parts[part][0], ...parts[part][1](), make("div", { className: "buttons" }, ...tabs,
+    make("span", { className: "soft", style: "font-size:21px" }, `You stopped at ${state.clock}. To play again, use another empty folder.`))), { closed: false, focus: tabs[next] });
 }
 
 function help(begins = false) {
@@ -491,8 +537,9 @@ function help(begins = false) {
   show(sheetOf(begins ? state.title : "How to play", ...(begins ? state.intro.map(t => make("p", { style: "margin-top:12px;font-size:31px" }, t)) : []),
     make("div", { style: "height:14px" }),
     make("table", {}, line("Arrow keys, WASD, or click", "Walk. It takes no time."),
-      line("E, Enter, Space, or click", `Examine what is next to you (${m.look} minutes), or talk (${m.ask} minutes a question).`),
-      line("N", `Your notebook. Put two notes side by side and say that they don’t match (${m.compare} minutes). Accuse someone from there too.`),
+      line("E, Enter, Space, or click", `Gold corners mark what you can use. Examine it (${m.look} minutes), or talk (${m.ask} minutes a question).`),
+      line("N", `Your notebook. Put two notes side by side and say that they don’t match (${m.compare} minutes). Your theory is there too.`),
+      line("Your theory", `Fill in WHO, HOW and WHY, and say it to somebody. They answer you once. Then accuse them, or step back and keep looking (${m.step} minutes).`),
       line("Arrow keys, Tab, 1 to 9, Esc", "Choose, answer and go back, in every panel.")),
     make("p", { className: "soft", style: "margin-top:14px" }, "The evening ends at 8:00 PM, and people go home before that. There is not enough time for everything. People may be wrong, and people may lie."),
     begins ? null : make("p", { className: "soft", style: "margin-top:10px;font-size:23px" }, "Font: Crimson Text, SIL Open Font License 1.1."),

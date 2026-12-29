@@ -16,13 +16,13 @@
 
 ## Evidence that is enough
 
-Two of these three:
+Two of these three, on any of the lines WHO, HOW and WHY:
 
-- **She was not where she said:** her own admission (doorway, or "put my head in"); "on the step" with the rug or with Imani or Nora; "never in the kiln room" with Imani or Nora.
-- **She had the vase out at 6:18:** the photo with "taped shut in front of me"; "that camera must be wrong"; the newsletter with the photo or with "I can't work that camera".
-- **She had a hand in hiding it:** the glove; or Imani or Nora about the tray, with the white vase, the red pot, the slip or how fast it dries.
+- **She was not where she said:** her own admission (doorway, "put my head in", or "clean out of my head"); "on the step" or "looking out for the courier" with the rug or with Imani or Nora; "never in the kiln room" or "which night" with Imani or Nora.
+- **She had the vase out at 6:18:** the photo with "taped shut in front of me"; "that camera must be wrong"; the newsletter with the photo or with "I can't work that camera"; "it doesn't say which day" with Theo about the film; "then it was today".
+- **She had a hand in hiding it:** the glove; or Imani or Nora about the tray, with the white vase, the red pot, the slip or how fast it dries; or Theo about "excuse me, dear" with the plant.
 
-One thing can count for two. Having seen the crack gives the best ending. It need not be shown.
+One thing can count for two. Having seen the crack gives the best ending, and it need not be shown. Only a WHY that has nothing to do with the damage or the money loses it.
 
 ## Two routes, both played in a real browser
 
@@ -34,8 +34,31 @@ One thing can count for two. Having seen the crack gives the best ending. It nee
 | 4 | Compare it with the photo. Ask her | Imani: who came past. Nora: Edith with a tray |
 | 5 | The shelf under the packing table | The little red pot, and Nora about the plant |
 | 6 | The plant on the counter, twice | The plant on the counter, twice |
-| **Show** | The photo, "taped shut", the glove | Imani, "on the step", the white vase |
-| **Done at** | 6:58 PM | 6:57 PM |
+| **A wrong accusation on the way** | Nora, then stepping back | Imani, then stepping back |
+| **Theory** | WHO Edith and the photo. HOW "taped shut" and the glove. WHY empty | WHO Edith and Imani's tray. HOW "on the step" and the white vase. WHY empty |
+| **Done at** | 7:20 PM, or 7:12 without the wrong turn | 7:23 PM, or 7:15 |
+
+A look takes 5 minutes, a question 4, a comparison 5 and stepping back 8. In 90 minutes that is about 20 things out of 90. The routes use half of the evening.
+
+## What they say when accused
+
+The first answer that fits what is shown, and has not been given yet. It goes into the notebook and can be compared. After that they only repeat themselves.
+
+| Who | If you show | They say | Checked with |
+|---|---|---|---|
+| Imani | The photo | Her hands were gray by then | The clean print, Nora |
+| Imani | The box | She taped it once: count the strips | **There are two.** She is honest: the second is Edith's. She says so when asked |
+| Imani | Anything else | Nora copied her bowl all the time | Nora |
+| Theo | The kiln room | The card has him at the lid until 6:20 | The card, Nora |
+| Theo | The sale | He was over it by lunch | Imani |
+| Theo | Anything else | He never stopped talking | Imani |
+| Nora | The plant | Theo would have heard her boots | Theo |
+| Nora | The sale | The sale helps her | Theo |
+| Nora | Anything else | Her wheel never stopped | Imani |
+| **Edith** | The glove | **Lie:** it has been there since Monday | Theo counted two tonight |
+| **Edith** | The photo | **Misleading:** it does not say which day | Theo put the film in at five today |
+| **Edith** | The tray | **Misleading:** which night do they mean? | Imani is sure: tonight |
+| **Edith** | Anything else | **Lie:** she never went near the counter | Theo heard "excuse me, dear" there. Only Edith says "dear" |
 
 ## The lies, all planned
 
@@ -49,7 +72,7 @@ Only Edith lies. The other three are honest, and wrong in places.
 | She cannot work the camera | The newsletter |
 | She was not in the kiln room | Imani, Nora, the glove |
 | The camera must be wrong about the time | The camera |
-| She borrows a glove for the string | Theo counted two on the hook at 6:20 |
+| She borrows a glove for the string, and has had it since Monday | Theo counted two on the hook at 6:20 |
 
 **Honest mistakes:** Imani thinks that the vase stayed in the box. Theo thinks that somebody was only fussing with a plant.
 
@@ -77,10 +100,12 @@ None of their tricks is used again. Two things are still related: people's place
 
 ## Can it be guessed?
 
-In 5,000 random evenings, a random person with random evidence won 2 times. With the right person and random evidence it was 10.
+In 5,000 random evenings, a random person with five random notes won 13 times. With the right person and random notes it was 57.
 
 ## Not certain
 
 - **15 to 20 minutes** is an estimate. Nobody has timed it.
+- **Stepping back can be used to fish.** Everybody accused once costs 32 minutes and gives four answers. Only Edith's fail when checked, and checking costs time too.
+- **Imani's strips of tape** make an honest person look bad for a while. That is on purpose.
 - **Finding the white vase early** gives a lot away. It does not say who did it.
-- **The best endings may be too strict.** If you name the right person with evidence that seems fair to you and it is refused, write down what you showed. The rule is `proves` in `tools/heron_case.py`.
+- **The best endings may be too strict.** If you name the right person with evidence that seems fair to you and it is refused, write down what you showed. The rule is `kinds` in `tools/heron_case.py`.

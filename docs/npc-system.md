@@ -331,6 +331,16 @@ Appearance evolves through aging, puberty, nutrition and exercise, living condit
 
 **CONFIRMED prototype direction (2026-12-25):** everyone shares one universal walking cycle. Movement speed varies. Mood may influence it, but speed never confirms what a person feels: see [outward behavior and private feelings](#outward-behavior-and-private-feelings) (N-012).
 
+**CONFIRMED again by the owner (2026-12-29), with how to make it. Recorded, not authorized to build:**
+
+- **One plain body,** in the style and size of the [pottery room](design/interiors/README.md), drawn from the front, back and side. The other side is mirrored.
+- **Skin and clothing colors** are changed by code.
+- **Head and hair are separate:** three drawings a person, which follow the body.
+- **Aprons and bags** are separate layers.
+- **Speed** can differ between people.
+
+**OPEN:** this body is larger and more finely drawn than the [Millbrook lineup](design/characters/README.md#design-decisions), which sets the style so far, and than the 32 × 48 walk study. Whether it replaces them everywhere, and how children and the seven builds are drawn, is not decided.
+
 **PROPOSED, pending graphical testing:** the exact speed multipliers and how a person's speed is calculated. The [walk study](design/animations/README.md) compares 0.75×, 1× and 1.25×; no mood is assigned to any of them.
 
 ### Life stages and lifespan

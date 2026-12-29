@@ -4,10 +4,13 @@
 #
 # needs     what must be known before this can be asked: any one of these. A note, or a conflict
 #           that was found, written as "!name"
+# sends     things in the room that an answer speaks of, so that the player knows to look
 # after     a closer look, possible once the first look is done
 # conflict  one thing from a and one from b do not match. Finding it opens every question that
 #           needs "!name"
-# shows     the found thing whose picture stands beside a question
+# reply     what the accused says before it counts. The first one that fits what is shown ("when"),
+#           and has not been said. "check" is what it can be checked with
+# break     where a theory about the wrong person broke, by what was shown
 #
 # Places are pixels of the room picture, 1672 by 941, from the top left. "at" and "box" are
 # x, y, width and height. "shape" is an outline. "by" is where the player's feet are to reach it.
@@ -25,9 +28,10 @@ intro = [
 ]
 
 [minutes]
-look = 3
-ask = 2
+look = 5
+ask = 4
 compare = 5
+step = 8           # stepping back from somebody you were about to accuse
 
 # --- The room ---
 
@@ -90,6 +94,8 @@ mark = [662, 292]
 foot = 500
 shape = [[611, 323], [623, 298], [647, 294], [672, 302], [673, 318], [687, 329], [690, 355], [683, 371], [693, 379], [711, 403], [710, 418], [694, 427], [693, 419], [647, 418], [645, 437], [625, 429], [609, 418], [609, 400], [625, 375], [643, 365], [637, 351], [616, 348]]
 leaves = 1185
+cooled = "She goes on with her bowl, and she has stopped looking up."
+cool = ["She says it to the bowl.", "She takes her time, and none of it is for you.", "It is a polite answer. She was warmer when you were only wet."]
 gone = "Imani covers her bowl and goes home."
 [people.theo]
 name = "Theo Lindgren"
@@ -102,6 +108,8 @@ mark = [476, 208]
 foot = 449
 shape = [[432, 273], [438, 258], [453, 254], [451, 220], [465, 213], [498, 216], [505, 230], [497, 263], [492, 264], [495, 273], [510, 272], [522, 290], [519, 305], [495, 320], [497, 330], [502, 385], [493, 388], [494, 431], [503, 434], [502, 451], [460, 452], [457, 438], [443, 437], [442, 387], [438, 385], [438, 340], [443, 325], [433, 305]]
 leaves = 1175
+cooled = "He is washing the same cup, harder."
+cool = ["He doesn't turn around.", "He waits a while before he says it.", "He says it to the wall over the sink."]
 gone = "Theo puts the last cup on the shelf and goes home."
 [people.nora]
 name = "Nora Castell"
@@ -114,6 +122,8 @@ mark = [1088, 430]
 foot = 625
 shape = [[1058, 473], [1058, 468], [1062, 461], [1068, 454], [1074, 450], [1081, 448], [1087, 448], [1087, 444], [1090, 439], [1097, 438], [1104, 439], [1108, 444], [1111, 450], [1110, 457], [1108, 460], [1111, 468], [1111, 476], [1105, 484], [1106, 487], [1115, 491], [1122, 496], [1123, 504], [1126, 512], [1129, 515], [1129, 532], [1127, 542], [1137, 575], [1112, 578], [1085, 582], [1078, 612], [1080, 645], [1042, 648], [1035, 636], [1046, 625], [1045, 588], [1060, 570], [1083, 553], [1078, 547], [1073, 543], [1064, 540], [1057, 541], [1050, 535], [1049, 529], [1054, 524], [1062, 524], [1064, 514], [1083, 516], [1085, 510], [1092, 502], [1092, 496], [1083, 497], [1074, 492], [1070, 487], [1061, 486], [1058, 480]]
 leaves = 1160
+cooled = "She does not look up. This time she means it."
+cool = ["She says it to the pot.", "She lets you stand there first.", "Her voice is flatter than her last cylinder."]
 gone = "Nora folds her towel and goes home."
 [people.edith]
 name = "Edith Marlow"
@@ -126,6 +136,8 @@ mark = [1420, 392]
 foot = 590
 shape = [[1392, 414], [1393, 411], [1398, 408], [1398, 404], [1404, 402], [1417, 400], [1424, 403], [1424, 408], [1436, 410], [1444, 417], [1446, 423], [1446, 431], [1444, 436], [1447, 440], [1444, 444], [1441, 444], [1439, 450], [1431, 456], [1436, 467], [1442, 472], [1450, 482], [1450, 486], [1454, 494], [1456, 500], [1386, 500], [1384, 497], [1384, 479], [1389, 469], [1394, 459], [1404, 452], [1413, 447], [1412, 440], [1405, 440], [1403, 428], [1397, 427], [1392, 420]]
 leaves = 1200
+cooled = "She goes on with her work. The smile has been put away."
+cool = ["She says it kindly, and she doesn't look at you.", "She finishes what she is doing first.", "There is a small pause where the smile used to be."]
 gone = "Edith locks the door."
 
 # --- What can be examined ---
@@ -180,6 +192,11 @@ at = [728, 185, 250, 110]
 by = [[880, 440]]
 shot = [780, 185, 132, 99]
 text = "Every student leaves one behind. The best one says WORLD'S OKAYEST POTTER."
+[[thing]]
+id = "mugs2"
+after = "mugs"
+shot = [800, 190, 64, 48]
+text = "One at the back says SECOND PLACE. It has no handle, and somebody has dusted it."
 
 [[thing]]
 id = "letter"
@@ -207,6 +224,11 @@ at = [1083, 685, 68, 56]
 by = [[1116, 780], [1116, 903]]
 shot = [1062, 670, 112, 84]
 text = "Sponges. From across the room they look like lemons. One of them has been bitten."
+[[thing]]
+id = "sponges2"
+after = "sponges"
+shot = [1084, 688, 60, 45]
+text = "It was a small bite, and a disappointed one. Nobody finished."
 
 [[thing]]
 id = "pot"
@@ -239,6 +261,12 @@ by = [[610, 690]]
 shot = [555, 540, 132, 99]
 draw = "sign"
 text = "A sign says OUT OF ORDER. Under it, in other ink: SO AM I."
+[[thing]]
+id = "wheel2"
+after = "wheel"
+shot = [590, 560, 72, 54]
+draw = "sign"
+text = "The back of the sign says BACK IN FIVE MINUTES. The date on it is from last spring."
 
 [[thing]]
 id = "card"
@@ -275,6 +303,12 @@ by = [[95, 690]]
 shot = [36, 480, 88, 66]
 draw = "note"
 text = "Forty-one cups, all drying. A clay label says DO NOT TOUCH. There is a thumbprint in the label."
+[[thing]]
+id = "raw2"
+after = "raw"
+shot = [44, 500, 56, 42]
+draw = "note"
+text = "Under the thumbprint, very small, somebody has scratched the word SORRY. It has dried that way."
 
 [[thing]]
 id = "box"
@@ -340,6 +374,11 @@ at = [1290, 750, 116, 146]
 by = [[1262, 905]]
 shot = [1284, 748, 128, 96]
 text = "Real, and thriving. Everybody here denies watering them."
+[[thing]]
+id = "flowers2"
+after = "flowers"
+shot = [1310, 760, 72, 54]
+text = "Four little watering cans are hidden behind the pot. Each one has a different name on it."
 
 # --- Imani: warm, and hard to rush ---
 
@@ -352,7 +391,8 @@ answer = "I packed the heron vase at six. It stayed in the box."
 id = "i2"
 who = "imani"
 ask = "Where did you put the box?"
-answer = "On the packing table, beside Edith. I taped it, I weighed it, and I told it to be brave."
+sends = ["box", "glove", "scale"]
+answer = "On the packing table, beside Edith. The paper comes from the shelf underneath. I taped it, I weighed it on the scale, and I told it to be brave."
 [[question]]
 id = "i3"
 who = "imani"
@@ -398,7 +438,39 @@ answer = "I voted yes. I love that bird, but I can't teach people to center clay
 id = "i10"
 who = "imani"
 ask = "Did Nora leave her wheel?"
-answer = "No. The wheel squeaks while she works, and she swears when it stops. It has squeaked all evening."
+sends = ["wheel"]
+answer = "No. The wheel squeaks while she works, and she swears when it stops. It has squeaked all evening. The spare one doesn't squeak. It doesn't do anything."
+
+[[question]]
+id = "i11"
+who = "imani"
+ask = "What sinks the submarine?"
+needs = ["rt3"]
+answer = "A leak, and a cook who didn't mention it. I've had it from Theo since twenty past, without a pause. I could draw you the leak."
+[[question]]
+id = "i12"
+who = "imani"
+ask = "Was Theo angry about the sale?"
+needs = ["rt2"]
+answer = "Until lunch. Then he wrote ROOF! on the sale paper himself, and asked if he could choose the shingles."
+[[question]]
+id = "i13"
+who = "imani"
+ask = "Are you sure the tray was tonight?"
+needs = ["re3"]
+answer = "Tonight, right after Theo went by. I only started this bowl at five past six, and I was up to the rim when she passed."
+[[question]]
+id = "i14"
+who = "imani"
+ask = "There are two strips of tape on the box."
+needs = ["!once"]
+answer = "Then one of them isn't mine. I've packed pots for twenty years. One strip, pressed down hard, and a kind word."
+[[question]]
+id = "i15"
+who = "imani"
+ask = "Where would you look?"
+sends = ["mugs", "letter", "plant"]
+answer = "The counter. Not the box, everybody has looked in the box. The mugs, the papers, the plants: everything in this building ends up on that counter."
 
 # --- Theo: cheerful, and in the middle of a story ---
 
@@ -406,7 +478,8 @@ answer = "No. The wheel squeaks while she works, and she swears when it stops. I
 id = "t1"
 who = "theo"
 ask = "Where were you this evening?"
-answer = "In the kiln room until twenty past, raising that lid an inch at a time. Since then I've been here, washing cups and telling Imani about a movie."
+sends = ["sponges"]
+answer = "In the kiln room until twenty past, raising that lid an inch at a time. Since then I've been here, washing cups and telling Imani about a movie. I need a sponge. Not one from the yellow bowl."
 [[question]]
 id = "t2"
 who = "theo"
@@ -459,7 +532,7 @@ answer = "In five minutes, with that lid up. It has been up since twenty past. Y
 id = "t10"
 who = "theo"
 ask = "Did anyone come to the counter?"
-needs = ["plant", "pot", "n8"]
+needs = ["plant", "pot", "n8", "re4"]
 answer = "Somebody was fussing with a plant at the far end, a while ago. Somebody is always fussing with a plant. I was forty fathoms down."
 [[question]]
 id = "t11"
@@ -468,13 +541,39 @@ ask = "The other glove is under Edith's table."
 needs = ["!gloves"]
 answer = "Then it got there after twenty past. I counted two on the hook when I left. I count them every night. It's a short count."
 
+[[question]]
+id = "t12"
+who = "theo"
+ask = "Who put new film in the camera?"
+needs = ["camera", "re2"]
+answer = "I did, at five today. The last one was eight pictures of a sponge. This one was meant for the new cups, and nobody has asked the cups."
+[[question]]
+id = "t13"
+who = "theo"
+ask = "Did Nora come to this counter?"
+needs = ["rn1"]
+answer = "Not tonight. Those boots have half a bag of clay on them. I'd have heard her over the submarine."
+[[question]]
+id = "t14"
+who = "theo"
+ask = "Was it Edith at the counter?"
+needs = ["re4"]
+answer = "I never looked around. I did hear somebody say \"excuse me, dear\" to a plant. That isn't much to hang a person on."
+[[question]]
+id = "t15"
+who = "theo"
+ask = "Where would you look?"
+sends = ["card", "hook", "slip", "raw"]
+answer = "The kiln room. There's a card on the kiln, my tools are on the wall, and there's a tray of slip. Count the raw cups if you like. Don't touch the cups."
+
 # --- Nora: deadpan, and losing to a pot ---
 
 [[question]]
 id = "n1"
 who = "nora"
 ask = "Where were you this evening?"
-answer = "At this wheel, since half past five. This is a cylinder. It has been a cylinder four times, and it keeps changing its mind."
+sends = ["news"]
+answer = "At this wheel, since half past five. This is a cylinder. It has been a cylinder four times. They put the last one in the newsletter, as a warning. There's a pile in the packing room."
 [[question]]
 id = "n2"
 who = "nora"
@@ -484,7 +583,7 @@ answer = "I sit with my back to it. Somebody was moving around there a while ago
 id = "n3"
 who = "nora"
 ask = "Did Imani leave her table?"
-answer = "Not since five past six. I've been copying her bowl. If she had stood up, I'd have had to stand up too."
+answer = "Not from five past six until Edith called out. I've been copying her bowl. If she had stood up, I'd have had to stand up too."
 [[question]]
 id = "n4"
 who = "nora"
@@ -515,13 +614,21 @@ ask = "Is that your plant on the counter?"
 needs = ["plant", "pot"]
 answer = "Nobody's. But this afternoon it lived in the little red pot. I know, because it was dropping leaves into my coffee."
 
+[[question]]
+id = "n9"
+who = "nora"
+ask = "Where would you look?"
+sends = ["photo", "camera", "pot", "case"]
+answer = "That photo on the table. It wasn't there when I sat down. The camera lives in the gray crate up front, along from the little red pot. And there's the display case, if you like empty glass with a lamp on it."
+
 # --- Edith: kind, and good at details ---
 
 [[question]]
 id = "e1"
 who = "edith"
 ask = "What happened?"
-answer = "I opened the box at 6:28, to put in a card, and there was only paper. I called out, and everybody came. Then you came, dear, dripping."
+sends = ["rug", "box"]
+answer = "I opened the box at 6:28, to put in a card, and there was only paper. I called out, and they all looked up. Then you came, dear, dripping all over the rug by the door."
 [[question]]
 id = "e2"
 who = "edith"
@@ -606,6 +713,121 @@ ask = "Why is the box taped twice?"
 needs = ["!tape"]
 answer = "Imani likes to be sure. I've seen her tape a card."
 
+[[question]]
+id = "e16"
+who = "edith"
+ask = "Where would you look?"
+sends = ["aprons", "mat", "flowers"]
+answer = "At the aprons on the wall, dear. They tell you who goes home when. Then wipe your feet on my blue rug, and find out who waters those white flowers. Nobody will say."
+[[question]]
+id = "e17"
+who = "edith"
+ask = "Theo counted two gloves tonight."
+needs = ["!monday"]
+answer = "Did he? Then one of us is mistaken. I'd like to say that it's Theo, but I once lost a hat that I was wearing."
+[[question]]
+id = "e18"
+who = "edith"
+ask = "That film went in at five today."
+needs = ["!day"]
+answer = "Then it was today. I only wanted to be fair to everybody. Taking a picture of a thing isn't taking the thing."
+[[question]]
+id = "e19"
+who = "edith"
+ask = "Imani is sure that it was tonight."
+needs = ["!tonight"]
+answer = "Then I did, and it went clean out of my head. You carry a thing, and you don't think of it as going anywhere."
+[[question]]
+id = "e20"
+who = "edith"
+ask = "Somebody called that plant dear."
+needs = ["!counter"]
+answer = "I say it to everybody. I expect I've said it to the kettle. It isn't the sort of thing one keeps a list of."
+
+# --- What they say when you accuse them, before it counts ---
+
+[[reply]]
+id = "ri1"
+who = "imani"
+when = ["photo", "photo2"]
+check = ["photo2", "n3"]
+answer = "By 6:18 I had wet clay to the wrists. I leave gray on everything I touch. Go over that print, find my thumb on it, and I'll hold out both hands for you."
+[[reply]]
+id = "ri2"
+who = "imani"
+when = ["box", "i1", "i2", "i6"]
+unless = ["paper"]
+check = ["paper", "n3"]
+answer = "I taped that box once, with Edith standing there, and by five past I was back at this bowl. If I had opened it again, I'd have had to tape it again. Go and count the strips."
+[[reply]]
+id = "ri3"
+who = "imani"
+check = ["n3"]
+answer = "I was back at this bowl by five past six. Nora has been copying it ever since, one move behind me. Ask her if she ever had to follow me across the room."
+[[reply]]
+id = "rt1"
+who = "theo"
+when = ["glove", "hook", "slip", "card", "t4", "t5", "t9", "t11", "i7"]
+check = ["card", "n4"]
+answer = "It all points at the kiln room, and I work in the kiln room. But read the card on the kiln. I was at that lid at 6:10, at 6:15 and at 6:20, and Nora could see me there."
+[[reply]]
+id = "rt2"
+who = "theo"
+when = ["letter", "t3"]
+check = ["i12", "letter"]
+answer = "I voted no, out loud. I lost, and I was over it by lunch. If I wanted to stop a sale, I'd hide the pen and not the bird. Ask Imani what I wrote on that paper."
+[[reply]]
+id = "rt3"
+who = "theo"
+check = ["i4", "i11"]
+answer = "At twenty past I walked from the kiln to this sink, right past Imani, and I haven't stopped talking since. Ask her. Ask her what sinks the submarine."
+[[reply]]
+id = "rn1"
+who = "nora"
+when = ["plant", "pot", "crack", "n8", "t10"]
+check = ["t13", "i10"]
+answer = "I know where that plant used to live, so I must have moved it. That counter is ten steps from here, and Theo has been standing at it since twenty past. Ask him if he heard my boots."
+[[reply]]
+id = "rn2"
+who = "nora"
+when = ["letter", "n6"]
+check = ["t3"]
+answer = "If that vase is sold, it stops raining on my wheel. I voted yes before they had finished the question. Ask Theo how the vote went. He counted it, because he hoped that it would change."
+[[reply]]
+id = "rn3"
+who = "nora"
+check = ["i10"]
+answer = "I've been at this wheel since half past five. It squeaks while I work, and it tells on me when I stop. Imani sits right over there. Ask her how long it has been quiet."
+[[reply]]
+id = "re1"
+who = "edith"
+when = ["glove", "e7", "t11"]
+check = ["t5", "t11"]
+answer = "That glove has been on my shelf since Monday. It's for the string. Theo does love a pair, so ask him when he last saw those two together, and then ask him if he's sure."
+[[reply]]
+id = "re2"
+who = "edith"
+when = ["photo", "photo2", "news", "camera", "clock", "e3", "e11"]
+check = ["camera", "t12"]
+answer = "That print says 6:18, dear. It doesn't say which day. The heron stood in that case every evening this week, and anybody might have taken its picture. Ask who looks after the camera."
+[[reply]]
+id = "re3"
+who = "edith"
+when = ["i4", "n7", "e4", "e12"]
+check = ["i13"]
+answer = "I carry a tray through here every evening, and Imani never looks up. She'll tell you so herself. Ask her how she can be so sure that it was tonight."
+[[reply]]
+id = "re4"
+who = "edith"
+check = ["t10", "t14"]
+answer = "I was looking out for the courier from twenty past, and I never went near that counter. Theo was standing at it the whole time. Ask him who came, and see if he says it was me."
+
+[again]
+imani = "I've told you where I was. It hasn't changed since."
+theo = "Same answer as before. I've only got the one."
+nora = "I said it once. It's still the answer."
+edith = "I've told you, dear. Saying it again won't make it any truer."
+
 # --- What does not match ---
 
 [[conflict]]
@@ -618,7 +840,7 @@ a = ["e10"]
 b = ["photo"]
 [[conflict]]
 id = "step"
-a = ["e2", "e5"]
+a = ["e2", "e5", "re4"]
 b = ["rug", "i4", "n7"]
 [[conflict]]
 id = "camera"
@@ -648,6 +870,75 @@ b = ["i7", "slip", "card", "t4"]
 id = "whole"
 a = ["crack", "dent"]
 b = ["photo", "i8", "letter"]
+
+[[conflict]]
+id = "once"
+a = ["ri2", "i14"]
+b = ["paper", "e15"]
+[[conflict]]
+id = "monday"
+a = ["re1"]
+b = ["t5", "t11"]
+[[conflict]]
+id = "day"
+a = ["re2"]
+b = ["t12"]
+[[conflict]]
+id = "tonight"
+a = ["re3"]
+b = ["i13"]
+[[conflict]]
+id = "counter"
+a = ["re4"]
+b = ["t14"]
+
+# --- Where a theory broke or held ---
+
+[held]
+nobody = "You named nobody, so there was nothing to hold or break."
+nothing = "You named the right person. It broke at HOW, because nothing you showed tied Edith to the vase."
+elsewhere = "It held as far as this: Edith was not where she said. It broke there, because nothing you showed put the vase in her hands."
+had_it = "It held as far as this: Edith had the vase out at 6:18. It broke at what came next, because nothing you showed said where it went."
+hid_it = "It held as far as this: Edith had a hand in what was done in the kiln room. It broke there, because you had not caught her in anything she said."
+won = "It held: "
+because_elsewhere = "she was not where she said"
+because_had_it = "she had the vase out at 6:18"
+because_hid_it = "she had a hand in hiding it"
+why = "Your WHY held too, because it was cracked and the buyer wanted it whole."
+found = "You left WHY empty, but you had seen the crack, and that was the reason."
+wrong = "It broke only at WHY, because that was not her reason."
+near = "Your WHY came close, but you never saw what had happened to the vase."
+empty = "WHY stayed empty."
+
+[[break]]
+who = "imani"
+when = ["photo", "photo2"]
+text = "Your theory broke at the photo. It shows that the vase came out of the box again, and not that Imani took it out: she was at her bowl from five past six, and Nora was copying every move."
+[[break]]
+who = "imani"
+when = ["box", "paper", "i2"]
+text = "Your theory broke at the box. Imani taped it once and left it by five past six, and the second strip was somebody else's."
+[[break]]
+who = "imani"
+text = "Your theory broke at five past six. Imani was back at her bowl by then, and Nora, who was copying it, never saw her get up."
+[[break]]
+who = "theo"
+when = ["glove", "hook", "slip", "card", "crack", "t4", "t5", "t9", "t11", "i7"]
+text = "Your theory broke in the kiln room. The slip was used after twenty past, and by then Theo was at the sink, telling Imani about a submarine."
+[[break]]
+who = "theo"
+when = ["letter", "t3"]
+text = "Your theory broke at the vote. Theo did not want to sell, but he had both hands on the kiln lid at 6:18, and Nora could see him."
+[[break]]
+who = "theo"
+text = "Your theory broke at 6:18. Theo had both hands on the kiln lid when that picture was taken, and Nora could see him."
+[[break]]
+who = "nora"
+when = ["plant", "pot", "crack", "n8", "t10"]
+text = "Your theory broke at the plant. Nora knew where it had lived, but she never left her wheel, and Imani would have heard it stop."
+[[break]]
+who = "nora"
+text = "Your theory broke at the wheel. It squeaked until Edith called out, and it does not squeak without Nora."
 
 # --- The endings ---
 
@@ -696,7 +987,7 @@ found = "At least the heron is not lost. You show them the white vase on the cou
 lost = "The courier leaves with nothing. A week later the plant on the counter dies, and somebody throws it out, vase and all."
 
 [hurt]
-imani = "Imani lifts her hands off the bowl, and it folds in on itself. \"I packed it,\" she says. \"I told you the truth, and you brought me a photograph.\""
+imani = "Imani lifts her hands off the bowl, and it folds in on itself. \"I packed it,\" she says. \"I told you the truth, and I told it twice.\""
 theo = "Theo turns off the water. It is the first quiet of the evening. \"I voted no,\" he says. \"I didn't vote to be a thief.\" He never does say who drowns."
 nora = "Nora's wheel stops, and she does not swear. \"Six months,\" she says. \"I thought I was the new one. I didn't know I was the spare one.\""
 

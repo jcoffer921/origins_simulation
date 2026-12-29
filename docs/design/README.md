@@ -27,7 +27,7 @@ The names in Jay's designs are final. Jay may still change any decision in this 
 
 | Folder | Purpose | What exists | Approved by Jay | Needed next |
 |---|---|---|---|---|
-| [ui](ui/README.md) | Whole screens, panels, buttons and lettering | Title screen and main menu. Five screens of a pottery studio, the target look for the third handwritten case | Title and menu: yes (2026-12-27), may change | A clean background and lettering to replace the covered ones; button states |
+| [ui](ui/README.md) | Whole screens, panels, buttons and lettering | Title screen and main menu. Five screens of a pottery studio, the target look for the third handwritten case | Title and menu: yes (2026-12-27), may change. The look of the third case: yes (2026-12-29) | A clean background and lettering to replace the covered ones; button states |
 | [environment](environment/README.md) | Scenes of each town | Six loading scenes: three towns, day and night | Yes (2026-12-27), may change | The same scenes without lettering, date or bar |
 | [characters](characters/README.md) | People: faces, builds, clothing | 17 concept sheets, and portrait parts made from them. Four large portraits for the third handwritten case, three of them stand-ins | Style, builds and [portraits](characters/README.md#portraits): yes. The rest is provisional | Glasses, earrings and builds, later |
 | [animations](animations/README.md) | Movement | Maya's walk, in four directions | One shared walk: yes. Size and speeds: open | The same walk on a second body |
