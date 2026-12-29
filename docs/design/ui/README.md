@@ -13,7 +13,19 @@
 | [title-screen.webp](title-screen.webp) | The title and "Press any key" | `01-Home.png` | `45fc12b738279ec8eb38c6a149cdcba7e099399b1f70034e52e98a1522964393` |
 | [main-menu.webp](main-menu.webp) | Continue, New World, Load World, Settings, Credits, Quit | `02-Main-Menu.png` | `a3d1e0b1b7d1f05f103034097789a5b2b54bde1035c6fa8f6267c5b67b27fd34` |
 
-Both were saved at WebP quality 90. The lettering is part of each picture, so these are references: the game needs real text and buttons over a plain background.
+### The pottery studio
+
+Jay's finished screens for the third handwritten case (2026-12-29). They are the target for its look; the order that came with them wins for rules. They were attached to a message, so the names of the originals are not known.
+
+| File | Shows | SHA-256 of the original |
+|---|---|---|
+| [pottery-room.webp](pottery-room.webp) | The room | `c932d110c860fadfbcd657bf32ab62c8a5d2c67f7714a78be43e94ded6453dd7` |
+| [pottery-room-photo-large.webp](pottery-room-photo-large.webp) | The room, with the photo large | `77be71472ad65aa8ef7e77d93adfa2cc0cd9410e80848d09bf4d2400e75caa84` |
+| [pottery-conversation.webp](pottery-conversation.webp) | A conversation | `71d81bf53a684318d7c6a8127d8b808103a6c3f5e75da81696a86250db4c90b4` |
+| [pottery-compare-notes.webp](pottery-compare-notes.webp) | Comparing notes | `5d1c2588a55ac2b4de8476b58781f17f0a291dd89efe6ba14f2780c241aa3767` |
+| [pottery-compare-notes-short.webp](pottery-compare-notes-short.webp) | Comparing notes, with shorter text | `c04985bb700217628f66ea603167cc932524269e9ffbe8f8fb2d37fb148ba950` |
+
+All seven pictures in this folder were saved at WebP quality 90. The lettering is part of each picture, so these are references: the game needs real text and buttons over a plain background.
 
 **In the game since 2026-12-27:** the title screen and a menu with Continue, New World, Load World, Settings and Quit, in real text. There is no Credits. The background is `title-screen.webp` with its lettering covered: the sky was filled with its own colors and new small stars, and the road behind "Press any key" was taken from the menu picture. Titles use a slab font if the computer has one.
 

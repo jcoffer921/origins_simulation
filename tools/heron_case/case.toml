@@ -1,0 +1,757 @@
+# SPOILS THE CASE. Play it first: py -3.14 tools/heron_case.py <empty folder>
+#
+# A theft written by hand, in one EXAMPLE. Nothing in the game reads this file.
+#
+# needs     what must be known before this can be asked: any one of these. A note, or a conflict
+#           that was found, written as "!name"
+# after     a closer look, possible once the first look is done
+# conflict  one thing from a and one from b do not match. Finding it opens every question that
+#           needs "!name"
+# shows     the found thing whose picture stands beside a question
+#
+# Places are pixels of the room picture, 1672 by 941, from the top left. "at" and "box" are
+# x, y, width and height. "shape" is an outline. "by" is where the player's feet are to reach it.
+
+title = "The Heron Vase"
+place = "Millbrook Pottery"
+starts = 1110      # 6:30 PM, in minutes after midnight
+ends = 1200        # 8:00 PM
+thief = "edith"
+timetable = "aprons"   # the note that tells when everybody goes home
+
+intro = [
+  "Thursday, November 19. It has rained since five, and you came into Millbrook Pottery to get out of it. You picked a bad moment.",
+  "The heron vase is gone. It was sold this week, and a courier comes for it at eight. The four people who own the place have asked you to look around, because you are the only one who has just walked in.",
+]
+
+[minutes]
+look = 3
+ask = 2
+compare = 5
+
+# --- The room ---
+
+[floor]
+width = 1672
+height = 941
+start = [810, 860]
+maya = 4            # how many times the walking figure is enlarged. A whole number stays sharp
+speed = 300         # pixels in a second
+# Where feet may be, less what stands there
+walk = [
+  [392, 424, 870, 80], [378, 500, 918, 192], [376, 690, 924, 245], [190, 884, 1110, 51],
+  [330, 505, 62, 57], [126, 518, 212, 154], [34, 655, 116, 80],
+  [1285, 505, 60, 57], [1332, 482, 36, 254], [1332, 482, 163, 116], [1332, 655, 308, 80],
+]
+solid = [
+  [540, 520, 430, 86], [500, 600, 195, 62], [975, 590, 170, 72], [185, 795, 362, 80],
+  [1058, 795, 241, 85], [1300, 862, 100, 34],
+]
+# What the player can stand behind: cut from the picture, and in front of anybody whose feet are
+# higher up than "foot"
+[[front]]
+foot = 562
+shape = [[538, 545], [538, 520], [545, 433], [570, 432], [572, 412], [604, 412], [640, 418], [712, 432], [735, 440], [971, 443], [971, 545]]
+[[front]]
+foot = 630
+shape = [[523, 668], [523, 580], [545, 573], [566, 578], [566, 560], [590, 545], [640, 542], [668, 560], [690, 570], [696, 625], [668, 640], [664, 668]]
+[[front]]
+foot = 620
+shape = [[980, 612], [990, 575], [992, 540], [1004, 522], [1032, 512], [1033, 499], [1066, 499], [1068, 514], [1092, 530], [1090, 574], [1140, 574], [1146, 668], [1000, 668]]
+[[front]]
+foot = 835
+shape = [[186, 876], [186, 780], [143, 735], [142, 690], [165, 660], [205, 638], [260, 650], [285, 672], [318, 700], [345, 696], [372, 696], [402, 704], [410, 690], [402, 650], [455, 645], [458, 692], [530, 694], [548, 698], [548, 878]]
+[[front]]
+foot = 837
+shape = [[1058, 880], [1058, 694], [1084, 694], [1084, 687], [1150, 687], [1162, 692], [1166, 685], [1185, 655], [1225, 651], [1230, 660], [1235, 645], [1285, 650], [1285, 692], [1299, 697], [1299, 881]]
+[[front]]
+foot = 880
+shape = [[1290, 800], [1320, 755], [1350, 750], [1402, 770], [1406, 800], [1392, 830], [1380, 896], [1315, 896], [1310, 830]]
+[[front]]
+foot = 625
+shape = [[1364, 565], [1364, 525], [1386, 540], [1415, 510], [1460, 488], [1500, 507], [1496, 424], [1528, 420], [1528, 395], [1560, 395], [1565, 402], [1632, 402], [1646, 420], [1646, 648], [1520, 648], [1375, 648]]
+
+# Light and rain, drawn over the picture
+[light]
+lamps = [[537, 128], [836, 128], [1168, 128]]
+kiln = [165, 372]
+windows = [[430, 36, 272, 182], [734, 36, 214, 182], [980, 36, 280, 182]]
+
+# --- People ---
+
+[people.imani]
+name = "Imani Brooks"
+role = "Instructor"
+about = "She is shaping a bowl, and she looks at you as if you might be useful."
+box = [580, 285, 140, 155]
+solid = [622, 424, 80, 96]
+by = [[745, 470], [580, 470]]
+mark = [662, 292]
+foot = 500
+shape = [[611, 323], [623, 298], [647, 294], [672, 302], [673, 318], [687, 329], [690, 355], [683, 371], [693, 379], [711, 403], [710, 418], [694, 427], [693, 419], [647, 418], [645, 437], [625, 429], [609, 418], [609, 400], [625, 375], [643, 365], [637, 351], [616, 348]]
+leaves = 1185
+gone = "Imani covers her bowl and goes home."
+[people.theo]
+name = "Theo Lindgren"
+role = "Kiln technician"
+about = "He is washing a cup that has been clean for some time."
+box = [425, 205, 110, 250]
+solid = [438, 424, 62, 26]
+by = [[520, 455], [470, 480]]
+mark = [476, 208]
+foot = 449
+shape = [[432, 273], [438, 258], [453, 254], [451, 220], [465, 213], [498, 216], [505, 230], [497, 263], [492, 264], [495, 273], [510, 272], [522, 290], [519, 305], [495, 320], [497, 330], [502, 385], [493, 388], [494, 431], [503, 434], [502, 451], [460, 452], [457, 438], [443, 437], [442, 387], [438, 385], [438, 340], [443, 325], [433, 305]]
+leaves = 1175
+gone = "Theo puts the last cup on the shelf and goes home."
+[people.nora]
+name = "Nora Castell"
+role = "Potter"
+about = "She does not look up. The pot has all of her attention, and it is using it badly."
+box = [975, 430, 175, 240]
+solid = [1040, 590, 100, 72]
+by = [[1175, 630], [1100, 690], [1130, 560]]
+mark = [1088, 430]
+foot = 625
+shape = [[1058, 473], [1058, 468], [1062, 461], [1068, 454], [1074, 450], [1081, 448], [1087, 448], [1087, 444], [1090, 439], [1097, 438], [1104, 439], [1108, 444], [1111, 450], [1110, 457], [1108, 460], [1111, 468], [1111, 476], [1105, 484], [1106, 487], [1115, 491], [1122, 496], [1123, 504], [1126, 512], [1129, 515], [1129, 532], [1127, 542], [1137, 575], [1112, 578], [1085, 582], [1078, 612], [1080, 645], [1042, 648], [1035, 636], [1046, 625], [1045, 588], [1060, 570], [1083, 553], [1078, 547], [1073, 543], [1064, 540], [1057, 541], [1050, 535], [1049, 529], [1054, 524], [1062, 524], [1064, 514], [1083, 516], [1085, 510], [1092, 502], [1092, 496], [1083, 497], [1074, 492], [1070, 487], [1061, 486], [1058, 480]]
+leaves = 1160
+gone = "Nora folds her towel and goes home."
+[people.edith]
+name = "Edith Marlow"
+role = "Packing and accounts"
+about = "She is going through the packing paper once more, in case. She smiles when she sees you."
+box = [1335, 380, 175, 150]
+solid = [1390, 545, 60, 53]
+by = [[1360, 540], [1420, 520]]
+mark = [1420, 392]
+foot = 590
+shape = [[1392, 414], [1393, 411], [1398, 408], [1398, 404], [1404, 402], [1417, 400], [1424, 403], [1424, 408], [1436, 410], [1444, 417], [1446, 423], [1446, 431], [1444, 436], [1447, 440], [1444, 444], [1441, 444], [1439, 450], [1431, 456], [1436, 467], [1442, 472], [1450, 482], [1450, 486], [1454, 494], [1456, 500], [1386, 500], [1384, 497], [1384, 479], [1389, 469], [1394, 459], [1404, 452], [1413, 447], [1412, 440], [1405, 440], [1403, 428], [1397, 427], [1392, 420]]
+leaves = 1200
+gone = "Edith locks the door."
+
+# --- What can be examined ---
+
+[[thing]]
+id = "photo"
+name = "photo"
+title = "Studio photo"
+at = [880, 458, 88, 72]
+by = [[870, 634], [900, 480]]
+shot = "photo"
+stamp = "6:18 PM"
+text = "The heron vase in its display case. The print is marked 6:18 PM."
+[[thing]]
+id = "photo2"
+after = "photo"
+draw = "border"
+text = "The white border is spotless. There is no gray thumbprint, and there are gray thumbprints on everything else in this room."
+
+[[thing]]
+id = "case"
+name = "display case"
+at = [1110, 215, 112, 205]
+by = [[1166, 440]]
+shot = [1100, 205, 132, 99]
+text = "Empty, with its lamp still on. The card says: HERON VASE. June Alder, 1962."
+[[thing]]
+id = "dent"
+after = "case"
+shot = [1112, 270, 64, 48]
+draw = "chip"
+text = "One corner of the brass frame is bent. Beside it lies a chip of blue glaze, no bigger than a lentil."
+
+[[thing]]
+id = "plant"
+name = "plant on the counter"
+at = [984, 195, 50, 113]
+by = [[1015, 440]]
+shot = [955, 208, 132, 99]
+text = "A leafy plant in a plain white vase. It leans, as if somebody was in a hurry."
+[[thing]]
+id = "crack"
+after = "plant"
+shot = [990, 256, 52, 39]
+draw = "crack"
+text = "The white is only dry slip, and it flakes. Under it there is blue glaze, one leg of a heron and a long crack."
+
+[[thing]]
+id = "mugs"
+name = "shelf of mugs"
+at = [728, 185, 250, 110]
+by = [[880, 440]]
+shot = [780, 185, 132, 99]
+text = "Every student leaves one behind. The best one says WORLD'S OKAYEST POTTER."
+
+[[thing]]
+id = "letter"
+name = "paper on the counter"
+at = [758, 296, 40, 20]
+by = [[778, 440]]
+shot = [745, 285, 64, 48]
+draw = "letter"
+text = "SOLD: the heron vase, $9,000. Courier at 8:00 tonight. Under that, twice: IT MUST ARRIVE WHOLE. Someone has added: ROOF!"
+
+[[thing]]
+id = "rug"
+name = "rug by the door"
+at = [655, 710, 308, 202]
+by = [[810, 830], [810, 740]]
+reach = 105
+shot = [742, 760, 132, 99]
+draw = "prints"
+text = "One line of wet shoe prints comes in from the front door. They are yours. The rest of the rug is dry."
+
+[[thing]]
+id = "sponges"
+name = "yellow bowl"
+at = [1083, 685, 68, 56]
+by = [[1116, 780], [1116, 903]]
+shot = [1062, 670, 112, 84]
+text = "Sponges. From across the room they look like lemons. One of them has been bitten."
+
+[[thing]]
+id = "pot"
+name = "little red pot"
+at = [293, 786, 28, 26]
+by = [[330, 903]]
+shot = [272, 770, 72, 54]
+draw = "soil"
+text = "Fresh soil with a hole in the middle. Nothing grows in it."
+
+[[thing]]
+id = "camera"
+name = "gray crate"
+at = [463, 815, 58, 45]
+by = [[492, 903], [470, 780]]
+shot = [450, 803, 84, 63]
+draw = "camera"
+text = "The studio's instant camera, on a pile of old aprons. It prints the time on every picture. A new film holds eight, and seven are left."
+[[thing]]
+id = "clock"
+after = "camera"
+draw = "screen"
+text = "Its little clock agrees with yours, to the minute."
+
+[[thing]]
+id = "wheel"
+name = "spare wheel"
+at = [566, 543, 128, 118]
+by = [[610, 690]]
+shot = [555, 540, 132, 99]
+draw = "sign"
+text = "A sign says OUT OF ORDER. Under it, in other ink: SO AM I."
+
+[[thing]]
+id = "card"
+name = "card on the kiln"
+at = [106, 403, 28, 38]
+by = [[165, 530]]
+shot = [92, 390, 64, 48]
+draw = "log"
+text = "LID OPEN: an inch at 6:10, halfway at 6:15, all the way at 6:20. Under it: SLIP DRIES IN FIVE MINUTES HERE. SO DO YOU."
+
+[[thing]]
+id = "hook"
+name = "kiln tools"
+at = [228, 285, 72, 52]
+by = [[238, 530]]
+shot = [218, 268, 92, 69]
+draw = "glove"
+text = "Tongs, hooks and one thick glove, for the right hand. A sign says GLOVES LIVE HERE. BOTH OF THEM."
+
+[[thing]]
+id = "slip"
+name = "covered tray"
+at = [266, 350, 72, 40]
+by = [[312, 530]]
+shot = [258, 344, 84, 63]
+draw = "brush"
+text = "White slip, which is clay thinned with water. The cover is off, and a wet brush lies across it."
+
+[[thing]]
+id = "raw"
+name = "rack of raw pots"
+at = [38, 478, 82, 170]
+by = [[95, 690]]
+shot = [36, 480, 88, 66]
+draw = "note"
+text = "Forty-one cups, all drying. A clay label says DO NOT TOUCH. There is a thumbprint in the label."
+
+[[thing]]
+id = "box"
+name = "open box"
+at = [1415, 488, 86, 70]
+by = [[1475, 672]]
+shot = [1405, 480, 108, 81]
+text = "The box for the heron vase. The label says 8 lb 2 oz, weighed at 6:04. There is nothing in it but paper."
+[[thing]]
+id = "paper"
+after = "box"
+draw = "squares"
+text = "Two strips of tape lie one on top of the other. The paper has been folded into neat squares."
+
+[[thing]]
+id = "glove"
+name = "shelf under the table"
+at = [1390, 585, 66, 45]
+by = [[1400, 672]]
+shot = [1382, 576, 84, 63]
+draw = "mitt"
+text = "Wrapping paper, string and one thick kiln glove, for the left hand."
+
+[[thing]]
+id = "news"
+name = "pile of newsletters"
+at = [1542, 588, 76, 42]
+by = [[1580, 672]]
+shot = [1536, 578, 84, 63]
+draw = "news"
+text = "THE MILLBROOK MUD, fall issue. The big story is a lost sponge. Under every picture it says PHOTO: EDITH MARLOW."
+
+[[thing]]
+id = "scale"
+name = "scale"
+at = [1460, 318, 52, 66]
+by = [[1478, 505]]
+shot = [1440, 314, 92, 69]
+draw = "label"
+text = "It stands at zero. A sticker says BE HONEST."
+
+[[thing]]
+id = "aprons"
+name = "aprons on the wall"
+at = [1262, 262, 28, 100]
+by = [[1258, 520]]
+shot = [1236, 262, 108, 81]
+draw = "hours"
+text = "A hook for everybody, with a time to go home. Nora 7:20, Theo 7:35, Imani 7:45. Edith 8:00, and locks up."
+
+[[thing]]
+id = "mat"
+name = "small blue rug"
+at = [1378, 656, 228, 72]
+by = [[1530, 725]]
+shot = [1420, 650, 108, 81]
+text = "Dry, and a little dusty. Nobody has wiped a foot here for years."
+
+[[thing]]
+id = "flowers"
+name = "white flowers"
+at = [1290, 750, 116, 146]
+by = [[1262, 905]]
+shot = [1284, 748, 128, 96]
+text = "Real, and thriving. Everybody here denies watering them."
+
+# --- Imani: warm, and hard to rush ---
+
+[[question]]
+id = "i1"
+who = "imani"
+ask = "When did you last see the vase?"
+answer = "I packed the heron vase at six. It stayed in the box."
+[[question]]
+id = "i2"
+who = "imani"
+ask = "Where did you put the box?"
+answer = "On the packing table, beside Edith. I taped it, I weighed it, and I told it to be brave."
+[[question]]
+id = "i3"
+who = "imani"
+ask = "Who took this photo?"
+needs = ["photo"]
+answer = "Not me. The camera belongs to everybody, and the film belongs to nobody. That print was lying face down on my table when Edith called out."
+[[question]]
+id = "i4"
+who = "imani"
+ask = "Who came past this table?"
+answer = "Theo at twenty past, from the kiln to the sink. Then Edith, with a tray under a towel, to the kiln room. She carries things all evening. I don't look up for Edith."
+[[question]]
+id = "i5"
+who = "imani"
+ask = "Where were you at 6:18?"
+needs = ["photo"]
+answer = "Right here, with my back to that case and both hands in this bowl. I heard a click. This building clicks."
+[[question]]
+id = "i6"
+who = "imani"
+ask = "You said it stayed in the box."
+needs = ["!box"]
+answer = "I believed that until just now. So somebody opened my box and closed it again. I left at five past. I only know what I packed."
+[[question]]
+id = "i7"
+who = "imani"
+ask = "How long does slip take to dry?"
+needs = ["slip", "crack"]
+answer = "On a shelf, about an hour. Beside an open kiln, as long as it takes to say so. We never do that to a good pot."
+[[question]]
+id = "i8"
+who = "imani"
+ask = "Is this the heron?"
+needs = ["crack"]
+answer = "That's our heron. And that's a crack. It was whole when I wrapped it. I went over it with my fingers, the way you'd check a child for fever."
+[[question]]
+id = "i9"
+who = "imani"
+ask = "Did you want to sell it?"
+needs = ["letter"]
+answer = "I voted yes. I love that bird, but I can't teach people to center clay while the ceiling drips on them."
+[[question]]
+id = "i10"
+who = "imani"
+ask = "Did Nora leave her wheel?"
+answer = "No. The wheel squeaks while she works, and she swears when it stops. It has squeaked all evening."
+
+# --- Theo: cheerful, and in the middle of a story ---
+
+[[question]]
+id = "t1"
+who = "theo"
+ask = "Where were you this evening?"
+answer = "In the kiln room until twenty past, raising that lid an inch at a time. Since then I've been here, washing cups and telling Imani about a movie."
+[[question]]
+id = "t2"
+who = "theo"
+ask = "What movie?"
+needs = ["t1"]
+answer = "The one with the submarine. I had just got to the leak when Edith called out. Imani has heard it twice, and she still asks who drowns."
+[[question]]
+id = "t3"
+who = "theo"
+ask = "Did you want to sell it?"
+needs = ["letter"]
+answer = "I voted no, and I said so out loud. I'd rather have a heron and a wet floor. But three to one is three to one."
+[[question]]
+id = "t4"
+who = "theo"
+ask = "Did you leave the slip open?"
+needs = ["slip"]
+answer = "Never. I covered that tray at twenty past, on my way out, and my brushes were all clean. Somebody has been in there since."
+[[question]]
+id = "t5"
+who = "theo"
+ask = "Where is the other kiln glove?"
+needs = ["hook", "glove"]
+answer = "I hung up both of them at twenty past. Gloves don't wander off. I've written a sign about it."
+[[question]]
+id = "t6"
+who = "theo"
+ask = "Who else was in the kiln room?"
+answer = "Not a soul while I was in there. After that I couldn't tell you. I had my back to the room and a submarine to sink."
+[[question]]
+id = "t7"
+who = "theo"
+ask = "Did you take this photo?"
+needs = ["photo"]
+answer = "At 6:18 I had a kiln lid in both hands. And I'd have left my mark on it. Everything I touch before supper comes away gray."
+[[question]]
+id = "t8"
+who = "theo"
+ask = "Who made the heron vase?"
+needs = ["case", "letter"]
+answer = "June Alder, who started this place. She said that a pot nobody dares to use is just a loud rock. Then she made that one, and nobody dared."
+[[question]]
+id = "t9"
+who = "theo"
+ask = "Could someone dry slip in there?"
+needs = ["!dry"]
+answer = "In five minutes, with that lid up. It has been up since twenty past. You'd want a glove, though. Two, if you like your hands."
+
+[[question]]
+id = "t10"
+who = "theo"
+ask = "Did anyone come to the counter?"
+needs = ["plant", "pot", "n8"]
+answer = "Somebody was fussing with a plant at the far end, a while ago. Somebody is always fussing with a plant. I was forty fathoms down."
+[[question]]
+id = "t11"
+who = "theo"
+ask = "The other glove is under Edith's table."
+needs = ["!gloves"]
+answer = "Then it got there after twenty past. I counted two on the hook when I left. I count them every night. It's a short count."
+
+# --- Nora: deadpan, and losing to a pot ---
+
+[[question]]
+id = "n1"
+who = "nora"
+ask = "Where were you this evening?"
+answer = "At this wheel, since half past five. This is a cylinder. It has been a cylinder four times, and it keeps changing its mind."
+[[question]]
+id = "n2"
+who = "nora"
+ask = "Did you see anybody at the case?"
+answer = "I sit with my back to it. Somebody was moving around there a while ago. If I turn my head I lose the pot, so I don't have a head."
+[[question]]
+id = "n3"
+who = "nora"
+ask = "Did Imani leave her table?"
+answer = "Not since five past six. I've been copying her bowl. If she had stood up, I'd have had to stand up too."
+[[question]]
+id = "n4"
+who = "nora"
+ask = "What can you see from here?"
+answer = "Imani, and the door to the kiln room. Theo was in there fighting that lid until twenty past. I believe they agreed on a draw."
+[[question]]
+id = "n5"
+who = "nora"
+ask = "Did you take this photo?"
+needs = ["photo"]
+answer = "I have half a pound of clay on each hand. Look at anything I've touched tonight. You'll know."
+[[question]]
+id = "n6"
+who = "nora"
+ask = "Did you want to sell it?"
+needs = ["letter"]
+answer = "I voted yes. I joined in May, and it has rained on my wheel ever since. I have no feelings about birds."
+[[question]]
+id = "n7"
+who = "nora"
+ask = "Did you see Edith with a tray?"
+needs = ["i4"]
+answer = "Twice. To the kiln room, and back again a few minutes later. She had both hands on it, and she walked as if it were full of soup."
+[[question]]
+id = "n8"
+who = "nora"
+ask = "Is that your plant on the counter?"
+needs = ["plant", "pot"]
+answer = "Nobody's. But this afternoon it lived in the little red pot. I know, because it was dropping leaves into my coffee."
+
+# --- Edith: kind, and good at details ---
+
+[[question]]
+id = "e1"
+who = "edith"
+ask = "What happened?"
+answer = "I opened the box at 6:28, to put in a card, and there was only paper. I called out, and everybody came. Then you came, dear, dripping."
+[[question]]
+id = "e2"
+who = "edith"
+ask = "Where were you before that?"
+answer = "Out on the front step, from twenty past, looking for the courier. They do come early sometimes. I was gone for seven or eight minutes."
+[[question]]
+id = "e3"
+who = "edith"
+ask = "Did you take this photo?"
+needs = ["photo"]
+answer = "Goodness, no. I can't work that camera. The buttons were made for squirrels."
+[[question]]
+id = "e4"
+who = "edith"
+ask = "Were you in the kiln room tonight?"
+needs = ["i4", "n7", "hook", "glove", "card", "slip"]
+answer = "No, dear. My glasses fog up in there and I walk into things. I leave that room to Theo."
+[[question]]
+id = "e5"
+who = "edith"
+ask = "Were you really on the step?"
+needs = ["!step"]
+answer = "In the doorway, then. It was coming down in ropes, and I didn't care to get wet. It hardly seemed worth mentioning."
+[[question]]
+id = "e6"
+who = "edith"
+ask = "Don't you take the newsletter photos?"
+needs = ["!camera"]
+answer = "Those, yes. Somebody has to, or it would be all sponge. I ought to have said that I don't enjoy it."
+[[question]]
+id = "e7"
+who = "edith"
+ask = "Why is a kiln glove on your shelf?"
+needs = ["glove"]
+answer = "I borrow one for the string. It cuts my fingers. Theo is so particular about them that I never like to say."
+[[question]]
+id = "e8"
+who = "edith"
+ask = "Did you want to sell it?"
+needs = ["letter"]
+answer = "I voted yes, and I would again. I do the accounts. I know what a roof costs, and I know what we have in the tin."
+[[question]]
+id = "e9"
+who = "edith"
+ask = "What did the buyer want?"
+needs = ["letter"]
+answer = "Only that it arrive whole. They wrote it twice. People do worry so about a crack."
+[[question]]
+id = "e10"
+who = "edith"
+ask = "Was the box ever out of your sight?"
+answer = "Only while I was out looking for the courier. Until twenty past it sat right here in front of me, taped shut."
+[[question]]
+id = "e11"
+who = "edith"
+ask = "How was the vase in its case at 6:18?"
+needs = ["!sealed"]
+answer = "Then that camera must be wrong about the time. Most things in this building are a little off. We're fond of them anyway."
+[[question]]
+id = "e12"
+who = "edith"
+ask = "Someone saw you go to the kiln room."
+needs = ["!kiln"]
+answer = "Did they? I may have put my head in, to say good night to Theo. He had already gone to his cups."
+[[question]]
+id = "e13"
+who = "edith"
+ask = "Why would anyone hide a cracked vase?"
+needs = ["!whole"]
+answer = "To mend it, I should think. You don't hide a thing that you've finished with. One quiet night might be all it needs."
+
+[[question]]
+id = "e14"
+who = "edith"
+ask = "The clock in the camera is right."
+needs = ["!clock"]
+answer = "Is it? Then I can't explain it, dear. I only do the accounts."
+[[question]]
+id = "e15"
+who = "edith"
+ask = "Why is the box taped twice?"
+needs = ["!tape"]
+answer = "Imani likes to be sure. I've seen her tape a card."
+
+# --- What does not match ---
+
+[[conflict]]
+id = "box"
+a = ["i1"]
+b = ["photo", "paper"]
+[[conflict]]
+id = "sealed"
+a = ["e10"]
+b = ["photo"]
+[[conflict]]
+id = "step"
+a = ["e2", "e5"]
+b = ["rug", "i4", "n7"]
+[[conflict]]
+id = "camera"
+a = ["e3"]
+b = ["news"]
+[[conflict]]
+id = "kiln"
+a = ["e4"]
+b = ["glove", "i4", "n7"]
+[[conflict]]
+id = "gloves"
+a = ["hook", "t5"]
+b = ["glove"]
+[[conflict]]
+id = "clock"
+a = ["e11"]
+b = ["clock"]
+[[conflict]]
+id = "tape"
+a = ["e10"]
+b = ["paper"]
+[[conflict]]
+id = "dry"
+a = ["crack"]
+b = ["i7", "slip", "card", "t4"]
+[[conflict]]
+id = "whole"
+a = ["crack", "dent"]
+b = ["photo", "i8", "letter"]
+
+# --- The endings ---
+
+[end.home]
+title = "The heron comes home"
+won = true
+text = [
+  "Edith looks at what you have laid on the table. She takes off her glasses and cleans them, although they are clean.",
+  "\"I wanted one picture of it in its own case,\" she says. \"I caught it on the brass, lifting it out. Nine thousand dollars. I could see the whole roof going. I thought that if I had one night, I could mend it.\"",
+  "Imani washes off the slip, and there is the heron, with a crack beside it. They call the buyer together, all four of them around one phone. The buyer takes it for six thousand. It pays for most of a roof. The bucket stays, and so does Edith.",
+]
+[end.found]
+title = "The heron is found"
+won = true
+text = [
+  "Edith looks at what you have laid on the table. Then she looks at the plant on the counter.",
+  "\"It's in there,\" she says. \"Do be careful.\" She will not say any more, and nobody likes to ask her twice.",
+  "Under the white there is a heron. The courier leaves without it, and by spring somebody else is doing the accounts. There was a reason, and you did not find it.",
+]
+[end.weak]
+title = "Not enough"
+won = false
+text = [
+  "Edith listens to all of it, the way she listens to everybody. \"That isn't very much, dear,\" she says.",
+  "You had the right person. But what you showed has a hole in it, and she walks out through the hole. Nobody here will believe it of her without more.",
+  "{vase}",
+]
+[end.wrong]
+title = "The wrong person"
+won = false
+text = [
+  "{hurt}",
+  "It was not {named}. The other three know it at once, and they look at the floor for you.",
+  "{vase}",
+]
+[end.nobody]
+title = "Nobody knows"
+won = false
+text = [
+  "You say that you are not sure enough to name anyone. They thank you. They are very polite about it, and then they are very polite to each other for weeks.",
+  "{vase}",
+]
+
+[vase]
+found = "At least the heron is not lost. You show them the white vase on the counter, and the crack. Nobody says how it got there. They cancel the courier, and put a second bucket under the roof."
+lost = "The courier leaves with nothing. A week later the plant on the counter dies, and somebody throws it out, vase and all."
+
+[hurt]
+imani = "Imani lifts her hands off the bowl, and it folds in on itself. \"I packed it,\" she says. \"I told you the truth, and you brought me a photograph.\""
+theo = "Theo turns off the water. It is the first quiet of the evening. \"I voted no,\" he says. \"I didn't vote to be a thief.\" He never does say who drowns."
+nora = "Nora's wheel stops, and she does not swear. \"Six months,\" she says. \"I thought I was the new one. I didn't know I was the spare one.\""
+
+[[happened]]
+when = "6:00 PM"
+what = "Imani wraps the vase, tapes the box, weighs it and leaves it on the packing table beside Edith. By five past she is back at her bowl."
+[[happened]]
+when = "6:10 PM"
+what = "Edith wants one picture of the heron in its own case. She opens the box, folds the paper, and tapes the box shut so that nobody will worry. Theo is busy with the kiln, and Imani and Nora have their backs to the case."
+[[happened]]
+when = "6:18 PM"
+what = "She takes the picture and puts the print face down on the table to develop. Lifting the vase out, she knocks it on the brass. It cracks."
+[[happened]]
+when = "6:20 PM"
+what = "Theo goes to the sink. Edith carries the vase to the kiln room, on a tray and under a towel. She brushes it with white slip and dries it by the open kiln, with a glove on."
+[[happened]]
+when = "6:26 PM"
+what = "She sets it on the counter and pushes the plant from the little red pot into it. The glove goes back with her by mistake. She has forgotten the photo."
+[[happened]]
+when = "6:28 PM"
+what = "She opens the box a second time, and calls out."
+[[happened]]
+when = "6:30 PM"
+what = "You come in out of the rain."
+
+[[clue]]
+what = "Imani told the truth as she knew it. She packed the vase and never looked again. The photo shows that somebody took it back out."
+notes = ["i6"]
+[[clue]]
+what = "Edith said that the box was taped shut in front of her until twenty past. At 6:18 the vase was in its case."
+notes = ["e10"]
+[[clue]]
+what = "The photo has no clay on it. Three of the four had clay on their hands."
+notes = ["photo2"]
+[[clue]]
+what = "Edith said that she cannot work the camera. She takes every picture in the newsletter."
+notes = ["news"]
+[[clue]]
+what = "It has rained since five, and the only wet prints on the rug were yours. Nobody had been out on the step."
+notes = ["rug"]
+[[clue]]
+what = "Imani and Nora both saw Edith go to the kiln room with a tray, while she said that she was outside."
+notes = ["i4", "n7"]
+[[clue]]
+what = "Theo hung up both gloves at twenty past. The left one was on Edith's shelf."
+notes = ["glove"]
+[[clue]]
+what = "The plain white vase on the counter was the heron, under a coat of slip. The plant came from the little red pot."
+notes = ["crack", "pot", "n8"]
+[[clue]]
+what = "Slip takes an hour to dry on a shelf, and five minutes beside the open kiln. So it was dried in the kiln room, after twenty past."
+notes = ["i7", "card", "t9"]
+[[clue]]
+what = "The vase was cracked, and the buyer wanted it whole. That is why."
+notes = ["dent", "e9", "e13"]
+[[clue]]
+what = "Imani and Nora never left their places, and each could vouch for the other. Nora saw Theo at the kiln until twenty past, and then he was telling Imani about a submarine."
+notes = ["n3", "n4", "i10", "t2"]

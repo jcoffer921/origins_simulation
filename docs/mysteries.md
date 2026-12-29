@@ -16,7 +16,7 @@ Nothing here is authorized for code. Mysteries about Singularities also follow [
 
 **CONFIRMED (owner, 2026-12-26):** a small Crime milestone adds theft and robbery first, then murder. Until then, violence, theft and justice systems stay excluded.
 
-**Order changed (CONFIRMED, owner, 2026-12-28):** it no longer follows M3. It comes first: two handwritten theft cases to play, then theft in the living world, which waits for the result of the second (CONFIRMED, owner, 2026-12-29) ([design](superpowers/specs/2026-12-28-theft-living-world.md), a proposal), before families, the runaway child, friends and partners ([Stage 1A design](superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 8). **To settle with its design:** whether robbery is in the first part.
+**Order changed (CONFIRMED, owner, 2026-12-28):** it no longer follows M3. It comes first: handwritten theft cases to play, then theft in the living world. That waited for the result of the second case (CONFIRMED, owner, 2026-12-29), since accepted; whether it also waits for the third, which tests graphics, is OPEN ([design](superpowers/specs/2026-12-28-theft-living-world.md), a proposal), before families, the runaway child, friends and partners ([Stage 1A design](superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 8). **To settle with its design:** whether robbery is in the first part.
 
 - It includes simple investigations, which can fail or suspect the wrong person.
 - Trials and prison come later.

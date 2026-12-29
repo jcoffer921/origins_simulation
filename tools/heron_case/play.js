@@ -1,0 +1,547 @@
+"use strict";
+/* Walking, light, rain and the panels. The rules and the clock are in Python: this file knows nothing
+   about the case, and is sent only what has been found. Walking and the keys work as in the second
+   case (tools/kitchen_case/play.js); places are pixels of the room picture instead of squares. */
+const $ = id => document.getElementById(id);
+const stage = $("stage"), room = $("room"), g = room.getContext("2d"), panel = $("panel"), tip = $("tip");
+const FOOT = { w: 30, h: 12 }, CELL = 16, REACH = 55;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let state, token, floor, art = {}, base, mask, fronts = [], glow, cells;
+let me = { x: 0, y: 0, way: 0, walked: 0, moving: false };
+let held = new Set(), path = [], goal = null, near = null, busy = false, saved = "", stopped = 0, last = 0, over = null, onKey = null;
+
+/* --- Talking to the game --- */
+
+async function call(what) {
+  const reply = await fetch("/do", { method: "POST", headers: { "Content-Type": "application/json", "X-Token": token },
+    body: JSON.stringify({ do: what, at: [Math.round(me.x), Math.round(me.y)] }) });
+  const answer = printed(await reply.text());
+  if (!reply.ok) throw new Error(answer.error);
+  saved = `${Math.round(me.x)},${Math.round(me.y)}`;
+  return answer;
+}
+
+/* Do something that may take time. What came of it, or nothing if it was refused. */
+async function act(...what) {
+  if (busy) return null;
+  busy = true;
+  try {
+    const answer = await call(what);
+    take(answer.state);
+    if (answer.result.gone.length) news(answer.result.gone.join(" "));
+    return answer.result;
+  } catch (error) {
+    news(error.message || "The game does not answer. Is it still running?");
+    return null;
+  } finally { busy = false; }
+}
+
+let hush = 0;
+function news(text) {
+  $("news").textContent = text; $("news").hidden = false;
+  clearTimeout(hush); hush = setTimeout(() => { $("news").hidden = true; }, 7000);
+}
+
+/* The case is written with plain quotes. The page shows printed ones. */
+const printed = text => JSON.parse(text, (_, value) => typeof value === "string" ? value.replace(/(^|[\s(])"/g, "$1“").replace(/"/g, "”").replace(/'/g, "’") : value);
+
+function take(next) {
+  const before = state && state.people.map(p => p.here).join();
+  state = next;
+  $("clock").querySelector("span").textContent = state.clock;
+  if (before !== state.people.map(p => p.here).join()) { build(); block(); }
+}
+
+/* A picture that is missing is no trouble: a plain shape stands in for it. */
+const load = src => new Promise(done => { const one = new Image(); one.onload = () => done(one); one.onerror = () => done(null); one.src = src; });
+
+async function begin() {
+  size();
+  const reply = await fetch("/state"), first = printed(await reply.text());
+  if (!reply.ok) return show(sheetOf("This game cannot be opened", make("p", {}, first.error)), { closed: false });
+  token = first.token; floor = first.floor;
+  const names = ["room-people", "room-empty", "studio-photo", ...first.people.map(p => p.id)];
+  const found = await Promise.all([...names.map(name => load(`/art/${name}.webp`)), load("/art/maya.png"), document.fonts.ready]);
+  names.forEach((name, i) => { art[name] = found[i]; });
+  art.maya = found[names.length];
+  $("place").textContent = first.place; $("title").textContent = first.title;
+  take(first); light();
+  [me.x, me.y] = first.at && !hits(...first.at) ? first.at : floor.start;
+  requestAnimationFrame(frame);
+  if (state.ending) theEnd();
+  else if (!state.left) accuse();
+  else if (!state.began && !first.at) help(true);
+  else room.focus();
+}
+
+/* --- The room --- */
+
+const outline = shape => { const p = new Path2D(); shape.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath(); return p; };
+function sheetCanvas(w = floor.width, h = floor.height) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+
+/* The room as it is now. Everybody is painted in it, and whoever has left is painted over with the
+   same piece of the empty room. */
+function build() {
+  base = sheetCanvas();
+  const b = base.getContext("2d", { willReadFrequently: !mask });
+  b.imageSmoothingEnabled = false;
+  if (art["room-people"]) b.drawImage(art["room-people"], 0, 0); else plain(b);
+  for (const one of state.people) {
+    if (one.here && !art["room-people"]) { b.fillStyle = "#8d6aa5"; b.fillRect(one.mark[0] - 25, one.mark[1], 50, one.foot - one.mark[1]); }
+    if (!one.here && art["room-empty"]) b.drawImage(art["room-empty"], ...one.box, ...one.box);
+  }
+  print(b);
+  fronts = [...state.front, ...state.people.filter(p => p.here)].map(one => {
+    const xs = one.shape.map(p => p[0]), ys = one.shape.map(p => p[1]), x = Math.min(...xs), y = Math.min(...ys);
+    const c = sheetCanvas(Math.max(...xs) - x, Math.max(...ys) - y), q = c.getContext("2d");
+    q.translate(-x, -y); q.clip(outline(one.shape)); q.drawImage(base, 0, 0);
+    return { foot: one.foot, x, y, w: c.width, h: c.height, c };
+  }).sort((a, b) => a.foot - b.foot);
+}
+
+function plain(b) {
+  b.fillStyle = "#1b1622"; b.fillRect(0, 0, floor.width, floor.height);
+  b.fillStyle = "#6b4630"; floor.walk.forEach(r => b.fillRect(...r));
+  b.fillStyle = "#3d2a22"; floor.solid.forEach(r => b.fillRect(...r));
+  b.fillStyle = "#34506b"; state.things.forEach(t => b.fillRect(...t.at));
+}
+
+/* The print on the table: too small to read. */
+function print(b) {
+  const one = state.things.find(t => t.id === "photo"), photo = art["studio-photo"];
+  if (!one) return;
+  const [x, y, w, h] = one.at;
+  b.save(); b.translate(x + w / 2, y + h / 2); b.rotate(0.035);
+  b.fillStyle = "#120d14"; b.fillRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2);
+  b.fillStyle = "#f3e6c8"; b.fillRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2);
+  b.imageSmoothingEnabled = true;
+  if (photo) b.drawImage(photo, 0, 0, photo.width, photo.height * 0.86, -w / 2 + 6, -h / 2 + 5, w - 12, h - 15);
+  b.restore();
+}
+
+/* Rain falls only where the picture shows night through the glass, so leaves and lamps stay dry. */
+function light() {
+  const lamps = state.light, wide = lamps.windows, x0 = Math.min(...wide.map(w => w[0])), y0 = wide[0][1];
+  const w = Math.max(...wide.map(one => one[0] + one[2])) - x0, h = wide[0][3];
+  if (art["room-people"]) {
+    const from = base.getContext("2d").getImageData(x0, y0, w, h), d = from.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const x = x0 + i / 4 % w, glass = wide.some(one => x >= one[0] && x < one[0] + one[2]);
+      const night = d[i + 2] > d[i] * 1.35 && d[i + 2] > d[i + 1] * 1.08 && d[i + 2] > 45;
+      d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = glass && night ? 255 : 0;
+    }
+    mask = sheetCanvas(w, h); mask.getContext("2d").putImageData(from, 0, 0);
+    mask.x = x0; mask.y = y0; mask.rain = sheetCanvas(w, h);
+    mask.drops = Array.from({ length: 150 }, (_, i) => ({ x: (i * 397.13) % w, y: (i * 211.7) % h, fast: 330 + (i * 83) % 260, long: 7 + i % 4 * 3 }));
+  }
+  const ball = (r, color) => { const c = sheetCanvas(r * 2, r * 2), q = c.getContext("2d"), s = q.createRadialGradient(r, r, 0, r, r, r);
+    s.addColorStop(0, `rgba(${color},.55)`); s.addColorStop(0.35, `rgba(${color},.2)`); s.addColorStop(1, `rgba(${color},0)`); q.fillStyle = s; q.fillRect(0, 0, r * 2, r * 2); return c; };
+  glow = [...lamps.lamps.map(([x, y], i) => ({ x, y, r: 150, c: ball(150, "255,190,90"), at: i * 2.1, least: 0.3, most: 0.22 })),
+    { x: lamps.kiln[0], y: lamps.kiln[1], r: 170, c: ball(170, "255,140,50"), at: 5, least: 0.4, most: 0.4, slow: true }];
+}
+
+function weather(now, seconds) {
+  if (mask) {
+    const q = mask.rain.getContext("2d"), h = mask.rain.height;
+    q.globalCompositeOperation = "source-over"; q.clearRect(0, 0, mask.rain.width, h); q.fillStyle = "rgba(170,200,255,.5)";
+    for (const one of mask.drops) { if (!calm.matches) one.y = (one.y + one.fast * seconds) % (h + 20); q.fillRect(Math.round(one.x / 2) * 2, Math.round(one.y / 2) * 2 - 20, 2, one.long); }
+    q.globalCompositeOperation = "destination-in"; q.drawImage(mask, 0, 0);
+    g.drawImage(mask.rain, mask.x, mask.y);
+  }
+  g.globalCompositeOperation = "lighter";
+  for (const one of glow) {
+    const t = now / 1000 + one.at;
+    const beat = calm.matches ? 0.5 : one.slow ? 0.5 + 0.5 * Math.sin(t * 1.3) * Math.cos(t * 0.37) : 0.5 + 0.22 * Math.sin(t * 2.3) + 0.16 * Math.sin(t * 7.1) * Math.sin(t * 0.9);
+    g.globalAlpha = one.least + one.most * beat;
+    g.drawImage(one.c, one.x - one.r, one.y - one.r);
+  }
+  g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+}
+
+/* --- Walking --- */
+
+let solid = [];
+function block() {
+  solid = [...floor.solid, ...state.people.filter(p => p.here).map(p => p.solid)];
+  cells = new Set();
+  for (let i = 0; i < Math.floor(floor.width / CELL); i++) for (let j = 0; j < Math.floor(floor.height / CELL); j++) if (!hits(...centre([i, j]))) cells.add(`${i},${j}`);
+  if (me.x && hits(me.x, me.y)) [me.x, me.y] = centre(nearest(me.x, me.y));
+}
+function hits(x, y) {
+  const left = x - FOOT.w / 2, right = x + FOOT.w / 2, top = y - FOOT.h;
+  if (solid.some(([a, b, w, h]) => a < right && left < a + w && b < y && top < b + h)) return true;
+  return ![[left, top], [right - 1, top], [left, y - 1], [right - 1, y - 1]].every(([p, q]) => floor.walk.some(([a, b, w, h]) => p >= a && p < a + w && q >= b && q < b + h));
+}
+const centre = ([i, j]) => [i * CELL + 8, j * CELL + 14];
+function nearest(x, y) {
+  let best = null, least = 1e9;
+  for (const cell of cells) { const at = cell.split(",").map(Number), [a, b] = centre(at), far = (a - x) ** 2 + (b - y) ** 2; if (far < least) { least = far; best = at; } }
+  return best;
+}
+
+/* The squares from here to that place, by the shortest way. */
+function way(x, y) {
+  const from = nearest(me.x, me.y), to = nearest(x, y).join(), seen = new Map([[from.join(), null]]), edge = [from];
+  for (let n = 0; n < edge.length; n++) {
+    const at = edge[n];
+    if (at.join() === to) { const steps = []; for (let s = at; s; s = seen.get(s.join())) steps.unshift(s); return steps; }
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const next = [at[0] + a, at[1] + b], key = next.join();
+      if (cells.has(key) && !seen.has(key)) { seen.set(key, at); edge.push(next); }
+    }
+  }
+  return null;
+}
+
+const targets = () => [...state.people.filter(p => p.here).map(p => ({ ...p, at: p.box, person: true, reach: 62 })), ...state.things];
+const apart = (one, x, y) => Math.min(...one.by.map(([a, b]) => Math.hypot(a - x, b - y)));
+function beside() {
+  const ahead = [[0, 14], [0, -14], [-14, 0], [14, 0]][me.way];
+  return targets().filter(one => apart(one, me.x, me.y) <= (one.reach || REACH))
+    .sort((a, b) => apart(a, me.x + ahead[0], me.y + ahead[1]) / (a.reach || REACH) - apart(b, me.x + ahead[0], me.y + ahead[1]) / (b.reach || REACH))[0] || null;
+}
+
+function step(seconds) {
+  let dx = held.has("right") - held.has("left"), dy = held.has("down") - held.has("up"), most = floor.speed * seconds;
+  if (dx || dy) { path = []; goal = null; if (dx && dy) most *= Math.SQRT1_2; }
+  else if (path.length) {
+    const [x, y] = centre(path[0]);
+    if (Math.abs(x - me.x) < 1 && Math.abs(y - me.y) < 1) { me.x = x; me.y = y; path.shift(); return path.length ? step(seconds) : step(0); }
+    if (Math.abs(x - me.x) >= 1) { dx = Math.sign(x - me.x); most = Math.min(most, Math.abs(x - me.x)); }
+    else { dy = Math.sign(y - me.y); most = Math.min(most, Math.abs(y - me.y)); }
+  }
+  me.moving = Boolean(dx || dy);
+  if (!me.moving) return;
+  me.way = dx ? (dx < 0 ? 2 : 3) : (dy < 0 ? 1 : 0);
+  const before = [me.x, me.y];
+  if (dx && !hits(me.x + dx * most, me.y)) me.x += dx * most;
+  if (dy && !hits(me.x, me.y + dy * most)) me.y += dy * most;
+  if (me.x === before[0] && me.y === before[1] && !(dx && dy)) around(dx, dy, most);
+  const gone = Math.hypot(me.x - before[0], me.y - before[1]);
+  me.walked += gone;
+  if (gone < 0.01 && most > 0.01) { me.moving = false; if (path.length) path.shift(); }
+}
+
+/* Caught on a corner by a few pixels: slide around it. */
+function around(dx, dy, most) {
+  for (let far = 1; far <= 14; far++) for (const side of [far, -far]) {
+    const x = me.x + (dx ? 0 : side), y = me.y + (dy ? 0 : side);
+    if (hits(x, y) || hits(x + dx * 3, y + dy * 3)) continue;
+    const go = Math.sign(side) * Math.min(most, far);
+    if (dx) me.y += go; else me.x += go;
+    return;
+  }
+}
+
+/* Turn to what is being looked at. */
+function face(one) {
+  const [x, y, w, h] = one.at, dx = x + w / 2 - me.x, dy = y + h / 2 - me.y;
+  me.way = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : (dy < 0 ? 1 : 0);
+}
+
+function frame(now) {
+  const seconds = Math.min(0.05, (now - last) / 1000); last = now;
+  const was = me.moving, open = !panel.hidden;
+  if (!open) step(seconds); else me.moving = false;
+  if (was && !me.moving) stopped = now;
+  if (goal && !path.length && !me.moving) { const one = goal; goal = null; if (apart(one, me.x, me.y) <= (one.reach || REACH)) use(one); }
+  if (!me.moving && !busy && !open && now - stopped > 600 && saved !== `${Math.round(me.x)},${Math.round(me.y)}`) {
+    saved = `${Math.round(me.x)},${Math.round(me.y)}`; call(null).catch(() => {});
+  }
+  near = open ? near : beside();
+  paint(now, seconds); tell(open);
+  requestAnimationFrame(frame);
+}
+
+function paint(now, seconds) {
+  g.imageSmoothingEnabled = false;
+  g.drawImage(base, 0, 0);
+  weather(now, seconds);
+  const x = Math.round(me.x), y = Math.round(me.y), big = floor.maya;
+  g.fillStyle = "#00000055"; g.beginPath(); g.ellipse(x, y - 4, 9 * big, 2.5 * big, 0, 0, 7); g.fill();
+  const pose = me.moving ? 1 + Math.floor(me.walked / (9 * big)) % 4 : 0;
+  if (art.maya) g.drawImage(art.maya, pose * 32, me.way * 48, 32, 48, x - 16 * big, y - 46 * big, 32 * big, 48 * big);
+  else { g.fillStyle = "#e0a92e"; g.fillRect(x - 24, y - 168, 48, 168); }
+  for (const one of fronts) if (one.foot > y && one.x < x + 16 * big && one.x + one.w > x - 16 * big && one.y < y) g.drawImage(one.c, one.x, one.y);
+  if (near && panel.hidden) corners(near);
+}
+
+/* Four gold corners around what can be used from here. */
+function corners(one) {
+  const [x, y, w, h] = one.person ? [one.mark[0] - 46, one.mark[1] - 4, 92, 96] : one.at, n = Math.min(16, w / 3, h / 3);
+  for (const [color, wide] of [["#120d14", 7], ["#f0d264", 3]]) {
+    g.strokeStyle = color; g.lineWidth = wide; g.beginPath();
+    for (const [a, b, c, d] of [[x - 5, y - 5, 1, 1], [x + w + 5, y - 5, -1, 1], [x - 5, y + h + 5, 1, -1], [x + w + 5, y + h + 5, -1, -1]]) { g.moveTo(a + n * c, b); g.lineTo(a, b); g.lineTo(a, b + n * d); }
+    g.stroke();
+  }
+}
+
+let told = "";
+function tell(open) {
+  $("keys").classList.toggle("faint", !open && me.y > 860 && me.x < 640);
+  const tall = 46 * floor.maya, shown = near && (near.person ? [near.mark[0], near.mark[1], 0, 200] : near.at);
+  // Above the thing, or under it when the player's own head would be behind the words
+  const under = shown && !near.person && shown[1] - 78 < me.y - tall * 0.45 && shown[1] - 30 > me.y - tall && me.y < shown[1] + shown[3] && shown[1] + shown[3] < 800;
+  const now = open || !near ? "" : [near.id, near.seen, near.more, under].join();
+  if (now === told) return;
+  told = now; tip.hidden = !now;
+  if (!now) return;
+  tip.replaceChildren(make("kbd", {}, "E"), ...(near.person ? [`Talk to ${near.name.split(" ")[0]}`]
+    : near.seen ? [`Look again at the ${near.name}`] : [`Examine ${near.name}`, dot(), `${state.minutes.look} min`]));
+  const [x, y, w, h] = shown, half = tip.offsetWidth / 2;
+  tip.classList.toggle("under", Boolean(under));
+  tip.style.left = `${Math.max(half + 8, Math.min(floor.width - half - 8, x + w / 2))}px`;
+  tip.style.top = `${under ? y + h + 30 : Math.max(124, y - 78)}px`;
+}
+
+/* --- Panels --- */
+
+function make(kind, props = {}, ...inside) {
+  const one = document.createElement(kind);
+  for (const [key, value] of Object.entries(props)) key in one ? one[key] = value : one.setAttribute(key, value);
+  one.append(...inside.flat().filter(part => part !== null && part !== undefined)); return one;
+}
+const button = (inside, action, props = {}) => make("button", { type: "button", onclick: action, ...props }, inside);
+const dot = () => make("b", { className: "dot" });
+const key = text => make("kbd", {}, text);
+const green = (text, action, props = {}) => button(text, action, { className: "green", ...props });
+const sheetOf = (title, ...inside) => make("section", { className: "frame sheet big-sheet" }, make("h2", {}, title), ...inside);
+const first = name => name.split(" ")[0];
+const sizeOf = text => text.length > 150 ? "long" : text.length > 78 ? "mid" : "";
+
+/* `closed` is what happens when it is closed; false means it stays open. `keys` gets a key first. */
+function show(inside, { closed = null, focus = null, dim = true, keys = null, title = "" } = {}) {
+  held.clear(); over = closed; onKey = keys;
+  panel.replaceChildren(...[inside].flat());
+  panel.setAttribute("aria-label", title || (panel.querySelector("h2") || {}).textContent || "");
+  panel.classList.toggle("dim", dim);
+  panel.hidden = false;
+  for (const one of ["open-notes", "keys"]) $(one).hidden = true;
+  room.tabIndex = -1;
+  (focus || panel.querySelector("button:not(:disabled)") || panel).focus();
+}
+function close() {
+  if (over === false) return;
+  const after = over; over = null;
+  if (after) return after();
+  if (state && !state.left && !state.ending) return accuse();
+  panel.hidden = true; panel.replaceChildren();
+  for (const one of ["open-notes", "keys"]) $(one).hidden = false;
+  room.tabIndex = 0; room.focus();
+}
+
+/* The picture of a note: a close-up of a thing, or whoever said it. */
+function picture(note, className = "pic") {
+  let shot = note.shot;
+  if (note.who) { const [x, y] = state.people.find(p => p.id === note.who).mark; shot = [x - 62, y - 5, 124, 93]; }
+  const one = make("span", { className }, closeup(shot, note.draw, art["room-people"], art["studio-photo"]));
+  if (note.stamp) one.append(make("span", { className: "stamp" }, note.stamp));
+  return one;
+}
+function portrait(who, className) {
+  return art[who.id] ? make("img", { className, src: art[who.id].src, alt: "" }) : make("div", { className }, who.name[0]);
+}
+
+function use(one) {
+  face(one);
+  return one.person ? talk(state.people.find(p => p.id === one.id)) : look(state.things.find(t => t.id === one.id));
+}
+
+async function look(thing, closer = false) {
+  let found = null;
+  if (!thing.seen || closer) {
+    found = await act("look", thing.id);
+    if (!found) return;
+    thing = state.things.find(t => t.id === thing.id);
+  }
+  const seen = state.notes.filter(n => n.of === thing.id), latest = seen[seen.length - 1];
+  const more = thing.more && state.left ? green(`Look closer (${state.minutes.look} min)`, () => look(thing, true)) : null;
+  show(make("section", { className: "frame sheet look" }, picture(latest),
+    make("div", {}, make("h2", {}, seen[0].from), ...seen.map(n => make("p", { className: n === latest ? "" : "old", "aria-live": "polite" }, n.text)),
+      make("div", { className: "buttons" }, green("Done", close), more))), { dim: false });
+}
+
+function talk(who, note = null) {
+  const said = note && state.notes.find(n => n.id === note), asks = state.left ? who.asks : [];
+  const rows = asks.map((ask, i) => {
+    const shown = ask.shows && state.notes.find(n => n.id === ask.shows);
+    return button([key(i + 1), shown ? picture(shown) : null, make("span", {}, ask.text), make("span", { className: "cost" }, `${state.minutes.ask} min`)], () => ask_(who, ask.id), { className: "row" });
+  });
+  rows.push(button([key(rows.length + 1), "See you later."], close, { className: "row" }));
+  const words = said ? [make("p", { className: "asked" }, said.asked), make("p", { className: `said ${sizeOf(said.text)}`, "aria-live": "polite" }, said.text)]
+    : [make("p", { className: "said mid soft" }, state.left ? who.about : "It is eight o'clock.")];
+  const again = () => talk(state.people.find(p => p.id === who.id), note);
+  show([make("section", { className: "frame talk" },
+    make("div", { className: "who" }, make("h2", {}, who.name), make("i", {}, who.role + (who.until ? `, here until ${who.until}` : "")),
+      make("div", { className: "buttons" }, button([key("N"), " Notebook"], () => notebook([], again), { className: "link", tabIndex: -1 }),
+        button(`Accuse ${first(who.name)}…`, () => accuse(who.id, [], again), { className: "link", tabIndex: -1 }))),
+    ...words, make("div", { className: rows.length > 4 ? "asks two" : "asks" }, ...rows)), portrait(who, "portrait")],
+  { dim: false, focus: rows[0], title: who.name, keys: event => {
+    const number = /^(?:Digit|Numpad)([1-9])$/.exec(event.code);
+    if (number && rows[number[1] - 1]) { rows[number[1] - 1].click(); return true; }
+    if (event.code === "Digit0" && rows[9]) { rows[9].click(); return true; }
+    if (event.code === "KeyN") { notebook([], again); return true; }
+  } });
+}
+async function ask_(who, question) {
+  const result = await act("ask", question);
+  if (result) talk(state.people.find(p => p.id === who.id), result.note);
+}
+
+/* The open notebook: two notes, side by side. */
+let two = [];
+function notebook(picked = [], back = null, message = "", focus = null) {
+  two = (picked.length ? picked : two).filter(id => state.notes.some(n => n.id === id)).slice(0, 2);
+  const again = (chosen, words = "", at = null) => notebook(chosen, back, words, at);
+  const page = side => {
+    const note = state.notes.find(n => n.id === two[side]);
+    const change = green([make("span", { "aria-hidden": "true" }, "↻"), note ? "Change" : "Choose"], () => choose(id => { const next = [...two]; if (id) next[side] = id; again(next, "", side); }, two.filter(Boolean)), { disabled: !state.notes.length });
+    change.dataset.side = side;
+    return make("div", { className: "page" }, make("div", { className: "label" }, note ? note.who ? "Statement" : "Observation" : side ? "Another note" : "One note"),
+      ...(note ? [picture(note, "pic big"), make("h3", {}, note.from), note.asked ? make("p", { className: "asked" }, note.asked) : null, make("p", { className: `text ${note.text.length > 125 ? "long" : note.text.length > 85 ? "mid" : ""}` }, note.text)]
+        : [make("div", { className: "none" }, state.notes.length ? "Nothing chosen" : "Nothing yet")]),
+      make("div", { className: "change" }, change));
+  };
+  const compare = async () => {
+    if (same.disabled) return;
+    const result = await act("compare", ...two);
+    if (result) again(two, heard(result));
+  };
+  const same = button([key("E"), "I think these don’t match", dot(), `${state.minutes.compare} min`], compare, { className: "frame over act", disabled: !(two[0] && two[1] && two[0] !== two[1] && state.left) });
+  const says = message || (state.notes.length ? "" : "What you see and hear is kept here.");
+  show([make("section", { className: "book" }, make("div", { className: "pages" }, page(0), page(1)), make("div", { className: "ribbon" })),
+    make("h2", { className: "frame over top" }, "Compare notes"),
+    says ? make("p", { className: "frame over says", role: "status" }, says) : null, same,
+    button([key("Esc"), "Back"], close, { className: "frame corner left" }),
+    button("Accuse someone…", () => accuse(null, [], () => again([])), { className: "frame corner right" })].filter(Boolean),
+  { closed: back, title: "Compare notes", keys: event => { if (event.code === "KeyE") { compare(); return true; } if (event.code === "KeyN") { close(); return true; } } });
+  const at = focus === null ? (same.disabled ? panel.querySelector(".change button:not(:disabled)") : same) : focus === 0 && !two[1] ? panel.querySelector("[data-side='1']") : same.disabled ? panel.querySelector(`[data-side='${focus}']`) : same;
+  (at || panel.querySelector(".corner.left")).focus();
+}
+function heard(result) {
+  if (result.known) return "You have already noticed that.";
+  if (!result.found) return "Nothing comes of it.";
+  const names = result.new.map(id => { const p = state.people.find(one => one.id === id); return first(p.name) + (p.here ? "" : ", who has gone home"); });
+  return names.length ? `That does not fit. You have something new to ask ${names.join(" and ")}.` : "That does not fit, but it gives you nothing new to ask.";
+}
+
+/* Leaf through the notebook and take one note. Six to an opening. */
+let shelf = { kind: "all", at: null };
+function choose(done, without = [], drop = null) {
+  const kinds = [["all", "All"], ["things", "Things"], ...state.people.map(p => [p.id, first(p.name)])];
+  const of = kind => state.notes.filter(n => !without.includes(n.id) && (kind === "all" || (kind === "things" ? !n.who : n.who === kind)));
+  const open = (kind, at, focus = null) => {
+    const notes = of(kind), most = Math.max(0, Math.ceil(notes.length / 6) - 1);
+    at = Math.max(0, Math.min(most, at === null ? most : at)); shelf = { kind, at };
+    const items = notes.slice(at * 6, at * 6 + 6).map(note => button([picture(note), make("span", {}, make("b", {}, note.asked ? `${first(note.from)}: ${note.asked}` : note.from), note.text)],
+      () => done(note.id), { className: note.text.length > 130 ? "item tight" : "item" }));
+    const turn = (text, to) => to < 0 || to > most ? make("span") : button(text, () => open(kind, to, to > at ? "later" : "earlier"));
+    const tabs = make("div", { className: "tabs" }, ...kinds.map(([id, name]) => button(name, () => open(id, null, id), { "aria-pressed": id === kind })));
+    show([make("section", { className: "book" }, make("div", { className: "pages" },
+      make("div", { className: "page" }, tabs, ...items.slice(0, 3), make("div", { className: "turn" }, turn("‹ Earlier", at - 1), make("span"))),
+      make("div", { className: "page" }, make("div", { className: "tabs" }, make("span", { style: "line-height:31px" }, notes.length ? `${at * 6 + 1} to ${at * 6 + items.length} of ${notes.length}` : "Nothing here")), ...items.slice(3), make("div", { className: "turn" }, make("span"), turn("Later ›", at + 1)))),
+    make("div", { className: "ribbon" })), make("h2", { className: "frame over top" }, "Choose a note"),
+    button([key("Esc"), "Back"], close, { className: "frame corner left" }),
+    drop ? button("Take it back", drop, { className: "frame corner right" }) : null].filter(Boolean),
+    { closed: () => done(null), title: "Choose a note", keys: event => {
+      const number = /^(?:Digit|Numpad)([1-6])$/.exec(event.code);
+      if (number && items[number[1] - 1]) { items[number[1] - 1].click(); return true; }
+      if (event.code === "PageDown" && at < most || event.code === "PageUp" && at > 0) { open(kind, at + (event.code === "PageDown" ? 1 : -1)); return true; }
+    } });
+    const tab = tabs.children[kinds.findIndex(([id]) => id === focus)];
+    (tab || items[0] || tabs.children[0]).focus();
+  };
+  open(of(shelf.kind).length ? shelf.kind : "all", shelf.at);
+}
+
+function accuse(who = null, shown = [], back = null, focus = null) {
+  const late = !state.left, named = state.people.find(p => p.id === who);
+  const again = (w, s, at) => accuse(w, s, back, at);
+  const cards = state.people.map(p => button([portrait(p, "face"), (p.id === who ? "✓ " : "") + p.name + (p.here ? "" : " (gone home)")], () => again(p.id, shown, p.id), { className: "card", "aria-pressed": p.id === who }));
+  const slots = [0, 1, 2].map(i => {
+    const note = state.notes.find(n => n.id === shown[i]);
+    return button(note ? [picture(note), make("span", {}, make("b", {}, note.from), note.asked || "Something you saw", make("br"), make("span", { className: "soft" }, "Change"))] : ["Show something from your notebook"],
+      () => choose(id => { const next = [...shown]; if (id) next[Math.min(i, next.length)] = id; again(who, next, `slot${i}`); }, shown.filter((_, n) => n !== i),
+        note ? () => again(who, shown.filter((_, n) => n !== i), `slot${i}`) : null),
+      { className: "slot", disabled: i > shown.length || !state.notes.length });
+  });
+  const go = green(named ? `Accuse ${first(named.name)} with ${shown.length} of 3` : "Choose a person", async () => { if (await act("accuse", who, shown)) theEnd(); }, { disabled: !named });
+  const give = green(late ? "Let it go" : "Let it go and leave", async () => { if (await act("let go")) theEnd(); });
+  show(sheetOf(late ? "Eight o’clock" : "Accuse someone",
+    make("p", {}, `${late ? "The courier is at the door. " : ""}You can accuse one person, once. This ends the evening. Someone who has gone home is called back.`),
+    make("div", { className: "cards" }, ...cards), make("p", { className: "soft" }, "Show up to three things from your notebook."),
+    make("div", { className: "slots" }, ...slots), make("div", { className: "buttons" }, late ? null : green("Not yet", close), go, give)),
+  { closed: late ? false : back });
+  const next = focus && focus.startsWith("slot") ? slots[shown.length] || go : cards[state.people.findIndex(p => p.id === focus)];
+  if (next) (next.disabled ? cards[0] : next).focus();
+}
+
+function theEnd(part = 0) {
+  const end = state.ending, table = (rows, small) => make("table", { className: small ? "small" : "" }, ...rows.map(row => make("tr", {}, ...row.map(cell => make("td", {}, cell)))));
+  const parts = [[end.title, () => make("div", { className: "end" }, picture({ shot: "photo", draw: "unmarked" }), make("div", {}, ...end.text.map(t => make("p", {}, t))))],
+    ["What really happened", () => table(end.happened.map(h => [h.when, h.what]))],
+    ["What pointed to it", () => table(end.clues.map(c => [c.found ? "Found" : "Missed", c.what]), true)]];
+  const names = ["The ending", "What really happened", "What pointed to it"];
+  show(sheetOf(parts[part][0], parts[part][1](), make("div", { className: "buttons" }, ...names.map((name, i) => i === part ? null : green(name, () => theEnd(i))),
+    make("span", { className: "soft", style: "font-size:24px" }, `You stopped at ${state.clock}. To play again, start the tool with another empty folder.`))), { closed: false });
+}
+
+function help(begins = false) {
+  const line = (keys, text) => make("tr", {}, make("td", {}, keys), make("td", {}, text)), m = state.minutes;
+  show(sheetOf(begins ? state.title : "How to play", ...(begins ? state.intro.map(t => make("p", { style: "margin-top:12px;font-size:31px" }, t)) : []),
+    make("div", { style: "height:14px" }),
+    make("table", {}, line("Arrow keys, WASD, or click", "Walk. It takes no time."),
+      line("E, Enter, Space, or click", `Examine what is next to you (${m.look} minutes), or talk (${m.ask} minutes a question).`),
+      line("N", `Your notebook. Put two notes side by side and say that they don’t match (${m.compare} minutes). Accuse someone from there too.`),
+      line("Arrow keys, Tab, 1 to 9, Esc", "Choose, answer and go back, in every panel.")),
+    make("p", { className: "soft", style: "margin-top:14px" }, "The evening ends at 8:00 PM, and people go home before that. There is not enough time for everything. People may be wrong, and people may lie."),
+    begins ? null : make("p", { className: "soft", style: "margin-top:10px;font-size:23px" }, "Font: Crimson Text, SIL Open Font License 1.1."),
+    make("div", { className: "buttons" }, green(begins ? "Look around" : "Back", close))));
+}
+
+/* --- Keys and clicks --- */
+
+const KEYS = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+addEventListener("keydown", event => {
+  if (!state && panel.hidden || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (!panel.hidden) return inPanel(event);
+  if (KEYS[event.code]) { held.add(KEYS[event.code]); event.preventDefault(); }
+  else if (event.repeat || document.activeElement.tagName === "BUTTON" && ["Enter", "Space"].includes(event.code)) return;
+  else if (["KeyE", "Enter", "Space"].includes(event.code)) { event.preventDefault(); path = []; goal = null; near = beside(); if (near) use(near); }
+  else if (event.code === "KeyN") { event.preventDefault(); notebook(); }
+  else if (event.code === "KeyH") { event.preventDefault(); help(); }
+});
+addEventListener("keyup", event => { held.delete(KEYS[event.code]); });
+addEventListener("blur", () => held.clear());
+
+function inPanel(event) {
+  if (event.repeat && !event.code.startsWith("Arrow") && event.code !== "Tab") return event.preventDefault();  // a held key spends time once
+  if (onKey && onKey(event)) return event.preventDefault();
+  if (event.code === "Escape") { event.preventDefault(); return close(); }
+  const all = [...panel.querySelectorAll("button:not(:disabled)")], at = all.indexOf(document.activeElement);
+  const move = event.code === "Tab" ? (event.shiftKey ? -1 : 1) : { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.code];
+  if (move) { event.preventDefault(); if (all.length) all[at < 0 ? 0 : (at + move + all.length) % all.length].focus(); }
+}
+
+room.addEventListener("click", event => {
+  if (!state || !panel.hidden || busy) return;
+  const area = room.getBoundingClientRect(), x = (event.clientX - area.left) * floor.width / area.width, y = (event.clientY - area.top) * floor.height / area.height;
+  const hit = targets().filter(({ at: [a, b, w, h] }) => x >= a - 4 && x < a + w + 4 && y >= b - 4 && y < b + h + 4).sort((a, b) => a.at[2] * a.at[3] - b.at[2] * b.at[3])[0] || null;
+  held.clear();
+  if (hit) {
+    if (apart(hit, me.x, me.y) <= (hit.reach || REACH)) { path = []; goal = null; return use(hit); }
+    const ways = hit.by.map(spot => way(...spot)).filter(Boolean).sort((a, b) => a.length - b.length);
+    path = ways[0] || []; goal = hit;
+  } else { path = way(x, y) || []; goal = null; }
+  room.focus();
+});
+$("open-notes").onclick = () => state && panel.hidden && notebook();
+$("open-help").onclick = () => state && panel.hidden && help();
+
+/* The whole stage is scaled to the window. Nothing ever scrolls. */
+function size() {
+  const scale = Math.min(innerWidth / 1672, innerHeight / 941);
+  stage.style.transform = `translate(${Math.round((innerWidth - 1672 * scale) / 2)}px, ${Math.round((innerHeight - 941 * scale) / 2)}px) scale(${scale})`;
+}
+addEventListener("resize", size);
+begin().catch(() => news("The game does not answer. Is it still running?"));

@@ -2,7 +2,7 @@
 
 Pictures and notes for how the game should look. Nothing here is a game rule: if a picture disagrees with a [domain doc](../index.md), the domain doc wins.
 
-**The game never loads anything from this folder.** Files the game loads go in `src/origin/web/assets` ([below](#art-the-game-loads)).
+**The game never loads anything from this folder.** Files the game loads go in `src/origin/web/assets` ([below](#art-the-game-loads)). A handwritten case in `tools/` keeps its own copies beside it.
 
 ## Names (CONFIRMED, 2026-12-27)
 
@@ -27,15 +27,16 @@ The names in Jay's designs are final. Jay may still change any decision in this 
 
 | Folder | Purpose | What exists | Approved by Jay | Needed next |
 |---|---|---|---|---|
-| [ui](ui/README.md) | Whole screens, panels, buttons and lettering | Title screen and main menu | Yes (2026-12-27), may change | A clean background and lettering to replace the covered ones; button states |
+| [ui](ui/README.md) | Whole screens, panels, buttons and lettering | Title screen and main menu. Five screens of a pottery studio, the target look for the third handwritten case | Title and menu: yes (2026-12-27), may change | A clean background and lettering to replace the covered ones; button states |
 | [environment](environment/README.md) | Scenes of each town | Six loading scenes: three towns, day and night | Yes (2026-12-27), may change | The same scenes without lettering, date or bar |
-| [characters](characters/README.md) | People: faces, builds, clothing | 17 concept sheets, and portrait parts made from them | Style, builds and [portraits](characters/README.md#portraits): yes. The rest is provisional | Glasses, earrings and builds, later |
+| [characters](characters/README.md) | People: faces, builds, clothing | 17 concept sheets, and portrait parts made from them. Four large portraits for the third handwritten case, three of them stand-ins | Style, builds and [portraits](characters/README.md#portraits): yes. The rest is provisional | Glasses, earrings and builds, later |
 | [animations](animations/README.md) | Movement | Maya's walk, in four directions | One shared walk: yes. Size and speeds: open | The same walk on a second body |
 | [buildings](buildings/README.md) | Outsides of workplaces and homes | Nothing | Nothing to approve yet | Trading, Kitchen, School and one home for each town |
+| [interiors](interiors/README.md) | Insides of workplaces and homes | One room, Millbrook Pottery, with and without people | Not yet | The real pictures to replace the repaired copies |
 | [maps](maps/README.md) | The county and the three towns from above | Nothing | Nothing to approve yet | A rough county map |
 | [icons](icons/README.md) | Small signs for public events | Nothing | Nothing to approve yet | The 12 kinds that happen in play today |
 
-**Added with the first real file:** `interiors`, `vehicles` and `audio`. Do not create them empty.
+**Added with the first real file:** `vehicles` and `audio`. Do not create them empty.
 
 ## Rules for every folder
 

@@ -4,6 +4,8 @@
 
 **On hold until a second handwritten case has been played (CONFIRMED, Jay, 2026-12-29).** He played the first: following truths and lies to an answer works and was entertaining, but the player only clicks questions and reads. The second, `tools/kitchen_case.py`, tests walking, looking, time, comparing and accusing with evidence. Sections 3 and 4 may change with the result.
 
+**Since then:** Jay accepted the second case as that test (2026-12-29) and authorized a third, `tools/heron_case.py`, which tests whether real graphics make a case more fun. It awaits his play. Whether this design waits for it too is OPEN. Nothing here is authorized either way.
+
 ## In short
 
 - **The heart of it: when something is taken at work, the engine saves where each person really was in that last hour.** Nothing is made up later. Who saw whom, what each can say, and how a lie can be found out all follow from that.
@@ -216,7 +218,7 @@ Each ends with something to play and stops for Jay.
 
 | Step | What is built | What Jay can play |
 |---|---|---|
-| **0** | Nothing. Play the two handwritten cases | Whether solving is fun, and what is missing. The first: fun, but it needs graphics and real gameplay |
+| **0** | Nothing. Play the three handwritten cases | Whether solving is fun, and what is missing. The first: fun, but it needs graphics and real gameplay. The second: accepted as a test of how a case is played. The third: to be played |
 | **1. The truth** | The choice, the last hour, the false story, the discovery. Python only | A developer page with ten real thefts. Are the reasons believable? |
 | **2. Asking** | The case page, answers with facts, passing things on, the twelve questions, the lines | Solve real cases on paper. Nothing can be named yet |
 | **3. Naming** | The command and what follows, in both versions | The whole game, for ten years |

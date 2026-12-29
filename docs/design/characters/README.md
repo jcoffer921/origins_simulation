@@ -14,6 +14,19 @@ Concept art for how people in the game might look. It gives design discussions s
 
 The pack has its own [design notes](references-v2.0/Origin-Character-References-v2.0/Continue-Here.md). The [walk study](../animations/README.md) is the follow-up that they propose as the next step.
 
+### Portraits for the third handwritten case
+
+Large, waist up, for conversations in "The Heron Vase" (`tools/heron_case.py`), an example outside the game. They are not the game's own [portraits](#portraits).
+
+| File | Shows | Status |
+|---|---|---|
+| [imani.webp](millbrook-pottery/imani.webp) | Imani Brooks | Cut from [the conversation screen](../ui/pottery-conversation.webp), as Jay asked |
+| [theo.webp](millbrook-pottery/theo.webp) | Theo Lindgren, red plaid shirt and apron | Stand-in |
+| [nora.webp](millbrook-pottery/nora.webp) | Nora Castell, purple, dark bun | Stand-in |
+| [edith.webp](millbrook-pottery/edith.webp) | Edith Marlow, gray bun, glasses, green shirt | Stand-in |
+
+The stand-ins are the small painted figures from the room, enlarged, because their portraits were not attached. The real ones replace them under the same names.
+
 ### Character sheets
 
 | Sheet | Shows |
@@ -99,6 +112,8 @@ The extracted files in this folder are in version control, so a clone needs no e
 |---|---|
 | Portraits at 64 × 64, high puff and afro included | made, awaiting approval |
 | A tall resident with a high puff or afro at walking size, to test headroom | not made |
+| Portraits of Theo, Nora and Edith in the style of Imani's, for the third handwritten case | not received |
+| A walk for the person in the yellow sweater, painted like the pottery studio | not made |
 | The seven builds side by side at map size | not made |
 
 ## Updating this folder

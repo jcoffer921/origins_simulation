@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXAMPLE: The Heron Vase</title>
+<link rel="icon" href="/art/studio-photo.webp">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="room" width="1672" height="941" tabindex="0" role="application" aria-label="The pottery, seen from above. Walk with the arrow keys."></canvas>
+<div id="tip" class="frame" aria-live="polite" hidden></div>
+<header class="frame"><h1 id="place">&nbsp;</h1><p><span class="caps">EXAMPLE</span> <b class="dot"></b> <i id="title"></i></p></header>
+<div id="clock" class="frame" role="timer" aria-label="The time"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2A10 10 0 1 0 22 15 8 8 0 0 1 15 2Z"/></svg><span class="clock">&nbsp;</span></div>
+<p id="news" class="frame" role="status" hidden></p>
+<div id="keys" class="frame"><span aria-hidden="true"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Move <b class="dot"></b> Click to walk <b class="dot"></b> <button id="open-help" type="button"><kbd>H</kbd> Help</button></div>
+<button id="open-notes" class="frame" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8 30 3 35 30 13 36Z" fill="#6d2a22" stroke="#120d14" stroke-width="2"/><path d="M13 36 11 31 33 26 35 30Z" fill="#f1dfbd" stroke="#120d14" stroke-width="1.5"/><path d="M15 12 26 9.500 27 14 16 16.500Z" fill="#d9a441"/></svg><kbd>N</kbd> <span>Notebook</span></button>
+<div id="panel" role="dialog" aria-modal="true" tabindex="-1" hidden></div>
+</div>
+<script src="/closeups.js"></script>
+<script src="/play.js"></script>
+</body>
+</html>
