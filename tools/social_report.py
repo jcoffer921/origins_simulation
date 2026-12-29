@@ -14,6 +14,9 @@ siblings  The same for a child of 6 to 12 and for two siblings.
 subjects  What arguments are about in the same six worlds: by age, by tie, seen by others or not,
           and how often an argument has plain wording. Then three quarrels from start to finish,
           with what no page shows.
+asking    Ten questions and answers from one world, each with what that person really thought. Then,
+          in the same six worlds, how often people tell, hold back and refuse, and how many real
+          answers six questions a year bring to someone who follows 20 or 40 people.
 
 The rule for `lives`, set before any world of that seed was made: in world 2612, the lowest
 person ID at the start among (1) children of 6 to 12, (2) people of 25 to 54 in work, (3) retired
@@ -28,6 +31,16 @@ years, a quarrel is an argument that takes up no earlier one, with everything th
 It counts if at least three acts belong to it and it is settled for both. The three are the first to
 begin (1) between two under 18, (2) between two coworkers, (3) at home, between two grown people,
 about chores or being out of work.
+
+The rule for `asking`, set before any answer in that world was read: world 2612 after ten years, with
+everything that can be asked about on that day, in the order of the moments' addresses, which says
+nothing about them. The first three moments where "What was it about?" is offered, then the next four
+arguments, asked "Who was in the wrong?", then the first three apologies. In an argument the first of
+the two is asked if the address ends in an even digit, or else the other. Anyone under 13 is passed over.
+
+The players of `asking` follow people drawn at random. At the end of each year they ask about the
+moments of these people, the newest first: who was in the wrong, first one side and then the other, or
+whether the apology was accepted, then what it was about. After a refusal they ask that person nothing more.
 """
 import collections
 import concurrent.futures
@@ -35,7 +48,9 @@ import dataclasses
 import html
 import json
 import pathlib
+import random
 import re
+import sqlite3
 import statistics
 import sys
 import time
@@ -47,7 +62,7 @@ from origin.config import default_config  # noqa: E402
 from origin.engine import versions  # noqa: E402
 from origin.engine.clock import DAY, YEAR  # noqa: E402
 from origin.engine.scheduler import advance  # noqa: E402
-from origin.knowledge import player  # noqa: E402
+from origin.knowledge import asking, player  # noqa: E402
 from origin.store import encounters  # noqa: E402
 from origin.store.db import discard, open_save  # noqa: E402
 from origin.web import pages  # noqa: E402
@@ -367,6 +382,119 @@ def chosen_world(out: pathlib.Path, name: str):
     return store, first, "SELECT n.id, n.household_id FROM npc n WHERE n.death_time IS NULL AND "
 
 
+def asking_people(out: pathlib.Path) -> None:
+    with concurrent.futures.ProcessPoolExecutor(7) as pool:
+        ten, worlds = pool.submit(ten_questions, out), list(pool.map(asked_of_all, [out] * 6, SEEDS))
+        print(ten.result())
+    print("\n===== six worlds, every question that could be asked at the end of each year")
+    for kind in ("all", *asking.QUESTIONS):
+        shares = []
+        for world in worlds:
+            found = world["manners"][kind]
+            shares.append([100 * found[name] / found.total() for name in ("tell", "hold", "refuse")])
+        total = sum((world["manners"][kind] for world in worlds), collections.Counter())
+        print(f"{asking.QUESTIONS.get(kind, 'any question')}: {total.total()} questions; " + ", ".join(
+            f"{name} {100 * total[name] / total.total():.1f}% ({min(s[i] for s in shares):.1f} to "
+            f"{max(s[i] for s in shares):.1f})" for i, name in enumerate(("tell", "hold", "refuse"))))
+    for follows in (20, 40):
+        years = [year for world in worlds for year in world["players"][follows]]
+        real, asked = collections.Counter(r for r, _ in years), collections.Counter(a for _, a in years)
+        print(f"following {follows}: {statistics.mean(a for _, a in years):.1f} questions asked a year, "
+              f"{statistics.mean(r for r, _ in years):.1f} real answers. Years with all six used: "
+              f"{100 * asked[6] / len(years):.0f}%, and then "
+              f"{statistics.mean(r for r, a in years if a == 6):.1f} real answers of six: " + ", ".join(
+                  f"{n}: {100 * sum((r, a) == (n, 6) for r, a in years) / asked[6]:.0f}%" for n in range(7))
+              + f". Years with none: {100 * real[0] / len(years):.0f}%")
+
+
+def grown_world(out: pathlib.Path, seed: int) -> sqlite3.Connection:
+    path = out / f"asking-{seed}.save"
+    discard(path)
+    create_world(path, seed=seed)
+    store = open_save(path)
+    advance(store, default_config(), YEARS * YEAR)
+    store.close()
+    return player.open_read(path)
+
+
+def ten_questions(out: pathlib.Path) -> str:
+    conn = grown_world(out, CHOSEN_SEED)
+    view, found = player.PlayerView(conn), {}
+    for npc_id, in conn.execute("SELECT id FROM npc").fetchall():
+        found |= {talk.key: talk for talk in asking.talks(view, view.seen(npc_id)).values() if talk.open}
+    left, text = {"about": 3, "wrong": 4, "accepted": 3}, "===== ten questions, world 2612"
+    used = set()
+    for question in left:
+        for key in sorted(found):
+            talk = found[key]
+            who = talk.people[1 if question == "accepted" else int(key[-1], 16) % 2]
+            if not left[question] or key in used or question not in asking.questions(view, talk, who):
+                continue
+            left[question] -= 1
+            used.add(key)
+            page = asking.page(view, talk.person, key, asking.NOTHING)
+            how, why = asking.intent(view, talk, who, question)
+            reason, state = encounters.why(why)
+            subject, resentment = conn.execute(
+                "SELECT e.subject, s.resentment FROM encounter e JOIN encounter_side s ON s.encounter_id"
+                " = e.id WHERE e.id = ? AND s.npc_id = ?", (talk.seen.encounter_id, who)).fetchone()
+            line = "".join(piece if isinstance(piece, str) else piece["name"]
+                           for piece in (*page["pieces"], " ", *page["where"])).strip()
+            text += (f"\n\n{page['date']} {line}\n  {asking.QUESTIONS[question]}\n  {view.stands(who)['name']} "
+                     f"said: “{asking.reply(view, talk.person, key, who, question)}”\n  REALLY: {state}"
+                     f"{f'; about {lines.SUBJECTS[subject]}' if subject else ''}; resentment {resentment:+d}; "
+                     f"strongest reason: {reason or 'none'}. Chose to {how}.")
+    conn.close()
+    return text
+
+
+def asked_of_all(out: pathlib.Path, seed: int) -> dict:
+    conn = grown_world(out, seed)
+    view = player.PlayerView(conn)
+    everyone = [row[0] for row in conn.execute("SELECT id FROM npc ORDER BY id")]
+    seen = {npc_id: view.seen(npc_id) for npc_id in everyone}
+    manners = {kind: collections.Counter() for kind in ("all", *asking.QUESTIONS)}
+    players = {20: [], 40: []}
+    for year in range(1, YEARS + 1):
+        view.now = view.as_of = year * YEAR
+        talks = {npc_id: [talk for talk in asking.talks(view, [
+            one for one in seen[npc_id] if one.at <= view.now]).values() if talk.open]
+            for npc_id in everyone}
+        how = {}
+        for talk in {talk.key: talk for kept in talks.values() for talk in kept}.values():
+            for who in talk.people:
+                for question in asking.questions(view, talk, who):
+                    said, _ = asking.intent(view, talk, who, question)
+                    how[talk.key, who, question] = said
+                    manners[question][said] += 1
+                    manners["all"][said] += 1
+        for follows, years in players.items():
+            for number in range(50):
+                followed = random.Random(f"{seed}:{follows}:{number}").sample(everyone, follows)
+                mine = {talk.key: talk for npc_id in followed for talk in talks[npc_id]}
+                years.append(one_year(sorted(mine.values(), key=lambda talk: -talk.seen.at), how))
+    conn.close()
+    discard(out / f"asking-{seed}.save")
+    return {"manners": manners, "players": players}
+
+
+def one_year(talks: list, how: dict) -> tuple[int, int]:
+    """(real answers, questions asked) of a player with six questions."""
+    real = asked = 0
+    for talk in talks:
+        refused = set()
+        for question in ("wrong", "accepted", "about"):
+            for who in talk.people:
+                said = how.get((talk.key, who, question))
+                if said is None or who in refused or asked == asking.rules().questions_a_year:
+                    continue
+                asked += 1
+                real += said == "tell"
+                if said == "refuse":
+                    refused.add(who)
+    return real, asked
+
+
 def lives(out: pathlib.Path) -> None:
     store, first, start = chosen_world(out, "lives")
     child = first(start + "-n.birth_time >= ? AND -n.birth_time < ?", 6 * YEAR, 13 * YEAR)
@@ -399,9 +527,9 @@ def tell(store, people: tuple) -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in (
-            "moments", "timed", "lives", "siblings", "subjects"):
+            "moments", "timed", "lives", "siblings", "subjects", "asking"):
         raise SystemExit(__doc__)
     folder = pathlib.Path(sys.argv[2])
     folder.mkdir(parents=True, exist_ok=True)
     {"moments": moments, "timed": timed, "lives": lives, "siblings": siblings,
-     "subjects": subjects}[sys.argv[1]](folder)
+     "subjects": subjects, "asking": asking_people}[sys.argv[1]](folder)

@@ -409,6 +409,11 @@ Rules are in the [M3 design](../docs/superpowers/specs/2026-12-27-m3-how-people-
 | REL-29 / M3 part 1, subjects | Change what every private argument is about, then open the pages. | No page changes. An apology for a quarrel nobody saw never has words that show a subject. | Part 1 |
 | REL-30 / M3 part 1 | A brother or sister does not want to race. | It is saved as a race that was refused. The page shows the plain wording of a declined game, never a line that names one. | Part 1 |
 | REL-31 / M3 part 1 | Compare worlds with and without the lines for a declined game, standing up and a race. | Only the words of those three differ. | Part 1 |
+| REL-32 / asking people | Ask many questions in one world and none in another. Step, skip and reopen both, with and without Rust. | The two worlds are identical. | Part 1 |
+| REL-33 / asking people | Change whom someone blames, what the argument was about and every private record behind it. Ask again. | Whether they tell, hold back or refuse does not change. What they tell is always their own saved view. | Part 1 |
+| REL-34 / asking people | Ask the same thing twice, reload, go back to an earlier date, delete the player's file, or wait ten years. | The same answer. No second question is spent for one that is kept. | Part 1 |
+| REL-35 / asking people | Change an address, invent one, or try a private moment, one where somebody stood up for a brother or sister, or one that is too old. | The same "not found" each time. | Part 1 |
+| REL-36 / asking people | Damage the player's file, delete it, or put another world's in its place. | The world opens. What can be read is shown, and the old file is kept under another name before anything is written. | Part 1 |
 
 ## Progression, lifespan and investigation scenarios
 

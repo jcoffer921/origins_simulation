@@ -15,11 +15,11 @@ from urllib.parse import parse_qs, urlsplit
 from origin.engine import calendar
 from origin.engine.clock import DAY
 from origin.engine.commands import CommandError, Saves
-from origin.knowledge import developer, player
+from origin.knowledge import asking, developer, player
 from origin.store.db import SaveError
 from origin.web import pages
 from origin.web.viewer import Viewer
-from origin.world import lines
+from origin.world import answers, lines
 
 _CSS = pathlib.Path(__file__).with_name("style.css")
 _ASSETS = _CSS.with_name("assets")
@@ -83,8 +83,11 @@ class Handler(BaseHTTPRequestHandler):
                 action(urlsplit(self.path))
         except _Forbidden:
             self._send(403, pages.message("Refused", "This request is not allowed."))
-        except _NotFound:
+        except (_NotFound, asking.NotThere):
             self._send(404, pages.message("Not found", "There is nothing to show here."))
+        except answers.AnswersError:
+            self._send(400, pages.message("Not done", "The file of answers cannot be used. To see "
+                                                      "why, run py -3.14 -m origin.world.answers"))
         except (CommandError, SaveError) as error:  # both are safe to show
             self._send(400, pages.message("Not done", str(error)))
         except ValueError:
@@ -182,7 +185,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, pages.world(
                 slot, view.overview(), marks, view.recent(), view.last_advance(),
                 self.saves.status(slot), self.token, secrets.token_hex(16), self.developer_mode, as_of,
-                view.example))
+                view.example, self.saves.asked(slot).moments))
         if rest == "/people":
             wanted, place = query.get("q", ""), query.get("settlement", "")
             ages = query.get("ages", "")
@@ -203,7 +206,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, pages.profile(
                 slot, data, view.timeline(data["id"]), view.small_moments(data["id"]),
                 data["id"] in self.saves.bookmarks(slot), self.token, as_of, self.developer_mode,
-                view.example))
+                view.example, self.saves.asked(slot).moments))
+        if moment := re.fullmatch(r"/p/([1-9][0-9]{0,11})/moment/([0-9a-f]{16})", rest):
+            data = asking.page(view, int(moment[1]), moment[2], self.saves.asked(slot))
+            if data is None:
+                raise _NotFound
+            return self._send(200, pages.moment(slot, data, self.token, as_of))
         if not self.developer_mode:
             raise _NotFound
         if rest == "/dev":
@@ -237,7 +245,7 @@ class Handler(BaseHTTPRequestHandler):
             # From another thread, since stopping waits for the loop that started this request, and
             # late enough for the browser to fetch the style and picture of the page just sent.
             return threading.Timer(1.5, self.server.shutdown).start()
-        match = re.fullmatch(rf"/w/{_SLOT}/(advance|resume|cancel|copy|bookmark)", url.path)
+        match = re.fullmatch(rf"/w/{_SLOT}/(advance|resume|cancel|copy|bookmark|ask)", url.path)
         if not match:
             raise _NotFound
         slot, what = match[1], match[2]
@@ -255,6 +263,11 @@ class Handler(BaseHTTPRequestHandler):
                             overwrite=fields.get("overwrite") == "yes")
             return self._send(303, location=f"/w/{slot}")
         person = int(fields.get("person", ""))
+        if what == "ask":
+            moment = fields.get("moment", "")
+            self.saves.ask(slot, person, moment, int(fields.get("who", "")),
+                           fields.get("question", ""), int(fields.get("year", "")))
+            return self._send(303, location=f"/w/{slot}/p/{person}/moment/{moment}")
         as_of = fields.get("as_of", "")
         past = f"?as_of={datetime.date.fromisoformat(as_of)}" if as_of else ""
         self.saves.set_bookmark(slot, person, fields.get("marked") == "yes")

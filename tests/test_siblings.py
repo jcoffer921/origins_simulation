@@ -111,7 +111,7 @@ class ABrotherOrSister(test_social.WhatHappens):
         self.addCleanup(conn.close)
         view, seen, line = player.PlayerView(conn), [], self.names[row["line"]]
         name, = self.find("SELECT name FROM workplace WHERE id = ?", (row["place"],)).fetchone()
-        first, child = (view._person(npc_id) for npc_id in row["people"][:2])
+        first, child = (view.person(npc_id) for npc_id in row["people"][:2])
         for npc_id in row["people"]:
             texts = ["".join(p if isinstance(p, str) else p["name"] for p in item["pieces"])
                      for item in view.small_moments(npc_id)

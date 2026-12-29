@@ -15,6 +15,7 @@ import sqlite3
 from origin.engine import calendar
 from origin.engine.education import high_school_day
 from origin.engine.occupations import GRADE_YEARS, GRADES, OCCUPATIONS, pay, studied, study
+from origin.knowledge import asking
 from origin.knowledge.looks import Looks
 from origin.store import encounters
 from origin.store.db import check_current
@@ -125,6 +126,9 @@ class PlayerView:
         self._named: dict[int, list[tuple[int, str]]] = {}
         self._looks = Looks(conn, self.seed)
         self.social_life, self.example = encounters.has_social_life(conn)
+        # Whether arguments in this world have a subject: a rule saved when it was made.
+        self.has_subjects = conn.execute("SELECT json_type(settings, '$.social.subjects')"
+                                         " FROM world_policy").fetchone()[0] == "object"
 
     # Events
 
@@ -508,31 +512,51 @@ class PlayerView:
     def small_moments(self, npc_id: int, after: int | None = None) -> list[dict]:
         """Oldest first: the date, the line as others would tell it, and where. The same for both
         people, except that each goes by first name on their own page. Nothing says why, how they
-        know each other, or that a line was chosen."""
+        know each other, or that a line was chosen. `ask` is where an argument or apology can be
+        asked about, and whether it still can."""
         if not self.social_life:
             return []
         born, = self.conn.execute("SELECT birth_time FROM npc WHERE id = ?", (npc_id,)).fetchone()
+        seen = self.seen(npc_id, after)
+        talks = asking.talks(self, seen)
         found = []
+        for one in seen:
+            if after is not None and one.at <= after:
+                continue
+            item = {"date": _day(one.at), "age": calendar.age(born, one.at), **self.told(npc_id, one)}
+            if talk := talks.get(one.encounter_id):
+                item["ask"] = {"person": talk.person, "key": talk.key, "open": talk.open}
+            found.append(item)
+        # By what is shown alone, so that nothing tells which of two on one day came first. Only
+        # identical ones are numbered as they happened (CONFIRMED, 2026-12-28).
+        return sorted(found[::-1], key=lambda item: (item["date"], json.dumps(item["pieces"]),
+                                                     json.dumps(item["where"])))
+
+    def seen(self, npc_id: int, after: int | None = None) -> list[asking.Seen]:
+        """Every small moment on their page, newest first, from the whole day of `after` on."""
+        found = []
+        if not self.social_life:
+            return found
         for encounter_id, role in encounters.of_person(self.conn, npc_id):
-            at, place, inside, text = self.conn.execute(
-                "SELECT e.at, w.name, e.inside, json_extract(l.line, '$.text') FROM encounter e"
+            at, act, place, inside, text, subject = self.conn.execute(
+                "SELECT e.at, json_extract(l.line, '$.act'), w.name, e.inside,"
+                " json_extract(l.line, '$.text'), json_extract(l.line, '$.subject') FROM encounter e"
                 " LEFT JOIN workplace w ON w.id = e.place LEFT JOIN moment_line l"
                 " ON l.number = e.line WHERE e.id = ?", (encounter_id,)).fetchone()
-            if after is not None and at <= after:
-                break  # they come newest first
+            if after is not None and _day(at) < _day(after):
+                break
             # Whoever a sibling was protected from reads only the quarrel itself.
             if at <= self.as_of and place is not None and text is not None and role != "third":
-                found.append({"date": _day(at), "age": calendar.age(born, at),
-                              **self._told(npc_id, encounter_id, text,
-                                           f"{'at' if inside else 'outside'} {place}")})
-        # By what is shown alone, so that nothing tells which of two on one day came first.
-        return sorted(found, key=lambda item: (item["date"], json.dumps(item["pieces"]),
-                                               json.dumps(item["where"])))
+                found.append(asking.Seen(encounter_id, at, act, f"{'at' if inside else 'outside'} {place}",
+                                         text, subject or ""))
+        return found
 
-    def _told(self, own: int, encounter_id: int, text: str, place: str) -> dict:
-        first, other = (self._person(npc_id) for npc_id, in self.conn.execute(
+    def told(self, own: int | None, seen: asking.Seen) -> dict:
+        """The line and where, as the page of the person `own` has them, or a page of nobody's."""
+        first, other = (self.person(npc_id) for npc_id, in self.conn.execute(
             "SELECT npc_id FROM encounter_side WHERE encounter_id = ? AND role < 2 ORDER BY role",
-            (encounter_id,)))
+            (seen.encounter_id,)))
+        text, place = seen.text, seen.place
         pieces, unnamed = lines.fill(text, first, other, place, own)
         own = own if first.given != other.given else None
         where = [] if "{place}" in text else [place[0].upper() + place[1:]]
@@ -549,9 +573,13 @@ class PlayerView:
 
     # People
 
-    def _person(self, npc_id: int) -> lines.Person:
+    def person(self, npc_id: int) -> lines.Person:
         sex, = self.conn.execute("SELECT sex FROM npc WHERE id = ?", (npc_id,)).fetchone()
         return lines.Person(npc_id, *self._names(npc_id), sex)
+
+    def stands(self, npc_id: int) -> dict:
+        """Someone on the page of a moment."""
+        return {"id": npc_id, "name": self._name(npc_id), "look": self._look(npc_id)}
 
     def _names(self, npc_id: int) -> tuple[str, str]:
         row = self.conn.execute(

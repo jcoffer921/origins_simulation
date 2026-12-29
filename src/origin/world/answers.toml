@@ -1,0 +1,91 @@
+# What people say when the player asks about a public moment they were part of.
+#
+# Jay approves every answer (all of these on 2026-12-28). Check the file after a change, from the
+# repository root:
+#
+#     $env:PYTHONPATH = 'src'
+#     py -3.14 -m origin.world.answers
+#
+# {B} is the other person in the moment, by first name, or by full name if the two share a first
+# name. {B.he} {B.him} {B.his} become the right pronoun. The game adds the quotation marks.
+# An answer names no feeling, reason or event that the world has not saved, and never says "again":
+# that would tell of an earlier quarrel. Holding back is never "I don't remember", which could be a
+# lie. A change reaches every world, but an answer already given keeps its words.
+# QT2, QN1 and QH6 were not approved. Their numbers are not used.
+
+# What was it about? One table for each subject that others can see.
+
+["a game"]
+QG1 = "A game, believe it or not."
+QG2 = "It was over a game."
+QG3 = "It was about a game: the rules, the score, that kind of thing."
+QG4 = "A game. That’s all it was about."
+
+["whose turn"]
+QT1 = "Mine or yours. That’s what it came down to."
+QT3 = "It was about whose it was, or whose turn it was. You know the sort."
+QT4 = "Taking turns, sharing. That’s what it was over."
+
+["how to do a job"]
+QJ1 = "It was over the right way to get something done."
+QJ2 = "How a thing ought to be done. That’s all it was about."
+QJ3 = "It was about how to do a job."
+QJ4 = "Doing it one way or doing it another. That’s what it was over."
+
+["noise or space"]
+QN2 = "Too much noise or not enough room. That kind of thing."
+QN3 = "It was over noise, or elbow room. That sort of argument."
+QN4 = "Keeping it down, making room. That’s what it was about."
+
+# Who was in the wrong? The speaker, or the other person.
+
+[me]
+QM1 = "I was. I can admit that."
+QM2 = "That one’s on me."
+QM3 = "Me. I was in the wrong."
+QM4 = "I’d say I was."
+QM5 = "I was, the way I see it."
+QM6 = "If you want my answer: me."
+
+[other]
+QO1 = "{B} was, if you ask me."
+QO2 = "Not me. That was {B}."
+QO3 = "{B} was in the wrong. That’s how I see it."
+QO4 = "I’d say {B} was."
+QO5 = "That one’s on {B}."
+QO6 = "If you want my answer: {B}."
+
+# Did you accept the apology?
+
+[yes]
+QY1 = "Yes. I accepted it."
+QY2 = "I did, yes."
+QY3 = "{B} said sorry, and I accepted."
+QY4 = "Yes, I accepted {B.his} apology."
+QY5 = "I took the apology, yes."
+
+[no]
+QD1 = "No. I didn’t accept it."
+QD2 = "I heard it. I didn’t accept it."
+QD3 = "{B} said sorry. I didn’t accept it."
+QD4 = "No, I didn’t."
+QD5 = "Honestly? No, I didn’t accept it."
+
+# For any question: they hold back, or will not talk about that moment at all.
+
+[hold]
+QH1 = "Well, you know how these things go."
+QH2 = "That’s a fair question."
+QH3 = "Things like that happen."
+QH4 = "It was what it was."
+QH5 = "I’ll leave that for you to think about."
+QH7 = "It was just one moment in one day."
+QH8 = "Let’s just say it happened."
+
+[refuse]
+QR1 = "I’d rather not talk about it."
+QR2 = "That’s between the two of us."
+QR3 = "I’m not going into that."
+QR4 = "Let’s talk about something else."
+QR5 = "Please don’t ask me about that."
+QR6 = "I’d like to leave it there."

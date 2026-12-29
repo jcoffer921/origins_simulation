@@ -1,6 +1,6 @@
-# Asking people about a public moment: proposal
+# Asking people about a public moment
 
-2026-12-28. **Jay has answered its questions (section 9). The 52 draft answers in section 8 await his approval. Nothing is built, and building it is not authorized.** Everything is PROPOSED unless marked CONFIRMED. Counts come from one saved world of 2,000 people over ten years (seed 2612, made with step 4, before arguments had subjects), unless six worlds are named: those are seeds 21 to 26, ten years, with subjects.
+2026-12-28. **Accepted by Jay the same day, and its first version is built ([report](../../benchmarks/stage1a-asking-people.md)), awaiting his review and play test.** 49 answers are approved; QT2, QN1 and QH6 are not, and are not replaced. Everything is PROPOSED unless marked CONFIRMED. Counts come from one saved world of 2,000 people over ten years (seed 2612, made with step 4, before arguments had subjects), unless six worlds are named: those are seeds 21 to 26, ten years, with subjects.
 
 ## In short
 
@@ -8,7 +8,7 @@
 - The first version has three questions: **What was it about? Who was in the wrong? Did you accept the apology?**
 - That person tells, holds back or refuses. Nobody lies.
 - The player has **six questions a year**, for moments of the past twelve months.
-- It needs about 52 short lines. It adds nothing to the world's save and no time to a skip.
+- It needs 49 short lines. It adds nothing to the world's save and no time to a skip.
 - **The one conflict is decided:** a person's own words, when asked, are an exception to the two rules that hide feelings and reasons (section 9, answer 1).
 
 ## 1. Decided (CONFIRMED, Jay, 2026-12-28)
@@ -37,13 +37,13 @@ Jay's order also set these rules for the design:
 
 An answer is always shown as what that person said, never as a fact: "Jackie Hayes said: …".
 
-The link depends only on the kind of moment, its date and the people's ages, all of which the page already shows. **It never depends on whether there is an answer.** Anyone under 13 today has the same words in place of questions: "Too young to be asked." If both are under 13, there is no link.
+The link depends only on the kind of moment, its date and the people's ages, all of which the page already shows. **It never depends on whether there is an answer.** Anyone under 13 today has the same words in place of questions: "Too young to be asked." (approved by Jay). If both are under 13, there is no link.
 
 **The answer is shown on the page of that moment and nowhere else (CONFIRMED):** not in search, counts, news or on the page of anyone who was not involved.
 
 ### Four exchanges
 
-The moments and what each person thought come from saved worlds of seed 2612, the last from one with argument subjects. The answers are drafts from section 8, and who tells or refuses is made up here.
+The moments and what each person thought come from saved worlds of seed 2612, the last from one with argument subjects. The answers are from section 8, and who tells or refuses is made up here.
 
 **EXAMPLE 1: the accounts agree.** Outside Millbrook Kitchen 3, 2026.
 
@@ -189,17 +189,17 @@ Six is a guess: a little under half of what a player following 20 people could a
 
 ## 7. What it takes
 
-### Lines: about 52
+### Lines: 49
 
 | Lines | Number |
 |---|---|
-| What it was about: four public subjects, 4 each | 16 |
+| What it was about: four public subjects, 3 or 4 each | 14 |
 | "I was in the wrong" and "the other was", 6 each | 12 |
 | Accepted the apology, and did not, 5 each | 10 |
-| Holding back, for any question | 8 |
+| Holding back, for any question | 7 |
 | Refusing, for any question | 6 |
 
-Each must suit any adult or teen, name no feeling or event the save does not hold, and never use "again". Jay approves each one before use. The drafts are in section 8. Holding back and refusing get the same lines for everyone.
+Each must suit any adult or teen, name no feeling or event the save does not hold, and never use "again". Jay approves each one before use. They are in section 8. Holding back and refusing get the same lines for everyone.
 
 ### Time and save size (estimates)
 
@@ -229,9 +229,9 @@ Asking opens the world for reading only, and waits while a skip is running.
 - No answer turns up in search, news, counts or on any page but that of the moment.
 - No internal number appears in a page, an address or the player's file, except person numbers as today.
 
-## 8. Draft answers, for approval
+## 8. The answers
 
-**None of these is in the game.** {B} is the other person in the moment, by first name. If the two share a first name, the full name is said. The IDs are for review only.
+**Approved by Jay (CONFIRMED, 2026-12-28), except QT2, QN1 and QH6,** which are not in the game and are not to be replaced. {B} is the other person in the moment, by first name. If the two share a first name, the full name is said. The IDs are for review only.
 
 **What was it about? A game** (4)
 
@@ -242,12 +242,12 @@ Asking opens the world for reading only, and waits while a skip is running.
 | QG3 | “It was about a game: the rules, the score, that kind of thing.” |
 | QG4 | “A game. That’s all it was about.” |
 
-**What was it about? Whose turn, or whose it is** (4)
+**What was it about? Whose turn, or whose it is** (3)
 
 | ID | Answer |
 |---|---|
 | QT1 | “Mine or yours. That’s what it came down to.” |
-| QT2 | “Whose turn, whose things. That kind of question.” |
+| ~~QT2~~ | not approved: “Whose turn, whose things. That kind of question.” |
 | QT3 | “It was about whose it was, or whose turn it was. You know the sort.” |
 | QT4 | “Taking turns, sharing. That’s what it was over.” |
 
@@ -260,11 +260,11 @@ Asking opens the world for reading only, and waits while a skip is running.
 | QJ3 | “It was about how to do a job.” |
 | QJ4 | “Doing it one way or doing it another. That’s what it was over.” |
 
-**What was it about? Noise or space** (4)
+**What was it about? Noise or space** (3)
 
 | ID | Answer |
 |---|---|
-| QN1 | “Somebody was too loud or in the way. That’s what it was about.” |
+| ~~QN1~~ | not approved: “Somebody was too loud or in the way. That’s what it was about.” |
 | QN2 | “Too much noise or not enough room. That kind of thing.” |
 | QN3 | “It was over noise, or elbow room. That sort of argument.” |
 | QN4 | “Keeping it down, making room. That’s what it was about.” |
@@ -311,7 +311,7 @@ Asking opens the world for reading only, and waits while a skip is running.
 | QD4 | “No, I didn’t.” |
 | QD5 | “Honestly? No, I didn’t accept it.” |
 
-**Holding back, for any question** (8)
+**Holding back, for any question** (7)
 
 | ID | Answer |
 |---|---|
@@ -320,7 +320,7 @@ Asking opens the world for reading only, and waits while a skip is running.
 | QH3 | “Things like that happen.” |
 | QH4 | “It was what it was.” |
 | QH5 | “I’ll leave that for you to think about.” |
-| QH6 | “People see these things in different ways.” |
+| ~~QH6~~ | not approved: “People see these things in different ways.” |
 | QH7 | “It was just one moment in one day.” |
 | QH8 | “Let’s just say it happened.” |
 

@@ -51,6 +51,9 @@ footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: .5rem
   font-size: .8rem; color: var(--soft); }
 pre { overflow-x: auto; }
 
+.asked { border-top: 1px solid var(--line); padding: .8rem 0; }
+.asked h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+
 /* Portraits: drawn on a grid of 64, so shown only at whole multiples of it. */
 .face { display: block; flex: none; background: var(--tile); border-radius: .3rem;
   image-rendering: pixelated; }

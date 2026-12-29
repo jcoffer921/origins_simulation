@@ -10,7 +10,7 @@ from unittest import mock
 from origin.config import default_config
 from origin.engine.clock import YEAR
 from origin.engine.scheduler import advance
-from origin.knowledge import player
+from origin.knowledge import asking, player
 from origin.store.db import open_save
 from origin.world.region import create_world
 from tests.helpers import StoreCase
@@ -36,7 +36,9 @@ HIDDEN = (
     # Of a small moment only the date, the place, the line and the two people are public.
     "UPDATE encounter SET follows = NULL, mishap = 0, tie = 0, act = 0, answer = 0",
     "UPDATE encounter_side SET why = 0, trust = 0, affection = 0, resentment = 0",
-    "UPDATE moment_line SET code = number, line = json_object('text', json_extract(line, '$.text'))",
+    "UPDATE moment_line SET code = number, line = json_object('text', json_extract(line, '$.text'),"
+    # What the words themselves show: whether it is an argument or an apology, and its subject.
+    " 'act', json_extract(line, '$.act'), 'subject', json_extract(line, '$.subject'))",
 )
 
 
@@ -77,6 +79,9 @@ class PrivateRecords(StoreCase):
         found["marks"] = view.since_last_advance(ids[:200])
         for i in ids:
             found[i] = view.profile(i), view.timeline(i), view.small_moments(i)
+        places = {(item["ask"]["person"], item["ask"]["key"]) for i in ids for item in found[i][2]
+                  if "ask" in item and item["ask"]["open"]}
+        found["moments"] = [asking.page(view, *place, asking.NOTHING) for place in sorted(places)]
         return {name: json.dumps(answer) for name, answer in found.items()}
 
     def test_without_its_private_records_a_world_reads_exactly_the_same(self):
@@ -92,6 +97,8 @@ class PrivateRecords(StoreCase):
             one, other = self.answers(whole, at), self.answers(bare, at)
             self.assertGreater(len(one), 1900)
             self.assertIn("raised", "".join(one.values()))  # there are small moments
+            if at is None:  # nothing so long ago can still be asked about
+                self.assertGreater(len(json.loads(one["moments"])), 100)
             self.assertEqual([name for name in one if one[name] != other[name]], [])
         # And it would notice: the same comparison, with one private kind let through.
         conn = sqlite3.connect(whole)

@@ -1,6 +1,6 @@
 # Stage 1A: what arguments are about
 
-2026-12-28. **Built as ordered by Jay that day, from the [plan](../superpowers/specs/2026-12-28-argument-subjects-plan.md). Accepted by him the same day (4b25ba3), with the move of "what an act changes" to Rust.** He also approved the weights, for new worlds, and may still tune them. New worlds only. The 24 lines of section 6 were added after this work, on his order.
+2026-12-28. **Built as ordered by Jay that day, from the [plan](../superpowers/specs/2026-12-28-argument-subjects-plan.md). Accepted by him the same day (4b25ba3), with the move of "what an act changes" to Rust.** He also approved the weights, for new worlds, and may still tune them. New worlds only. The 24 lines of section 6 were added after this work, on his order, and are accepted (a0980d4). They cost no measurable time ([report](stage1a-asking-people.md), section 4).
 
 **Every limit is met.** The optional move to Rust was needed and is done (section 5). Without Rust, little is left for Part 2.
 

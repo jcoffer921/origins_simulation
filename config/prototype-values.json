@@ -132,5 +132,6 @@
       "apologize": { "accepted": [[1, 2, -3], [4, 3, -12]], "refused": [[1, 2, -3], [0, 0, 0]] },
       "mishap": { "accepted": [[0, 1, 0], [1, 1, 0]], "refused": [[0, 1, 0], [0, -1, 2]] }
     }
-  }
+  },
+  "asking": { "tell": 65, "hold": 25, "refuse": 10, "questions_a_year": 6, "months": 12, "youngest": 13, "resentful_from": 10 }
 }

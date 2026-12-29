@@ -63,7 +63,7 @@
 
 **Added on 2026-12-28, with Jay's answers on asking people:**
 
-26. **A person's own words are an exception** to decision 1 and to "No reason is ever shown for a small moment" in section 1. It holds only when the player asks that person about a public moment they were part of. The answer is shown as what that person said, never as a fact. It appears nowhere else: not in search, counts, news or on the page of anyone who was not involved. Everything unasked stays hidden. The rest is in [asking people](2026-12-28-asking-people.md), which is not authorized to be built.
+26. **A person's own words are an exception** to decision 1 and to "No reason is ever shown for a small moment" in section 1. It holds only when the player asks that person about a public moment they were part of. The answer is shown as what that person said, never as a fact. It appears nowhere else: not in search, counts, news or on the page of anyone who was not involved. Everything unasked stays hidden. The rest is in [asking people](2026-12-28-asking-people.md), whose first version is built.
 
 ## 1. What the player can read
 

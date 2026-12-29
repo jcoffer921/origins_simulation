@@ -294,11 +294,15 @@ class PrivateCauses(Prepared):
             self.save(30, "plain.apologize.none", one, two, mishap=why == 2)
             self.save(40, "CH01", one, two, tie="family" if why == 9 else "neighbors")
         for one, other in ((dana, june), (eli, ada)):
-            text = json.dumps(self.view().small_moments(other), ensure_ascii=False)
+            mine, theirs = (self.view().small_moments(i) for i in (one, other))
+            for item in (*mine, *theirs):  # an address differs with the people, as their names do
+                self.assertRegex(item.get("ask", {}).pop("key", "0" * 16), "^[0-9a-f]{16}$")
+            text = json.dumps(theirs, ensure_ascii=False)
             for name, instead in (("June", "Dana"), ("Hart", "Cole"), ("Ada", "Eli"), ("Bell", "Cole"),
-                                  (f'"id": {june}', f'"id": {dana}'), (f'"id": {ada}', f'"id": {eli}')):
+                                  (f'"id": {june}', f'"id": {dana}'), (f'"id": {ada}', f'"id": {eli}'),
+                                  (f'"person": {june}', f'"person": {dana}')):
                 text = text.replace(name, instead)
-            self.assertEqual(json.loads(text), self.view().small_moments(one))
+            self.assertEqual(json.loads(text), mine)
 
 
 class OlderWorlds(Prepared):

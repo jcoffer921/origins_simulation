@@ -15,8 +15,11 @@ import sqlite3
 from origin.config import default_config
 from origin.engine import calendar
 from origin.engine.scheduler import advance
+from origin.knowledge import asking, player
+from origin.store.asked import Asked, Kept
 from origin.store.db import SaveBusy, SaveError, Store, open_save, save_copy, upgrade
-from origin.world import names, region
+from origin.store.ownership import Ownership
+from origin.world import answers, names, region
 
 _SLOT = re.compile(r"[A-Za-z0-9_-]{1,40}")
 MOST_MONTHS = 1200  # a century in one request
@@ -164,6 +167,60 @@ class Saves:
                 raise CommandError(f"saving failed; {dest} is unchanged") from error
         marks = self.bookmarks(source)
         self._write_marks(dest, marks)
+        try:
+            Asked(destination, self._identity(dest)).replace(self.asked(source).answers)
+        except OSError as error:
+            raise CommandError(f"{dest} was saved, but without the answers people gave you") from error
+
+    # Questions and answers are the player's too. Asking only reads the world.
+
+    def asked(self, name: str) -> Kept:
+        return Asked(self.path(name), self._identity(name)).read()
+
+    def ask(self, name: str, person: int, moment: str, who: int, question: str, year: int) -> None:
+        """Put one question to `who` about the moment at that address, and keep the answer. What
+        was asked before costs nothing. asking.NotThere if there is nothing like it to ask."""
+        owner = Ownership(self.path(name))
+        try:
+            with owner.held(CommandError("this world is running in another window or program. "
+                                         "Ask when it has stopped")):
+                self._ask(name, person, moment, who, question, year)
+        except answers.AnswersError as error:
+            raise CommandError("the file of answers cannot be used, so the question was not used. "
+                               "To see why, run py -3.14 -m origin.world.answers") from error
+        finally:
+            owner.close()
+
+    def _ask(self, name: str, person: int, moment: str, who: int, question: str, year: int) -> None:
+        try:
+            conn = player.open_read(self.path(name))
+        except SaveError as error:
+            raise CommandError(str(error)) from error
+        try:
+            view = player.PlayerView(conn)
+            file = Asked(self.path(name), conn.execute(
+                "SELECT save_id FROM save_identity").fetchone()[0])
+            kept = file.read()
+            if asking.page(view, person, moment, kept) is None:
+                raise asking.NotThere
+            if any(entry["question"] == question for entry in kept.about(who, moment)):
+                return
+            said = asking.reply(view, person, moment, who, question)
+            if asking.has_refused(kept, who, moment):
+                return  # they will not talk about it at all
+            today = calendar.to_date(view.now)
+            if year != today.year:
+                raise CommandError("the year changed since this page was loaded. Reload it")
+            if kept.spent(year) >= asking.rules().questions_a_year:
+                raise CommandError(f"you have no questions left in {year}")
+            try:
+                file.add({"asked": today.isoformat(), "person": who, "moment": moment,
+                          "question": question, "said": said})
+            except OSError as error:
+                raise CommandError("the answer could not be written beside the save, so the "
+                                   "question was not used") from error
+        finally:
+            conn.close()
 
     # Bookmarks are the viewer's, not the world's, so they live beside the save.
 
