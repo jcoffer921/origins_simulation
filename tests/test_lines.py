@@ -104,8 +104,11 @@ class Checking(unittest.TestCase):
                 ({"mishap": True}, "only an apology"), ({"approved": "yes"}, "wrong kind"),
                 ({"answer": "refused"}, "cannot be shown"),
                 ({"code": "CH19", "answer": "none"}, "cannot be shown"),
-                ({"code": "CA18", "answer": "refused"}, "cannot be shown"), ({"code": "CJ16"}, "which answer"),
-                ({"swapped": True}, "swapped"), ({"after": "CP01"}, "only an apology"),
+                ({"code": "CA20", "answer": "refused"}, "cannot be shown"), ({"code": "CJ16"}, "which answer"),
+                ({"swapped": True}, "swapped"), ({"subject": "a game"}, "only an argument"),
+                ({"code": "CA20", "subject": "money"}, "money"),
+                ({"code": "CA20", "subject": "chores"}, "chores"),
+                ({"code": "CX16", "subject": "a game", "mishap": True}, "mishap"), ({"after": "CP01"}, "only an apology"),
                 ({"code": "CX16", "after": "CA99"}, "CA99"),
                 ({"code": "CX16", "after": "CP01"}, "CP01")):
             with self.subTest(entries):
@@ -114,7 +117,7 @@ class Checking(unittest.TestCase):
     def test_a_line_cannot_lean_on_one_that_waits(self):
         path = self.file(lambda text: text.replace(
             "“You carried one.”\"\nages = \"18+\"\nplace = \"Outside shop\"\nwho = [\"family\", "
-            "\"others\"]\napproved = true", "“You carried one.”\"\nages = \"18+\"\nplace = "
+            "\"others\"]\nsubject = \"how to do a job\"\napproved = true", "“You carried one.”\"\nages = \"18+\"\nplace = "
             "\"Outside shop\""))
         self.refused(path, "FX03", "waiting for Jay")
 
@@ -206,20 +209,47 @@ class Choosing(unittest.TestCase):
     def test_declined_help_and_one_raised_voice_have_lines_of_their_own(self):
         for act, shown, usual in (("help", "refused", "accepted"), ("argue", "none", "answered")):
             mine = {code for code, line in DETAILS.items() if (line.act, line.answer) == (act, shown)}
-            self.assertEqual(len(mine), 24 if act == "help" else 12)
+            self.assertEqual(len(mine), 24 if act == "help" else 19)
             for answer in (shown, usual):
                 found = set(self.drawn(moment(act, answer, ties=["others"])))
                 self.assertTrue(found and all((code in mine) == (answer == shown)
                                               for code in found), found)
 
-    def test_lines_that_wait_for_subjects_or_were_not_approved_are_not_in_the_file(self):
+    def test_lines_that_were_not_approved_are_not_in_the_file(self):
         every = {line.code for line in (*KEPT.lines, *KEPT.waiting)}
-        for code in ("NH28", "NA23", "NA26", "NA27", "NA28", "WA19", "WA20", "CA17", "TA17", "FA16"):
-            self.assertNotIn(code, every)
+        self.assertFalse(every & {"NH28", "NA26", "WA20"})
+        self.assertLessEqual({"NA23", "NA27", "NA28", "NA41", "WA19", "WA22", "CA17", "CA19", "TA17",
+                              "TA18", "FA16", "FA17"}, set(DETAILS))
+
+    def test_an_argument_has_words_for_its_own_subject_only(self):
+        found = collections.Counter(line.subject for line in DETAILS.values() if line.act == "argue")
+        # The 12 for one raised voice say nothing about what it is about.
+        self.assertEqual(found, {"a game": 34, "whose turn": 26, "how to do a job": 22,
+                                 "noise or space": 20, "": 12})
+        for subject in words.SUBJECTS[1:]:
+            for answer in ("answered", "none"):
+                for code in self.codes("argue", answer, subject=subject, sector="Business"):
+                    self.assertIn(DETAILS[code].subject, ("", subject))
+        self.assertIn("NA36", self.codes("argue", "answered", subject="how to do a job",
+                                         sector="Business"))
+        self.assertEqual(self.codes("argue", "answered", subject="chores", sector="Business"), set())
+
+    def test_an_apology_never_has_the_words_for_another_subject(self):
+        shop = dict(sector="Business", ties=["others"])
+        about = lambda subject: self.codes(**shop, subject=subject, about=("NA28", True))
+        self.assertIn("NX01", about("noise or space"))
+        self.assertNotIn("NX01", about("a game"))
+        # Of a quarrel that others never saw, the words may show nothing.
+        self.assertNotIn("NX01", self.codes(**shop))
+        self.assertIn("NX01", self.codes(**shop, mishap=True))  # a mishap has no subject
+
+    def test_every_subject_has_words_wherever_it_can_be_seen(self):
+        self.assertEqual({line.subject for line in DETAILS.values()} - {""},
+                         set(words.SUBJECTS[1:]) - words.PRIVATE)
 
     def test_only_apologies_are_plain_by_choice(self):
         for act, answer in (("help", "accepted"), ("argue", "answered")):
-            found = self.drawn(moment(act, answer))
+            found = self.drawn(moment(act, answer, subject="whose turn"))
             self.assertFalse([code for code in found if code.startswith("plain")], act)
 
     def test_plain_when_nothing_fits(self):
@@ -255,7 +285,8 @@ class Choosing(unittest.TestCase):
     def made_for(line) -> Moment:
         sector, inside = words.PLACES[line.place]
         month = words.SEASONS[line.season][0] if line.season else 6
-        given = dict(sector=sector or "Business", inside=inside, month=month, mishap=line.mishap)
+        given = dict(sector=sector or "Business", inside=inside, month=month, mishap=line.mishap,
+                     subject=line.subject or "a game")
         if line.after and line.act == "apologize":
             code = "FA03" if line.after == words.ANY_ARGUMENT else line.after
             given["about"] = (code, not line.swapped)
@@ -278,6 +309,8 @@ class Choosing(unittest.TestCase):
                                            if m not in words.SEASONS[line.season])))
         if line.mishap:
             found.append(change(mishap=False))
+        if line.subject:
+            found += [change(subject=other) for other in words.SUBJECTS if other != line.subject]
         if line.act == "apologize" and line.after:
             found.append(change(about=None))
             if line.after != words.ANY_ARGUMENT:

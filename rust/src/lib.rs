@@ -1,13 +1,14 @@
 //! The Rust part of Origin's engine. Python runs the same world without it, only slower.
 use pyo3::panic::PanicException;
 use pyo3::prelude::*;
+mod changing;
 mod choosing;
 mod exact;
 mod memory;
 mod world;
 
 /// RULES_VERSION of store/db.py that this code copies. Python never uses a part that differs.
-const RULES: i64 = 11;
+const RULES: i64 = 12;
 
 #[pymodule]
 fn origin_rust(m: &Bound<PyModule>) -> PyResult<()> {
@@ -18,5 +19,6 @@ fn origin_rust(m: &Bound<PyModule>) -> PyResult<()> {
     m.add_class::<world::World>()?;
     m.add_class::<memory::Memory>()?;
     m.add_class::<choosing::Choice>()?;
+    m.add_class::<changing::Changes>()?;
     exact::add(m)
 }

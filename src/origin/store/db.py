@@ -12,10 +12,11 @@ from origin.store import log_check
 from origin.store.ownership import SUFFIX, Ownership
 
 APPLICATION_ID = 0x4F52474E  # "ORGN"
-SCHEMA_VERSION = 10
-# Opened as it is. A world of schema 9 has no place for small moments, and goes on without them.
-_ALSO_OPENED = 9
-RULES_VERSION = 11
+SCHEMA_VERSION = 11
+# Opened as they are. A world of schema 9 has no place for small moments, and one of schema 10 none
+# for what an argument is about. Each goes on without.
+_ALSO_OPENED = (9, 10)
+RULES_VERSION = 12
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
 # Rules 9 added social life, which a world of rules 8 does not have and goes on without.
@@ -23,7 +24,9 @@ CALENDAR = "gregorian-utc-1"
 # own settings say so, and an older world has no such setting.
 # Rules 11 let children play, ask to join and race, and stand up for a brother or sister. The rates
 # for that are in the world's own settings, so an older world goes on without it.
-SUPPORTED_RULES = (8, 9, 10, RULES_VERSION)
+# Rules 12 give every argument a subject, and save a declined race as a race. The world's own
+# settings say so again.
+SUPPORTED_RULES = (8, 9, 10, 11, RULES_VERSION)
 QUARTERLY_RULES = tuple(range(1, RULES_VERSION + 1))  # M2 changed nothing for quarterly worlds
 SUPPORTED_CALENDARS = (CALENDAR,)
 _LOOKS = 10
@@ -31,7 +34,7 @@ _SCHEMA = pathlib.Path(__file__).with_name("schema.sql")
 # MIGRATIONS[i] upgrades version i + 1 to i + 2. Append only.
 MIGRATIONS: list[str] = [
     pathlib.Path(__file__).with_name(f"schema_v{number}.sql").read_text(encoding="utf-8")
-    for number in (2, 3, 4, 5, 6, 7, 8, 9, 10)]
+    for number in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11)]
 
 
 class SaveError(Exception):
@@ -358,7 +361,7 @@ def save_version(path: pathlib.Path) -> int:
 def check_current(path: pathlib.Path) -> None:
     """Refuse, with the reason, anything this version cannot open as it is."""
     path = pathlib.Path(path)
-    if _check(path) not in (_ALSO_OPENED, SCHEMA_VERSION):
+    if _check(path) not in (*_ALSO_OPENED, SCHEMA_VERSION):
         raise SaveError(f"{path.name} is from an older version: upgrade it to a new file with "
                         "python -m origin upgrade OLD NEW")
 

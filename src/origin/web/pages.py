@@ -507,6 +507,7 @@ def _line_row(line, number: int) -> list[str]:
     ages = " and ".join(f"{a}+" if b >= 200 else f"{a}-{b}" for a, b in line.ages)
     needs = [f"after {line.after}" + (", other way round" if line.swapped else "")] if line.after else []
     needs += ["a mishap"] if line.mishap else []
+    needs += [f"about {line.subject}"] if line.subject else []
     return [e(line.code), e(read), e(line.place), e(ages), e(line.season or "Any"),
             e("anyone" if line.who == words.WHO else ", ".join(line.who)),
             e(line.answer if line.act == "join" else ""), e(", ".join(needs)),

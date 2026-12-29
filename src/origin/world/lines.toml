@@ -39,6 +39,10 @@
 #           the ID of that line, or "any argument".
 # swapped   With after: whoever is {A} here was {B} then.
 # mishap    The line is about something small that has just gone wrong, such as spilled ink.
+# subject   For an argument: what it is about, one of "a game", "whose turn", "how to do a job" and
+#           "noise or space". For an apology: what the words show the quarrel was about. Leave it out
+#           if the line would suit any of them. With after, the earlier line says it already.
+#           Quarrels about chores or being out of work are never seen, so they have no lines.
 
 # Plain wording, for every act that others can see. {place} becomes "outside Millbrook School 1" or
 # "at Millbrook Kitchen 1". It is used when no line fits, and for some apologies when one does.
@@ -398,54 +402,63 @@ text = "“It was in!” {A} called. {B} pointed beyond the chalk line and said 
 ages = "6-12"
 place = "Outside school"
 season = "Not winter"
+subject = "a game"
 approved = true
 
 [lines.CA02]
 text = "{A} and {B} talked over each other about who got the first ride on the scooter."
 ages = "6-12"
 place = "Outside school"
+subject = "whose turn"
 approved = true
 
 [lines.CA03]
 text = "{A} reached for a game piece. “It’s still my turn,” {B} said. “No, it’s mine,” {A} replied."
 ages = "6-12"
 place = "Trading"
+subject = "a game"
 approved = true
 
 [lines.CA04]
 text = "“That was four jumps,” {A} said. “Five!” {B} called back."
 ages = "6-12"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.CA05]
 text = "{A} and {B} argued over which end of the maze was the start."
 ages = "6-12"
 place = "Kitchen"
+subject = "a game"
 approved = true
 
 [lines.CA06]
 text = "“That’s the finish,” {A} said. {B} moved the marker back. “No, here.”"
 ages = "6-12"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.CA07]
 text = "“The steps are safe,” {A} called. “There’s no safe spot,” {B} answered."
 ages = "6-12"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.CA08]
 text = "{A} pointed to a seat beside {B}. “I was there.” {B} replied, “You moved.”"
 ages = "6-12"
 place = "Any exterior"
+subject = "whose turn"
 approved = true
 
 [lines.CA09]
 text = "{A} crossed out a score. {B} wrote it back and said “That counts.”"
 ages = "6-12"
 place = "Kitchen"
+subject = "a game"
 approved = true
 
 [lines.CA10]
@@ -453,36 +466,42 @@ text = "“I picked that leaf!” {A} said. {B} held up the red maple leaf. “I
 ages = "6-12"
 place = "Outside school"
 season = "Fall"
+subject = "whose turn"
 approved = true
 
 [lines.CA11]
 text = "“Two tries each,” {A} said. “We said three,” {B} replied."
 ages = "6-12"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.CA12]
 text = "{A} and {B} put the same puzzle piece in different corners and argued about where it went."
 ages = "6-12"
 place = "Trading"
+subject = "a game"
 approved = true
 
 [lines.CA13]
 text = "{A} called a restart. {B} held up the ball and said “Keep going.”"
 ages = "6-12"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.CA14]
 text = "{A} and {B} argued over whose drawing belonged on the front of the card."
 ages = "6-12"
 place = "Kitchen"
+subject = "whose turn"
 approved = true
 
 [lines.CA15]
 text = "“No hands,” {A} called. {B} answered, “You just used yours.”"
 ages = "6-12"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.CA16]
@@ -492,6 +511,28 @@ place = "Outside school"
 answer = "none"
 approved = true
 
+[lines.CA17]
+text = "“You were out!” {A} shouted. {B} bounced the ball and said nothing."
+ages = "6-12"
+place = "Outside school"
+answer = "none"
+subject = "a game"
+approved = true
+
+[lines.CA18]
+text = "“Stop kicking the fence,” {A} said. “I’m not even near it,” {B} answered."
+ages = "6-12"
+place = "Outside school"
+subject = "noise or space"
+approved = true
+
+[lines.CA19]
+text = "“I’m looking at that one,” {A} said. {B} held the book tighter. “So am I.”"
+ages = "6-12"
+place = "Trading"
+subject = "whose turn"
+approved = true
+
 
 # Children: apologize
 
@@ -499,6 +540,7 @@ approved = true
 text = "“Sorry, {B},” {A} said, passing the ball back."
 ages = "6-12"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.CX02]
@@ -513,6 +555,7 @@ approved = true
 text = "At the display board {A} put the sliding tile back. “Sorry, {B}.”"
 ages = "6-12"
 place = "Trading"
+subject = "a game"
 approved = true
 
 [lines.CX04]
@@ -548,6 +591,7 @@ approved = true
 text = "“Sorry,” {A} said, sliding over to give {B} room on the bench."
 ages = "6-12"
 place = "Any exterior"
+subject = "noise or space"
 approved = true
 
 [lines.CX09]
@@ -571,12 +615,14 @@ approved = true
 text = "{A} held the puzzle piece out to {B}. “Sorry, here you go.”"
 ages = "6-12"
 place = "Trading"
+subject = "whose turn"
 approved = true
 
 [lines.CX12]
 text = "“Sorry, {B}. You go first,” {A} said, rolling the ball back."
 ages = "6-12"
 place = "Outside school"
+subject = "whose turn"
 approved = true
 
 [lines.CX13]
@@ -716,72 +762,84 @@ approved = true
 text = "“You moved the bags,” {A} said. {B} replied, “The goal was always there.”"
 ages = "13-17"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.TA02]
 text = "{A} and {B} disputed the spelling of the last word in their puzzle."
 ages = "13-17"
 place = "Kitchen"
+subject = "a game"
 approved = true
 
 [lines.TA03]
 text = "{A} called the kick a miss. {B} pointed to a mark on the wall and called it a hit."
 ages = "13-17"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.TA04]
 text = "“That piece only moves sideways,” {A} said. “It goes up too,” {B} answered."
 ages = "13-17"
 place = "Trading"
+subject = "a game"
 approved = true
 
 [lines.TA05]
 text = "“Slow down,” {A} told {B}, tapping the bench. “You’re the one speeding up,” {B} said."
 ages = "13-17"
 place = "Any exterior"
+subject = "noise or space"
 approved = true
 
 [lines.TA06]
 text = "{A} asked {B} to stop tapping the bottle. {B} answered, “I’m still playing.”"
 ages = "13-17"
 place = "Outside school"
+subject = "noise or space"
 approved = true
 
 [lines.TA07]
 text = "{A} and {B} raised their voices over which words the game allowed."
 ages = "13-17"
 place = "Kitchen"
+subject = "a game"
 approved = true
 
 [lines.TA08]
 text = "“Short!” {A} called. {B} pointed to the beanbag. “It’s on the line.”"
 ages = "13-17"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.TA09]
 text = "{A} and {B} called out different scores and stopped the rally."
 ages = "13-17"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.TA10]
 text = "“That’s the copy I was using,” {A} said. {B} answered, “You handed it to me.”"
 ages = "13-17"
 place = "Kitchen"
+subject = "whose turn"
 approved = true
 
 [lines.TA11]
 text = "“You started early,” {A} said as the toy cars rolled past. “We started together,” {B} replied."
 ages = "13-17"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.TA12]
 text = "“Leave it up,” {A} told {B}. “It’s upside down,” {B} replied, turning the sign."
 ages = "13-17"
 place = "Any exterior"
+subject = "how to do a job"
 approved = true
 
 [lines.TA13]
@@ -789,18 +847,21 @@ text = "“Mine landed first,” {A} said. {B} pointed at the two maple seeds. �
 ages = "13-17"
 place = "Outside school"
 season = "Spring"
+subject = "whose turn"
 approved = true
 
 [lines.TA14]
 text = "{A} moved a block back onto the tower. {B} objected to the extra turn."
 ages = "13-17"
 place = "Trading"
+subject = "a game"
 approved = true
 
 [lines.TA15]
 text = "{A} and {B} both claimed the last blank sheet and talked over each other."
 ages = "13-17"
 place = "Kitchen"
+subject = "whose turn"
 approved = true
 
 [lines.TA16]
@@ -808,6 +869,21 @@ text = "{A} raised {A.his} voice by the school doors. {B} pulled at a bag strap 
 ages = "13-17"
 place = "Outside school"
 answer = "none"
+approved = true
+
+[lines.TA17]
+text = "“That didn’t count!” {A} shouted. {B} picked up the ball and said nothing."
+ages = "13-17"
+place = "Outside school"
+answer = "none"
+subject = "a game"
+approved = true
+
+[lines.TA18]
+text = "{A} told {B} to stop humming. “I can hum here,” {B} replied."
+ages = "13-17"
+place = "Outside school"
+subject = "noise or space"
 approved = true
 
 
@@ -831,6 +907,7 @@ approved = true
 text = "{A} apologized to {B} and offered another try with the footbag."
 ages = "13-17"
 place = "Outside school"
+subject = "a game"
 approved = true
 
 [lines.TX04]
@@ -1069,6 +1146,7 @@ text = "{A} pointed to the lower shelf. {B} said “Up here,” and moved the bo
 ages = "18+"
 place = "Trading"
 who = ["coworkers"]
+subject = "how to do a job"
 approved = true
 
 [lines.WA02]
@@ -1076,6 +1154,7 @@ text = "“That table’s done,” {A} said. {B} pointed to the rings left on it
 ages = "18+"
 place = "Kitchen"
 who = ["coworkers"]
+subject = "how to do a job"
 approved = true
 
 [lines.WA03]
@@ -1083,6 +1162,7 @@ text = "{A} and {B} called out different totals for the crates beside the depot.
 ages = "18+"
 place = "Outside depot"
 who = ["coworkers"]
+subject = "how to do a job"
 approved = true
 
 [lines.WA04]
@@ -1090,6 +1170,7 @@ text = "{A} pointed to the back of the board. “This side out.” {B} turned it
 ages = "18+"
 place = "Outside school"
 who = ["coworkers"]
+subject = "how to do a job"
 approved = true
 
 [lines.WA05]
@@ -1097,6 +1178,7 @@ text = "{A} and {B} raised their voices over which aisle to clear first."
 ages = "18+"
 place = "Trading"
 who = ["coworkers"]
+subject = "how to do a job"
 approved = true
 
 [lines.WA06]
@@ -1104,6 +1186,7 @@ text = "{A} reached for the menus. {B} held on. “We’re still using those.”
 ages = "18+"
 place = "Kitchen"
 who = ["coworkers"]
+subject = "whose turn"
 approved = true
 
 [lines.WA07]
@@ -1111,6 +1194,7 @@ text = "“It’s level,” {A} said. “Look at this gap,” {B} replied, rocki
 ages = "18+"
 place = "Outside workshop"
 who = ["coworkers"]
+subject = "how to do a job"
 approved = true
 
 [lines.WA08]
@@ -1118,6 +1202,7 @@ text = "“You take that end,” {A} said, lifting the sign. “I took it last t
 ages = "18+"
 place = "Outside shop"
 who = ["coworkers"]
+subject = "whose turn"
 approved = true
 
 [lines.WA09]
@@ -1125,6 +1210,7 @@ text = "{A} and {B} talked over each other about who would clear the counter."
 ages = "18+"
 place = "Kitchen"
 who = ["coworkers"]
+subject = "whose turn"
 approved = true
 
 [lines.WA10]
@@ -1132,6 +1218,7 @@ text = "{A} objected when {B} wheeled the basket rack back across the aisle."
 ages = "18+"
 place = "Trading"
 who = ["coworkers"]
+subject = "noise or space"
 approved = true
 
 [lines.WA11]
@@ -1139,6 +1226,7 @@ text = "{A} started folding the sign. {B} unfolded it. “It stays out.” {A} s
 ages = "18+"
 place = "Any exterior"
 who = ["coworkers"]
+subject = "how to do a job"
 approved = true
 
 [lines.WA12]
@@ -1146,6 +1234,7 @@ text = "{A} and {B} argued over where the empty pallets should go."
 ages = "18+"
 place = "Outside depot"
 who = ["coworkers"]
+subject = "how to do a job"
 approved = true
 
 [lines.WA13]
@@ -1153,6 +1242,7 @@ text = "“Four settings,” {A} said. {B} laid out a fifth and said “Five.”
 ages = "18+"
 place = "Kitchen"
 who = ["coworkers"]
+subject = "how to do a job"
 approved = true
 
 [lines.WA14]
@@ -1160,6 +1250,7 @@ text = "{A} and {B} each pointed to a different spot for the returns bin and rai
 ages = "18+"
 place = "Trading"
 who = ["coworkers"]
+subject = "how to do a job"
 approved = true
 
 [lines.WA15]
@@ -1167,6 +1258,7 @@ text = "“That side first,” {A} called. {B} answered, “No, this side,” an
 ages = "18+"
 place = "Any exterior"
 who = ["coworkers"]
+subject = "how to do a job"
 approved = true
 
 [lines.WA16]
@@ -1191,6 +1283,31 @@ ages = "18+"
 place = "Any exterior"
 who = ["coworkers"]
 answer = "none"
+approved = true
+
+[lines.WA19]
+text = "“Those go at the back!” {A} called across the shelves. {B} kept stacking."
+ages = "18+"
+place = "Trading"
+who = ["coworkers"]
+answer = "none"
+subject = "how to do a job"
+approved = true
+
+[lines.WA21]
+text = "“Your turn to sweep,” {A} said, holding out the broom. {B} left it there. “It’s yours.”"
+ages = "18+"
+place = "Any exterior"
+who = ["coworkers"]
+subject = "whose turn"
+approved = true
+
+[lines.WA22]
+text = "“Turn that radio down,” {A} called. “It’s hardly on,” {B} called back."
+ages = "18+"
+place = "Any exterior"
+who = ["coworkers"]
+subject = "noise or space"
 approved = true
 
 
@@ -1529,6 +1646,7 @@ text = "“The line starts here,” {A} told {B}. {B} pointed the other way. “
 ages = "18+"
 place = "Trading"
 who = ["family", "others"]
+subject = "whose turn"
 approved = true
 
 [lines.NA02]
@@ -1536,6 +1654,7 @@ text = "{A} said the window table was free. {B} replied, “There’s a coat on 
 ages = "18+"
 place = "Kitchen"
 who = ["family", "others"]
+subject = "whose turn"
 approved = true
 
 [lines.NA03]
@@ -1543,6 +1662,7 @@ text = "{A} and {B} raised their voices over where to leave the cart by the door
 ages = "18+"
 place = "Outside shop"
 who = ["family", "others"]
+subject = "how to do a job"
 approved = true
 
 [lines.NA04]
@@ -1550,6 +1670,7 @@ text = "{A} asked {B} to return the basket. {B} answered, “I haven’t finishe
 ages = "18+"
 place = "Trading"
 who = ["family", "others"]
+subject = "whose turn"
 approved = true
 
 [lines.NA05]
@@ -1557,6 +1678,7 @@ text = "{A} drew the chair closer to {A.his} table. {B} pulled it back and said 
 ages = "18+"
 place = "Kitchen"
 who = ["family", "others"]
+subject = "whose turn"
 approved = true
 
 [lines.NA06]
@@ -1564,6 +1686,7 @@ text = "“Put the box by the wall,” {A} said. {B} replied, “It’ll cover t
 ages = "18+"
 place = "Any exterior"
 who = ["family", "others"]
+subject = "how to do a job"
 approved = true
 
 [lines.NA07]
@@ -1571,6 +1694,7 @@ text = "“You counted that tile twice,” {A} said. {B} spread out the dominoes
 ages = "18+"
 place = "Kitchen"
 who = ["family", "others"]
+subject = "a game"
 approved = true
 
 [lines.NA09]
@@ -1578,6 +1702,7 @@ text = "{A} asked {B} to turn the music down. “It’s not mine,” {B.he} repl
 ages = "18+"
 place = "Kitchen"
 who = ["family", "others"]
+subject = "noise or space"
 approved = true
 
 [lines.NA10]
@@ -1585,6 +1710,7 @@ text = "“I’m still trying it,” {A} said when {B} reached for the keyboard.
 ages = "18+"
 place = "Trading"
 who = ["family", "others"]
+subject = "whose turn"
 approved = true
 
 [lines.NA11]
@@ -1592,6 +1718,7 @@ text = "“I had it first,” {A} said, reaching for the cart. {B} kept a hand o
 ages = "18+"
 place = "Outside shop"
 who = ["family", "others"]
+subject = "whose turn"
 approved = true
 
 [lines.NA12]
@@ -1599,6 +1726,7 @@ text = "{A} asked {B} to leave the aisle clear. {B} pointed to the space beside 
 ages = "18+"
 place = "Kitchen"
 who = ["family", "others"]
+subject = "noise or space"
 approved = true
 
 [lines.NA13]
@@ -1606,6 +1734,7 @@ text = "{A} told {B} to stop the toy truck at the end of the ramp. {B} said the 
 ages = "18+"
 place = "Trading"
 who = ["family", "others"]
+subject = "a game"
 approved = true
 
 [lines.NA14]
@@ -1613,6 +1742,7 @@ text = "{A} and {B} talked over each other about whose turn it was to carry the 
 ages = "18+"
 place = "Any exterior"
 who = ["family", "others"]
+subject = "whose turn"
 approved = true
 
 [lines.NA15]
@@ -1620,6 +1750,7 @@ text = "“I’m using that,” {A} told {B}, reaching for the salt. “So am I,
 ages = "18+"
 place = "Kitchen"
 who = ["family", "others"]
+subject = "whose turn"
 approved = true
 
 [lines.NA16]
@@ -1678,6 +1809,154 @@ who = ["family", "others"]
 answer = "none"
 approved = true
 
+[lines.NA23]
+text = "“I was sitting there!” {A} said loudly. {B} did not answer."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+answer = "none"
+subject = "whose turn"
+approved = true
+
+[lines.NA24]
+text = "“Can you turn that down?” {A} called across the table. {B} said nothing."
+ages = "18+"
+place = "Kitchen"
+who = ["family", "others"]
+answer = "none"
+subject = "noise or space"
+approved = true
+
+[lines.NA25]
+text = "“There’s a line here!” {A} called. {B} did not turn around."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+answer = "none"
+subject = "whose turn"
+approved = true
+
+[lines.NA27]
+text = "“Not there!” {A} called as {B} set the box down. {B} left it where it was."
+ages = "18+"
+place = "Any exterior"
+who = ["family", "others"]
+answer = "none"
+subject = "how to do a job"
+approved = true
+
+[lines.NA28]
+text = "“Your cart’s in the way,” {A} said. {B} pointed at the gap beside it. “There’s room.”"
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+subject = "noise or space"
+approved = true
+
+[lines.NA29]
+text = "{A} asked {B} to stop rattling the basket. {B} replied, “It’s the handle.”"
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+subject = "noise or space"
+approved = true
+
+[lines.NA30]
+text = "“You’re standing on my bag,” {A} said. “It’s in the aisle,” {B} answered."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+subject = "noise or space"
+approved = true
+
+[lines.NA31]
+text = "{A} told {B} to lower {B.his} voice. “You lower yours,” {B} said."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+subject = "noise or space"
+approved = true
+
+[lines.NA32]
+text = "{A} asked {B} to move the chair off the path. {B} answered, “People can get past.”"
+ages = "18+"
+place = "Outside restaurant"
+who = ["family", "others"]
+subject = "noise or space"
+approved = true
+
+[lines.NA33]
+text = "“Not so loud,” {A} said by the door. “I’m not being loud,” {B} replied."
+ages = "18+"
+place = "Outside restaurant"
+who = ["family", "others"]
+subject = "noise or space"
+approved = true
+
+[lines.NA34]
+text = "“You’re blocking the door,” {A} said. {B} pointed to the other side. “Use that half.”"
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+subject = "noise or space"
+approved = true
+
+[lines.NA35]
+text = "{A} told {B} to stop ringing the bicycle bell. {B} rang it again. “It’s only a bell.”"
+ages = "18+"
+place = "Outside shop"
+who = ["family", "others"]
+subject = "noise or space"
+approved = true
+
+[lines.NA36]
+text = "“The heavy ones go underneath,” {A} said. {B} kept packing. “They won’t fit there.”"
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+subject = "how to do a job"
+approved = true
+
+[lines.NA37]
+text = "{A} and {B} argued over how to fold the big paper bag."
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+subject = "how to do a job"
+approved = true
+
+[lines.NA38]
+text = "“Read the list in order,” {A} said. {B} turned it around. “This way is quicker.”"
+ages = "18+"
+place = "Trading"
+who = ["family", "others"]
+subject = "how to do a job"
+approved = true
+
+[lines.NA39]
+text = "“That was my point,” {A} said, picking up the coin. {B} shook {B.his} head. “It hit the line.”"
+ages = "18+"
+place = "Any exterior"
+who = ["family", "others"]
+subject = "a game"
+approved = true
+
+[lines.NA40]
+text = "{A} and {B} argued over how many guesses were left."
+ages = "18+"
+place = "Any exterior"
+who = ["family", "others"]
+subject = "a game"
+approved = true
+
+[lines.NA41]
+text = "“You looked,” {A} said. “I did not,” {B} replied, holding out both closed hands."
+ages = "18+"
+place = "Any exterior"
+who = ["family", "others"]
+subject = "a game"
+approved = true
+
 
 # Neighbors: apologize
 
@@ -1686,6 +1965,7 @@ text = "“Go ahead, {B}. Sorry,” {A} said, moving {A.his} basket aside."
 ages = "18+"
 place = "Trading"
 who = ["family", "others"]
+subject = "noise or space"
 approved = true
 
 [lines.NX02]
@@ -1702,6 +1982,7 @@ text = "At the shop entrance, {A} turned the cart around. “Sorry, {B}.”"
 ages = "18+"
 place = "Outside shop"
 who = ["family", "others"]
+subject = "noise or space"
 approved = true
 
 [lines.NX04]
@@ -2029,6 +2310,7 @@ ages = "6-12"
 place = "Outside school"
 season = "Not winter"
 who = ["family"]
+subject = "a game"
 approved = true
 
 [lines.FA02]
@@ -2036,6 +2318,7 @@ text = "{A} asked {B} to put the drawing away. {B} replied, “I’m still showi
 ages = "18+"
 place = "Kitchen"
 who = ["family", "others"]
+subject = "noise or space"
 approved = true
 
 [lines.FA03]
@@ -2043,6 +2326,7 @@ text = "“I carried the last two,” {A} said beside the cart. {B} set {B.his} 
 ages = "18+"
 place = "Outside shop"
 who = ["family", "others"]
+subject = "how to do a job"
 approved = true
 
 [lines.FA04]
@@ -2050,6 +2334,7 @@ text = "“Let me carry it,” {A} said. {B} kept hold of the parcel and said �
 ages = "18+"
 place = "Outside restaurant"
 who = ["family", "others"]
+subject = "whose turn"
 approved = true
 
 [lines.FA05]
@@ -2057,6 +2342,7 @@ text = "“No peeking,” {A} told {B}. “My eyes were shut,” {B} answered."
 ages = "6-12"
 place = "Kitchen"
 who = ["family"]
+subject = "a game"
 approved = true
 
 [lines.FA06]
@@ -2064,6 +2350,7 @@ text = "{A} and {B} argued over whose throw landed nearest the center."
 ages = "13-17"
 place = "Outside school"
 who = ["family"]
+subject = "a game"
 approved = true
 
 [lines.FA07]
@@ -2071,6 +2358,7 @@ text = "{A} asked {B} to put the spoons down. {B} tapped once more and said “O
 ages = "6-12 and 13-17"
 place = "Kitchen"
 who = ["family"]
+subject = "noise or space"
 approved = true
 
 [lines.FA08]
@@ -2078,6 +2366,7 @@ text = "“Outer ring,” {A} called. {B} pointed to the magnetic dart. “That�
 ages = "18+"
 place = "Trading"
 who = ["family", "others"]
+subject = "a game"
 approved = true
 
 [lines.FA09]
@@ -2085,6 +2374,7 @@ text = "{A} moved a cup across the toy bus route. {B} put it back and said “Yo
 ages = "6-12"
 place = "Any exterior"
 who = ["family"]
+subject = "a game"
 approved = true
 
 [lines.FA10]
@@ -2092,6 +2382,7 @@ text = "“The bridge goes here,” {A} said. {B} drew a second crossing and rep
 ages = "18+"
 place = "Kitchen"
 who = ["family", "others"]
+subject = "how to do a job"
 approved = true
 
 [lines.FA11]
@@ -2100,6 +2391,7 @@ ages = "6-12"
 place = "Outside school"
 season = "Not winter"
 who = ["family"]
+subject = "a game"
 approved = true
 
 [lines.FA12]
@@ -2107,6 +2399,7 @@ text = "{A} reached for the drawing. {B} pulled it back. “Wait.” “You said
 ages = "18+"
 place = "Kitchen"
 who = ["family", "others"]
+subject = "whose turn"
 approved = true
 
 [lines.FA13]
@@ -2114,6 +2407,7 @@ text = "“That lid fits,” {A} said. {B} lifted the box and the lid came off. 
 ages = "13-17"
 place = "Trading"
 who = ["family"]
+subject = "how to do a job"
 approved = true
 
 [lines.FA14]
@@ -2121,6 +2415,7 @@ text = "“Give me my bag,” {A} said. “After we get past the door,” {B} an
 ages = "6-12 and 13-17"
 place = "Any exterior"
 who = ["family"]
+subject = "whose turn"
 approved = true
 
 [lines.FA15]
@@ -2128,6 +2423,23 @@ text = "“That’s not a word,” {A} said. {B} pointed to the menu and read it
 ages = "18+"
 place = "Kitchen"
 who = ["family", "others"]
+subject = "a game"
+approved = true
+
+[lines.FA16]
+text = "“Stop swinging that bag,” {A} said. “It isn’t hitting anyone,” {B} replied."
+ages = "6-17 and 18+"
+place = "Any exterior"
+who = ["family"]
+subject = "noise or space"
+approved = true
+
+[lines.FA17]
+text = "“I’ll push the cart,” {A} said. {B} held on to it. “No, I will.”"
+ages = "6-17 and 18+"
+place = "Trading"
+who = ["family"]
+subject = "whose turn"
 approved = true
 
 
@@ -2173,6 +2485,7 @@ text = "{A} pushed the paper star across to {B}. “Sorry. Your turn.”"
 ages = "6-12"
 place = "Kitchen"
 who = ["family"]
+subject = "whose turn"
 approved = true
 
 [lines.FX06]
@@ -2180,6 +2493,7 @@ text = "{A} apologized to {B} and handed {B.him} the beanbag."
 ages = "13-17"
 place = "Outside school"
 who = ["family"]
+subject = "a game"
 approved = true
 
 [lines.FX07]

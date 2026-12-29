@@ -8,7 +8,7 @@ from origin.engine.occupations import GRADES, OCCUPATIONS
 from origin.engine.population import failed_checks
 from origin.store import encounters
 from origin.store import work as codes
-from origin.world.lines import ACTS, ANSWERS
+from origin.world.lines import ACTS, ANSWERS, SUBJECTS
 
 
 def _rows(conn: sqlite3.Connection, sql: str, *values) -> list[dict]:
@@ -159,6 +159,7 @@ def small_moments(conn: sqlite3.Connection, npc_id: int, most: int = 100) -> lis
         found.append(row | {
             "date": _date(row["at"]), "act": ACTS[row["act"]], "answer": ANSWERS[row["answer"]],
             "tie": encounters.TIES[row["tie"]], "their_role": role,
+            "subject": SUBJECTS[row.get("subject") or 0],
             "sides": [side | {"role": encounters.ROLES[side["role"]],
                               "why": ", ".join(filter(None, encounters.why(side["why"])))}
                       for side in sides]})

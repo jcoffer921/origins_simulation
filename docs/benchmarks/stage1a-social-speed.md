@@ -15,7 +15,7 @@
 
 **Room for Part 2 is the open problem.** Without Rust, about 0.04 s was left at 2,000 people. Part 2 probably does not fit (estimate, section 6). Jay has not decided what follows: the limit stays, a rough version of Part 2 is measured in Python only before its rules are final, and its content is not cut to fit (2026-12-28). Step 4 has been measured since ([report](stage1a-social-step-4.md)).
 
-**Decided by Jay (CONFIRMED, 2026-12-28):** the 0.2 s applies with and without the Rust part, and still covers Parts 1 and 2 together. The limits for 100,000 people (6 s for Part 1, 300 MB for both parts) are judged with Rust. No limit is raised. Two rules move to Rust: choosing whom to turn to, and choosing what to do with what personality does to it. No third rule moves, nor the loop over moments, without his approval.
+**Decided by Jay (CONFIRMED, 2026-12-28):** the 0.2 s applies with and without the Rust part, and still covers Parts 1 and 2 together. The limits for 100,000 people (6 s for Part 1, 300 MB for both parts) are judged with Rust. No limit is raised. Two rules move to Rust: choosing whom to turn to, and choosing what to do with what personality does to it. No third rule moves, nor the loop over moments, without his approval. A third has moved since, with it ([argument subjects](stage1a-argument-subjects.md)).
 
 The worlds are exactly those of before.
 

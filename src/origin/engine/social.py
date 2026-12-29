@@ -14,8 +14,9 @@ on exactly as without it. Both versions of the engine use this one.
 Each side keeps to itself. A choice reads the chooser's own feelings and reasons, and what the
 other visibly did.
 
-Whom somebody turns to and what they do is chosen in social_choice.py. What the step remembers about
-people is in social_memory.py, which only holds facts. It is read again only where it changed (docs/benchmarks/stage1a-social-speed.md).
+Whom somebody turns to and what they do is chosen in social_choice.py. What that changes between
+them is in social_changes.py. What the step remembers about people is in social_memory.py, which
+only holds facts. It is read again only where it changed (docs/benchmarks/stage1a-social-speed.md).
 """
 import collections
 import functools
@@ -23,7 +24,8 @@ import heapq
 from array import array
 
 from origin.config import Config
-from origin.engine import calendar, social_choice, social_memory, social_rules, versions
+from origin.engine import (
+    calendar, social_changes, social_choice, social_memory, social_rules, versions)
 from origin.engine.clock import DAY, HOUR, YEAR
 from origin.engine.job_rules import first_working_time
 from origin.engine.rng import UNIT, draw, draw_raw
@@ -33,6 +35,7 @@ from origin.engine.social_rules import (
     ACCEPTING, AGREEING, APOLOGIZING, ARGUING, QUALITIES, STANDING_UP, decide, says_yes)
 from origin.store import encounters
 from origin.store.db import Store
+from origin.store.work import LEFT, LOST
 from origin.world import lines
 
 FROM_AGE = 6  # CONFIRMED: nobody younger turns to others or is turned to
@@ -52,6 +55,8 @@ _FEELING = ("SELECT from_id, to_id, trust | (affection << 7) | (resentment << 14
 _TIE = {tie: number for number, tie in enumerate(encounters.TIES)}
 _ACT = {act: number for number, act in enumerate(lines.ACTS)}
 _ANSWER = {answer: number for number, answer in enumerate(lines.ANSWERS)}
+_SUBJECT = {subject: number for number, subject in enumerate(lines.SUBJECTS)}
+_PRIVATE = {_SUBJECT[subject] for subject in lines.PRIVATE}
 _WHY = {(reason, state): encounters.why_code(reason, state)
         for reason in encounters.REASONS for state in encounters.STATES}
 
@@ -90,13 +95,16 @@ class Social:
         self.store, self.conn, self.seed = store, store.conn, store.seed
         self.rules = config.social
         self.stands_up = "sibling" in self.rules  # not in a world from before step 4
+        self.subjects = self.rules.get("subjects")  # nor these in one from before subjects
+        self.possible: dict[tuple, list] = {}  # see _possible
         self.kept = _KEPT[versions.chosen()]
         self._read_people()
         numbered = lines.of_world(self.conn)
         self.lines = lines.to_choose_from(self.conn)
         self.numbers = {line.code: number for number, line in numbered.items()}
         self.codes = {number: line.code for number, line in numbered.items()}
-        # encounter -> (place, inside, line code, who began, the other, whether it was an argument).
+        # encounter -> (place, inside, line code, who began, the other, whether it was an argument, and
+        # what about).
         # It holds what may be left open between two: arguments, and being turned away.
         self.quarrels: dict[int, tuple] = {}
         # A line for asking to join may need an earlier game.
@@ -115,7 +123,7 @@ class Social:
         find = self.conn.execute
         named = ", ".join(map(str, social_rules.NAMES))
         now = (self.store.sim_time,)  # whoever died before it takes part in nothing
-        # Both versions of these, and of the two choices below, answer alike. All other rules are here.
+        # Both versions of these, of the choices and of the changes below answer alike. All other rules are here.
         rust = versions.part()[0] if versions.chosen() == "rust" else None
         self.raw, self.draw = (rust.draw_raw, rust.draw) if rust else (draw_raw, draw)
         self.memory = (rust or social_memory).Memory(
@@ -142,6 +150,7 @@ class Social:
             self.memory, self.seed, self.rules, social_choice.ways(self.rules["reach"]),
             social_choice.table(social_choice.OPTIONS, self.rules["acts"]), minds, qualities, leaning,
             social_rules.leanings(frozenset()), QUALITIES)
+        self.changes = (rust or social_changes).Changes(self.memory, self.rules)
         # Everyone in a household ever made counts, so a group never shifts when somebody dies.
         self.memory.neighbors(_neighbors(self.draw, self.seed, tuple(
             find("SELECT id, region_id FROM household"))))
@@ -247,14 +256,63 @@ class Social:
 
     def _quarrel(self, number: int) -> tuple:
         if number not in self.quarrels:
-            place, inside, line, first, other, act = self.conn.execute(
-                "SELECT e.place, e.inside, e.line, s.npc_id, t.npc_id, e.act FROM encounter e"
+            place, inside, line, first, other, act, subject = self.conn.execute(
+                "SELECT e.place, e.inside, e.line, s.npc_id, t.npc_id, e.act,"
+                f" {'e.subject' if self.subjects else 0} FROM encounter e"
                 " JOIN encounter_side s ON s.encounter_id = e.id AND s.role = 0"
                 " JOIN encounter_side t ON t.encounter_id = e.id AND t.role = 1 WHERE e.id = ?",
                 (number,)).fetchone()
             self.quarrels[number] = (place, bool(inside), self.codes.get(line), first, other,
-                                     act == _ACT["argue"])
+                                     act == _ACT["argue"], subject or 0)
         return self.quarrels[number]
+
+    # What an argument is about
+
+    def _subject(self, at: int, one: int, two: int, quarrel: int | None, seen: bool, label: str,
+                 whose: int, which: int) -> int:
+        """What an argument that `one` begins is about, as a number of lines.SUBJECTS. Whoever still
+        has an open quarrel with the other takes up that one."""
+        if quarrel:
+            kept = self.quarrels.get(quarrel)
+            subject = kept[6] if kept else self.conn.execute(
+                "SELECT subject FROM encounter WHERE id = ?", (quarrel,)).fetchone()[0]
+            if subject:  # not being let join has none
+                return subject
+        memory = self.memory
+        work, first, second = memory.job(one, at), memory.grown(one, at), memory.grown(two, at)
+        together = work is not None and work == memory.job(two, at)
+        home = not seen and memory.share(one, two, at) == "household"
+        # Birthdays are looked up for the young only: there are few of them, and it takes time.
+        able = together or all(old or _birthdays(memory.person(npc_id)[0])[1] <= at
+                               for old, npc_id in ((first, one), (second, two)))
+        case = first + second, together, able, home, home and first and second and (
+            self._lost_work(one, at) or self._lost_work(two, at))
+        if case not in self.possible:
+            self.possible[case] = self._possible(*case)
+        return social_rules.pick(self.possible[case], self.draw(
+            self.seed, whose, f"social subject:{label}", which))
+
+    def _possible(self, grown: int, together: bool, able: bool, home: bool,
+                  lost_work: bool) -> list[tuple[int, float]]:
+        """(subject, its weight) of all that two people can argue about: `grown` of them are grown,
+        `together` they work together, `able` that or both are at least 13, `home` they share one and
+        nobody else sees it, and `lost_work` one of them is newly out of work there."""
+        can = {"a game": grown == 0 or grown == 2 and not together, "whose turn": True,
+               "how to do a job": able, "noise or space": True, "chores": home,
+               "being out of work": lost_work}
+        ages = 3 if together else grown  # which of the weights
+        return [(_SUBJECT[subject], weights[ages]) for subject, weights in self.subjects.items()
+                if can[subject] and weights[ages]]
+
+    def _lost_work(self, npc_id: int, at: int) -> bool:
+        """Whether this person left or lost a job in the past year, has none now and is not retired."""
+        if self.memory.job(npc_id, at) is not None:
+            return False
+        last = self.conn.execute("SELECT ended, why FROM job WHERE npc_id = ? AND ended < ?"
+                                 " ORDER BY ended DESC LIMIT 1", (npc_id, at)).fetchone()
+        return (last is not None and last[0] >= at - YEAR and last[1] in (LOST, LEFT)
+                and self.conn.execute("SELECT 1 FROM retirement WHERE npc_id = ? AND retired_at >= ?"
+                                      " AND retired_at < ?", (npc_id, last[0], at)).fetchone() is None)
 
     # The step
 
@@ -361,66 +419,47 @@ class Social:
         moment it is, and to which. `mine` is what `one` feels, if that was asked already. `asks` is
         the quarrel that a brother or sister asks about, always in private."""
         rules = self.rules
-        answered, my_fault, their_fault, mine_by, theirs_by, again, days, begins = self.raw(
-            self.seed, whose, f"social act:{label}", which, 8)
+        drawn = self.raw(self.seed, whose, f"social act:{label}", which, 8)
         if mine is None:
             mine = self._feeling(one, two, tie)
         theirs = self._feeling(two, one, tie)
-        answer, outcome, their_why = self._answer(two, act, mishap, theirs, (answered >> 11) * UNIT)
+        answer, outcome, their_why = self._answer(two, act, mishap, theirs, (drawn[0] >> 11) * UNIT)
+        shown = act
         if act == "compete" and outcome == "refused":
-            act = "play"  # a race that the other does not want is a game turned down
+            shown = "play"  # CONFIRMED: a race that the other does not want reads as a declined game
+            if "refused" not in rules["effects"]["compete"]:  # in an older world it was one
+                act = "play"
         elif act == "join" and self.draw(
                 self.seed, whose, f"social unseen:{label}", which) < rules["unseen"]:
             answer = "none"  # the two of them know it, but nobody else could tell
         place = None if asks else self._place(at, one, two, tie, label, whose, which, earlier)
-        # The quarrel still open for each of them, with whose fault they think it was.
-        opens, their_open = (mine ^ MARK) >> FAULT, (theirs ^ MARK) >> FAULT
-        follows = asks if mishap or act not in ("argue", "apologize") else opens >> 2 or None
+        follows = asks if mishap or act not in ("argue", "apologize") else (mine ^ MARK) >> OPEN or None
+        subject = 0
+        if act == "argue" and self.subjects:
+            subject = self._subject(at, one, two, follows, place is not None, label, whose, which)
+            if subject in _PRIVATE:
+                place = None
         self.number = number = self.number + 1
-        my_state = their_state = ""
-        # An argument leaves something to settle, and so does being turned away when asking to join.
-        unsettled = act == "argue" or act == "join" and outcome == "refused"
-        if unsettled:
-            faults = rules["fault" if act == "argue" else "turned_away"]
-            opens = their_open = number << 2 | 2
-            my_state = their_state = encounters.THEIR_FAULT
-            if (my_fault >> 11) * UNIT < faults[0]:
-                opens, my_state = number << 2 | 1, encounters.OWN_FAULT
-            if (their_fault >> 11) * UNIT < faults[1]:
-                their_open, their_state = number << 2 | 1, encounters.OWN_FAULT
-        elif act == "apologize":
-            accepted = outcome == "accepted"
-            their_state = encounters.ACCEPTED if accepted else encounters.NOT_ACCEPTED
-            if not mishap:
-                opens = 0
-                if accepted and (their_open >> 2 or None) == follows:
-                    their_open = 0
-        elif act == "join":
-            their_state = encounters.ACCEPTED
-        effects = rules["effects"]["mishap" if mishap else act][outcome]
-        self._feel(number, 0, one, two, mine, effects[0], mine_by,
-                   _WHY["a mishap" if mishap else why, my_state], opens)
-        self._feel(number, 1, two, one, theirs, effects[1], theirs_by,
-                   _WHY[their_why, their_state], their_open)
-        # They may meet again soon after a quarrel if they are near each other anyway.
-        if (unsettled and (again >> 11) * UNIT < rules["again"]
-                and self.memory.share(one, two, at)):
-            first, second = (one, two) if (begins >> 11) * UNIT < 0.5 else (two, one)
-            self._plan(at + DAY + int((days >> 11) * UNIT * (rules["again_days"] - 1) * DAY),
-                       first, second, number)
+        unsettled, again = self.changes.act(
+            number, at, one, two, act, outcome, mishap, follows, mine, theirs,
+            _WHY["a mishap" if mishap else why, ""], _WHY[their_why, ""], drawn)
+        if again:
+            self._plan(*again, number)
         line = None
         if place is not None:
             # Which line is chosen comes last, and changes nothing.
-            line = self._line(at, one, two, act, answer, place, mishap, follows, label, whose,
-                              which)
+            line = self._line(at, one, two, shown, answer, place, mishap, follows, label, whose,
+                              which, subject)
             if act == "play" and self.games_matter:
                 self.games.append((one, two, line))
         if unsettled:
-            self.quarrels[number] = (*(place or (None, False)), line, one, two, act == "argue")
-        self.saved.append((
+            self.quarrels[number] = (*(place or (None, False)), line, one, two, act == "argue",
+                                     subject)
+        row = (
             number, at, _ACT[act], _ANSWER[answer], _TIE[tie],
             *((place[0], int(place[1])) if place else (None, None)),
-            self.numbers.get(line), follows, int(mishap)))
+            self.numbers.get(line), follows, int(mishap))
+        self.saved.append((*row, subject or None) if self.subjects else row)
         if (unsettled and self.stands_up and (act == "argue" or answer == "refused")
                 and place is not None and not place[1]
                 and self.places[place[0]][1] == "Education" and self.memory.classmates(one, two, at)):
@@ -488,29 +527,13 @@ class Social:
                 (2, third, me, others, effects["answered back" if back else "backed down"], drawn[2],
                  back_why if back else "",
                  encounters.ANSWERED_BACK if back else encounters.BACKED_DOWN)):
-            self._feel(number, role, one, two, feels, effect, by, _WHY[reason, state],
+            self.changes.feel(number, role, one, two, feels, effect, by, _WHY[reason, state],
                        (feels ^ MARK) >> FAULT)
-        line = self._line(at, me, child, "protect", "none", place, False, None, "sibling", me, quarrel)
-        self.saved.append((number, at, _ACT["protect"], _ANSWER["none"], _TIE["household"],
-                           place[0], int(place[1]), self.numbers.get(line), quarrel, 0))
-
-    def _feel(self, number: int, role: int, me: int, other: int, felt: int, effect: list,
-              number_drawn: int, why: int, opens: int) -> None:
-        """What an act changes for one of the two, and their side of it."""
-        strength = 0.6 + 0.8 * ((number_drawn >> 11) * UNIT)
-        by_trust, by_affection, by_resentment = effect
-        trust, affection, resentment = felt & 127, felt >> 7 & 127, felt >> 14 & 127
-        if by_trust:
-            trust += round(strength * by_trust)
-            trust = 0 if trust < 0 else 100 if trust > 100 else trust
-        if by_affection:
-            affection += round(strength * by_affection)
-            affection = 0 if affection < 0 else 100 if affection > 100 else affection
-        if by_resentment:
-            resentment += round(strength * by_resentment)
-            resentment = 0 if resentment < 0 else 100 if resentment > 100 else resentment
-        self.memory.felt(number, role, me, other, why, felt,
-                         MARK | opens << FAULT | resentment << 14 | affection << 7 | trust)
+        line = self._line(at, me, child, "protect", "none", place, False, None, "sibling", me, quarrel,
+                          0)
+        row = (number, at, _ACT["protect"], _ANSWER["none"], _TIE["household"], place[0],
+               int(place[1]), self.numbers.get(line), quarrel, 0)
+        self.saved.append((*row, None) if self.subjects else row)
 
     def _answer(self, npc_id: int, act: str, mishap: bool, felt: int,
                 roll: float) -> tuple[str, str, str]:
@@ -585,7 +608,8 @@ class Social:
             sector in INDOORS or sector == "Education" and self.memory.year(npc_id, at) is not None)
 
     def _line(self, at: int, one: int, two: int, act: str, answer: str, place: tuple[int, bool],
-              mishap: bool, follows: int | None, label: str, whose: int, which: int) -> str:
+              mishap: bool, follows: int | None, label: str, whose: int, which: int,
+              subject: int) -> str:
         ties = set()  # by what both their pages show, so never that they are neighbors
         if self.memory.family(one, two):
             ties.add("family")
@@ -596,12 +620,13 @@ class Social:
             ties.add("schoolmates")
         about = None
         if act == "apologize" and follows is not None:
-            quarrel_place, _, code, first, _, argued = self._quarrel(follows)
-            about = (code, first == one) if argued and quarrel_place is not None else None
+            quarrel_place, _, code, first, _, argued, its_subject = self._quarrel(follows)
+            if argued and quarrel_place is not None:  # words never tell of what nobody saw
+                about, subject = (code, first == one), its_subject
         moment = lines.Moment(
             act, answer, tuple(calendar.age(self.memory.person(i)[0], at) for i in (one, two)),
             frozenset(ties or {"others"}), self.places[place[0]][1], place[1],
-            calendar.to_date(at).month, mishap, about, self._games(one, two) if (
+            calendar.to_date(at).month, mishap, about, lines.SUBJECTS[subject], self._games(one, two) if (
                 act == "join" and self.games_matter and "family" in ties) else frozenset())
         first, second = self.raw(self.seed, whose, f"social line:{label}", which, 2)
         return self.lines.choose(moment, (first >> 11) * UNIT, (second >> 11) * UNIT).code

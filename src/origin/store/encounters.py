@@ -8,7 +8,8 @@ import itertools
 import sqlite3
 
 from origin.store.db import Store
-from origin.world.lines import ACTS, ANSWERS, OUTCOMES, Lines, copy_into
+from origin.world.lines import (
+    ACTS, ANSWERS, OUTCOMES, PRIVATE, SUBJECTS, Lines, copy_into)
 
 SOCIAL_RULES = 1
 # How the two came to meet. Private: that two people are neighbors is never shown or hinted at.
@@ -59,7 +60,7 @@ def begin(store: Store, lines: Lines, *, example: bool = False) -> None:
 
 def save(store: Store, *, at: int, act: str, answer: str, tie: str, sides: list[Side],
          place: int | None = None, inside: bool = False, line: str | None = None,
-         follows: int | None = None, mishap: bool = False) -> int:
+         follows: int | None = None, mishap: bool = False, subject: str = "") -> int:
     """One encounter and each person's side of it. `line` is the code of what others saw."""
     conn = store.conn
 
@@ -75,6 +76,10 @@ def save(store: Store, *, at: int, act: str, answer: str, tie: str, sides: list[
         raise ValueError("somebody is only protected in a quarrel that really happened")
     if mishap and act != "apologize":
         raise ValueError("only an apology is for a mishap")
+    if subject not in SUBJECTS or subject and act != "argue":
+        raise ValueError(f"no such subject of {act}: {subject}")
+    if subject in PRIVATE and place is not None:
+        raise ValueError(f"nobody else ever sees a quarrel about {subject}")
     if follows is not None and not known("SELECT 1 FROM encounter WHERE id = ?", follows):
         raise ValueError("it follows an encounter that never happened")
     if (place is None) != (line is None):
@@ -90,10 +95,11 @@ def save(store: Store, *, at: int, act: str, answer: str, tie: str, sides: list[
             raise ValueError("there is no such place")
     with store.transaction():
         encounter_id = conn.execute(
-            "INSERT INTO encounter (at, act, answer, tie, place, inside, line, follows, mishap)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO encounter (at, act, answer, tie, place, inside, line, follows, mishap,"
+            " subject) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (at, ACTS.index(act), ANSWERS.index(answer), TIES.index(tie), place,
-             None if place is None else int(inside), number, follows, int(mishap))).lastrowid
+             None if place is None else int(inside), number, follows, int(mishap),
+             SUBJECTS.index(subject) or None)).lastrowid
         for role, side in enumerate(sides):
             before = known("SELECT encounter_id FROM last_encounter WHERE npc_id = ?", side.npc_id)
             conn.execute("INSERT INTO encounter_side VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -116,9 +122,11 @@ def why(code: int) -> tuple[str, str]:
 
 def write(conn: sqlite3.Connection, moments: list, sides: list, feelings: list, newest: list,
           until: int, meetings: list) -> None:
-    """What one stretch of time brought, in rows of the tables. Meetings up to `until` are over."""
-    _put(conn, "INSERT INTO encounter (id, at, act, answer, tie, place, inside, line, follows, mishap)",
-         moments)
+    """What one stretch of time brought, in rows of the tables. Meetings up to `until` are over. The
+    rows of a world whose arguments have no subject end before it."""
+    columns = "id, at, act, answer, tie, place, inside, line, follows, mishap, subject".split(", ")
+    if moments:
+        _put(conn, f"INSERT INTO encounter ({', '.join(columns[:len(moments[0])])})", moments)
     _put(conn, "INSERT INTO encounter_side", sides)
     _put(conn, "INSERT OR REPLACE INTO feeling", feelings)
     _put(conn, "INSERT OR REPLACE INTO last_encounter", newest)

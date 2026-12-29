@@ -11,6 +11,9 @@ moments   Six worlds of 2,000 people over ten years: visible moments for each pe
 timed     Seconds and megabytes a year at 2,000 people with social life on and off, one at a time.
 lives     Three lives over ten years as the player's page tells them. Who is chosen is fixed below.
 siblings  The same for a child of 6 to 12 and for two siblings.
+subjects  What arguments are about in the same six worlds: by age, by tie, seen by others or not,
+          and how often an argument has plain wording. Then three quarrels from start to finish,
+          with what no page shows.
 
 The rule for `lives`, set before any world of that seed was made: in world 2612, the lowest
 person ID at the start among (1) children of 6 to 12, (2) people of 25 to 54 in work, (3) retired
@@ -19,6 +22,12 @@ people. The three are from different households.
 The rule for `siblings`, also set beforehand: in the same world, the lowest person ID among children
 of 6 at the start, who is then 6 to 12 for nearly seven of the ten years. Then, from another
 household, the two lowest IDs of brothers or sisters who live together and are both 6 to 12.
+
+The rule for `subjects`, set before that world was made with subjects: in world 2612 after ten
+years, a quarrel is an argument that takes up no earlier one, with everything that follows from it.
+It counts if at least three acts belong to it and it is settled for both. The three are the first to
+begin (1) between two under 18, (2) between two coworkers, (3) at home, between two grown people,
+about chores or being out of work.
 """
 import collections
 import concurrent.futures
@@ -218,6 +227,105 @@ def moments(out: pathlib.Path) -> None:
         print(f"  {count:4}  {code:24} {text}")
 
 
+def about(out: str, seed: int) -> list:
+    """(subject, the ages, the tie, whether others saw it, whether it took up an older quarrel,
+    the answer, whether its wording is plain) of every argument."""
+    store, _ = play(pathlib.Path(out), seed, default_config().social["same_place"], "subjects")
+    rows = store.conn.execute(
+        "SELECT e.subject, max(e.at - x.birth_time, e.at - y.birth_time) < ?1,"
+        " min(e.at - x.birth_time, e.at - y.birth_time) < ?1, e.tie, e.place IS NOT NULL,"
+        " e.follows IN (SELECT id FROM encounter WHERE act = ?2), e.answer, l.code LIKE 'plain%'"
+        " FROM encounter e JOIN encounter_side a ON a.encounter_id = e.id AND a.role = 0"
+        " JOIN encounter_side b ON b.encounter_id = e.id AND b.role = 1 JOIN npc x ON x.id = a.npc_id"
+        " JOIN npc y ON y.id = b.npc_id LEFT JOIN moment_line l ON l.number = e.line"
+        " WHERE e.act = ?2", (18 * YEAR, lines.ACTS.index("argue"))).fetchall()
+    path = store.path
+    store.close()
+    discard(path)
+    return [(lines.SUBJECTS[subject], "both under 18" if young else "one under 18" if some else
+             "both grown", encounters.TIES[tie], bool(seen), bool(kept), lines.ANSWERS[answer],
+             bool(plain)) for subject, young, some, tie, seen, kept, answer, plain in rows]
+
+
+def subjects(out: pathlib.Path) -> None:
+    print("trial weights (both under 18, one under 18, both grown, working together):")
+    for subject, weights in default_config().social["subjects"].items():
+        print(f"  {subject:20}", *(f"{weight:5}" for weight in weights))
+    with concurrent.futures.ProcessPoolExecutor(6) as pool:
+        worlds = list(pool.map(about, [str(out)] * len(SEEDS), SEEDS))
+    rows = [row for world in worlds for row in world]
+    print(f"{len(rows)} arguments in {len(SEEDS)} worlds of {YEARS} years")
+    print(f"{'':38}{'number':>7}", *(f"{subject:>19}" for subject in lines.SUBJECTS[1:]))
+    groups = [("all", rows)] + [(age, [r for r in rows if r[1] == age]) for age in (
+        "both under 18", "one under 18", "both grown")] + [
+        (tie, [r for r in rows if r[2] == tie]) for tie in encounters.TIES]
+    for name, some in groups:
+        for where, seen in (("public", True), ("private", False)):
+            part = collections.Counter(row[0] for row in some if row[3] == seen)
+            whole = sum(part.values()) or 1
+            print(f"  {name:20}{where:16}{sum(part.values()):7}",
+                  *(f"{100 * part[subject] / whole:18.1f}%" for subject in lines.SUBJECTS[1:]))
+    print("times a world:", {subject: [sum(row[0] == subject for row in world) for world in worlds]
+                             for subject in lines.SUBJECTS[1:]})
+    print(f"take up an older quarrel: {100 * sum(row[4] for row in rows) / len(rows):.0f}%")
+    for answer in ("answered", "none", None):
+        some = [row for row in rows if row[3] and answer in (None, row[5])]
+        print(f"plain wording, {answer or 'all public arguments'}: {sum(row[6] for row in some)} of"
+              f" {len(some)}, {100 * sum(row[6] for row in some) / len(some):.1f}%",
+              {subject: f"{100 * sum(r[6] for r in some if r[0] == subject) / max(1, sum(r[0] == subject for r in some)):.0f}%"
+               for subject in lines.SUBJECTS[1:5]})
+    quarrels(out)
+
+
+def quarrels(out: pathlib.Path) -> None:
+    store, _ = play(out, CHOSEN_SEED, default_config().social["same_place"], "quarrels")
+    find = store.conn.execute
+    argue = lines.ACTS.index("argue")
+    rows = {row[0]: row for row in find(
+        "SELECT id, at, act, answer, tie, place, inside, line, follows, subject FROM encounter")}
+    sides = collections.defaultdict(list)
+    for number, *side in find("SELECT encounter_id, npc_id, why, trust, affection, resentment"
+                              " FROM encounter_side ORDER BY encounter_id, role"):
+        sides[number].append(side)
+    born = dict(find("SELECT id, birth_time FROM npc"))
+    begun, first = collections.defaultdict(list), {}
+    for number, row in sorted(rows.items()):
+        first[number] = first[row[8]] if row[8] else number
+        begun[first[number]].append(number)
+    still = {first[number] for number, in find("SELECT open FROM feeling WHERE open IS NOT NULL")}
+
+    def grown(number: int) -> int:
+        return sum(rows[number][1] - born[side[0]] >= 18 * YEAR for side in sides[number])
+
+    wanted = (("BETWEEN TWO UNDER 18", lambda n: grown(n) == 0),
+              ("BETWEEN COWORKERS", lambda n: encounters.TIES[rows[n][4]] == "coworkers"),
+              ("AT HOME", lambda n: grown(n) == 2 and encounters.TIES[rows[n][4]] == "household"
+               and lines.SUBJECTS[rows[n][9]] in lines.PRIVATE))
+    names = {npc_id: f"{given} {family}" for npc_id, given, family in find(
+        "SELECT npc_id, given, family FROM person_name ORDER BY since DESC")}
+    for title, fits in wanted:
+        chosen = next((n for n, acts in begun.items() if rows[n][2] == argue and len(acts) >= 3
+                       and n not in still and fits(n)), None)
+        print(f"\n===== {title}")
+        for number in begun.get(chosen, ()):
+            _, at, act, answer, tie, place, _, line, _, subject = rows[number]
+            about = f" about {lines.SUBJECTS[subject]}" if subject else ""
+            print(f"{player._day(at)}  {names[sides[number][0][0]]} -> {names[sides[number][1][0]]}: "
+                  f"{lines.ACTS[act]}{about}, {encounters.TIES[tie]}, answer others saw: {lines.ANSWERS[answer]}")
+            if place is None:
+                print("    private: on no page")
+            else:
+                text, = find("SELECT json_extract(line, '$.text') FROM moment_line WHERE number = ?",
+                             (line,)).fetchone()
+                sector, = find("SELECT name FROM workplace WHERE id = ?", (place,)).fetchone()
+                print(f"    on both pages, {sector}: {text}")
+            for npc_id, why, trust, affection, resentment in sides[number]:
+                print(f"    {names[npc_id]}, {(at - born[npc_id]) // YEAR}: "
+                      f"{', '.join(filter(None, encounters.why(why))) or 'no special reason'}; trust "
+                      f"{trust:+}, affection {affection:+}, resentment {resentment:+}")
+    store.close()
+
+
 def timed(out: pathlib.Path) -> None:
     versions.start()
     for seed in SEEDS[:3]:
@@ -290,8 +398,10 @@ def tell(store, people: tuple) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("moments", "timed", "lives", "siblings"):
+    if len(sys.argv) != 3 or sys.argv[1] not in (
+            "moments", "timed", "lives", "siblings", "subjects"):
         raise SystemExit(__doc__)
     folder = pathlib.Path(sys.argv[2])
     folder.mkdir(parents=True, exist_ok=True)
-    {"moments": moments, "timed": timed, "lives": lives, "siblings": siblings}[sys.argv[1]](folder)
+    {"moments": moments, "timed": timed, "lives": lives, "siblings": siblings,
+     "subjects": subjects}[sys.argv[1]](folder)

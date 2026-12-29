@@ -26,6 +26,11 @@ OUTCOMES = {"play": ("accepted", "refused"), "join": ("none", "accepted", "refus
             "help": ("accepted", "refused"), "argue": ("answered", "none"), "apologize": ("none",),
             "compete": ("accepted",), "protect": ("none",)}
 ACTS, ANSWERS = tuple(OUTCOMES), ("none", "accepted", "refused", "answered")
+# What an argument is about: decided by the facts of that moment, before any line is looked for
+# (engine/social.py). Saved by number, so new ones only go at the end.
+SUBJECTS = ("", "a game", "whose turn", "how to do a job", "noise or space", "chores",
+            "being out of work")
+PRIVATE = frozenset(SUBJECTS[5:])  # CONFIRMED: others never see a quarrel about these
 TABLES = {"C": "Children", "T": "Teens", "W": "Coworkers", "N": "Neighbors", "F": "Family"}
 _ACT_OF = {"P": "play", "J": "join", "H": "help", "A": "argue", "X": "apologize"}
 # What a line shows if it does not say. Only those of _MORE may say something else.
@@ -50,7 +55,7 @@ _WORDS = {"f": {"he": "she", "him": "her", "his": "her"},
           "m": {"he": "he", "him": "him", "his": "his"}}
 _THEY = {"he": "they", "him": "them", "his": "their"}
 _KEYS = {"text": str, "ages": str, "place": str, "season": str, "who": list, "answer": str,
-         "after": str, "swapped": bool, "mishap": bool, "approved": bool}
+         "after": str, "swapped": bool, "mishap": bool, "subject": str, "approved": bool}
 
 
 class LinesError(Exception):
@@ -71,6 +76,7 @@ class Line:
     swapped: bool = False
     mishap: bool = False
     approved: bool = True
+    subject: str = ""  # of SUBJECTS. Empty if it would suit any
 
     @property
     def plain(self) -> bool:
@@ -90,6 +96,8 @@ class Moment:
     mishap: bool = False
     # For an apology: (the line of the public argument it is for, whether they were A in it).
     about: tuple[str, bool] | None = None
+    # Of an argument, or of the public argument that an apology is for.
+    subject: str = ""
     before: frozenset = frozenset()  # lines of what these two did together in public before
 
 
@@ -130,7 +138,7 @@ class Lines:
     def fitting(self, moment: Moment) -> list[Line]:
         """Every detail line that is true of this."""
         key = (moment.act, moment.answer, moment.inside, moment.sector, moment.month, moment.ties,
-               moment.mishap)
+               moment.mishap, moment.subject)
         found = self._scenes.get(key)
         if found is None:
             found = self._scenes[key] = [
@@ -189,7 +197,8 @@ def _suits_scene(line: Line, moment: Moment) -> bool:
     return ((line.act, line.answer) == (moment.act, moment.answer) and inside == moment.inside
             and sector in (None, moment.sector) and bool(moment.ties.intersection(line.who))
             and (not line.season or moment.month in SEASONS[line.season])
-            and (moment.mishap or not line.mishap))
+            and (moment.mishap or not line.mishap)
+            and (not line.subject or line.subject == moment.subject or moment.mishap))
 
 
 def _suits_people(line: Line, moment: Moment) -> bool:
@@ -308,13 +317,22 @@ def _line(code: str, given: dict) -> tuple[Line | None, list[str]]:
         wrong.append(f"its answer, {answer!r}, cannot be shown by a line of this kind")
     if given.get("mishap") and act != "apologize":
         wrong.append("only an apology can be for a mishap")
+    subject = given.get("subject")
+    if subject is not None and act not in ("argue", "apologize"):
+        wrong.append("only an argument or an apology has a subject")
+    elif subject is not None and (subject not in SUBJECTS[1:] or subject in PRIVATE):
+        wrong.append(f"its subject, {subject!r}, is not one of: "
+                     + ", ".join(one for one in SUBJECTS[1:] if one not in PRIVATE))
+    if subject is not None and given.get("mishap"):
+        wrong.append("a mishap has no subject")
     if given.get("swapped") and "after" not in given:
         wrong.append("swapped says nothing without after")
     if wrong:
         return None, wrong
     return Line(code, act, answer, given["text"], ages, given["place"], given.get("season", ""),
                 tuple(who), given.get("after", ""), given.get("swapped", False),
-                given.get("mishap", False), given.get("approved", False)), []
+                given.get("mishap", False), given.get("approved", False),
+                given.get("subject", "")), []
 
 
 def _after(line: Line, all_lines: dict[str, Line]) -> str | None:

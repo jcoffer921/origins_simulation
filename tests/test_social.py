@@ -38,6 +38,8 @@ TABLES = ("encounter", "encounter_side", "last_encounter", "feeling", "meeting_d
 SEED, END = 11, round(2.5 * YEAR)
 # The people of an older world (seed 11, two and a half years), as bc5d485 lets them live.
 BEFORE_STEP_4 = "e85ce9e611c7157450b20dc201643ce77201a367a9ea45a5f61ebb1a410791c4"
+# The same for a world with step 4 and without subjects, as 0d5e7c3 lets it live.
+BEFORE_SUBJECTS = "6bcb99c5dbc9ab8f1907c3d71afe6b0e833ae44b0b606577c1cb0ffc1ba5dee3"
 # Dies without any clean-up, just as small moments are being saved for the given time.
 KILLED = """
 import os, pathlib, sys, dataclasses
@@ -242,13 +244,14 @@ class Lived(Worlds):
         self.find = self.store.conn.execute
         self.names = lines.of_world(self.store.conn)
         self.rows = [dict(zip(("id", "at", "act", "answer", "tie", "place", "inside", "line",
-                               "follows", "mishap"), row)) for row in self.find(
+                               "follows", "mishap", "subject"), row)) for row in self.find(
             "SELECT * FROM encounter ORDER BY id")]
         self.sides = collections.defaultdict(list)
         for encounter_id, *side in self.find("SELECT * FROM encounter_side ORDER BY 1, 2"):
             self.sides[encounter_id].append(side)
         for row in self.rows:
             row["act"], row["answer"] = lines.ACTS[row["act"]], lines.ANSWERS[row["answer"]]
+            row["subject"] = lines.SUBJECTS[row["subject"] or 0]
             row["tie"], row["people"] = TIES[row["tie"]], [s[1] for s in self.sides[row["id"]]]
         self.by_id = {row["id"]: row for row in self.rows}
         self.people = {row[0]: row[1:] for row in self.find(
@@ -287,7 +290,8 @@ class WhatHappens(Lived):
         self.assertEqual({(row["act"], row["answer"]) for row in self.rows}, {
             ("help", "accepted"), ("help", "refused"), ("argue", "answered"), ("argue", "none"),
             ("apologize", "none"), ("play", "accepted"), ("play", "refused"), ("join", "none"),
-            ("join", "accepted"), ("join", "refused"), ("compete", "accepted"), ("protect", "none")})
+            ("join", "accepted"), ("join", "refused"), ("compete", "accepted"),
+            ("compete", "refused"), ("protect", "none")})
 
     def test_nobody_under_six_and_children_are_not_empty(self):
         ages = collections.Counter()
@@ -388,6 +392,9 @@ class WhatHappens(Lived):
             if row["line"] is None:
                 continue
             line = self.names[row["line"]]
+            if (row["act"], row["answer"]) == ("compete", "refused"):  # shown as a declined game
+                self.assertEqual(line.code, "plain.play.refused")
+                continue
             self.assertEqual((line.act, line.answer), (row["act"], row["answer"]))
             if line.plain:
                 continue
@@ -529,9 +536,15 @@ class Playing(Lived):
                     self.by_id[row["follows"]]["act"] == "join"):
                 self.assertEqual(self.names[row["line"]].after, "")
 
-    def test_an_older_world_goes_on_exactly_as_before_step_4(self):
-        """The mark was made with bc5d485. Which line was chosen is left out, as Jay edits those."""
+    @staticmethod
+    def without_subjects():
+        """The rates of a world from before arguments had subjects and a declined race was one."""
         rates = json.loads(json.dumps(default_config().social))
+        del rates["subjects"], rates["effects"]["compete"]["refused"]
+        return rates
+
+    def test_an_older_world_goes_on_exactly_as_before_step_4(self):
+        rates = self.without_subjects()
         for name in ("turned_away", "unseen", "sibling"):
             del rates[name]
         for part, names in (("acts", ("play", "join", "compete")),
@@ -539,10 +552,18 @@ class Playing(Lived):
                             ("effects", ("play", "join", "compete", "protect"))):
             for name in names:
                 del rates[part][name]
+        self.goes_on(rates, 10, BEFORE_STEP_4)
+
+    def test_an_older_world_goes_on_exactly_as_before_subjects(self):
+        self.goes_on(self.without_subjects(), 11, BEFORE_SUBJECTS)
+
+    def goes_on(self, rates, rules, expected):
+        """The marks were made with the code of that time. Which line was chosen is left out, as Jay
+        edits those."""
         path = self.directory / "older.save"
         create_world(path, seed=SEED, config=dataclasses.replace(default_config(), social=rates))
         conn = sqlite3.connect(path)
-        conn.execute("UPDATE world_policy SET rules_version = 10, preset_version = 11")
+        conn.execute("UPDATE world_policy SET rules_version = ?, preset_version = ?", (rules, rules + 1))
         conn.commit()
         conn.close()
         for version in VERSIONS:
@@ -556,7 +577,9 @@ class Playing(Lived):
                         "SELECT * FROM meeting_due ORDER BY 1, 2, 3"):
                 for row in store.conn.execute(sql):
                     mark.update(repr(row).encode())
-            self.assertEqual(mark.hexdigest(), BEFORE_STEP_4, version)
+            self.assertEqual(mark.hexdigest(), expected, version)
+            self.assertEqual(store.conn.execute(
+                "SELECT COUNT(*) FROM encounter WHERE subject IS NOT NULL").fetchone(), (0,))
 
 
 class Choices(StoreCase):

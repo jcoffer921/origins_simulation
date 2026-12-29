@@ -1,6 +1,6 @@
 # Social life, part 1: measurements and plan
 
-2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are accepted (section 13). Step 3 is accepted, pending Jay's play test, with its speed and memory. Step 4 is built and awaits his review (section 15). The limits do not change. Step 5 is not authorized.** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
+2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are accepted (section 13). Step 3 is accepted, pending Jay's play test, with its speed and memory. So is step 4 (Jay, 2026-12-28, section 15). The limits do not change. Step 5 is not authorized.** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
 
 ## 1. Result
 
@@ -209,7 +209,7 @@ Each ends with something Jay can look at, and stops there. **The order of steps 
 **Decided by Jay (CONFIRMED, 2026-12-28):**
 
 - **The limit of 0.2 s at 2,000 people applies with and without the Rust part.** It still covers Parts 1 and 2 together. The limits for 100,000 people (6 s for Part 1, 300 MB for both parts) are judged with Rust. No limit is raised.
-- **Two rules move to Rust:** choosing whom to turn to, and choosing what to do with what personality does to it. Python stays the complete reference. No third rule moves, nor the loop over moments, without his approval. The copy of the second may gain what it needs for step 4, such as the age condition.
+- **Two rules move to Rust:** choosing whom to turn to, and choosing what to do with what personality does to it. Python stays the complete reference. No third rule moves, nor the loop over moments, without his approval. **He approved a third that day, only if needed, and it was:** what an act changes ([argument subjects](../../benchmarks/stage1a-argument-subjects.md), section 5). The copy of the second may gain what it needs for step 4, such as the age condition.
 - **Part 2 without Rust is not decided.** The 0.2 s limit stays. Before Part 2's rules are final, a rough version is measured in Python only and Jay gets the figure. Its content is not cut to fit.
 
 | Step | What is built | What Jay checks |
@@ -220,6 +220,8 @@ Each ends with something Jay can look at, and stops there. **The order of steps 
 | **4. Playing** | Playing, asking to join, competing, and protecting a sibling (C-08). The time again, with a new estimate | Follows a child and a pair of siblings |
 | **5. Speed** | The rule step in Rust, whole-world comparisons, and the timings against the limits | The figures |
 | **6. Report** | Real numbers beside this forecast, by age, work and household, and three lives to read | Accepts Part 1, or changes the odds for new worlds |
+
+**The order after step 4 (CONFIRMED, Jay, 2026-12-28)** is in the [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8. Where steps 5 and 6 fit in it is OPEN.
 
 ## 11. Found on the way
 
@@ -375,18 +377,18 @@ All are in `config/prototype-values.json` under `social`, and are saved with eac
 
 ## 15. Step 4 as built
 
-**Built on 2026-12-28, awaiting Jay's review.** Figures and two lives to read are in the [report](../../benchmarks/stage1a-social-step-4.md).
+**Built and accepted by Jay on 2026-12-28, pending his play test.** Figures and two lives to read are in the [report](../../benchmarks/stage1a-social-step-4.md).
 
 - **Children of 6 to 12 play, ask to join and race,** and so do brothers and sisters when one of them is 6 to 12. Only brothers and sisters race (C-07).
 - **A brother or sister may stand up for a pupil** as in section 8.
 - **New worlds only:** rules version 11 and preset 12. The save format is still 10. An older world has no rates for this and goes on as before.
 
-**Where the plan left room, I chose (PROPOSED):**
+**Where the plan left room, these were chosen. Approved by Jay on 2026-12-28 (CONFIRMED), with one change to the race. The rates stay first guesses:**
 
 | Question | Choice |
 |---|---|
 | Which refusals leave something to settle? | Only not being let join, as section 8 says. A game that is turned down hurts a little and is over |
-| A race that the other does not want | Saved and shown as a game that was turned down, because no wording for a declined race is approved |
+| A race that the other does not want | **Changed by Jay: saved as a race that was refused.** The page may still show it as a declined game. Worlds made before this change go on saving it as a game |
 | Asking to join, when others see no answer | A third of the time, as in the forecast. The two of them always know |
 | Who counts as a pupil in C-08? | Anyone at the school, so teens too. Not a brother or sister of both children |
 | Asking later in private | An offer of help the same day, seen by nobody. The other may turn it down |

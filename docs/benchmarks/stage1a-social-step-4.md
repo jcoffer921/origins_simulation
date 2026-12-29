@@ -1,6 +1,6 @@
 # Stage 1A: social life, step 4
 
-2026-12-28. **Built, awaiting Jay's review.** Playing, asking to join, competing, and protecting a sibling (C-08), as ordered that day. The rules are in the [plan](../superpowers/specs/2026-12-27-social-life-part-1-plan.md), sections 8 and 15.
+2026-12-28. **Accepted by Jay that day, pending his play test,** with one change: a declined race is now saved as a race ([argument subjects](stage1a-argument-subjects.md)). The figures here are from before that change. Playing, asking to join, competing, and protecting a sibling (C-08), as ordered that day. The rules are in the [plan](../superpowers/specs/2026-12-27-social-life-part-1-plan.md), sections 8 and 15.
 
 **Every limit is met.** The room at 100,000 people is thin on a slow day, and argument subjects would then no longer fit safely (section 4).
 

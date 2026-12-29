@@ -1,6 +1,6 @@
 # What arguments are about, new lines, and one odd job move: plan
 
-2026-12-28. **Jay's answers are recorded in section 5 (CONFIRMED, 2026-12-28). Built and accepted by Jay on 2026-12-28 (c82271b): the 36 lines that need no subject, both changes from Alexander's case, and gender on the profile page. Subjects are not built or authorized.** It follows Jay's review of [step 3](2026-12-27-social-life-part-1-plan.md) (section 14). Step 5 has not started. All counts come from one saved world of 2,000 people over ten years (seed 2612), unless marked as an estimate.
+2026-12-28. **Jay's answers are recorded in section 5 (CONFIRMED, 2026-12-28). Built and accepted by Jay on 2026-12-28 (c82271b): the 36 lines that need no subject, both changes from Alexander's case, and gender on the profile page. Subjects were authorized that day and are built with the 28 lines that waited for them. They await his review ([report](../../benchmarks/stage1a-argument-subjects.md)).** Sections 1 and 2 are the plan as approved, so their counts and costs are estimates from before building. It follows Jay's review of [step 3](2026-12-27-social-life-part-1-plan.md) (section 14). Step 5 has not started. All counts come from one saved world of 2,000 people over ten years (seed 2612), unless marked as an estimate.
 
 ## 1. Argument subjects
 
@@ -42,7 +42,7 @@ Two other ways were considered. Working the subject out from the line would leav
 
 - One subject on each argument, public or not. It is the same for both people. What each of them makes of it stays on their own side, as now.
 - No player page shows it or hints at it, beyond a line that already does. The developer view shows it.
-- **For asking people later:** the subject, the quarrel it came from and each side's own view will all be there to answer from. Asking is not designed or built here.
+- **For asking people later:** the subject, the quarrel it came from and each side's own view will all be there to answer from. Asking people has its own [proposal](2026-12-28-asking-people.md) and is not built.
 
 ### Cost
 
@@ -69,7 +69,7 @@ It needs save format 11, and new rules and preset versions. New worlds only: old
 | Lines | Decision |
 |---|---|
 | NH16–NH27, NH29, WH16–WH19, CH16–CH18, TH16, TH17, FH16, FH17, NA16–NA22, WA16–WA18, CA16, TA16 | **Approved and built** (36) |
-| NA23–NA25, NA27, WA19, CA17, TA17, and all 21 gap lines | **Approved, waiting for subjects** (28). They are kept here only, not in the lines file |
+| NA23–NA25, NA27, WA19, CA17, TA17, and all 21 gap lines | **Approved** (28). In the lines file since subjects were built |
 | NH28 | **Not approved:** it invents an earlier event. Not to be replaced now |
 | NA26, WA20 | **Not approved:** the other person gives in, but the engine only decided that they did not answer. Not to be replaced now |
 
@@ -285,6 +285,6 @@ An older world, continued for two years by the version before this and by this o
 
 ## 6. What remains
 
-1. Step 3's miss on speed and memory. Solved and accepted (Jay, 2026-12-28; [report](../../benchmarks/stage1a-social-speed.md)). Step 4 is built and awaits his review. Whether subjects still fit is in [its report](../../benchmarks/stage1a-social-step-4.md). The limits do not change.
-2. Argument subjects, with the 28 lines that wait for them. Not authorized. Their weights come to Jay before any world uses them.
+1. Step 3's miss on speed and memory. Solved and accepted (Jay, 2026-12-28; [report](../../benchmarks/stage1a-social-speed.md)). Step 4 is accepted, pending his play test. Whether subjects still fit is in [its report](../../benchmarks/stage1a-social-step-4.md). The limits do not change.
+2. Argument subjects, next after step 4 ([order](2026-12-24-stage1a-ordinary-life-design.md), section 8), with their 28 lines. Authorized by Jay on 2026-12-28 and built; awaiting his review ([report](../../benchmarks/stage1a-argument-subjects.md)). The weights are trial weights, used in test worlds, and are not approved until he says so.
 3. Money as a subject, once household means follow people's work ([step A plan](2026-12-26-m2b-step-a-plan.md), part 5).

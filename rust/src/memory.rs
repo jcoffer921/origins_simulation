@@ -1,6 +1,7 @@
 //! What the step between people remembers: a faster and smaller copy of engine/social_memory.py,
 //! which is the reference and explains every question. Facts only. Whom somebody turns to and
-//! what they do is chosen in choosing.rs, and every other rule is in Python (engine/social.py).
+//! what they do is chosen in choosing.rs, what that changes is in changing.rs, and every other rule
+//! is in Python (engine/social.py).
 use pyo3::exceptions::{PyKeyError, PyValueError};
 use pyo3::prelude::*;
 use std::collections::HashMap;
@@ -408,7 +409,7 @@ impl Memory {
         })
     }
 
-    fn share(&self, one: i64, two: i64, at: i64) -> PyResult<Option<&'static str>> {
+    pub fn share(&self, one: i64, two: i64, at: i64) -> PyResult<Option<&'static str>> {
         let (a, b) = (self.of(one)?, self.of(two)?);
         let work = a.job(at);
         Ok(if a.house == b.house {
@@ -566,7 +567,7 @@ impl Memory {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn felt(&mut self, encounter: i64, role: i64, one: i64, two: i64, why: i64, old: i64, new: i64)
+    pub fn felt(&mut self, encounter: i64, role: i64, one: i64, two: i64, why: i64, old: i64, new: i64)
         -> PyResult<()> {
         let number = self.number(one)? as u32;
         let person = self.feelings(one)?;
