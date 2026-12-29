@@ -1,0 +1,63 @@
+/* The colors of the title screen and the menu. */
+:root { color-scheme: dark; --navy: #0b1226; --panel: #080e20; --blue: #4a68a8; --low: #2c4274;
+  --gold: #ffc72c; --cream: #fff1cf; --soft: #b9c3d6;
+  --title: Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", Georgia, serif; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #03060f; color: var(--cream);
+  font: 1rem/1.45 system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; }
+p { margin: 0 0 .7rem; }
+header { width: min(100%, 60rem); padding: .3rem .5rem 0; }
+.example { margin: 0; font-size: .8rem; text-align: center; background: #7a1f1f; color: #fff; }
+.bar { display: flex; align-items: center; gap: .8rem; }
+.bar p { margin: 0; }
+.clock { font: bold 1.5rem/1.6 var(--title); color: var(--gold); min-width: 6.5rem;
+  font-variant-numeric: tabular-nums; }
+dialog .clock { float: right; margin: 0; text-align: right; }
+#room { flex: 1; color: var(--soft); }
+main { text-align: center; }
+canvas { display: block; margin: 0 auto; image-rendering: pixelated; background: #03060f;
+  border: 4px solid var(--blue); cursor: pointer; }
+canvas:focus { outline: 0; border-color: var(--gold); }
+#hint, #news { margin: 0; min-height: 1.5rem; }
+#hint { font-weight: bold; }
+#news { color: var(--gold); }
+button, kbd { font: inherit; }
+kbd { border: 1px solid; border-radius: .2rem; padding: 0 .35rem; font-size: .8em; }
+button { background: #16213f; color: var(--cream); border: 2px solid var(--low); border-radius: .25rem;
+  padding: .35rem .8rem; cursor: pointer; text-align: left; }
+button:hover:not(:disabled) { background: #24365f; }
+button:focus { outline: 0; background: var(--gold); color: #10151b; border-color: var(--gold); }
+button:disabled { opacity: .5; cursor: default; }
+button.main { font-weight: bold; border-color: var(--gold); }
+dialog { width: min(56rem, 96vw); max-height: 92vh; overflow: auto; padding: 1.3rem; color: var(--cream);
+  background: var(--panel); border: 4px solid var(--blue); box-shadow: inset 0 0 0 3px var(--panel), inset 0 0 0 5px var(--low); }
+dialog:focus { outline: 0; }
+dialog::backdrop { background: #03060fa0; }
+h1, h2 { font-family: var(--title); color: var(--gold); margin: 0 0 .5rem; font-size: 1.5rem; }
+h2 { font-size: 1.15rem; margin-top: 1rem; }
+.town { display: block; width: 100%; height: 9rem; object-fit: cover; object-position: 50% 75%; margin-bottom: .8rem; }
+.talk { display: flex; gap: 1.2rem; align-items: flex-start; }
+.talk > div { flex: 1; min-width: 0; }
+.face { flex: none; image-rendering: pixelated; background: #737a84; border: 3px solid var(--low); }
+.said { font-size: 1.25rem; min-height: 5.5rem; }
+.asked, .from, .soft { color: var(--soft); }
+.asks button, .menu button { display: block; width: 100%; margin-bottom: .4rem; }
+.asks span { float: right; opacity: .75; font-size: .85em; padding-left: 1rem; }
+.end { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.notes { list-style: none; margin: 0 0 .5rem; padding: 0; }
+.notes button { display: block; width: 100%; margin-bottom: .35rem; }
+.notes .from { display: block; font-size: .85em; }
+.notes button:focus .from { color: #10151b; }
+.notes button[aria-pressed=true] { border-color: var(--gold); background: #3b3115; }
+.notes button[aria-pressed=true]:focus { background: var(--gold); outline: 3px solid var(--cream); }
+.sticky { position: sticky; bottom: -1.3rem; background: var(--panel); padding: .6rem 0; margin: 0; }
+.message { min-height: 1.5rem; color: var(--gold); font-weight: bold; }
+.people { display: flex; flex-wrap: wrap; gap: .5rem; }
+.people button { flex: 1; min-width: 8rem; text-align: center; }
+.people img { display: block; margin: 0 auto .3rem; }
+.people button[aria-pressed=true] { border-color: var(--gold); background: #3b3115; }
+table { border-collapse: collapse; width: 100%; }
+td { border-top: 1px solid var(--low); padding: .3rem .6rem .3rem 0; vertical-align: top; }
+td:first-child { white-space: nowrap; color: var(--soft); }
+.missed { color: var(--soft); }
+@media (max-width: 40rem) { .talk { flex-direction: column; } .said { min-height: 0; } }

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXAMPLE: a case to walk through</title>
+<link rel="icon" href="/face/walt.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+<p class="example">EXAMPLE. Written by hand. This is not part of any world.</p>
+<div class="bar">
+<p id="clock" class="clock" role="timer" aria-label="The time">&nbsp;</p>
+<p id="room"></p>
+<button id="open-notes" type="button">Notebook <kbd>N</kbd></button>
+<button id="open-help" type="button">Help <kbd>H</kbd></button>
+</div>
+</header>
+<main>
+<canvas id="stage" width="480" height="240" tabindex="0" role="application" aria-label="The restaurant, seen from above. Walk with the arrow keys."></canvas>
+<p id="hint" aria-live="polite">&nbsp;</p>
+<p id="news" aria-live="polite">&nbsp;</p>
+</main>
+<dialog id="panel"></dialog>
+<script src="/draw.js"></script>
+<script src="/play.js"></script>
+</body>
+</html>

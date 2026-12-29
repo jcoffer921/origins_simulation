@@ -1,0 +1,609 @@
+# SPOILS THE CASE. Play it first: py -3.14 tools/kitchen_case.py <empty folder>
+#
+# A theft written by hand, in one EXAMPLE. Nothing in the game reads this file.
+#
+# needs     what must be known before this can be asked: any one of these. A note, or a conflict
+#           that was found, written as "!name"
+# after     a closer look, possible once the first look is done
+# conflict  one thing from a and one from b do not match. Finding it opens every question that
+#           needs "!name"
+#
+# Places are squares of 16 pixels, counted from the top left of the whole floor.
+
+title = "Gladys is gone"
+starts = 1080      # 6:00 PM, in minutes after midnight
+ends = 1200        # 8:00 PM
+thief = "joan"
+
+intro = [
+  "Friday, March 13. You came to the Oakridge Kitchen at six for a loaf of bread. There is no bread. Somebody has taken Gladys.",
+  "Walt has asked everyone to stay as long as they can. He wants you to ask around, because you are the only one who was not here today.",
+]
+[minutes]
+look = 4
+ask = 3
+compare = 5
+
+# --- The floor ---
+
+[floor]
+width = 55
+height = 15
+start = [12, 12]
+rooms = [
+  { name = "Dining room", x = 1, y = 3, w = 22, h = 11, kind = "wood" },
+  { name = "Kitchen", x = 24, y = 3, w = 16, h = 11, kind = "tile" },
+  { name = "Back room", x = 41, y = 3, w = 13, h = 11, kind = "stone" },
+]
+doors = [ { x = 23, y = 8, w = 1, h = 2 }, { x = 40, y = 8, w = 1, h = 2 } ]
+# What only stands or hangs there. "wall" things are on the wall and block nothing.
+furniture = [
+  { kind = "window", x = 8, y = 1, w = 3, h = 1, wall = true },
+  { kind = "window", x = 19, y = 1, w = 3, h = 1, wall = true },
+  { kind = "counter", x = 13, y = 5, w = 8, h = 1 },
+  { kind = "booth", x = 2, y = 6, w = 3, h = 2 },
+  { kind = "booth", x = 2, y = 10, w = 3, h = 2 },
+  { kind = "booth", x = 8, y = 8, w = 3, h = 2 },
+  { kind = "booth", x = 15, y = 10, w = 3, h = 2 },
+  { kind = "plant", x = 1, y = 13, w = 1, h = 1 },
+  { kind = "frontdoor", x = 11, y = 14, w = 2, h = 1, wall = true },
+  { kind = "oven", x = 29, y = 3, w = 2, h = 1 },
+  { kind = "sink", x = 37, y = 3, w = 3, h = 1 },
+  { kind = "table", x = 29, y = 8, w = 5, h = 2 },
+  { kind = "table", x = 25, y = 12, w = 4, h = 1 },
+  { kind = "boxes", x = 46, y = 9, w = 2, h = 2 },
+  { kind = "backdoor", x = 49, y = 1, w = 1, h = 2, wall = true },
+  { kind = "heater", x = 53, y = 3, w = 1, h = 1 },
+]
+
+# --- People ---
+
+[people.walt]
+name = "Walt Brandt"
+about = "Owns the Kitchen and bakes the bread."
+x = 6
+y = 9
+leaves = 1200
+look = { skin = 5, face = "square", eyes = "short", brows = "thick", hair = "side part", color = "brown", grey = 3, beard = "mustache", top = "collared shirt", cloth = 5, stage = "adult" }
+gone = "Walt locks the door."
+[people.joan]
+name = "Joan Pruitt"
+about = "Has waited tables here for nineteen years."
+x = 12
+y = 7
+leaves = 1170
+look = { skin = 10, face = "round", eyes = "classic", brows = "fine", hair = "bob", color = "auburn", grey = 1, beard = "", top = "collared shirt", cloth = 7, stage = "adult" }
+gone = "Joan puts on her coat and goes home."
+[people.priya]
+name = "Priya Nair"
+about = "Cooks lunch and dinner."
+x = 31
+y = 7
+leaves = 1180
+look = { skin = 2, face = "oval", eyes = "classic", brows = "arched", hair = "high pony", color = "black", grey = 0, beard = "", top = "crewneck", cloth = 0, stage = "adult" }
+gone = "Priya hangs up her apron and goes home."
+[people.owen]
+name = "Owen Marsh"
+about = "Drives the van."
+x = 44
+y = 11
+leaves = 1160
+look = { skin = 7, face = "square", eyes = "close-set", brows = "thick", hair = "buzz cut", color = "dark brown", grey = 0, beard = "full beard", top = "crewneck", cloth = 3, stage = "adult" }
+gone = "Owen rattles out of the lot in the van."
+[people.dex]
+name = "Dex Coleman"
+about = "Washes dishes. Plays the drums."
+x = 36
+y = 6
+leaves = 1140
+look = { skin = 0, face = "oval", eyes = "wide-set", brows = "arched", hair = "twists", color = "black", grey = 0, beard = "", top = "crewneck", cloth = 4, stage = "adult" }
+gone = "Dex runs for band practice."
+
+# --- What can be examined ---
+
+[[thing]]
+id = "board"
+name = "the specials board"
+kind = "board"
+at = { x = 3, y = 1, w = 3, h = 2, wall = true }
+text = "Pink chalk, in tidy capitals. Every A has a flat top. TODAY: TOMATO SOUP. MEATLOAF. HOT ROLLS."
+[[thing]]
+id = "under"
+after = "board"
+text = "Someone wiped the first line and wrote over it. Under TOMATO you can still read SPLIT PEA."
+
+[[thing]]
+id = "jukebox"
+name = "the jukebox"
+kind = "jukebox"
+at = { x = 6, y = 3, w = 1, h = 1 }
+text = "Forty songs, and nothing newer than Walt's van. It takes quarters and gives nothing back."
+[[thing]]
+id = "jukebox2"
+after = "jukebox"
+text = "A strip of tape covers button B7. It says NOT AGAIN."
+
+[[thing]]
+id = "photo"
+name = "the photograph on the wall"
+kind = "photo"
+at = { x = 15, y = 1, w = 2, h = 2, wall = true }
+text = "Opening day, 1985. A woman in an apron stands at this counter and holds up a glass jar like a trophy."
+[[thing]]
+id = "photo2"
+after = "photo"
+text = "On the back of the frame, in ink: Ruth Pruitt and Gladys."
+
+[[thing]]
+id = "pie"
+name = "the pie case"
+kind = "pie"
+at = { x = 14, y = 5, w = 1, h = 1 }
+text = "One slice of cherry pie. A card says RESERVED. It does not say for whom, or since when."
+
+[[thing]]
+id = "coffee"
+name = "the coffee machine"
+kind = "coffee"
+at = { x = 19, y = 5, w = 1, h = 1 }
+text = "Nineteen buttons, two of which do something. A sticker says TURNS ITSELF OFF AFTER 30 MINUTES."
+
+[[thing]]
+id = "station"
+name = "the waitress station"
+kind = "station"
+at = { x = 21, y = 11, w = 2, h = 1 }
+text = "Order pads, ketchup and a cinnamon shaker. Tape on the shaker says JOAN'S COFFEE. HANDS OFF. The A's have flat tops."
+
+[[thing]]
+id = "cards"
+name = "the time cards"
+kind = "cards"
+at = { x = 25, y = 1, w = 2, h = 2, wall = true }
+text = "Punched in today: Priya 9:58, Joan 10:58, Dex 3:02. Going home tonight: Dex 7:00, Owen 7:20, Joan 7:30, Priya 7:40."
+
+[[thing]]
+id = "pot"
+name = "the soup pot"
+kind = "stove"
+at = { x = 27, y = 3, w = 2, h = 1 }
+text = "Tomato soup, nearly gone. It is very good."
+
+[[thing]]
+id = "prep"
+name = "the list on the refrigerator"
+kind = "fridge"
+at = { x = 33, y = 3, w = 2, h = 1 }
+text = "Round, looping handwriting. 10:15, NO PEAS!! Split pea is crossed out, and tomato is written beside it."
+
+[[thing]]
+id = "rolls"
+name = "the tray of dinner rolls"
+kind = "rolls"
+at = { x = 30, y = 8, w = 2, h = 2 }
+text = "Thirty rolls, flat as drink coasters. A ticket is stuck to the tray: MIXED 1:00, BAKED 4:45."
+
+[[thing]]
+id = "log"
+name = "the clipboard on the wall"
+kind = "clipboard"
+at = { x = 41, y = 1, w = 1, h = 2, wall = true }
+text = "GLADYS, in shaky pencil. The A looks like a tent. Today: fed at 8:00, over the rubber band by 9:00. Good girl."
+
+[[thing]]
+id = "jar"
+name = "the jar on the shelf"
+kind = "jar"
+at = { x = 44, y = 3, w = 1, h = 1 }
+text = "Stiff gray paste. No bubbles, no smell, no rubber band. A new label says GLADYS in tidy capitals. The A has a flat top."
+[[thing]]
+id = "lid"
+after = "jar"
+text = "There is a smear of pink on the underside of the lid. It is dry and powdery, and it comes off on your thumb."
+
+[[thing]]
+id = "jars"
+name = "the empty jars"
+kind = "jars"
+at = { x = 46, y = 3, w = 2, h = 1 }
+text = "Four clean jars, and a ring in the dust where a fifth one stood."
+
+[[thing]]
+id = "letter"
+name = "Walt's desk"
+kind = "desk"
+at = { x = 51, y = 6, w = 2, h = 2 }
+text = "A letter lies open on top. Halloran Foods of Fairmont offers $4,000 for the sourdough known as Gladys. O. Marsh gets a finder's fee."
+
+[[thing]]
+id = "bowl"
+name = "the bowl under the sink"
+kind = "bowl"
+at = { x = 50, y = 13, w = 3, h = 1 }
+text = "Flour and water, half dried, with a paintbrush standing in it. Behind the bowl is a roll of posters: WET CEMENT, LIVE."
+
+[[thing]]
+id = "mop"
+name = "the mop"
+kind = "mop"
+at = { x = 41, y = 13, w = 1, h = 1 }
+text = "Dry. It has been dry for some time."
+
+# --- Walt: grand, and very sorry for himself ---
+
+[[question]]
+id = "w1"
+who = "walt"
+ask = "What happened?"
+answer = "I went to feed Gladys at half past five, and that wasn't Gladys. Somebody took her and left me a jar of paste."
+[[question]]
+id = "w2"
+who = "walt"
+ask = "Who is Gladys?"
+answer = "My sourdough starter. Flour, water and forty-one years of attention. I've had marriages that got less."
+[[question]]
+id = "w3"
+who = "walt"
+ask = "When was she last herself?"
+answer = "A quarter past nine this morning, over her rubber band and showing off. Joan saw her at three, though, so it must have been after that."
+[[question]]
+id = "w4"
+who = "walt"
+ask = "Where were you today?"
+answer = "In Fairmont with Owen, from a quarter past nine to half past two. Then I fell asleep in a booth. I do my best thinking there, and I don't remember any of it."
+[[question]]
+id = "w5"
+who = "walt"
+ask = "Who has a key?"
+answer = "Priya, Joan and me. Both doors lock themselves behind you. I've met most of my neighbors that way."
+[[question]]
+id = "w6"
+who = "walt"
+ask = "Are you selling Gladys?"
+needs = ["letter", "o3"]
+answer = "I sign on Monday. I'm sixty-eight, and she gets me up at five. I only told Owen, because I knew how the others would look at me."
+[[question]]
+id = "w7"
+who = "walt"
+ask = "Did you write the label on that jar?"
+needs = ["!label", "jar"]
+answer = "No. Mine is in pencil, and it looks like I wrote it in a rowboat. This one is lovely."
+[[question]]
+id = "w8"
+who = "walt"
+ask = "Who is the woman in the photograph?"
+needs = ["photo", "photo2"]
+answer = "Ruth Pruitt, Joan's mother. She was our first baker, and Gladys was hers. I only took over the feeding. And the credit, now that I hear myself."
+[[question]]
+id = "w9"
+who = "walt"
+ask = "Did you leave the coffee on this morning?"
+needs = ["p5"]
+answer = "I don't touch that machine. I drink tea. A kettle has no buttons, and we understand each other."
+[[question]]
+id = "w10"
+who = "walt"
+ask = "Could it have happened this morning?"
+needs = ["!time"]
+answer = "Then I was in a van, being hummed at. Nobody was here when we locked up. Priya comes in at ten."
+
+# --- Joan: dry, and tired in the knees ---
+
+[[question]]
+id = "j1"
+who = "joan"
+ask = "When did you last see Gladys?"
+answer = "At three, when I went back for napkins. The jar was on its shelf. I never touch it. Walt would know."
+[[question]]
+id = "j2"
+who = "joan"
+ask = "When did you come in today?"
+answer = "Eleven, same as every day. I hang up my coat, I write the board, and I ask my knees how they feel about it."
+[[question]]
+id = "j3"
+who = "joan"
+ask = "How was business today?"
+answer = "Fine until five. Then the rolls came out, and I told eight tables they were flatbread."
+[[question]]
+id = "j4"
+who = "joan"
+ask = "Were you here before ten this morning?"
+needs = ["!soup", "!mug"]
+answer = "All right, I was. I couldn't sleep, so I came by and wrote the board. I had one coffee, and I never set foot in the back."
+[[question]]
+id = "j5"
+who = "joan"
+ask = "Whose handwriting is on that jar?"
+needs = ["!label", "w7"]
+answer = "Couldn't say. Half this town writes like that. We all had Mrs. Abbott in second grade, and nobody ever got over it."
+[[question]]
+id = "j6"
+who = "joan"
+ask = "Is that your mother in the photograph?"
+needs = ["photo2", "w8"]
+answer = "That's her. She made that starter when I was seventeen. Overnight I was the second favorite."
+[[question]]
+id = "j7"
+who = "joan"
+ask = "How did pink chalk get inside the lid?"
+needs = ["!chalk"]
+answer = "Then I must have moved it, dusting. You reach my age, you don't remember every jar."
+[[question]]
+id = "j8"
+who = "joan"
+ask = "Did you know that Walt is selling her?"
+needs = ["letter", "w6", "o3"]
+answer = "I do now. Walt tells you things once they're over. I heard about his second wedding from the florist."
+[[question]]
+id = "j9"
+who = "joan"
+ask = "Was that really Gladys at three?"
+needs = ["!time"]
+answer = "It was a jar with her name on it. I needed napkins. We didn't talk."
+[[question]]
+id = "j10"
+who = "joan"
+ask = "You said you never touch the jar."
+needs = ["!touch"]
+answer = "I say that to Walt. I also tell him I like his singing."
+[[question]]
+id = "j11"
+who = "joan"
+ask = "Then why did you say eleven?"
+needs = ["!eleven"]
+answer = "Eleven is when I start getting paid. Before that I'm just a woman in a restaurant."
+
+# --- Priya: quick and exact ---
+
+[[question]]
+id = "p1"
+who = "priya"
+ask = "Where were you today?"
+answer = "Right here since ten. I ate lunch standing over the sink, like a horse with a mortgage."
+[[question]]
+id = "p2"
+who = "priya"
+ask = "Who went to the back room today?"
+answer = "After ten, nobody but me until three. Then Joan for napkins, and Dex all afternoon. Then Walt at half past five, and then the yelling."
+[[question]]
+id = "p3"
+who = "priya"
+ask = "What went wrong with the rolls?"
+needs = ["rolls", "j3"]
+answer = "I took a scoop out of that jar at one, in the lunch rush, like any other day. They never rose. I blamed the oven. I've since apologized to the oven."
+[[question]]
+id = "p4"
+who = "priya"
+ask = "Why did the soup change?"
+needs = ["under", "prep"]
+answer = "I opened the bin at a quarter past ten and found one pea. So, tomato. I told Joan when she came in at eleven."
+[[question]]
+id = "p5"
+who = "priya"
+ask = "How was the place when you came in?"
+answer = "Locked and quiet, just how I like people. The coffee machine was on, though. Walt must have left it running."
+[[question]]
+id = "p6"
+who = "priya"
+ask = "Then who made coffee before you came?"
+needs = ["!coffee"]
+answer = "Huh. There was one mug in the sink. It smelled like cinnamon. I washed it before I thought about it. My mother would be so proud."
+[[question]]
+id = "p7"
+who = "priya"
+ask = "Would you want Gladys for yourself?"
+answer = "Sure. I'll have my own place someday. But all you need is a spoonful, and Walt would give me that. Nobody has to take the whole jar."
+
+# --- Owen: slow, and measures things in miles ---
+
+[[question]]
+id = "o1"
+who = "owen"
+ask = "Where were you today?"
+answer = "On the road with Walt from a quarter past nine to half past two. He reads the signs out loud. All of them."
+[[question]]
+id = "o2"
+who = "owen"
+ask = "What was the trip to Fairmont for?"
+answer = "Couldn't tell you. Walt's errand. I just drive, and I turn the radio up when he gets to the billboards."
+[[question]]
+id = "o3"
+who = "owen"
+ask = "What is this finder's fee?"
+needs = ["!fee"]
+answer = "Four hundred dollars, if he signs. I found the buyer. So I'm the last man in Oakridge who wants that jar to disappear. The van needs a transmission."
+[[question]]
+id = "o4"
+who = "owen"
+ask = "Who else could have known about the sale?"
+needs = ["letter", "w6", "o3"]
+answer = "Anybody who ever walked past his desk. Walt files things by leaving them there."
+[[question]]
+id = "o5"
+who = "owen"
+ask = "What did you see when you two left?"
+answer = "Walt came out, went back in and said goodbye to the jar. Then the door locked behind us. I don't get a goodbye. I've driven him eleven years."
+[[question]]
+id = "o6"
+who = "owen"
+ask = "What did you do after half past two?"
+answer = "Washed the van out back. Two hundred thousand miles on it. I hold the hose and we both think about retirement."
+
+# --- Dex: sincere, and in a band ---
+
+[[question]]
+id = "d1"
+who = "dex"
+ask = "Where were you today?"
+answer = "Asleep till noon, then class, then here at three. I'm not a morning person. I'm barely an afternoon person."
+[[question]]
+id = "d2"
+who = "dex"
+ask = "What is in the bowl under the sink?"
+needs = ["bowl"]
+answer = "Oatmeal. I like it cold. It's a drummer thing."
+[[question]]
+id = "d3"
+who = "dex"
+ask = "Do you eat it with a paintbrush?"
+needs = ["!paste"]
+answer = "Okay, it's paste, for our posters. I mixed it at four. Walt banned posters after we covered up the mayor, so please don't tell him."
+[[question]]
+id = "d4"
+who = "dex"
+ask = "Did you see Gladys today?"
+answer = "I say hi to her when I get in. She had no bubbles at all. I figured she was tired. I was tired."
+[[question]]
+id = "d5"
+who = "dex"
+ask = "What is Wet Cement?"
+needs = ["bowl", "d3"]
+answer = "My band. People walk around us, mostly. But the ones who don't, we leave a mark."
+
+# --- What does not match ---
+
+[[conflict]]
+id = "label"
+a = ["jar"]
+b = ["log"]
+[[conflict]]
+id = "soup"
+a = ["under"]
+b = ["j2", "p4", "prep", "cards"]
+[[conflict]]
+id = "mug"
+a = ["p6"]
+b = ["j2", "cards"]
+[[conflict]]
+id = "coffee"
+a = ["p5"]
+b = ["coffee", "w9"]
+[[conflict]]
+id = "chalk"
+a = ["lid"]
+b = ["j1", "j4"]
+[[conflict]]
+id = "time"
+a = ["rolls", "p3", "d4"]
+b = ["j1", "w3", "log"]
+[[conflict]]
+id = "touch"
+a = ["j1", "j4"]
+b = ["j7"]
+[[conflict]]
+id = "eleven"
+a = ["j2"]
+b = ["j4"]
+[[conflict]]
+id = "fee"
+a = ["o2"]
+b = ["letter", "w6", "o3"]
+[[conflict]]
+id = "paste"
+a = ["d2"]
+b = ["bowl", "d3"]
+
+# --- The endings ---
+
+[end.home]
+title = "Gladys comes home"
+won = true
+text = [
+  "Joan looks at what you have put on the counter. Then she sets down the coffee pot.",
+  "\"I came in early and saw the letter on his desk,\" she says. \"Four thousand dollars for my mother's bread. She's on top of my refrigerator, Walt. My sister fed her at four.\"",
+  "You say whose jar it was in 1985. Walt looks at the photograph for a long time. \"I should have asked you,\" he says. He does not sign on Monday. By Tuesday there are two names on the clipboard, and one of them has flat-topped A's.",
+]
+[end.found]
+title = "Gladys is found"
+won = true
+text = [
+  "Joan looks at what you have put on the counter. Then she sets down the coffee pot.",
+  "\"It's on top of my refrigerator,\" she says. \"I'll get my coat.\" Walt asks her why, and she says it doesn't matter now. Nobody else in the room can tell him either.",
+  "The jar is back by eight. On Monday Walt signs, and Gladys rides to Fairmont in a cooler. There was a reason, and you did not find it.",
+]
+[end.weak]
+title = "Not enough"
+won = false
+text = [
+  "Joan hears you out. \"Is that all of it?\" she asks, and not unkindly. She did not do it, she says. Then she takes her coat and goes.",
+  "You had the right person. But nothing you showed puts her in the back room this morning, and Walt will not believe it of her without that.",
+  "On Monday there is nothing to sign. The bread comes in a plastic bag from now on, and Joan serves it without a word.",
+]
+[end.wrong]
+title = "The wrong person"
+won = false
+text = [
+  "{hurt}",
+  "It was not {named}. Everybody in the room can see that before you can.",
+  "Gladys does not come back. Walt puts the empty jar in the window, where people ask about it, and then he takes it down again.",
+]
+[end.nobody]
+title = "Nobody knows"
+won = false
+text = [
+  "You say that you are not sure enough to name anyone. Walt nods, and he looks a little older.",
+  "Nobody is blamed, and nobody is cleared. They are all very polite to each other for weeks.",
+  "Gladys does not come back. The bread comes in a plastic bag from now on.",
+]
+
+[hurt]
+walt = "\"You think I robbed myself,\" says Walt. He sits down in the nearest booth. \"Forty-one years,\" he says, to nobody."
+priya = "Priya folds her apron into a very small square. \"I cooked with that jar every day,\" she says. She gives notice in the morning."
+owen = "Owen puts the keys to the van on the counter. \"Eleven years,\" he says. He walks home, and it is four miles."
+dex = "Dex looks at Walt and not at you. \"I say hi to her,\" he says. \"Every day.\" He does not come in on Saturday."
+
+[[happened]]
+when = "9:15 AM"
+what = "Walt says goodbye to Gladys and leaves for Fairmont with Owen. The doors lock behind them, and nobody is in the building."
+[[happened]]
+when = "9:25 AM"
+what = "Joan could not sleep. She lets herself in, writes the board in pink chalk, with split pea soup, and makes one coffee with cinnamon."
+[[happened]]
+when = "9:38 AM"
+what = "She goes to the back room for more chalk and sees the letter on the desk. Walt is selling the starter that her mother made."
+[[happened]]
+when = "9:45 AM"
+what = "She stirs flour and water in an empty jar, writes a label, and takes the real Gladys home. There is still chalk on her fingers."
+[[happened]]
+when = "10:58 AM"
+what = "She comes in again and punches her card, as if for the first time. Priya tells her that the soup is tomato."
+[[happened]]
+when = "1:00 PM"
+what = "Priya scoops paste into the dinner rolls. They never rise."
+[[happened]]
+when = "3:00 PM"
+what = "Joan gets napkins and tells people later that the jar was there. That was true, and it made everyone think about the wrong half of the day."
+[[happened]]
+when = "5:30 PM"
+what = "Walt goes to feed Gladys."
+
+[[clue]]
+what = "The rolls were mixed at one and never rose, and Dex saw no bubbles at three. So Gladys was already gone by one."
+notes = ["rolls", "p3", "d4"]
+[[clue]]
+what = "The board first said split pea. Priya changed the soup at 10:15, so somebody wrote the board before that. Joan said she wrote it at eleven."
+notes = ["under"]
+[[clue]]
+what = "The coffee machine turns itself off after 30 minutes. It was still on at ten, so somebody made coffee after Walt had left."
+notes = ["coffee", "w9"]
+[[clue]]
+what = "The mug in the sink smelled like cinnamon, and the cinnamon is Joan's."
+notes = ["p6"]
+[[clue]]
+what = "The label on the false jar has the same flat-topped A as the board and the cinnamon shaker."
+notes = ["jar"]
+[[clue]]
+what = "There was pink chalk inside the lid. The board is written in pink chalk, and Joan said that she never touches the jar."
+notes = ["lid"]
+[[clue]]
+what = "Gladys was Joan's mother's. That is why."
+notes = ["photo2", "w8", "j6"]
+[[clue]]
+what = "The letter lay open on the desk, where anybody could read it."
+notes = ["letter", "o4"]
+[[clue]]
+what = "Walt and Owen were together until half past two. Priya baked with the paste without knowing it, and Dex came at three. None of them could have made the switch."
+notes = ["w4", "o1", "p3"]
+[[clue]]
+what = "Dex lied about the bowl because of his posters, and Owen kept quiet about his fee. Neither had anything to do with it."
+notes = ["d3", "o3"]

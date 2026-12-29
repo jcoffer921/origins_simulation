@@ -2,6 +2,8 @@
 
 2026-12-28. Asked for by Jay that day, as a document only. **Nothing here is authorized for code.** Everything is PROPOSED unless marked CONFIRMED. It comes second in the order, after the handwritten case ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8). It gives nothing away about that case.
 
+**On hold until a second handwritten case has been played (CONFIRMED, Jay, 2026-12-29).** He played the first: following truths and lies to an answer works and was entertaining, but the player only clicks questions and reads. The second, `tools/kitchen_case.py`, tests walking, looking, time, comparing and accusing with evidence. Sections 3 and 4 may change with the result.
+
 ## In short
 
 - **The heart of it: when something is taken at work, the engine saves where each person really was in that last hour.** Nothing is made up later. Who saw whom, what each can say, and how a lie can be found out all follow from that.
@@ -214,7 +216,7 @@ Each ends with something to play and stops for Jay.
 
 | Step | What is built | What Jay can play |
 |---|---|---|
-| **0** | Nothing. Play the handwritten case | Whether solving is fun, and what is missing |
+| **0** | Nothing. Play the two handwritten cases | Whether solving is fun, and what is missing. The first: fun, but it needs graphics and real gameplay |
 | **1. The truth** | The choice, the last hour, the false story, the discovery. Python only | A developer page with ten real thefts. Are the reasons believable? |
 | **2. Asking** | The case page, answers with facts, passing things on, the twelve questions, the lines | Solve real cases on paper. Nothing can be named yet |
 | **3. Naming** | The command and what follows, in both versions | The whole game, for ten years |

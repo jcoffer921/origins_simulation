@@ -314,8 +314,10 @@ The later Unity client could reuse these operations and data definitions. Whethe
 
 **The play test (owner, 2026-12-28):** asking is only slightly more interesting. It still feels like reading. Answers are vague and repetitive, and lead nowhere.
 
-1. **One handwritten theft case to play.** Built and awaiting his play: `tools/theft_case.py`. It is an example outside the game, and easy to throw away.
-2. **Theft in the living world** ([design](2026-12-28-theft-living-world.md), a proposal; [MYS-002](../../mysteries.md)).
+1. **Two handwritten theft cases to play,** both examples outside the game and easy to throw away.
+   - **The first, played (owner, 2026-12-29):** entertaining. Following truths and lies to an answer works. What is missing is graphics and real gameplay, because the player only clicks questions and reads.
+   - **The second (CONFIRMED, owner, 2026-12-29)** tests how a case should be **played**: walking, looking, talking, time, comparing and accusing. Built and awaiting his play: `tools/kitchen_case.py`.
+2. **Theft in the living world,** which waits for the result of the second case ([design](2026-12-28-theft-living-world.md), a proposal; [MYS-002](../../mysteries.md)).
 3. **Families, first part:** births, deaths, and grown children leaving home ([design](2026-12-28-families-part-1.md), on hold: nothing to build). The two jobs it needs are done and accepted: births and deaths without reloading the job market, and public numbers that follow no order ([report](../../benchmarks/stage1a-births-deaths-numbers.md)). No births or deaths happen in ordinary worlds yet.
 4. **A child runs away** ([MYS-001](../../mysteries.md)).
 5. **The rest as before, in this order:**
