@@ -8,7 +8,7 @@ Rules that already have a home are linked, not repeated: [employment](2026-12-25
 
 ## 1. Summary
 
-- **Order since 2026-12-28 (CONFIRMED):** part 5 comes after families, a runaway child, small crime and Part 2 of social life. Before that it was: part 3, then parts 1 and 2 of M3, then part 5 ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8).
+- **Order since 2026-12-28 (CONFIRMED):** part 5 comes after theft, families, a runaway child and Part 2 of social life. Before that it was: part 3, then parts 1 and 2 of M3, then part 5 ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8).
 - **Five parts, four of them before the speed check, each playable and each followed by a review.** The first lets children grow up and people leave work. The second makes jobs appear and disappear.
 - **Expected result:** about 26% of working-age people with no public change in ten years, instead of 98 to 99% of people today. This is what the approved rates already give in generated lives.
 - **Losses, closures and new posts do not reload the job market.** Measured: it is read once for each advance, whatever happens.

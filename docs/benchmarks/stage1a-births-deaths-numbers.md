@@ -1,6 +1,6 @@
 # Births, deaths and public numbers
 
-2026-12-28, built on Jay's order of that day, from 9a62323. **Awaiting his review.** Two jobs that births need first. **No births or deaths happen in ordinary worlds yet:** everything here was tested with births and deaths by command.
+2026-12-28, built on Jay's order of that day, from 9a62323. **Accepted by him the same day (a317044), after one fix to a test (section 4).** Two jobs that births need first. **No births or deaths happen in ordinary worlds yet:** everything here was tested with births and deaths by command.
 
 ## In short
 
@@ -88,6 +88,8 @@ The page shows a death and its cause, and no "Left job" beside it.
 | In a real browser | All 52 steps pass |
 
 **Two checks in the browser tool had to change, not the pages.** A copy has other numbers, so it now recognizes the person by name. And it searched Fairmont for the first family name on the list, which now is one that only Oakridge has.
+
+**A test that failed by chance (found by Jay, fixed on 2026-12-28).** `test_whoever_was_born_has_no_number_that_tells` compared only 9 pairs of 30 people, with the save's random key. With 4,000 random keys it failed 27% of the time. It now compares all 435 pairs, which failed for none of 4,000 keys, and uses fixed keys. The numbers themselves were never at fault. **Other tests:** the 18 test files that read pages or numbers were run ten times each, and none failed. Ten runs find a test that often fails by chance, not one that fails once in a hundred.
 
 ## 5. Limits
 

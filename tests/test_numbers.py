@@ -19,15 +19,18 @@ from origin.knowledge import asking, player
 from origin.knowledge.numbers import MOST, Numbers
 from origin.store.db import open_save
 from origin.world.region import create_world
-from tests.helpers import StoreCase
+from tests.helpers import StoreCase, same_numbers
 from tests.web_case import WebCase
 
 IDS = range(1, 30_001)
 
 
 def rank_agreement(values) -> float:
-    """How much an order agrees with 1, 2, 3...: 1 if it is that order, about 0 if it is unrelated."""
-    pairs = [(i, j) for i in range(0, len(values), 7) for j in range(i + 1, len(values), 11)]
+    """How much an order agrees with 1, 2, 3...: 1 if it is that order, about 0 if it is unrelated.
+    All pairs of a small group: a few of them agree or not by chance alone."""
+    apart = (1, 1) if len(values) <= 200 else (7, 11)
+    pairs = [(i, j) for i in range(0, len(values), apart[0])
+             for j in range(i + 1, len(values), apart[1])]
     return 2 * sum(values[i] < values[j] for i, j in pairs) / len(pairs) - 1
 
 
@@ -46,6 +49,13 @@ class TheNumbers(unittest.TestCase):
             self.assertLess(abs(rank_agreement([of(i) for i in range(1, 3001)])), 0.05)
             near = [abs(of(i) - of(i + 1)) for i in range(1, 3001)]
             self.assertGreater(sorted(near)[len(near) // 2], MOST // 10)
+
+    def test_a_few_newcomers_follow_no_order_in_any_save(self):
+        """Fixed keys, so this never depends on chance. An order that shows would give 1 or -1."""
+        self.assertEqual(rank_agreement(range(30)), 1)
+        for key in range(40):
+            of = Numbers(f"save {key}").person
+            self.assertLess(abs(rank_agreement([of(i) for i in range(2001, 2031)])), 0.5, key)
 
     def test_another_save_and_another_kind_have_others(self):
         one, other = Numbers("a save"), Numbers("another")
@@ -68,6 +78,7 @@ class Worlds(StoreCase):
         cls.kept = pathlib.Path(folder.name) / "kept.save"
         create_world(cls.kept, seed=11)
         store = open_save(cls.kept)
+        same_numbers(store)  # a save's own key is random, and these tests may not depend on chance
         vital.schedule(store, births=30, deaths=30, until=YEAR)
         advance(store, default_config(), YEAR)
         store.close()

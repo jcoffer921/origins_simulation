@@ -11,7 +11,7 @@
 - The speed work is accepted (2026-12-27): year ten takes 7.89 s, or 9.07 s by the stricter figure ([speed plan](2026-12-26-m2b-speed-plan.md)).
 - Nothing was run for this document. Its estimates are arithmetic on stated guesses.
 
-- **The order changed (CONFIRMED, Jay, 2026-12-28).** Families, a runaway child and small crime come first, then part 2, and partners after the M2 speed check ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8). Decision 22 and section 7 show the older order. **No new couples form until partners are built, so babies come only from couples who already exist.**
+- **The order changed (CONFIRMED, Jay, 2026-12-28).** Theft, families and a runaway child come first, then part 2, and partners after the M2 speed check ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8). Decision 22 and section 7 show the older order. **No new couples form until partners are built, so babies come only from couples who already exist.**
 
 **What changed from v1.1**
 
@@ -396,7 +396,7 @@ These are the social parts of M3 only, played in the ordinary region of 2,000 pe
 | **5. A confidence travels** | Confide, keep, tell, ask directly | Two cases that look identical, only one with a betrayal |
 | **6. A family responds** | A parent's example, hopes or pressure, through existing aspirations | Siblings who agree, differ or choose neither. No copied aspiration and no public sign of pressure |
 
-**The order of these parts is CONFIRMED. Since 2026-12-28 births, deaths and leaving home come before part 2,** for couples who already exist, and a runaway child and small crime follow them ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8). Friendship comes before partners because it grows from feelings, and part 1 creates them.
+**The order of these parts is CONFIRMED. Since 2026-12-28 births, deaths and leaving home come before part 2,** for couples who already exist, with theft before them and a runaway child after them ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8). Friendship comes before partners because it grows from feelings, and part 1 creates them.
 
 **Do partners need anything from promises? No.** Every step of a partnership takes effect when both agree, so nothing is left outstanding.
 
@@ -414,7 +414,7 @@ These are the social parts of M3 only, played in the ordinary region of 2,000 pe
 **Before part 3 (CONFIRMED, 2026-12-27):**
 
 1. Partnerships with end dates, and dated households. They come before births and deaths, which write to the same records.
-2. [Births and deaths without reloading](2026-12-26-births-deaths-memory.md). This makes them fast. It does not switch them on. **Built on 2026-12-28, awaiting review.**
+2. [Births and deaths without reloading](2026-12-26-births-deaths-memory.md). This makes them fast. It does not switch them on. **Built and accepted on 2026-12-28.**
 
 **Since 2026-12-28 births come before partners, so the first point no longer holds as written.** Leaving home still needs dated households. Whether end dates may wait for partners is a question in the [families design](2026-12-28-families-part-1.md#12-what-the-new-order-breaks).
 

@@ -1,6 +1,6 @@
 # Families, first part: births, deaths and leaving home
 
-2026-12-28. Asked for by Jay that day, as a document only. **Nothing here is authorized for code.** Everything is PROPOSED unless marked CONFIRMED, including every number and every line. The order it belongs to is CONFIRMED ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8).
+2026-12-28. Asked for by Jay that day, as a document only. **On hold since later that day (CONFIRMED, Jay): nothing to build. It now comes third, after the handwritten theft case and theft in the living world.** **Nothing here is authorized for code.** Everything is PROPOSED unless marked CONFIRMED, including every number and every line. The order it belongs to is CONFIRMED ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8).
 
 ## In short
 
@@ -10,6 +10,15 @@
 - **Leaving home is the most frequent change:** about 20 a year, against 22 deaths.
 - **Following 20 people, a player would see** about 3 births, 2 deaths and 2 moves among them in ten years, and about 11 more in their close families.
 - **First to build:** dated households with leaving home. It adds something to watch and ask about, and it needs no birth or death.
+
+## Jay's notes for later (CONFIRMED, 2026-12-28)
+
+The rest of this document is as it was written, apart from the EXAMPLE's argument, which is corrected. **Where it differs, these win:**
+
+1. **Spread births more evenly over the first years.** The proposed game rate gives 28 in the first year and 7 in the tenth. The rates in section 7 have to be worked out again.
+2. **Use no household means,** because they never change. This removes them from who waits with a child (section 1) and from who leaves home (section 4).
+3. **Show no "Reason unknown" when a grown child leaves home.** A public reason is still shown if there is one. Otherwise nothing is said.
+4. **The EXAMPLE's argument was about money,** a subject that is on hold. It is now about noise at home.
 
 ## Questions for Jay
 
@@ -202,7 +211,7 @@ Today the code marks these cases `needs_canon_review`. That has to go before bir
 | F15 | Overview, until partners exist | **"No new couples form yet, so there are fewer births each year."** | Overview | New |
 | F16 | Page of a moment, someone in it has died | **"Died in 2029."** | In place of the questions | New |
 
-- **F6 to F8 give a reason only if a public event really weighed,** such as "Hired" in Fairmont. Otherwise "Reason unknown", as the list for moves already says (CONFIRMED).
+- **F6 to F8 give a reason only if a public event really weighed,** such as "Hired" in Fairmont. Otherwise the line stands alone, with no "Reason unknown" (CONFIRMED, Jay, 2026-12-28).
 - **F16 corrects a fault that waits for deaths.** Today the page of a moment would call a dead adult "Too young to be asked."
 - **Nothing on a parent's page says that a child has moved out.** The child's page and the household do. A line there would be the first of its kind. It could be added if Jay misses it.
 
@@ -370,7 +379,7 @@ Each step ends with something to play and stops for Jay.
 | June 2026 | **Eli:** Finished high school | |
 | Mar 2027 | **Eli:** Hired: Warehouse worker (initial), Fairmont Depot 1 | He looked there because it paid more |
 | May 2027 | | Ann would like a second child. Marc says "wait" |
-| Sept 2027 | **Eli and Luis:** Luis raised his voice at Eli outside Millbrook Trading 3 | It was about money. Eli now resents him |
+| Sept 2027 | **Eli and Luis:** Luis raised his voice at Eli outside Millbrook Trading 3 | It was about noise at home. Eli now resents him |
 | *Asked:* "Who was in the wrong?" | **Luis:** "That one's on me." **Eli:** "I'd rather not talk about it." | Eli blames Luis. Luis may still apologize |
 | Jan 2028 | **Eli:** Moved to a home of their own in Fairmont. Reason: Hired, March 2027 | The job weighed most. The quarrel came second, and nobody can see that |
 | Mar 2028 | | Both now try |
@@ -407,7 +416,7 @@ Each step ends with something to play and stops for Jay.
 | 12 | Household means change in step A part 5 | Later than families | Means are read as they are, and moving out changes none |
 | 13 | The [demand rule](2026-12-26-m2b-demand-by-age.md) and the balance of posts expect births "in M3" to keep the ages steady | Births stop after about 25 years | Do not judge the balance of posts beyond 15 years |
 | 14 | "Not built yet, so they happen only in the past: births, deaths and moving home" on the overview | True until step 1 | Change the sentence with each step |
-| 15 | Social life steps 3 and 4 are accepted pending Jay's play test, and step 6 (report) follows that test | Step 6 comes after crime. The order does not mention the play test | When is the play test? Suggested: now, before families change the towns |
+| 15 | Social life steps 3 and 4 are accepted pending Jay's play test, and step 6 (report) follows that test | Step 6 comes after theft and the runaway child. He played the asking part on 2026-12-28 | Does that play test also settle steps 3 and 4? Suggested: only if he looked at the small moments themselves as well |
 
 ## Sources
 

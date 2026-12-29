@@ -257,7 +257,7 @@ Enforce these rules in the engine-facing read service before sending data. Filte
 
 **How the pages keep to this (CONFIRMED, owner, 2026-12-27).** An event's address is made from its date, never the time of day. Each kind of event lists the roles it may name; anyone recorded in another role is left out, and their page does not show the event. Small moments have a list of their own, which news never reads, and none is ever given as a cause. A permanent test removes every private record from a copy of a world and compares every answer (`tests/test_private_records.py`).
 
-**Public numbers (built on 2026-12-28, awaiting review).** Every person and post has a public number that follows no order. Pages, addresses, bookmarks' links and searches use only that one, and lists go by name. It is worked out from the save's own identity, so a copy of a world has other numbers ([report](../../benchmarks/stage1a-births-deaths-numbers.md)).
+**Public numbers (accepted, owner, 2026-12-28).** Every person and post has a public number that follows no order. Pages, addresses, bookmarks' links and searches use only that one, and lists go by name. It is worked out from the save's own identity, so a copy of a world has other numbers ([report](../../benchmarks/stage1a-births-deaths-numbers.md)).
 
 ## 7. Engine and browser integration
 
@@ -310,12 +310,15 @@ The later Unity client could reuse these operations and data definitions. Whethe
 
 ## 8. Build order and review points
 
-**Order of what remains (CONFIRMED, owner, 2026-12-28). It replaces the order of 2026-12-27.** This is an order, not an authorization: each step still needs its own. **Reason:** the player needs something to do before more to read.
+**Order of what remains (CONFIRMED, owner, 2026-12-28, after his play test). It replaces the order made earlier that day.** This is an order, not an authorization: each step still needs its own. **Reason:** the game needs a mystery the player can solve.
 
-1. **Families, first part:** births, deaths, and grown children leaving home ([design](2026-12-28-families-part-1.md), a proposal). Two jobs it needs are built and await review: births and deaths without reloading the job market, and public numbers that follow no order ([report](../../benchmarks/stage1a-births-deaths-numbers.md)). No births or deaths happen in ordinary worlds yet.
-2. **A child runs away:** the first mystery, solved by asking people ([MYS-001](../../mysteries.md)).
-3. **Crime, small,** starting with theft ([MYS-002](../../mysteries.md)).
-4. **After crime, in this order:**
+**The play test (owner, 2026-12-28):** asking is only slightly more interesting. It still feels like reading. Answers are vague and repetitive, and lead nowhere.
+
+1. **One handwritten theft case to play.** Built and awaiting his play: `tools/theft_case.py`. It is an example outside the game, and easy to throw away.
+2. **Theft in the living world** ([design](2026-12-28-theft-living-world.md), a proposal; [MYS-002](../../mysteries.md)).
+3. **Families, first part:** births, deaths, and grown children leaving home ([design](2026-12-28-families-part-1.md), on hold: nothing to build). The two jobs it needs are done and accepted: births and deaths without reloading the job market, and public numbers that follow no order ([report](../../benchmarks/stage1a-births-deaths-numbers.md)). No births or deaths happen in ordinary worlds yet.
+4. **A child runs away** ([MYS-001](../../mysteries.md)).
+5. **The rest as before, in this order:**
    1. step 6 (report) of [social life part 1](2026-12-27-social-life-part-1-plan.md)
    2. Part 2 (friends)
    3. step A, part 5, with household means ([plan](2026-12-26-m2b-step-a-plan.md))
@@ -324,13 +327,13 @@ The later Unity client could reuse these operations and data definitions. Whethe
    6. the M2 speed check, with the social parts switched off, so it times M2 alone. It decides timing only. The `silence` check is brought forward to it
    7. partners, romance and the rest of M3
 
-The new order does not name what followed M3. It stays as it was: M4, then the rest of M2 (step A part 4, how to leave a job, and step C, with which the full M2 gate finishes), then M5.
+What followed M3 stays as it was: M4, then the rest of M2 (step A part 4, how to leave a job, and step C, with which the full M2 gate finishes), then M5.
 
 **No new couples until partners are built (CONFIRMED, owner, 2026-12-28).** Babies come only from couples who already exist. **So a century cannot be judged before then:** births end after about 25 years, and in a rough forecast fewer than 25 of 2,000 people are left in 2126 ([forecast](2026-12-28-families-part-1.md#7-how-often-forecast-for-2000-people)).
 
-**What this order breaks in the documents** is listed in the [families design](2026-12-28-families-part-1.md#12-what-the-new-order-breaks), and waits for the owner.
+**What this order breaks in the documents** is listed in the [families design](2026-12-28-families-part-1.md#12-what-the-new-order-breaks) and the [theft design](2026-12-28-theft-living-world.md#10-what-this-touches-in-other-documents), and waits for the owner.
 
-**Done and accepted:** step A parts 1 to 3; steps 1 to 5 of social life part 1; argument subjects; the first version of [asking people](2026-12-28-asking-people.md) (2026-12-28, 9a62323).
+**Done and accepted:** step A parts 1 to 3; steps 1 to 5 of social life part 1; argument subjects; the first version of [asking people](2026-12-28-asking-people.md) (2026-12-28, 9a62323); births and deaths without reloading, and public numbers (2026-12-28, a317044).
 
 - **CONFIRMED:** the parts of M2 that M3 does not need come after it.
 - **CONFIRMED (2026-12-28):** a small Crime milestone comes before partners, no longer after M3 ([mysteries.md](../../mysteries.md), MYS-002).
@@ -359,13 +362,13 @@ Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-a
 
 ### M3 · Relationships and generations
 
-- **How people affect each other:** [M3 design](2026-12-27-m3-how-people-affect-each-other.md). Accepted (owner, 2026-12-27). [Part 1](2026-12-27-social-life-part-1-plan.md) is accepted up to its step 4, pending the owner's play test ([report](../../benchmarks/stage1a-social-step-4.md)). Argument subjects are accepted too ([report](../../benchmarks/stage1a-argument-subjects.md)); nothing after that is authorized. Families, a runaway child and crime now come before part 2 and partners (the order above).
+- **How people affect each other:** [M3 design](2026-12-27-m3-how-people-affect-each-other.md). Accepted (owner, 2026-12-27). [Part 1](2026-12-27-social-life-part-1-plan.md) is accepted up to its step 4, pending the owner's play test ([report](../../benchmarks/stage1a-social-step-4.md)). Argument subjects are accepted too ([report](../../benchmarks/stage1a-argument-subjects.md)); nothing after that is authorized. Theft, families and a runaway child now come before part 2 and partners (the order above).
 - **Before part 3 (CONFIRMED, 2026-12-27):** partnerships with end dates, and dated households. **Since 2026-12-28 families come first, and need dated households.** Whether end dates may wait is a question for the owner.
-- **Births and deaths without reloading the job market:** built, awaiting review. 250 of each add about 0.5 s to a quarter at 100,000 people ([report](../../benchmarks/stage1a-births-deaths-numbers.md)).
+- **Births and deaths without reloading the job market:** accepted (owner, 2026-12-28). 250 of each add about 0.5 s to a quarter at 100,000 people ([report](../../benchmarks/stage1a-births-deaths-numbers.md)).
 - Death is permanent in the prototype, ends a person's working life at once and holds no place under the cap ([N-016](../../npc-system.md)).
 - **Simple moves (CONFIRMED, 2026-12-26):** partners moving in together, grown children leaving home, and a child running away ([mysteries.md](../../mysteries.md), MYS-001). **Added 2026-12-27:** one partner moving out within the region when they separate ([N-012](../../npc-system.md)). Larger moves and migration stay in M4.
 - Implement encounters, directed relationships, mutual commitments, separation, households, parenting decisions, care, adoption and approved pregnancy outcomes.
-- Before births are enabled: make person IDs in page addresses non-sequential (built, awaiting review), refuse a second conception during a pregnancy, and settle the least time between one mother's births (300 days is a fixture value). Multiple births, half-siblings through a father, adopted children and wards are exempt from that spacing.
+- Before births are enabled: make person IDs in page addresses non-sequential (done), refuse a second conception during a pregnancy, and settle the least time between one mother's births (300 days is a fixture value). Multiple births, half-siblings through a father, adopted children and wards are exempt from that spacing.
 - Implement the confirmed gestating-parent rule (section 3.2) and settle when a pregnancy can medically survive before enabling births. Establish safe handling of existing deaths and guardianship before creating new dependants.
 - Add parental influence on aspirations, consequences of commitment for relationships, regret, and the difference between contentment and having no direction (N-010).
 - Add the family tree, direct links between profiles and family histories that survive household changes.
@@ -509,7 +512,7 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Longest average initiative wait | One year for prototype tests: a configurable balancing value, not canon and not a limit on any single wait. |
 | Second-parent adoption | In generated same-sex couples, one biological and one adoptive parent is a temporary fixture shortcut. Automatic adoption is not simulation canon. |
 | Bookmarks | They follow the identity of the save file, never the world seed. |
-| Public person IDs | The redesign comes before births are enabled. Built on 2026-12-28, for people and for posts, awaiting review ([report](../../benchmarks/stage1a-births-deaths-numbers.md)). |
+| Public person IDs | The redesign comes before births are enabled. Built on 2026-12-28, for people and for posts, and accepted ([report](../../benchmarks/stage1a-births-deaths-numbers.md)). |
 | M2B first step | Accepted on 2026-12-26, with the pages, the "Reason unknown" list and the ages of the life stages as they stand at `9a39fd6`. |
 | Life stages on a person's page | Infancy from 0, childhood 3, adolescence 13, early adulthood 18, adulthood 30, later adulthood 45, elderhood 65. For reading only: N-014 still sets no ages for the simulation. |
 | Tuning rates | Real figures first, the owner may change any rate for a better game, odds never outcomes: SIM-011 in [simulation.md](../../simulation.md) (2026-12-27). |

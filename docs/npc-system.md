@@ -363,7 +363,7 @@ On validated death, transition the NPC from active simulation to an archived his
 
 A deceased person's contributions may persist through descendants, scholarship, art, inventions, institutions, students, laws, cultural traditions and historical influence. Public interpretations can change, including forgetting, rediscovery, celebration, disagreement and controversy. The engine's authoritative record is distinct from these interpretations. No NPC's identity is completely erased merely because they die, are forgotten, become obscure or their lineage ends.
 
-**CONFIRMED for the Stage 1A prototype (2026-12-26), from M3:** when someone dies, their job, their search, their applications and any accepted job end at once, and their post is advertised. Origin does not exist in the prototype, so death there is permanent. **It holds no place under the living cap, because nobody can be restored.** The existing restoration code stays as it is. The part about work is built (2026-12-28, awaiting review, [report](benchmarks/stage1a-births-deaths-numbers.md)); no one dies in an ordinary world yet.
+**CONFIRMED for the Stage 1A prototype (2026-12-26), from M3:** when someone dies, their job, their search, their applications and any accepted job end at once, and their post is advertised. Origin does not exist in the prototype, so death there is permanent. **It holds no place under the living cap, because nobody can be restored.** The existing restoration code stays as it is. The part about work is built (accepted, 2026-12-28, [report](benchmarks/stage1a-births-deaths-numbers.md)); no one dies in an ordinary world yet.
 
 **OPEN:** what a restored person gets back, once restoration is possible.
 

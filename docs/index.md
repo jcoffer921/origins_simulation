@@ -33,9 +33,11 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [M2B job mobility](superpowers/specs/2026-12-25-m2b-job-mobility.md) | rates of looking for work, changing and leaving jobs, sample lives, and proposals for new posts and posts nobody can fill |
 | [M2B aspirations](superpowers/specs/2026-12-25-m2b-aspirations.md) | approved prototype values and list for N-010, proposed details and costs |
 | [M2B employment](superpowers/specs/2026-12-25-m2b-employment.md) | withdrawal, leaving a job, vacancies, progression and costs for N-011; decisions recorded |
-| [Births and deaths without reloading](superpowers/specs/2026-12-26-births-deaths-memory.md) | approved plan: keep the job market in memory through a birth or death. Built, awaiting review |
-| [Births, deaths and public numbers: results](benchmarks/stage1a-births-deaths-numbers.md) | times before and after, what a death does to work, what changed in page addresses, checks and limits. Awaiting review |
-| [Families, first part](superpowers/specs/2026-12-28-families-part-1.md) | proposal: births, deaths, carers and leaving home, with questions, lines for approval, a forecast, limits, an example, one page on a runaway child, and what the new order breaks. Not authorized for code |
+| [Births and deaths without reloading](superpowers/specs/2026-12-26-births-deaths-memory.md) | approved plan: keep the job market in memory through a birth or death. Built and accepted |
+| [Births, deaths and public numbers: results](benchmarks/stage1a-births-deaths-numbers.md) | times before and after, what a death does to work, what changed in page addresses, checks and limits. Accepted |
+| [Families, first part](superpowers/specs/2026-12-28-families-part-1.md) | proposal: births, deaths, carers and leaving home, with questions, lines for approval, a forecast, limits, an example, one page on a runaway child, and what the new order breaks. On hold, with the owner's notes for later |
+| [How to run the handwritten theft case](../AGENTS.md#commands) | an example to play in the browser, outside the game and easy to throw away: `tools/theft_case.py`. Awaiting the owner's play. The solution is kept only beside it in `tools/` |
+| [Theft in the living world](superpowers/specs/2026-12-28-theft-living-world.md) | proposal: why someone takes something, what must be saved, who lies and how it is found out, naming someone, how often, privacy, cost, steps, and arguments with real facts. Not authorized for code |
 | [How people affect each other](superpowers/specs/2026-12-27-m3-how-people-affect-each-other.md) | M3 design v1.2, accepted: the owner's decisions, then proposals for what the player can see, personality, friends, partners, attraction, old hurts, playable parts and costs |
 | [First Century: Before Origin — Life in Crestwood County](superpowers/specs/2026-12-27-first-century-social-life.md) | approved social life design: childhood, teens and adults, what comes in Part 1 and what comes later, and four ten-year examples |
 | [Part 1 detail tables](superpowers/specs/2026-12-27-part-1-detail-tables.md) | the owner's approved lines for small moments, 264 of them for Part 1, with his changes, tags and plain wording |
@@ -56,7 +58,7 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [Step A results](benchmarks/stage1a-m2b-step-a.md) | part 1 in ordinary worlds: quiet lives, children, seekers and posts over ten years, three lives |
 | [Step A results, part 2](benchmarks/stage1a-m2b-step-a-part-2.md) | posts that open and close, closures and new workplaces: lost jobs, empty posts, quiet lives, times, three lives. Accepted |
 | [Step A results, part 3](benchmarks/stage1a-m2b-step-a-part-3.md) | high school, further study by name, promotions and the privacy fixes: effects, quiet lives, times, three lives. Accepted |
-| [Privacy audit](benchmarks/stage1a-privacy-audit.md) | what a player could learn that they should not. Fixes 1 to 5 accepted; 6 and 7 built, awaiting review |
+| [Privacy audit](benchmarks/stage1a-privacy-audit.md) | what a player could learn that they should not. Fixes 1 to 5 accepted; 6 and 7 too |
 | [M2B measurements](benchmarks/stage1a-m2b-measurements.md) | the first step measured on the real system; before it, timers and the job search on invented data |
 | [Stage 1A M2A report](benchmarks/stage1a-m2a-report.md) | scheduler and database results, accepted |
 | [Phase 1 technical design](superpowers/specs/2026-12-24-phase1-technical-design.md) | foundation architecture, awaiting approval |

@@ -1,6 +1,6 @@
 # Asking people about a public moment
 
-2026-12-28. **Accepted by Jay the same day, and its first version is built ([report](../../benchmarks/stage1a-asking-people.md)), and accepted (2026-12-28, 9a62323).** The yearly number and the shares may still change after he plays. 49 answers are approved; QT2, QN1 and QH6 are not, and are not replaced. Everything is PROPOSED unless marked CONFIRMED. Counts come from one saved world of 2,000 people over ten years (seed 2612, made with step 4, before arguments had subjects), unless six worlds are named: those are seeds 21 to 26, ten years, with subjects.
+2026-12-28. **Accepted by Jay the same day, and its first version is built ([report](../../benchmarks/stage1a-asking-people.md)), and accepted (2026-12-28, 9a62323).** **His play test (2026-12-28):** only slightly more interesting. It still feels like reading, and answers are vague and repetitive and lead nowhere. What follows from that is in the [theft design](2026-12-28-theft-living-world.md). 49 answers are approved; QT2, QN1 and QH6 are not, and are not replaced. Everything is PROPOSED unless marked CONFIRMED. Counts come from one saved world of 2,000 people over ten years (seed 2612, made with step 4, before arguments had subjects), unless six worlds are named: those are seeds 21 to 26, ten years, with subjects.
 
 ## In short
 
@@ -353,7 +353,7 @@ Asking opens the world for reading only, and waits while a skip is running.
 | 6 | How often do people tell, hold back or refuse? | **65, 25 and 10%** as starting shares, to judge in the play test |
 | 7 | Who is asking? | **Stays open.** No line says who the player is |
 | 8 | Two identical moments on one day | **May be numbered** in the order they happened |
-| 9 | Steps 5 and 6 of social life part 1 | **Step 5 (speed) is closed:** its work was done early. **Step 6 (report)** comes after the play test and before Part 2. **Changed later that day:** after crime, and still before Part 2 |
+| 9 | Steps 5 and 6 of social life part 1 | **Step 5 (speed) is closed:** its work was done early. **Step 6 (report)** comes after the play test and before Part 2. **Changed later that day:** after theft, families and the runaway child, and still before Part 2 |
 
 ## 10. After playing ten years
 

@@ -1,6 +1,6 @@
 # Births and deaths without reloading the job market
 
-**CONFIRMED by the owner, 2026-12-26, as the first task of M3 (since 2026-12-27 it comes before part 3 of M3, not part 1, [M3 design](2026-12-27-m3-how-people-affect-each-other.md), section 7), with an aim of 0.5 s a quarter. Above 1 s, work stops. Authorized and built on 2026-12-28, awaiting review: 250 births and 250 deaths add about 0.5 s with and without Rust ([report](../../benchmarks/stage1a-births-deaths-numbers.md)). Since that day births come before partners, so before all of part 3.** What follows is the plan as it was written. It covers speed. What a death does to someone's job is a separate rule, under [Found on the way](#found-on-the-way).
+**CONFIRMED by the owner, 2026-12-26, as the first task of M3 (since 2026-12-27 it comes before part 3 of M3, not part 1, [M3 design](2026-12-27-m3-how-people-affect-each-other.md), section 7), with an aim of 0.5 s a quarter. Above 1 s, work stops. Authorized, built and accepted on 2026-12-28: 250 births and 250 deaths add about 0.5 s with and without Rust ([report](../../benchmarks/stage1a-births-deaths-numbers.md)). Since that day births come before partners, so before all of part 3.** What follows is the plan as it was written. It covers speed. What a death does to someone's job is a separate rule, under [Found on the way](#found-on-the-way).
 
 ## The problem
 

@@ -489,7 +489,7 @@ Rules are in [mysteries.md](../docs/mysteries.md) and [singularities.md](../docs
 | ID | Scenario | Expected result |
 |---|---|---|
 | MYS-T1 / MYS-001 | Compare the public pages of an event with a saved private cause and one with no recorded cause. | PROPOSED: they look the same. Nothing says that either is a mystery. |
-| MYS-T2 / MYS-002 | Run a world before the Crime milestone (since 2026-12-28 it comes before partners). | No violence, theft or justice system has any path to happen. |
+| MYS-T2 / MYS-002 | Run a world before the Crime milestone (theft in the living world, since 2026-12-28). The handwritten case in `tools/` is an example and does not count. | No violence, theft or justice system has any path to happen. |
 | MYS-T3 / MYS-002 | Swap demographic identity between people in matched worlds with crime. | PROPOSED: the chance of each choice is unchanged. No crime is added because a world is quiet. |
 | MYS-T4 / MYS-003 | An incident happens while nobody is watching, then again while the player watches. | PROPOSED: the same people are saved as present. The saved list never reaches Origin. |
 | MYS-T5 / S-008 | A Singularity has noticed nothing. Origin examines their soul. | They do not know what they are. PROPOSED: the examination does not reveal the role. |

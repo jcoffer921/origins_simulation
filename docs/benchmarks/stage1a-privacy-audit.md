@@ -1,6 +1,6 @@
 # Privacy audit before M3
 
-2026-12-27, at `15afb77`. Asked for by the owner. **Update, the same day (CONFIRMED, owner): fixes 1 to 5 are built, with the recommended choice for fix 1, and the removal test is permanent. Fixes 6 and 7 were built on 2026-12-28 and await review ([report](stage1a-births-deaths-numbers.md)). The other limits named here are accepted** ([Stage 1A design](../superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 6.2). What follows is the audit as it was made. It uses the towns' old names.
+2026-12-27, at `15afb77`. Asked for by the owner. **Update, the same day (CONFIRMED, owner): fixes 1 to 5 are built, with the recommended choice for fix 1, and the removal test is permanent. Fixes 6 and 7 were built and accepted on 2026-12-28 ([report](stage1a-births-deaths-numbers.md)). The other limits named here are accepted** ([Stage 1A design](../superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 6.2). What follows is the audit as it was made. It uses the towns' old names.
 
 **The question:** what can a player learn that they should not?
 

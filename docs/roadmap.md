@@ -87,7 +87,7 @@ Full text: [first-playable plan](superpowers/specs/2026-12-24-first-playable-pla
 | 7 | First playable with a 2D client | Six-question release review |
 | Later | 2B: mimicry and extraction, sealing and restoration, temporal actions, synergy, councils | Separate approval; not removed from canon |
 
-- **Order inside 1A** (the parts of M2, M3, Crime, M4 and M5): [Stage 1A design](superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 8, changed on 2026-12-28: families, a runaway child and small crime come first.
+- **Order inside 1A** (the parts of M2, M3, Crime, M4 and M5): [Stage 1A design](superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 8, changed on 2026-12-28: a theft case to play, theft in the living world, families and a runaway child come first.
 - **Tuning:** real figures first, and the owner may change any rate for a better game ([SIM-011](simulation.md)).
 - **Inference:** rule-only and model-assisted are saved, explicit modes. Budgets follow simulated time; switching or reloading never refills them.
 - **Target:** 12 seconds of runtime per simulated year at 100,000 living, rule-only (20 minutes a century); 6 is a stretch. In Stage 1A, 12 seconds covers M2, and M3 gets its own limits after measurement (owner, 2026-12-27).
