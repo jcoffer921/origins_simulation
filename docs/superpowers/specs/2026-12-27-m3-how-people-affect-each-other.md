@@ -26,7 +26,7 @@
 
 ## Jay's decisions (CONFIRMED)
 
-1. **Three levels.** Public events include marriages, deaths and jobs. Observable behavior actually occurred in a public setting, such as an argument outside a shop. Private events, feelings and motives never appear in player view.
+1. **Three levels.** Public events include marriages, deaths and jobs. Observable behavior actually occurred in a public setting, such as an argument outside a shop. Private events, feelings and motives never appear in player view. **One exception:** decision 26.
 2. **Where evidence appears.** In the prototype, major public events go in the news feed. Smaller observations appear only on the pages of the people involved, and in the bookmark summary (decision 10). Bookmarks confer no extra knowledge. In the full game, Origin needs a credible source for smaller moments. The means of discovery remains **OPEN**.
 3. **Limits of the record.** Report only what was seen. Never imply that contact ended. The wording is in decision 9.
 4. **Appearances.** People can conceal feelings and keep up appearances. True observations can mislead. The simulation never fabricates clues.
@@ -60,6 +60,10 @@
 
 24. **Part 1 is wider and has its own lines.** It adds playing and asking to join for ages 6 to 12, and for siblings when one is 6 to 12. The [detail tables](2026-12-27-part-1-detail-tables.md), with Jay's changes, say what the player reads. The wording in section 1 is used when no detail fits, and for a third of the apologies where one does. Where they differ from this design, they win. The order is in the [social life design](2026-12-27-first-century-social-life.md), and how part 1 is built is in the [plan](2026-12-27-social-life-part-1-plan.md), whose measurements replace the estimates in sections 9 and 10 for parts 1 and 2.
 25. **Limits for parts 1 and 2,** and Jay's other answers, are in the [plan](2026-12-27-social-life-part-1-plan.md), sections 2 and 12.
+
+**Added on 2026-12-28, with Jay's answers on asking people:**
+
+26. **A person's own words are an exception** to decision 1 and to "No reason is ever shown for a small moment" in section 1. It holds only when the player asks that person about a public moment they were part of. The answer is shown as what that person said, never as a fact. It appears nowhere else: not in search, counts, news or on the page of anyone who was not involved. Everything unasked stays hidden. The rest is in [asking people](2026-12-28-asking-people.md), which is not authorized to be built.
 
 ## 1. What the player can read
 
@@ -109,7 +113,7 @@ Existing events keep the wording the pages use today. "Both pages" means the two
 ### Rules for these lines
 
 - **The act alone chooses the words.** A handshake can follow making up, ordinary politeness or an effort to look civil. All three read the same. Never write "made up", "avoided her", "close friends", "dating" or "clue".
-- **No reason is ever shown for a small moment,** not even "Reason unknown". That phrase stays with its approved list ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 6.2).
+- **No reason is ever shown for a small moment,** not even "Reason unknown". **One exception:** a person's own words when asked (decision 26). That phrase stays with its approved list ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 6.2).
 - Quote only words recorded as audible. Whispered content stays private even in a public place.
 - **"Last recorded together"** uses the newest public moment, or the end of a public routine if that is later. It is left out while a routine is going. A private visit never changes it. Whether they share a household or workplace is judged on the date being viewed.
 - **"Often seen together"** appears once a routine has lasted three months, because "often" is not true on the first day. One that stops sooner is never shown. If it began and stopped in one year, it reads "Often seen together in 2027".

@@ -11,11 +11,11 @@
 # line without it is checked and listed as "waiting for Jay", and never reaches a player.
 # Every world keeps the lines it was made with, so a change here reaches new worlds only.
 #
-# A NEW LINE. Take the next free number in its table: CP16 after CP15. There is no most. The first
+# A NEW LINE. Take the next free number in its table: CP25 after CP24. There is no most. The first
 # letter is the table (C children, T teens, W coworkers, N neighbors, F family). The second is what
-# was done (P play, J ask to join, H help, A argue, X apologize).
+# was done (P play, J ask to join, H help, A argue, X apologize, S stand up for, R race).
 #
-#     [lines.CP16]
+#     [lines.CP25]
 #     text = "{A} did something with {B}’s hat. {B.He} laughed."
 #     ages = "6-12"
 #     place = "Outside school"
@@ -33,8 +33,13 @@
 #           anyone of those ages. "others" are two people whose pages show no tie between them.
 #           The game never says that two people are neighbors.
 # answer    For asking to join: "accepted", "refused", or "none" when others saw no answer.
+#           For a game: "refused" if {B} does not want to play. Leave it out if they played.
 #           For help: "refused" if {B} declines it. Leave it out if {B} is helped.
 #           For an argument: "none" if only {A} raises {A.his} voice. Leave it out if both do.
+#           Standing up shows no answer, and a race that {B} joined in: leave it out. A race that {B}
+#           did not want always has the plain wording of a declined game.
+#           Only brothers and sisters stand up for each other or race, so who is ["family"]. Standing
+#           up is between pupils, at "Outside school". In a race one of the two is 6 to 12.
 # after     The line needs something that really happened before, in public, between the same two:
 #           the ID of that line, or "any argument".
 # swapped   With after: whoever is {A} here was {B} then.
@@ -166,6 +171,69 @@ text = "Two marbles came to rest inside the chalk ring, one from {A} and one fro
 ages = "6-12"
 place = "Outside school"
 season = "Not winter"
+approved = true
+
+[lines.CP16]
+text = "{A} held out one end of a jump rope. {B} shook {B.his} head."
+ages = "6-12"
+place = "Outside school"
+answer = "refused"
+approved = true
+
+[lines.CP17]
+text = "“Want to play tag?” {A} asked. “No, thanks,” {B} said."
+ages = "6-12"
+place = "Outside school"
+answer = "refused"
+approved = true
+
+[lines.CP18]
+text = "{A} held out a marble. “Not today,” {B} said."
+ages = "6-12"
+place = "Outside school"
+answer = "refused"
+approved = true
+
+[lines.CP19]
+text = "“Catch?” {A} called, holding up a ball. “No!” {B} called back."
+ages = "6-12"
+place = "Outside school"
+answer = "refused"
+approved = true
+
+[lines.CP20]
+text = "{A} drew a tic-tac-toe grid on a napkin and turned it toward {B}. {B} slid it back. “No, thanks.”"
+ages = "6-12"
+place = "Kitchen"
+answer = "refused"
+approved = true
+
+[lines.CP21]
+text = "“I spy something green,” {A} said. “I’m not playing,” {B} answered."
+ages = "6-12"
+place = "Kitchen"
+answer = "refused"
+approved = true
+
+[lines.CP22]
+text = "{A} pointed to the checkerboard on the display table. “One game?” {B} said “No.”"
+ages = "6-12"
+place = "Trading"
+answer = "refused"
+approved = true
+
+[lines.CP23]
+text = "{A} rolled a toy car toward {B}. {B} put it back on the shelf and said “No, thanks.”"
+ages = "6-12"
+place = "Trading"
+answer = "refused"
+approved = true
+
+[lines.CP24]
+text = "{A} held out a fist. “Rock, paper, scissors?” “Not now,” {B} said."
+ages = "6-12"
+place = "Any exterior"
+answer = "refused"
 approved = true
 
 
@@ -2122,6 +2190,30 @@ place = "Any exterior"
 who = ["family"]
 approved = true
 
+[lines.FP16]
+text = "“You can start,” {A} said, holding out the chalk. {B} did not take it. “No.”"
+ages = "6-12"
+place = "Outside school"
+who = ["family"]
+answer = "refused"
+approved = true
+
+[lines.FP17]
+text = "{A} pushed a paper cup across to {B}. “Drum with me?” {B} pushed it back. “Not now.”"
+ages = "6-12 and 13-17"
+place = "Kitchen"
+who = ["family"]
+answer = "refused"
+approved = true
+
+[lines.FP18]
+text = "“Guess which hand,” {A} said, holding out two fists. {B} shook {B.his} head. “Not today.”"
+ages = "6-12 and 18+"
+place = "Any exterior"
+who = ["family"]
+answer = "refused"
+approved = true
+
 
 # Family: ask to join
 
@@ -2569,4 +2661,94 @@ ages = "18+"
 place = "Kitchen"
 who = ["family", "others"]
 after = "any argument"
+approved = true
+
+
+# Family: stand up for a brother or sister
+
+[lines.FS01]
+text = "{A} walked over and stood next to {B}. “{B} is with me.”"
+ages = "6-17"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FS02]
+text = "“That’s enough,” {A} said, standing beside {B}."
+ages = "6-17"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FS03]
+text = "{A} stepped in front of {B} and said “Stop it.”"
+ages = "6-17"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FS04]
+text = "{A} put a bag down beside {B} and stayed there. “Talk to both of us.”"
+ages = "6-17"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FS05]
+text = "“Leave {B} alone,” {A} called, crossing over to {B.him}."
+ages = "6-17"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FS06]
+text = "{A} came to stand with {B}. “I’m staying right here.”"
+ages = "6-17"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FS07]
+text = "“Hey! That’s my family,” {A} said, and stood next to {B}."
+ages = "6-17"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FS08]
+text = "{A} moved up beside {B} and folded {A.his} arms. “Leave {B.him} be.”"
+ages = "6-17"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+
+# Family: race
+
+[lines.FR01]
+text = "{A} counted to three, and {A.he} and {B} ran for the gate."
+ages = "6-12"
+place = "Outside school"
+who = ["family"]
+approved = true
+
+[lines.FR02]
+text = "“First one to the corner!” {A} called, and {B} ran too."
+ages = "6-12 and 13-17"
+place = "Any exterior"
+who = ["family"]
+approved = true
+
+[lines.FR03]
+text = "{A} and {B} raced two toy cars along the display table."
+ages = "6-12"
+place = "Trading"
+who = ["family"]
+approved = true
+
+[lines.FR04]
+text = "{A} and {B} raced to stack the paper cups."
+ages = "6-12 and 18+"
+place = "Kitchen"
+who = ["family"]
 approved = true

@@ -407,7 +407,8 @@ Rules are in the [M3 design](../docs/superpowers/specs/2026-12-27-m3-how-people-
 | REL-27 / M3 part 1, subjects | Live ten years and look at every argument. | It has one subject, possible on that day. An open quarrel keeps its subject until whoever starts the next argument has settled it. Chores and being out of work are never in public. | Part 1 |
 | REL-28 / M3 part 1, subjects | Compare a world with subjects and one without. | The same people argue at the same times and feel the same afterwards. Only the subjects, the lines and the quarrels kept private differ. | Part 1 |
 | REL-29 / M3 part 1, subjects | Change what every private argument is about, then open the pages. | No page changes. An apology for a quarrel nobody saw never has words that show a subject. | Part 1 |
-| REL-30 / M3 part 1 | A brother or sister does not want to race. | It is saved as a race that was refused. The page may show a declined game. | Part 1 |
+| REL-30 / M3 part 1 | A brother or sister does not want to race. | It is saved as a race that was refused. The page shows the plain wording of a declined game, never a line that names one. | Part 1 |
+| REL-31 / M3 part 1 | Compare worlds with and without the lines for a declined game, standing up and a race. | Only the words of those three differ. | Part 1 |
 
 ## Progression, lifespan and investigation scenarios
 

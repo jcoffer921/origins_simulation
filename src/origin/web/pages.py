@@ -510,7 +510,7 @@ def _line_row(line, number: int) -> list[str]:
     needs += [f"about {line.subject}"] if line.subject else []
     return [e(line.code), e(read), e(line.place), e(ages), e(line.season or "Any"),
             e("anyone" if line.who == words.WHO else ", ".join(line.who)),
-            e(line.answer if line.act == "join" else ""), e(", ".join(needs)),
+            e(line.answer if line.act in words.MORE else ""), e(", ".join(needs)),
             "Yes" if line.approved else "<strong>Waiting for Jay</strong>"]
 
 

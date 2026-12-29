@@ -58,7 +58,7 @@ class Checking(unittest.TestCase):
         path.write_text(change(words.FILE.read_text("utf-8")), "utf-8")
         return path
 
-    def added(self, code="CP16", **entries):
+    def added(self, code="CP90", **entries):
         given = {"text": "{A} waved a flag at {B}.", "ages": "6-12", "place": "Outside school"}
         given = {key: value for key, value in (given | entries).items() if value is not None}
         texts = {True: "true", False: "false"}
@@ -74,21 +74,22 @@ class Checking(unittest.TestCase):
 
     def test_a_new_line_waits_for_jay_until_it_says_approved(self):
         found = read(self.added())
-        self.assertEqual([line.code for line in found.waiting], ["CP16"])
-        self.assertNotIn("CP16", [line.code for line in found.lines])
+        self.assertEqual([line.code for line in found.waiting], ["CP90"])
+        self.assertNotIn("CP90", [line.code for line in found.lines])
         found = read(self.added(approved=True))
         self.assertEqual(found.waiting, ())
-        self.assertIn("CP16", [line.code for line in found.lines])
+        self.assertIn("CP90", [line.code for line in found.lines])
 
     def test_a_table_may_hold_any_number_of_lines(self):
         block = "".join(f"\n[lines.CP{n}]\ntext = '{{A}} counted to {n} with {{B}}.'\nages = '6-12'\n"
-                        "place = 'Kitchen'\napproved = true\n" for n in range(16, 140))
+                        "place = 'Kitchen'\napproved = true\n" for n in range(200, 324))
         found = read(self.file(lambda text: text + block))
         self.assertEqual(len(found.lines), len(KEPT.lines) + 124)
 
     def test_a_fault_is_named_with_its_line(self):
         for entries, said in (
                 ({"code": "CP1"}, "an ID is"), ({"code": "ZP16"}, "an ID is"),
+                ({"code": "FZ16"}, "an ID is"),
                 ({"code": "NH08"}, "left out"),
                 ({"code": "TP01", "ages": "13-17"}, "only children"),
                 ({"text": "{A} waved."}, "does not name {B}"),
@@ -102,7 +103,15 @@ class Checking(unittest.TestCase):
                 ({"ages": "3-5"}, "3-5"), ({"season": "Monsoon"}, "Monsoon"),
                 ({"who": ["neighbors"]}, "who must be"), ({"color": "red"}, "unknown entry"),
                 ({"mishap": True}, "only an apology"), ({"approved": "yes"}, "wrong kind"),
-                ({"answer": "refused"}, "cannot be shown"),
+                ({"answer": "none"}, "cannot be shown"),
+                ({"code": "FS90"}, "only brothers and sisters"),
+                ({"code": "FS90", "who": ["family"], "place": "Kitchen"}, "Outside school"),
+                ({"code": "FS90", "who": ["family"], "ages": "18+"}, "pupils"),
+                ({"code": "FS90", "who": ["family"], "answer": "refused"}, "cannot be shown"),
+                ({"code": "FR90"}, "only brothers and sisters"),
+                ({"code": "FR90", "who": ["family"], "ages": "13-17"}, "only children"),
+                ({"code": "FR90", "who": ["family"], "answer": "refused"}, "cannot be shown"),
+                ({"code": "CJ90", "answer": "none", "after": "CP16"}, "turned down"),
                 ({"code": "CH19", "answer": "none"}, "cannot be shown"),
                 ({"code": "CA20", "answer": "refused"}, "cannot be shown"), ({"code": "CJ16"}, "which answer"),
                 ({"swapped": True}, "swapped"), ({"subject": "a game"}, "only an argument"),
@@ -112,7 +121,7 @@ class Checking(unittest.TestCase):
                 ({"code": "CX16", "after": "CA99"}, "CA99"),
                 ({"code": "CX16", "after": "CP01"}, "CP01")):
             with self.subTest(entries):
-                self.refused(self.added(**entries), entries.get("code", "CP16"), said)
+                self.refused(self.added(**entries), entries.get("code", "CP90"), said)
 
     def test_a_line_cannot_lean_on_one_that_waits(self):
         path = self.file(lambda text: text.replace(
@@ -214,6 +223,24 @@ class Choosing(unittest.TestCase):
                 found = set(self.drawn(moment(act, answer, ties=["others"])))
                 self.assertTrue(found and all((code in mine) == (answer == shown)
                                               for code in found), found)
+
+    def test_a_declined_game_standing_up_and_a_race_have_lines_of_their_own(self):
+        mine = lambda act, answer: {  # noqa: E731
+            code for code, line in DETAILS.items() if (line.act, line.answer) == (act, answer)}
+        self.assertEqual(mine("play", "refused"), {f"CP{n}" for n in range(16, 25)} | {
+            f"FP{n}" for n in range(16, 19)})
+        self.assertEqual(mine("protect", "none"), {f"FS0{n}" for n in range(1, 9)})
+        self.assertEqual(mine("compete", "accepted"), {f"FR0{n}" for n in range(1, 5)})
+        school = dict(sector="Education", inside=False)
+        for answer in ("accepted", "refused"):
+            found = self.codes("play", answer, ages=(8, 9), ties=["others"], **school)
+            self.assertTrue(found and all((code in mine("play", "refused")) == (answer == "refused")
+                                          for code in found), found)
+        family = dict(ties=["family", "schoolmates"], **school)
+        self.assertEqual(self.codes("protect", ages=(15, 9), **family), mine("protect", "none"))
+        self.assertEqual(self.codes("protect", ages=(18, 16), **family), set())
+        self.assertEqual(self.codes("compete", "accepted", ages=(8, 9), **family), {"FR01"})
+        self.assertEqual(self.codes("compete", "accepted", ages=(14, 9), **family), {"FR02"})
 
     def test_lines_that_were_not_approved_are_not_in_the_file(self):
         every = {line.code for line in (*KEPT.lines, *KEPT.waiting)}

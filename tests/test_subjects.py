@@ -185,8 +185,9 @@ class TheSameWorld(test_social.Worlds):
 
 
 class ADeclinedRace(StoreCase):
-    def test_it_is_saved_as_a_race_and_shown_as_a_declined_game(self):
-        config = changed(acts=default_config().social["acts"] | {"compete": 300},
+    def test_it_is_saved_as_a_race_and_has_plain_wording_for_a_declined_game(self):
+        """CONFIRMED: a line that names tag or marbles would be untrue for it."""
+        config = changed(acts=default_config().social["acts"] | {"compete": 300, "play": 300},
                          public={tie: 0.9 for tie in default_config().social["public"]})
         path = self.directory / "races.save"
         create_world(path, seed=5, config=config)
@@ -198,6 +199,11 @@ class ADeclinedRace(StoreCase):
         self.assertGreater(len(races), 5)
         names = lines.of_world(store.conn)
         self.assertEqual({names[line].code for _, line in races if line}, {"plain.play.refused"})
+        # A game that was turned down is told in a line of its own.
+        declined = {names[line].code for line, in store.conn.execute(
+            "SELECT line FROM encounter WHERE act = ? AND answer = ? AND line IS NOT NULL",
+            (lines.ACTS.index("play"), no))}
+        self.assertTrue(any(code.startswith("CP") for code in declined), declined)
         # What it does to the two of them is what turning down any game does.
         rates = config.social["effects"]
         self.assertEqual(rates["compete"]["refused"], rates["play"]["refused"])

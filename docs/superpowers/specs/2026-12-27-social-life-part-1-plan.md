@@ -1,6 +1,6 @@
 # Social life, part 1: measurements and plan
 
-2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are accepted (section 13). Step 3 is accepted, pending Jay's play test, with its speed and memory. So is step 4 (Jay, 2026-12-28, section 15). The limits do not change. Step 5 is not authorized.** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
+2026-12-27. **Approved by Jay that day (CONFIRMED), with the answers in section 12. Steps 1 and 2 are accepted (section 13). Step 3 is accepted, pending Jay's play test, with its speed and memory. So is step 4 (Jay, 2026-12-28, section 15). The limits do not change. Step 5 is closed, because its work was done early (Jay, 2026-12-28).** The other approved parts are the [social life design](2026-12-27-first-century-social-life.md), the [detail tables](2026-12-27-part-1-detail-tables.md) and [how people affect each other](2026-12-27-m3-how-people-affect-each-other.md) (M3). Every number is a first guess that Jay may change before a world is made.
 
 ## 1. Result
 
@@ -218,10 +218,10 @@ Each ends with something Jay can look at, and stops there. **The order of steps 
 | **2. The page** | The save format, the switch, and the player pages, tested with prepared cases marked as such | How moments look on a page and in the bookmark summary, and the test of two private causes |
 | **3. Everyone from age 6** | Help, arguments and apologies for every tie, feelings, meeting again. The time at 2,000 people, with a new estimate for 100,000 | Plays ten years in a new world. Follows a child, and someone retired, out of work, living alone and at school |
 | **4. Playing** | Playing, asking to join, competing, and protecting a sibling (C-08). The time again, with a new estimate | Follows a child and a pair of siblings |
-| **5. Speed** | The rule step in Rust, whole-world comparisons, and the timings against the limits | The figures |
+| **5. Speed** (closed, done early) | The rule step in Rust, whole-world comparisons, and the timings against the limits | The figures |
 | **6. Report** | Real numbers beside this forecast, by age, work and household, and three lives to read | Accepts Part 1, or changes the odds for new worlds |
 
-**The order after step 4 (CONFIRMED, Jay, 2026-12-28)** is in the [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8. Where steps 5 and 6 fit in it is OPEN.
+**The order after step 4 (CONFIRMED, Jay, 2026-12-28)** is in the [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8. **Step 5 (speed) is closed:** its work was done early. **Step 6 (report) comes after the play test and before Part 2.**
 
 ## 11. Found on the way
 

@@ -424,9 +424,8 @@ class Social:
             mine = self._feeling(one, two, tie)
         theirs = self._feeling(two, one, tie)
         answer, outcome, their_why = self._answer(two, act, mishap, theirs, (drawn[0] >> 11) * UNIT)
-        shown = act
-        if act == "compete" and outcome == "refused":
-            shown = "play"  # CONFIRMED: a race that the other does not want reads as a declined game
+        no_race = act == "compete" and outcome == "refused"
+        if no_race:
             if "refused" not in rules["effects"]["compete"]:  # in an older world it was one
                 act = "play"
         elif act == "join" and self.draw(
@@ -447,9 +446,10 @@ class Social:
             self._plan(*again, number)
         line = None
         if place is not None:
-            # Which line is chosen comes last, and changes nothing.
-            line = self._line(at, one, two, shown, answer, place, mishap, follows, label, whose,
-                              which, subject)
+            # Which line is chosen comes last, and changes nothing. CONFIRMED: a race that the other
+            # does not want reads as a declined game, in plain wording, as a line names its own game.
+            line = self.lines.plain("play", "refused").code if no_race else self._line(
+                at, one, two, act, answer, place, mishap, follows, label, whose, which, subject)
             if act == "play" and self.games_matter:
                 self.games.append((one, two, line))
         if unsettled:

@@ -16,7 +16,7 @@ SCHEMA_VERSION = 11
 # Opened as they are. A world of schema 9 has no place for small moments, and one of schema 10 none
 # for what an argument is about. Each goes on without.
 _ALSO_OPENED = (9, 10)
-RULES_VERSION = 12
+RULES_VERSION = 13
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
 # Rules 9 added social life, which a world of rules 8 does not have and goes on without.
@@ -26,7 +26,9 @@ CALENDAR = "gregorian-utc-1"
 # for that are in the world's own settings, so an older world goes on without it.
 # Rules 12 give every argument a subject, and save a declined race as a race. The world's own
 # settings say so again.
-SUPPORTED_RULES = (8, 9, 10, 11, RULES_VERSION)
+# Rules 13 choose from lines for a declined game, standing up and a race, and keep plain wording for
+# a declined race. An older world keeps its own lines, which have none of these.
+SUPPORTED_RULES = (8, 9, 10, 11, 12, RULES_VERSION)
 QUARTERLY_RULES = tuple(range(1, RULES_VERSION + 1))  # M2 changed nothing for quarterly worlds
 SUPPORTED_CALENDARS = (CALENDAR,)
 _LOOKS = 10

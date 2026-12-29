@@ -1,6 +1,6 @@
 # Stage 1A: what arguments are about
 
-2026-12-28. **Built as ordered by Jay that day, from the [plan](../superpowers/specs/2026-12-28-argument-subjects-plan.md). Awaiting his review.** The weights are trial weights and are not approved. New worlds only.
+2026-12-28. **Built as ordered by Jay that day, from the [plan](../superpowers/specs/2026-12-28-argument-subjects-plan.md). Accepted by him the same day (4b25ba3), with the move of "what an act changes" to Rust.** He also approved the weights, for new worlds, and may still tune them. New worlds only. The 24 lines of section 6 were added after this work, on his order.
 
 **Every limit is met.** The optional move to Rust was needed and is done (section 5). Without Rust, little is left for Part 2.
 
@@ -15,7 +15,9 @@
 
 **Both estimates are close to the limit.** The computer was fast that day: the reference was 11.2 to 11.3 s, and never near 12.9 s.
 
-## 1. The trial weights
+## 1. The weights
+
+**Approved by Jay for new worlds (CONFIRMED, 2026-12-28).** He may still tune them.
 
 | Subject | Both under 18 | One under 18 | Both grown | Working together |
 |---|---|---|---|---|
@@ -77,9 +79,9 @@ The share of public arguments and apologies shown in plain wording, because no l
 - The plan expected about 9% when both raise their voices.
 - **An apology for a quarrel nobody saw uses only wording that shows no subject.** Otherwise the line would give away what the quarrel was about.
 
-### For you to confirm: ten apology lines
+### The ten apology lines that show a subject
 
-The plan gave a subject to every argument line, but not to apologies. I read these ten as showing one. All other apology lines fit any subject.
+**Approved by Jay (CONFIRMED, 2026-12-28).** The plan gave a subject to every argument line, but not to apologies. These ten show one. All other apology lines fit any subject.
 
 | Subject | Lines |
 |---|---|
@@ -143,9 +145,22 @@ Each figure is the middle of three runs, taken in turn with the version before.
 
 **Part 2 will probably not fit without Rust.** Nothing is decided about that. As you ruled, a rough version is measured in Python before its rules are final.
 
-## 6. Draft lines, for approval
+## 6. The 24 lines for declined games, standing up and races
 
-**None of these is in the game.** They show only what was said or done and the answer others could see.
+**Approved by Jay (CONFIRMED, 2026-12-28), with new words for FS01, and in the lines file for new worlds.** They show only what was said or done and the answer others could see.
+
+**Plain wording before and after.** Six worlds of 2,000 people, ten years (seeds 21 to 26). Public moments only:
+
+| | Moments | Plain before | Plain now |
+|---|---|---|---|
+| A declined game | 172 | 172 (100%) | **7 (4%)** |
+| Standing up for a brother or sister | 84 | 84 (100%) | **5 (6%)** |
+| A race | 15 | 15 (100%) | **4 (27%)** |
+| A declined race, always plain | 6 | 6 | 6 |
+| All public moments | 31,336 | 16.6% | **15.8%** |
+
+- **Only the words changed.** In all six worlds every other record is the same as with 4b25ba3, and so is every line for anything else.
+- 23 of the 24 were used at least once. FP18, for a child and a grown brother or sister, was not: it is for a rare pair. A test shows that it can appear.
 
 ### A declined game (12)
 
@@ -170,7 +185,7 @@ Each figure is the middle of three runs, taken in turn with the version before.
 
 | ID | Line | Ages | Place | Who |
 |---|---|---|---|---|
-| FS01 | {A} walked over and stood next to {B}. “{B.He}’s with me.” | 6–17 | Outside school | Family |
+| FS01 | {A} walked over and stood next to {B}. “{B} is with me.” | 6–17 | Outside school | Family |
 | FS02 | “That’s enough,” {A} said, standing beside {B}. | 6–17 | Outside school | Family |
 | FS03 | {A} stepped in front of {B} and said “Stop it.” | 6–17 | Outside school | Family |
 | FS04 | {A} put a bag down beside {B} and stayed there. “Talk to both of us.” | 6–17 | Outside school | Family |
@@ -188,15 +203,18 @@ Each figure is the middle of three runs, taken in turn with the version before.
 | FR03 | {A} and {B} raced two toy cars along the display table. | 6–12 | Trading | Family |
 | FR04 | {A} and {B} raced to stack the paper cups. | 6–12 and 18+ | Kitchen | Family |
 
-### What the lines file needs first
+### What the lines file has for them
 
 - **Two new letters in the IDs:** S for standing up and R for a race.
+- **The file is refused, with the line named,** if one of these lines breaks a rule below.
 - **Standing up** shows no answer. It fits only outside a school, between brothers or sisters who are pupils.
 - **A race** shows that the other took part. It fits only family, with at least one of them 6 to 12.
-- **A play line must be able to say that the game was declined,** as help lines already can.
-- **A declined race keeps plain wording.** A line that names tag or marbles would be untrue for it. This takes one condition in the code.
+- **A play line may say that the game was declined,** as help lines already can. A line for asking to join cannot follow a declined game.
+- **A declined race keeps plain wording.** A line that names tag or marbles would be untrue for it (CONFIRMED). This is one condition in the engine.
 
 ## 7. Checks
+
+Of the work accepted as 4b25ba3:
 
 | | Without Rust | With Rust |
 |---|---|---|
@@ -213,5 +231,17 @@ Each figure is the middle of three runs, taken in turn with the version before.
 - **Private subjects:** two worlds that differ only in them give identical player pages.
 - **What an act changes** gave the same result in both versions in 20,000 random cases.
 - The save format is now 11, the rules version 12 and the preset 13.
+
+Of the 24 lines, added afterwards:
+
+| | Without Rust | With Rust |
+|---|---|---|
+| All 759 tests | Pass | Pass |
+| 2,000 people, six worlds, ten years, beside 4b25ba3 | The same, apart from the chosen lines | The same |
+| 2,000 people, four worlds, ten years: skipped, 90-day steps, 7-day steps, reopened | One world each | The same worlds |
+| Three worlds that 4b25ba3 made and lived for three years, carried on to year ten | As with 4b25ba3 | As with 4b25ba3 |
+| Each line can appear, and never where its place, age, tie or answer is untrue | Pass | Pass |
+
+The note saved with the rates of a new world also says now that you approved the weights. Nothing reads it. The rules version is now 13 and the preset 14. Speed at 100,000 people was not measured again: nothing new is decided, and a few more lines are tried for each public moment.
 
 Counts and quarrels come from `tools/social_report.py subjects <folder>`.

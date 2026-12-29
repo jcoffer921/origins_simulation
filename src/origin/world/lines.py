@@ -32,10 +32,12 @@ SUBJECTS = ("", "a game", "whose turn", "how to do a job", "noise or space", "ch
             "being out of work")
 PRIVATE = frozenset(SUBJECTS[5:])  # CONFIRMED: others never see a quarrel about these
 TABLES = {"C": "Children", "T": "Teens", "W": "Coworkers", "N": "Neighbors", "F": "Family"}
-_ACT_OF = {"P": "play", "J": "join", "H": "help", "A": "argue", "X": "apologize"}
-# What a line shows if it does not say. Only those of _MORE may say something else.
-_SHOWN = {"play": "accepted", "help": "accepted", "argue": "answered", "apologize": "none"}
-_MORE = ("join", "help", "argue")
+_ACT_OF = {"P": "play", "J": "join", "H": "help", "A": "argue", "X": "apologize",
+           "S": "protect", "R": "compete"}
+# What a line shows if it does not say. Only those of MORE may say something else.
+_SHOWN = {"play": "accepted", "help": "accepted", "argue": "answered", "apologize": "none",
+          "protect": "none", "compete": "accepted"}
+MORE = ("play", "join", "help", "argue")
 # place -> (sector of the workplace, whether inside). None: any.
 PLACES = {"Trading": ("Business", True), "Kitchen": ("Hospitality", True),
           "Outside school": ("Education", False), "Outside shop": ("Business", False),
@@ -48,7 +50,7 @@ WHO = ("family", "coworkers", "schoolmates", "others")
 ANY_ARGUMENT = "any argument"
 PLAIN_APOLOGIES = 1 / 3  # CONFIRMED: this often a plain line even where another fits. Never else
 _NOT_USED = ("NH08", "NA08", "NX08")  # CONFIRMED: neighbors do not meet at a school
-_ID = re.compile(r"([CTWNF])([PJHAX])(\d{2,})")
+_ID = re.compile(r"([CTWNF])([PJHAXSR])(\d{2,})")
 _AGES = re.compile(r"(\d+)(?:-(\d+)|\+)")
 _MARK = re.compile(r"\{([AB])(?:\.([Hh]e|[Hh]im|[Hh]is))?\}|\{place\}")
 _WORDS = {"f": {"he": "she", "him": "her", "his": "her"},
@@ -287,7 +289,7 @@ def _wording(text: str, *, plain: bool) -> list[str]:
 def _line(code: str, given: dict) -> tuple[Line | None, list[str]]:
     match = _ID.fullmatch(code)
     if not match:
-        return None, ["an ID is a table (C T W N F), an act (P J H A X) and a number, like CP16"]
+        return None, ["an ID is a table (C T W N F), an act (P J H A X S R) and a number, like CP16"]
     if code in _NOT_USED:
         return None, ["it was left out, because neighbors do not meet at a school"]
     act = _ACT_OF[match[2]]
@@ -301,9 +303,15 @@ def _line(code: str, given: dict) -> tuple[Line | None, list[str]]:
     ages, wrong = _read_ages(given["ages"]), _wording(given["text"], plain=False)
     if ages is None:
         wrong.append(f"its ages, {given['ages']!r}, are not understood")
-    elif act in ("play", "join") and all(oldest > 12 for _, oldest in ages):
-        wrong.append("in Part 1 only children of 6 to 12 play or ask to join, or a brother or "
-                     "sister with one of them")
+    elif act in ("play", "join", "compete") and all(oldest > 12 for _, oldest in ages):
+        wrong.append("in Part 1 only children of 6 to 12 play, race or ask to join, or a brother "
+                     "or sister with one of them")
+    elif act == "protect" and any(oldest > 18 for _, oldest in ages):
+        wrong.append("only pupils stand up for each other, so its ages end at 18 or before")
+    if act == "protect" and given["place"] != "Outside school":
+        wrong.append("somebody only stands up for another at \"Outside school\"")
+    if act in ("protect", "compete") and given.get("who") != ["family"]:
+        wrong.append("only brothers and sisters do this, so who must be [\"family\"]")
     for key, known in (("place", PLACES), ("season", SEASONS)):
         if key in given and given[key] not in known:
             wrong.append(f"its {key}, {given[key]!r}, is not one of: {', '.join(known)}")
@@ -313,7 +321,7 @@ def _line(code: str, given: dict) -> tuple[Line | None, list[str]]:
     answer = given.get("answer", _SHOWN.get(act))
     if answer is None:
         wrong.append("it does not say which answer it shows")
-    elif answer not in (OUTCOMES[act] if act in _MORE else (_SHOWN[act],)):
+    elif answer not in (OUTCOMES[act] if act in MORE else (_SHOWN[act],)):
         wrong.append(f"its answer, {answer!r}, cannot be shown by a line of this kind")
     if given.get("mishap") and act != "apologize":
         wrong.append("only an apology can be for a mishap")
@@ -345,6 +353,8 @@ def _after(line: Line, all_lines: dict[str, Line]) -> str | None:
     earlier = all_lines.get(line.after)
     if earlier is None or earlier.act != wanted:
         return f"it needs {line.after}, which is not a line for {wanted} in this file"
+    if line.act == "join" and earlier.answer != "accepted":
+        return f"it needs {line.after}, a game that was turned down"
     if line.approved and not earlier.approved:
         return f"it needs {line.after}, which is waiting for Jay"
     return None

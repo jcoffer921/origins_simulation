@@ -148,7 +148,7 @@ class OnThePage(Prepared):
             if line.act != "protect":
                 self.save(day, line.code)
         one, two = (self.view().small_moments(i) for i in self.ids[:2])
-        self.assertEqual(len(one), len(KEPT.lines) - 1)
+        self.assertEqual(len(one), sum(line.act != "protect" for line in KEPT.lines))
 
         def bare(items, names):
             text = json.dumps(items)

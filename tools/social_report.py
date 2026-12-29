@@ -248,7 +248,7 @@ def about(out: str, seed: int) -> list:
 
 
 def subjects(out: pathlib.Path) -> None:
-    print("trial weights (both under 18, one under 18, both grown, working together):")
+    print("weights (both under 18, one under 18, both grown, working together):")
     for subject, weights in default_config().social["subjects"].items():
         print(f"  {subject:20}", *(f"{weight:5}" for weight in weights))
     with concurrent.futures.ProcessPoolExecutor(6) as pool:

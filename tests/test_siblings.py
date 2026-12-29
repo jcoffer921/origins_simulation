@@ -7,6 +7,7 @@ from origin.engine import calendar
 from origin.engine.clock import DAY
 from origin.knowledge import player
 from origin.store import encounters
+from origin.world import lines
 from tests import test_social
 
 
@@ -44,7 +45,8 @@ class ABrotherOrSister(test_social.WhatHappens):
             self.assertTrue(self.siblings(first, child))
             self.assertFalse(self.siblings(first, third) or self.siblings(child, third))
             self.assertEqual(self.people[first][2], self.people[child][2])
-            self.assertEqual(self.names[row["line"]].code, "plain.protect.none")
+            line = self.names[row["line"]]
+            self.assertEqual((line.act, line.answer), ("protect", "none"))
             states = [encounters.why(side[2])[1] for side in self.sides[row["id"]]]
             glad = states[1] == encounters.GLAD
             self.assertEqual(states[0], encounters.WELCOME if glad else encounters.MISREAD)
@@ -107,12 +109,16 @@ class ABrotherOrSister(test_social.WhatHappens):
         row = next(row for row in self.rows if row["act"] == "protect")
         conn = player.open_read(self.store.path)
         self.addCleanup(conn.close)
-        view, seen = player.PlayerView(conn), []
+        view, seen, line = player.PlayerView(conn), [], self.names[row["line"]]
+        name, = self.find("SELECT name FROM workplace WHERE id = ?", (row["place"],)).fetchone()
+        first, child = (view._person(npc_id) for npc_id in row["people"][:2])
         for npc_id in row["people"]:
             texts = ["".join(p if isinstance(p, str) else p["name"] for p in item["pieces"])
                      for item in view.small_moments(npc_id)
                      if item["date"] == calendar.to_date(row["at"]).isoformat()]
-            seen.append((sum("stood beside" in text for text in texts), len(texts)))
+            pieces, _ = lines.fill(line.text, first, child, f"outside {name}", npc_id)
+            told = "".join(p if isinstance(p, str) else p[1] for p in pieces)
+            seen.append((texts.count(told), len(texts)))
         self.assertEqual(seen, [(1, 1), (1, 2), (0, 1)])
 
 

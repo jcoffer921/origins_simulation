@@ -1,6 +1,6 @@
 # What arguments are about, new lines, and one odd job move: plan
 
-2026-12-28. **Jay's answers are recorded in section 5 (CONFIRMED, 2026-12-28). Built and accepted by Jay on 2026-12-28 (c82271b): the 36 lines that need no subject, both changes from Alexander's case, and gender on the profile page. Subjects were authorized that day and are built with the 28 lines that waited for them. They await his review ([report](../../benchmarks/stage1a-argument-subjects.md)).** Sections 1 and 2 are the plan as approved, so their counts and costs are estimates from before building. It follows Jay's review of [step 3](2026-12-27-social-life-part-1-plan.md) (section 14). Step 5 has not started. All counts come from one saved world of 2,000 people over ten years (seed 2612), unless marked as an estimate.
+2026-12-28. **Jay's answers are recorded in section 5 (CONFIRMED, 2026-12-28). Built and accepted by Jay on 2026-12-28 (c82271b): the 36 lines that need no subject, both changes from Alexander's case, and gender on the profile page. Subjects were authorized that day and are built with the 28 lines that waited for them. Accepted by Jay the same day (4b25ba3) ([report](../../benchmarks/stage1a-argument-subjects.md)).** Sections 1 and 2 are the plan as approved, so their counts and costs are estimates from before building. It follows Jay's review of [step 3](2026-12-27-social-life-part-1-plan.md) (section 14). Step 5 has not started. All counts come from one saved world of 2,000 people over ten years (seed 2612), unless marked as an estimate.
 
 ## 1. Argument subjects
 
@@ -286,5 +286,5 @@ An older world, continued for two years by the version before this and by this o
 ## 6. What remains
 
 1. Step 3's miss on speed and memory. Solved and accepted (Jay, 2026-12-28; [report](../../benchmarks/stage1a-social-speed.md)). Step 4 is accepted, pending his play test. Whether subjects still fit is in [its report](../../benchmarks/stage1a-social-step-4.md). The limits do not change.
-2. Argument subjects, next after step 4 ([order](2026-12-24-stage1a-ordinary-life-design.md), section 8), with their 28 lines. Authorized by Jay on 2026-12-28 and built; awaiting his review ([report](../../benchmarks/stage1a-argument-subjects.md)). The weights are trial weights, used in test worlds, and are not approved until he says so.
+2. Argument subjects, next after step 4 ([order](2026-12-24-stage1a-ordinary-life-design.md), section 8), with their 28 lines. Authorized, built and accepted by Jay on 2026-12-28 ([report](../../benchmarks/stage1a-argument-subjects.md)). He approved the weights for new worlds and may still tune them.
 3. Money as a subject, once household means follow people's work ([step A plan](2026-12-26-m2b-step-a-plan.md), part 5).
