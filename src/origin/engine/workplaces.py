@@ -44,8 +44,7 @@ class Outcome:
 
 
 class Served:
-    """The people within each reach, by age alone, and what they need. Births and deaths are
-    commands, after which the engine makes another of these."""
+    """The people within each reach, by age alone, and what they need."""
 
     def __init__(self, conn, demand: dict):
         self.starts, needs = demand["ages"], demand["needs"]  # the first age of each group
@@ -62,6 +61,16 @@ class Served:
         self._needed = {(reach, occupation): sum(map(mul, start, needs))  # when the world was made
                         for reach, start in self._start.items()
                         for occupation, needs in self.needs.items()}
+
+    def after(self, what) -> None:
+        """Births and deaths, as a command told them (changed.py)."""
+        for _, born, reach in what.died:
+            births = self._births[reach]
+            del births[bisect.bisect_left(births, born)]
+            if not births:
+                del self._births[reach]
+        for _, born, reach in what.born:
+            bisect.insort(self._births.setdefault(reach, []), born)
 
     def reaches(self) -> list[int]:
         return sorted(self._births)

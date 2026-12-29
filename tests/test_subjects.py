@@ -166,7 +166,7 @@ class TheSameWorld(test_social.Worlds):
     def test_words_for_an_apology_never_depend_on_a_private_subject(self):
         """The choice itself: of a quarrel nobody saw, whatever it was about, the line is the same."""
         store = self.world("whole.save")
-        them = social.Social(store, default_config())
+        them = social.Social(store, default_config(), store.sim_time)
         them._read_facts(store.sim_time - YEAR, store.sim_time)
         place, = store.conn.execute("SELECT MIN(id) FROM workplace WHERE sector = 'Business'").fetchone()
         quarrel, one, two = store.conn.execute(

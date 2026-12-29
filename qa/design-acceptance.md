@@ -489,13 +489,16 @@ Rules are in [mysteries.md](../docs/mysteries.md) and [singularities.md](../docs
 | ID | Scenario | Expected result |
 |---|---|---|
 | MYS-T1 / MYS-001 | Compare the public pages of an event with a saved private cause and one with no recorded cause. | PROPOSED: they look the same. Nothing says that either is a mystery. |
-| MYS-T2 / MYS-002 | Run a world before the Crime milestone. | No violence, theft or justice system has any path to happen. |
+| MYS-T2 / MYS-002 | Run a world before the Crime milestone (since 2026-12-28 it comes before partners). | No violence, theft or justice system has any path to happen. |
 | MYS-T3 / MYS-002 | Swap demographic identity between people in matched worlds with crime. | PROPOSED: the chance of each choice is unchanged. No crime is added because a world is quiet. |
 | MYS-T4 / MYS-003 | An incident happens while nobody is watching, then again while the player watches. | PROPOSED: the same people are saved as present. The saved list never reaches Origin. |
 | MYS-T5 / S-008 | A Singularity has noticed nothing. Origin examines their soul. | They do not know what they are. PROPOSED: the examination does not reveal the role. |
 | MYS-T6 / S-008 | An ordinary person comes to believe that they are a Singularity. | PROPOSED: valid. The belief is recorded as a belief, and no marker appears. |
 | MYS-T7 / S-006 | A player records a right theory and a wrong one. | PROPOSED: both get the same response. Only sufficient valid evidence unlocks the marker. |
-| MYS-T8 / N-016 | In M3, someone dies while looking, holding offers, having accepted a job, or working. | Their job, search, applications and accepted job end at once, and their post is advertised. |
+| MYS-T8 / N-016 | Someone dies while looking, holding offers, having accepted a job, or working. | Their job, search, applications and accepted job end at once, and their post is advertised. |
+| MYS-T9 / N-016 | Births and deaths by command, skipped, stepped, reopened, killed while saving, in both versions. | One world, the same as when everything is read again after each command. |
+| MYS-T10 / Stage 1A 6.2 | Look for the order of creation, birth or new posts in pages, addresses, lists, counts and errors. | Nothing shows it. Lists go by name, and public numbers follow no order. |
+| MYS-T11 / Stage 1A 6.2 | Open bookmarks and answers saved before public numbers existed. | They lead to the same people and moments. The files are never lost or silently overwritten. |
 
 ## Names, portraits and menu
 

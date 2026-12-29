@@ -4,7 +4,7 @@ Nothing here is authorized for code. Mysteries about Singularities also follow [
 
 ## MYS-001 — What a mystery is
 
-**CONFIRMED (owner, 2026-12-26):** mysteries range from simple to complex and from innocent to violent. Examples: friends falling out, a child running away, a theft, a murder. A child running away belongs in M3, which includes simple moves.
+**CONFIRMED (owner, 2026-12-26):** mysteries range from simple to complex and from innocent to violent. Examples: friends falling out, a child running away, a theft, a murder. A child running away belongs in M3, which includes simple moves. **Order (CONFIRMED, owner, 2026-12-28):** it is the first mystery, comes right after births, deaths and leaving home, and is solved by asking people. A one-page proposal is in the [families design](superpowers/specs/2026-12-28-families-part-1.md), section 9.
 
 **PROPOSED:**
 
@@ -14,7 +14,9 @@ Nothing here is authorized for code. Mysteries about Singularities also follow [
 
 ## MYS-002 — Crime
 
-**CONFIRMED (owner, 2026-12-26):** a small Crime milestone follows M3. It adds theft and robbery first, then murder. Until then, violence, theft and justice systems stay excluded.
+**CONFIRMED (owner, 2026-12-26):** a small Crime milestone adds theft and robbery first, then murder. Until then, violence, theft and justice systems stay excluded.
+
+**Order changed (CONFIRMED, owner, 2026-12-28):** it no longer follows M3. It comes after the runaway child and before friends and partners, small, starting with theft ([Stage 1A design](superpowers/specs/2026-12-24-stage1a-ordinary-life-design.md), section 8). **To settle with its design:** whether robbery is in the first part.
 
 - It includes simple investigations, which can fail or suspect the wrong person.
 - Trials and prison come later.

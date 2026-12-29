@@ -3,6 +3,7 @@ import dataclasses
 import json
 from collections.abc import Callable
 
+from origin.engine import changed
 from origin.store.db import Store
 
 
@@ -32,6 +33,8 @@ def once(store: Store, command_key: str, action: Callable[[], Result]) -> Result
             return Result(**{key: tuple(value) if isinstance(value, list) else value
                              for key, value in data.items()})
         result = action()
+        if result.status == "rejected":
+            changed.tell(store, changed.NOTHING)
         store.conn.execute("INSERT INTO applied_command (command_key, result) VALUES (?, ?)",
                            (command_key, json.dumps(dataclasses.asdict(result))))
         return result

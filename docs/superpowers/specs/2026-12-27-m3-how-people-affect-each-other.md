@@ -11,6 +11,8 @@
 - The speed work is accepted (2026-12-27): year ten takes 7.89 s, or 9.07 s by the stricter figure ([speed plan](2026-12-26-m2b-speed-plan.md)).
 - Nothing was run for this document. Its estimates are arithmetic on stated guesses.
 
+- **The order changed (CONFIRMED, Jay, 2026-12-28).** Families, a runaway child and small crime come first, then part 2, and partners after the M2 speed check ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8). Decision 22 and section 7 show the older order. **No new couples form until partners are built, so babies come only from couples who already exist.**
+
 **What changed from v1.1**
 
 | Subject | Now | Section |
@@ -53,7 +55,7 @@
 
 20. **Attraction shares.** The shares in section 4 are accepted. "Mostly" starts at a quarter as often.
 21. **"Never counted"** means never in anything the player can see or export. Developer records may hold it.
-22. **Order.** Parts 1 and 2 follow step A part 3. The rest of M3 follows the speed check ([full order](2026-12-24-stage1a-ordinary-life-design.md), section 8). The social parts can be switched off.
+22. **Order (changed on 2026-12-28, see Status).** Parts 1 and 2 follow step A part 3. The rest of M3 follows the speed check ([full order](2026-12-24-stage1a-ordinary-life-design.md), section 8). The social parts can be switched off.
 23. **Tuning.** Jay may change any rate for a better game. Odds change, never outcomes ([SIM-011](../../simulation.md)).
 
 **Added on 2026-12-27, with the approval of the social life design:**
@@ -394,7 +396,7 @@ These are the social parts of M3 only, played in the ordinary region of 2,000 pe
 | **5. A confidence travels** | Confide, keep, tell, ask directly | Two cases that look identical, only one with a betrayal |
 | **6. A family responds** | A parent's example, hopes or pressure, through existing aspirations | Siblings who agree, differ or choose neither. No copied aspiration and no public sign of pressure |
 
-**The order is CONFIRMED.** Friendship is second because it grows from feelings, and part 1 creates them.
+**The order of these parts is CONFIRMED. Since 2026-12-28 births, deaths and leaving home come before part 2,** for couples who already exist, and a runaway child and small crime follow them ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8). Friendship comes before partners because it grows from feelings, and part 1 creates them.
 
 **Do partners need anything from promises? No.** Every step of a partnership takes effect when both agree, so nothing is left outstanding.
 
@@ -412,7 +414,9 @@ These are the social parts of M3 only, played in the ordinary region of 2,000 pe
 **Before part 3 (CONFIRMED, 2026-12-27):**
 
 1. Partnerships with end dates, and dated households. They come before births and deaths, which write to the same records.
-2. [Births and deaths without reloading](2026-12-26-births-deaths-memory.md). This makes them fast. It does not switch them on.
+2. [Births and deaths without reloading](2026-12-26-births-deaths-memory.md). This makes them fast. It does not switch them on. **Built on 2026-12-28, awaiting review.**
+
+**Since 2026-12-28 births come before partners, so the first point no longer holds as written.** Leaving home still needs dated households. Whether end dates may wait for partners is a question in the [families design](2026-12-28-families-part-1.md#12-what-the-new-order-breaks).
 
 Each part ends with a report and waits for Jay.
 
@@ -645,7 +649,7 @@ The test region is worked out as a fiftieth of 100,000 people. Its true cost may
 
 Both questions of v1.2 are answered (decisions 20 to 22).
 
-**Still open:** the limits for part 3 of M3 onward, the last two fixes in the privacy audit (due before births), and how Origin discovers small moments in the full game.
+**Still open:** the limits for part 3 of M3 onward, how families, crime and M3 share the limits (the last two privacy fixes were built on 2026-12-28), and how Origin discovers small moments in the full game.
 
 **Sources in the repository:** [N-009, N-010, N-012 and N-015](../../npc-system.md), [C-001](../../npc-catalogs.md), [mysteries](../../mysteries.md), [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), [M2B plan](2026-12-25-m2b-plan.md), [step A plan](2026-12-26-m2b-step-a-plan.md), [part 2 results](../../benchmarks/stage1a-m2b-step-a-part-2.md), [speed plan](2026-12-26-m2b-speed-plan.md), and the present code on `phase1/stage1a-m2a`, which was read but not run. Outside sources are linked in section 4.
 

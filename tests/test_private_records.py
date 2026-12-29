@@ -22,7 +22,7 @@ PRIVATE = ("search", "application", "refusal", "refusal_mark", "exposure", "trai
            "household_means", "worker", "queue", "process", "course", "workplace_level",
            "workplace_need", "people_served", "relationship", "catastrophe", "pregnancy",
            "restoration_hold", "applied_command", "recent_change", "world_revision", "term",
-           "known", "save_identity", "feeling", "meeting_due")
+           "known", "feeling", "meeting_due")
 # What remains in a public row but is nobody's business: how a job was left, how a round ended,
 # that a post was cut, and why anyone chose what they did.
 HIDDEN = (
@@ -116,7 +116,9 @@ class PrivateRecords(StoreCase):
                   "event", "event_participant", "event_link", "event_meta", "disclosure",
                   "disclosure_order", "command_record", "education", "job", "retirement",
                   "workplace", "post", "vacancy", "social_life", "moment_line", "encounter",
-                  "encounter_side", "last_encounter"}
+                  "encounter_side", "last_encounter",
+                  # Never shown: only the key of the public numbers.
+                  "save_identity"}
         create_world(self.directory / "w.save", seed=11)
         store = self.track(open_save(self.directory / "w.save"))
         tables = {row[0] for row in store.conn.execute(

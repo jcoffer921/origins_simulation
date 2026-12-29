@@ -6,15 +6,17 @@ work on the page sees what earlier work did. Events and queue IDs get the number
 would have had one at a time, whatever the page length.
 
 Births, deaths and other commands work on the database directly. `outside()` writes out
-what the page knows before them and forgets it afterwards.
+what they may read of the page before them. Afterwards what they changed is read again (changed.py).
 """
 import contextlib
 import heapq
 
+from origin.engine import changed
 from origin.store.db import RULES_VERSION, Store
 
 # An item starts (due_time, priority, subject_id, id, kind). A timer's place serves as its id.
 Item = tuple
+TIMERS = ("initiative", "chance")  # each living person has both (processes.py)
 TIMER = 40  # the priority of timers among work due in the same second
 
 
@@ -26,6 +28,7 @@ class Page:
         self._levels: dict[int, tuple[str, int]] = {}
         self._changed_levels: set[int] = set()
         self._queued: dict[tuple[str, int], dict[int, Item]] = {}
+        self._kinds: set[str] = set()  # of all that was queued on this page
         self._finished: list[tuple[int]] = []
         self._events, self._participants, self._meta = [], [], []
         self._count()
@@ -47,6 +50,7 @@ class Page:
     def queue(self, due: int, priority: int, subject_id: int, kind: str,
               payload: str | None) -> int:
         item = (due, priority, subject_id, self.next_place(), kind, payload)
+        self._kinds.add(kind)
         self._queued.setdefault((kind, subject_id), {})[item[3]] = item
         self.join(item)
         return item[3]
@@ -126,18 +130,40 @@ class Page:
                        self._queued):
             memory.clear()
 
+    def _write_for(self, npc_id: int) -> None:
+        """The job market, and only this person's timers and queued work. The rest can wait."""
+        waiting = self._timers, self._queued, self._finished, self._levels, self._changed_levels
+        # Asked for by name, for a page may hold many thousands of both.
+        own = lambda memory, keys: {  # noqa: E731
+            key: memory.pop(key) for key in keys if key in memory}
+        self._timers = own(self._timers, [(npc_id, kind) for kind in TIMERS])
+        self._queued = own(self._queued, [(kind, npc_id) for kind in self._kinds])
+        self._finished, self._levels, self._changed_levels = [], {}, set()
+        self.write()
+        (self._timers, self._queued, self._finished, self._levels, self._changed_levels) = waiting
+
     @contextlib.contextmanager
-    def outside(self):
+    def outside(self, kind: str = "", subject: int = 0):
         """For commands that read and write the database themselves."""
         store = self.store
-        self.write()
-        store.desk = store.social = None  # a command may change anything they remember
+        if kind in changed.READS_NOTHING:
+            self.write_events()
+            set_last_id(store, "queue", self._place)
+        elif kind in changed.READS_ONE_PERSON:
+            self._write_for(subject)
+        else:
+            self.write()
+        store.changed = None
         store.page, store.on_scheduled, store.on_cancelled = None, self.join, self.gone.update
         try:
             yield
         finally:
             store.page, store.on_scheduled, store.on_cancelled = self, None, None
         self._count()
+        if store.changed is None:  # everything is read again, so all of it has to be there
+            self.write()
+        changed.of_desk(store, store.desk, store.changed)
+        changed.of_social(store, store.changed)
 
 
 def last_id(store: Store, table: str) -> int:

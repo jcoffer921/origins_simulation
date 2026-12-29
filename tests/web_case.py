@@ -3,11 +3,13 @@ import http.client
 import pathlib
 import re
 import shutil
+import sqlite3
 import tempfile
 import threading
 import urllib.parse
 
 from origin.engine.commands import Saves
+from origin.knowledge.numbers import Numbers
 from origin.web.server import make_server
 from tests.helpers import StoreCase
 
@@ -24,6 +26,13 @@ class WebCase(StoreCase):
         shutil.copyfile(pathlib.Path(self.template.name) / "home.save",
                         self.directory / "home.save")
         self.saves = Saves(self.directory)
+
+    def public(self, npc_id, name="home", folder=None):
+        """The number by which pages know this person."""
+        conn = sqlite3.connect((folder or self.directory) / f"{name}.save")
+        save_id, = conn.execute("SELECT save_id FROM save_identity").fetchone()
+        conn.close()
+        return Numbers(save_id).person(npc_id)
 
     def serve(self, developer=False):
         server = make_server(self.directory, port=0, developer=developer)

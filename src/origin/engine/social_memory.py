@@ -139,6 +139,21 @@ class Memory:
             for middle in (year - 1, year, year + 1):
                 self.groups.pop((_SCHOOLMATES, home, middle), None)
 
+    def died(self, npc_id: int, at: int) -> None:
+        """Somebody died at this second. Every group they were in is worked out again."""
+        person = self.of.get(npc_id)
+        if person is None:  # born since this was read
+            return
+        person.died = at
+        for part in (False, True):
+            self.groups.pop((_NEIGHBORS, person.near, part), None)
+        for place, _, _ in self.jobs.get(npc_id, ()):
+            self.groups.pop((_COWORKERS, place, 0), None)
+        if npc_id in self.school:
+            year = self.school[npc_id][0]
+            for middle in (year - 1, year, year + 1):
+                self.groups.pop((_SCHOOLMATES, person.home, middle), None)
+
     # Facts of one date. Each is as it stood just before that second.
 
     def person(self, npc_id: int) -> tuple[int, int]:
@@ -146,9 +161,9 @@ class Memory:
         return self.of[npc_id].born, self.of[npc_id].home
 
     def here(self, npc_id: int, at: int) -> bool:
-        """Alive, and at least 6."""
-        person = self.of[npc_id]
-        return person.six <= at <= person.died
+        """Alive, and at least 6. Whoever died before this was read, or was born since, is not."""
+        person = self.of.get(npc_id)
+        return person is not None and person.six <= at <= person.died
 
     def grown(self, npc_id: int, at: int) -> bool:
         return at >= self.of[npc_id].grown
@@ -328,7 +343,8 @@ class Memory:
     def missing(self, wanted: list[int] | None) -> list[int]:
         """Those of these people, or of everyone, whose feelings are not kept yet. From now on they
         count as kept, so whoever asks has to read them."""
-        found = [i for i in (self.of if wanted is None else wanted) if i not in self.feelings]
+        found = [i for i in (self.of if wanted is None else wanted)
+                 if i in self.of and i not in self.feelings]
         for npc_id in found:
             self.feelings[npc_id] = {}
         return found

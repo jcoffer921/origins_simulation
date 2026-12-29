@@ -38,7 +38,6 @@ import json
 import os
 import pathlib
 import pstats
-import random
 import shutil
 import statistics
 import subprocess
@@ -52,9 +51,9 @@ if __name__ == "__main__":
 
 import m2a_report  # noqa: E402
 import m2b_measure  # noqa: E402
-from origin.bench import jobs, measure  # noqa: E402
+from origin.bench import jobs, measure, vital as load  # noqa: E402
 from origin.config import default_config  # noqa: E402
-from origin.engine import lifecycle, scheduler, versions  # noqa: E402
+from origin.engine import versions  # noqa: E402
 from origin.engine.clock import DAY, YEAR  # noqa: E402
 from origin.engine.population import check_invariants  # noqa: E402
 from origin.engine.scheduler import advance  # noqa: E402
@@ -467,23 +466,7 @@ def vital(out: str, name: str, *, deaths: int = 0, births: int = 0, profile: boo
     discard(path)
     shutil.copyfile(base(pathlib.Path(out), 2026), path)
     store, config, end = open_save(path), default_config(), YEAR // 4
-    chance = random.Random(1)
-    living = [row[0] for row in store.conn.execute(
-        "SELECT id FROM npc WHERE death_time IS NULL ORDER BY id")]
-    adults = [row[0] for row in store.conn.execute(
-        "SELECT id FROM npc WHERE death_time IS NULL AND birth_time BETWEEN ? AND ? ORDER BY id",
-        (-40 * YEAR, -20 * YEAR))]
-    with store.transaction():
-        for npc_id in chance.sample(living, deaths):
-            scheduler.schedule(store, due_time=chance.randrange(1, end), kind="death",
-                               priority=scheduler.DEMOGRAPHIC, subject_id=npc_id,
-                               payload={"reversible": False})
-        parents = chance.sample(adults, 2 * births)
-        for number in range(births):
-            done = lifecycle.conceive(
-                store, command_key=f"measure:{number}", gestating_id=parents[2 * number],
-                other_id=parents[2 * number + 1], expected=1, due_time=chance.randrange(1, end))
-            assert done.entity_ids, done
+    load.schedule(store, births=births, deaths=deaths, until=end)
     profiler = cProfile.Profile() if profile else None
     before = store.conn.execute("SELECT COUNT(*) FROM npc").fetchone()[0]
     start = time.perf_counter()

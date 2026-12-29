@@ -110,6 +110,21 @@ impl World {
         self.vacancies.insert(id, vacancy);
     }
 
+    /// It is no longer among the open notices, if it was.
+    pub(super) fn take_down(&mut self, id: i64) {
+        let Some(v) = self.vacancies.get(&id) else { return };
+        let (reach, occupation, grade, place) = (v.reach, v.occupation, v.grade, v.place);
+        if let Some(kinds) = self.notices.get_mut(&(reach, occupation)) {
+            if let Some(kind) = kinds.iter_mut().find(|k| k.0 == grade && k.1 == place) {
+                if let Some(at) = kind.2.iter().position(|other| *other == id) {
+                    kind.2.swap_remove(at);
+                    *self.known.get_mut(&reach).unwrap() -= 1;
+                }
+            }
+            kinds.retain(|kind| !kind.2.is_empty());
+        }
+    }
+
     /// Writes the vacancy down, and takes it off the notices once it is no longer open.
     pub(super) fn save(&mut self, id: i64) {
         let v = &self.vacancies[&id];
@@ -117,20 +132,11 @@ impl World {
             id, v.post, v.opening, v.opened, v.closes, v.state, v.ended, v.holder, v.starts,
             v.cause
         ];
-        let (state, post, reach, occupation, grade, place) =
-            (v.state, v.post, v.reach, v.occupation, v.grade, v.place);
+        let (state, post) = (v.state, v.post);
         self.unwritten.entry(v.workplace).or_default()[1].insert(id);
         self.put(VACANCY, [id, 0, 0], row);
         if state != OPEN {
-            if let Some(kinds) = self.notices.get_mut(&(reach, occupation)) {
-                if let Some(kind) = kinds.iter_mut().find(|k| k.0 == grade && k.1 == place) {
-                    if let Some(at) = kind.2.iter().position(|other| *other == id) {
-                        kind.2.swap_remove(at);
-                        *self.known.get_mut(&reach).unwrap() -= 1;
-                    }
-                }
-                kinds.retain(|kind| !kind.2.is_empty());
-            }
+            self.take_down(id)
         }
         if state >= FILLED {
             self.vacancies.remove(&id);

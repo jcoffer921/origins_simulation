@@ -1,6 +1,7 @@
 """The living cap (W-006): living + pregnancy slots + restoration holds <= cap."""
 import dataclasses
 
+from origin.engine import changed
 from origin.engine.clock import DAY
 from origin.store.db import Store
 
@@ -43,6 +44,7 @@ def move(store: Store, *, living: int = 0, pregnancy: int = 0, restoration: int 
 
 def expire_hold(store: Store, npc_id: int) -> None:
     with store.transaction():
+        changed.tell(store, changed.NOTHING)
         removed = store.conn.execute(
             "DELETE FROM restoration_hold WHERE npc_id = ?", (npc_id,)).rowcount
         if not removed:

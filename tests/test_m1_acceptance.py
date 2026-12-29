@@ -8,6 +8,7 @@ from unittest import mock
 
 from origin.engine.commands import Saves
 from origin.engine.population import check_invariants
+from origin.knowledge import player
 from origin.store.db import open_save
 from origin.store.digest import world_digest
 from origin.web.server import make_server
@@ -58,7 +59,12 @@ class Acceptance(StoreCase):
             conn.close()
             return result
 
-        person = "/w/browser/p/5"
+        def number(name):
+            conn = player.open_read(saves.path(name))
+            self.addCleanup(conn.close)
+            return player.PlayerView(conn).numbers.person(5)
+
+        person = f"/w/browser/p/{number('browser')}"
         name = re.search("<h1>(.*?)</h1>", request("GET", person)[1])[1]
         for _ in range(YEARS):
             page = request("GET", "/w/browser")[1]
@@ -67,12 +73,12 @@ class Acceptance(StoreCase):
             self.assertEqual(request("POST", "/w/browser/advance",
                                      fields | {"months": "12"})[0], 303)
             # Looking around between steps must change nothing.
-            for path in (person, "/w/browser/people?q=a", "/w/browser/dev/p/5"):
+            for path in (person, "/w/browser/people?q=a", person.replace("/p/", "/dev/p/")):
                 self.assertEqual(request("GET", path)[0], 200)
         saves.copy("browser", "kept")
 
         self.assertEqual(self.state(saves, "browser"), self.state(saves, "headless"))
         self.assertEqual(self.state(saves, "kept"), self.state(saves, "headless"))
-        again = request("GET", "/w/kept/p/5")[1]
+        again = request("GET", f"/w/kept/p/{number('kept')}")[1]
         self.assertIn(f"<h1>{name}</h1>", again)
         self.assertEqual(saves.status("kept")["date"], "2029-01-01")

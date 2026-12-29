@@ -5,13 +5,14 @@ STATES = {WORKING: "working", LOOKING: "looking for work", OUT: "not working or 
           RETIRED: "retired"}
 # job.why
 MOVED, LOST, LEFT, STOPPED = 1, 2, 3, 4
-WHY = {MOVED: "moved", LOST: "lost", LEFT: "left", STOPPED: "retired"}
+DIED = 5  # the job was theirs until they died. No page says "left" for it
+WHY = {MOVED: "moved", LOST: "lost", LEFT: "left", STOPPED: "retired", DIED: "died"}
 WHY_CODE = {name: code for code, name in WHY.items()}
 # post.cut_why: its workplace needed fewer, closed, or gave it up after years without anyone
 SHRANK, SHUT, GIVEN_UP = 1, 2, 3
 # search.result
-HIRED, GAVE_UP = 1, 2
-RESULTS = {HIRED: "hired", GAVE_UP: "stopped looking"}
+HIRED, GAVE_UP, DIED_LOOKING = 1, 2, 3
+RESULTS = {HIRED: "hired", GAVE_UP: "stopped looking", DIED_LOOKING: "died"}
 # vacancy.state. Everything below FILLED is still going on.
 OPEN, CHOOSING, RESERVED, FILLED, UNFILLED, CUT = 0, 1, 2, 3, 4, 5
 VACANCY = {OPEN: "open", CHOOSING: "choosing", RESERVED: "reserved", FILLED: "filled",

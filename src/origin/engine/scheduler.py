@@ -6,7 +6,7 @@ import json
 from collections.abc import Callable
 
 from origin.config import Config
-from origin.engine import social, versions
+from origin.engine import changed, social, versions
 from origin.engine.page import TIMER, Page, last_id, set_last_id
 from origin.engine.rng import draw, draw_int
 from origin.store import journal
@@ -149,8 +149,8 @@ def _between_people(store: Store, config: Config, since: int) -> None:
     looking = gc.isenabled()
     gc.disable()  # it leaves nothing that needs it, and looking takes longer the more people there are
     try:
-        if store.social is None:
-            store.social = social.Social(store, config)
+        if store.social is None or store.social.grown_up_by(store.sim_time):
+            store.social = social.Social(store, config, since)
         store.social.step(store.free, since, store.sim_time)
     finally:
         if looking:
@@ -232,7 +232,7 @@ def _run_event_page(store: Store, config: Config, rows: list[tuple], limit: int)
             elif kind == beliefs.FORM:
                 beliefs.form(store, item[2])
             else:
-                with page.outside():
+                with page.outside(kind, item[2]):
                     _handle(store, config, item)
         page.write()
     finally:
@@ -260,6 +260,8 @@ def _handle(store: Store, config: Config, item: tuple) -> None:
             lifecycle.deliver(store, command_key=key, pregnancy_id=subject_id, config=config,
                               children=[_child(store.seed, subject_id, index)
                                         for index in range(expected[0])])
+        else:
+            changed.tell(store, changed.NOTHING)
     else:
         raise ValueError(f"unknown queue kind: {kind}")
 

@@ -9,6 +9,7 @@ from origin.engine.hiring import CLOSING, LEAVING, SEEKING
 from origin.store.db import create_save
 from origin.store.people import add_household, add_region
 from origin.store.work import LOOKING, PUT, WORKING
+from tests.helpers import same_numbers
 
 QUIET = 10**12  # an average wait so long that nobody's own initiative interferes
 BASE = default_config()
@@ -27,6 +28,7 @@ class Town:
     def __init__(self, path, config, seed=1):
         self.config = config
         self.store = create_save(path, seed=seed, cap=500, scheduling="event", config=config)
+        same_numbers(self.store)
         self.store.tally = collections.Counter()
         self.near, self.far = add_region(self.store, "Near"), add_region(self.store, "Far")
         self.posts = 0

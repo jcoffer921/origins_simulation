@@ -13,11 +13,12 @@ import math
 from origin.config import Config
 from origin.engine import beliefs, calendar, hiring, levels, scheduler
 from origin.engine.job_rules import RETIRES_FROM
+from origin.engine.page import TIMERS
 from origin.engine.rng import draw
 from origin.store.db import Store
 from origin.store.events import record_event
 
-KINDS = ("initiative", "chance")
+KINDS = TIMERS
 PLACEHOLDER = "placeholder_"
 AGE_RATE = "age_rate"  # queued for the birthday on which someone's rates may change
 

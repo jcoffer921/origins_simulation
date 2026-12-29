@@ -225,10 +225,8 @@ def _others(slot: str, item: dict, known: set, as_of: str, viewer: int | None) -
     return f" ({', '.join(found)})" if found else ""
 
 
-def small_moment(slot: str, item: dict, as_of: str = "", viewer: int | None = None,
-                 answered: frozenset = frozenset()) -> str:
-    """What others saw two people do. The person whose page this is is named, but not linked.
-    `answered` are the keys of the moments that the player has an answer about."""
+def small_moment(slot: str, item: dict, as_of: str = "", viewer: int | None = None) -> str:
+    """What others saw two people do. The person whose page this is is named, but not linked."""
     def told(pieces: list) -> str:
         return "".join(e(piece) if isinstance(piece, str) else e(piece["name"])
                        if piece["id"] == viewer else person_link(slot, piece, as_of)
@@ -236,8 +234,8 @@ def small_moment(slot: str, item: dict, as_of: str = "", viewer: int | None = No
 
     where = f' <span class="why">{told(item["where"])}</span>' if item["where"] else ""
     ask = item.get("ask")
-    if ask and (ask["open"] or ask["key"] in answered):
-        where += " " + link(_moment_path(slot, ask), "What they said" if ask["key"] in answered
+    if ask and (ask["open"] or ask["answered"]):
+        where += " " + link(_moment_path(slot, ask), "What they said" if ask["answered"]
                             else "Ask about this", as_of)
     return told(item["pieces"]) + where
 
@@ -285,8 +283,7 @@ def moment(slot: str, data: dict, token: str, as_of: str = "") -> str:
     return layout("An argument" if data["kind"] == "argue" else "An apology", body)
 
 
-def _changes(slot: str, items: list[dict], small: list[dict], person: int,
-             answered: frozenset) -> str:
+def _changes(slot: str, items: list[dict], small: list[dict], person: int) -> str:
     """The larger changes, and below them a few small moments. Those are never counted."""
     if not items and not small:
         return "Nothing public changed"
@@ -296,7 +293,7 @@ def _changes(slot: str, items: list[dict], small: list[dict], person: int,
     if len(items) > _CHANGES_SHOWN:
         lines.append(f"<li>{len(items) - _CHANGES_SHOWN} earlier, on their own page</li>")
     lines += [f'<li class="small"><time>{e(i["date"])}</time> '
-              f"{small_moment(slot, i, viewer=person, answered=answered)}</li>"
+              f"{small_moment(slot, i, viewer=person)}</li>"
               for i in small[::-1][:_SMALL_SHOWN]]
     if len(small) > _SMALL_SHOWN:
         lines.append('<li class="small">More on their own page</li>')
@@ -347,9 +344,9 @@ def old_world(before: str, text: str) -> str:
 
 def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dict | None,
           status: dict, token: str, operation: str, developer: bool, as_of: str = "",
-          example: bool = False, answered: frozenset = frozenset()) -> str:
+          example: bool = False, fault: str = "") -> str:
     """`marks` are profiles, each with its public `changes` since `run`, the last advance, and the
-    `small` moments since then."""
+    `small` moments since then. `fault` says what is wrong with the file of bookmarks."""
     def built(number) -> str:
         return e(NOT_BUILT if number is None else number)
 
@@ -378,8 +375,13 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
                         "Not recorded for past dates" if as_of else "None")
     heads = ["Person"] + ([f"Last advance, {run['from']} to {run['to']}"] if run else [])
     bookmarks = table("Bookmarks", heads, [
-        [_who(slot, p, as_of)] + ([_changes(slot, p["changes"], p["small"], p["id"], answered)] if run else [])
+        [_who(slot, p, as_of)] + ([_changes(slot, p["changes"], p["small"], p["id"])] if run else [])
         for p in marks], "Nobody yet. Open a person and choose Bookmark to follow them here")
+    if fault:
+        bookmarks += '<p class="note">' + e(
+            "There are bookmarks beside this save that belong to another world."
+            if fault == FOREIGN else "Some of your bookmarks could not be read.") + (
+            " They are kept: the file is put aside before a new bookmark is written.</p>")
     news = "<h2>Recent public events</h2>" + (
         '<ul class="events">' + "".join(
             f"<li><time>{e(i['date'])}</time> <span>{happened(slot, i, as_of)}</span></li>"
@@ -474,8 +476,7 @@ def _example(shown: bool) -> str:
     return f'<p class="developer">{e(EXAMPLE)}</p>' if shown else ""
 
 
-def _life(slot: str, timeline: list[dict], small: list[dict], person: int, as_of: str,
-          answered: frozenset) -> str:
+def _life(slot: str, timeline: list[dict], small: list[dict], person: int, as_of: str) -> str:
     """The newest stage first, and the newest event first within it. Small moments stand among the
     events by date, in plain type where those are bold."""
     timeline = sorted(timeline + small, key=lambda item: item["date"])
@@ -491,7 +492,7 @@ def _life(slot: str, timeline: list[dict], small: list[dict], person: int, as_of
         for item in reversed(items):
             if "pieces" in item:
                 lines.append(f'<li class="small"><time>{e(item["date"])}</time> <span>'
-                             f"{small_moment(slot, item, as_of, person, answered)}</span></li>")
+                             f"{small_moment(slot, item, as_of, person)}</span></li>")
                 continue
             why = e(item["reason"] or "")
             if item["cause"]:
@@ -505,8 +506,7 @@ def _life(slot: str, timeline: list[dict], small: list[dict], person: int, as_of
 
 
 def profile(slot: str, data: dict, timeline: list[dict], small: list[dict], marked: bool,
-            token: str, as_of: str, developer: bool, example: bool = False,
-            answered: frozenset = frozenset()) -> str:
+            token: str, as_of: str, developer: bool, example: bool = False) -> str:
     household = data["household"]
     household = (e(household) if isinstance(household, str) else
                  ", ".join(person_link(slot, p, as_of) for p in household) or "Lives alone")
@@ -539,7 +539,7 @@ def profile(slot: str, data: dict, timeline: list[dict], small: list[dict], mark
         links += f' · <a href="/w/{e(slot)}/dev/p/{int(data["id"])}">Developer record</a>'
     return layout(data["name"], links + "</p>" + past_notice(f"/w/{slot}/p/{data['id']}", as_of)
                   + summary + f'<div class="controls">{bookmark}{view}</div>' + relatives
-                  + _life(slot, timeline, small, data["id"], as_of, answered),
+                  + _life(slot, timeline, small, data["id"], as_of),
                   top=_example(example) + _town(data["settlement"]))
 
 

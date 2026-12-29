@@ -14,7 +14,7 @@
 use crate::exact::{draw, floor_div, rescaled, round, wait};
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyList, PyTuple};
+use pyo3::types::{PyDict, PyList, PyTuple};
 use std::borrow::Cow;
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap, HashSet};
@@ -195,7 +195,7 @@ impl Ord for Item {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 struct Job {
     started: i64,
     workplace: i64,
@@ -218,6 +218,7 @@ impl Job {
     }
 }
 
+#[derive(Debug)]
 struct Person {
     home: i64,
     reach: i64,
@@ -271,6 +272,7 @@ impl Person {
 
 type Rows = BTreeMap<[i64; 3], Option<Vec<Value>>>;
 
+#[derive(Debug)]
 struct Vacancy {
     post: i64,
     opening: i64,
@@ -290,7 +292,7 @@ struct Vacancy {
     applicants: Vec<i64>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 struct Application {
     applied: i64,
     source: Arc<str>,
@@ -302,6 +304,7 @@ struct Application {
     refused: Option<i64>,
 }
 
+#[derive(Debug)]
 struct Post {
     workplace: i64,
     occupation: i64,
@@ -417,6 +420,8 @@ pub struct World {
     /// workplace -> its (posts, vacancies) that changed and are not written yet
     unwritten: HashMap<i64, [BTreeSet<i64>; 2]>,
     source: Arc<str>,
+    reads_nothing: Vec<String>, // engine/changed.py
+    reads_one_person: Vec<String>,
 }
 
 #[pymethods]
@@ -426,6 +431,8 @@ impl World {
         helper: Py<PyAny>,
         seed: i64,
         rules: Rules,
+        reads_nothing: Vec<String>,
+        reads_one_person: Vec<String>,
         last_vacancy: i64,
         standing: Vec<(i64, i64, i64, i64, Option<i64>)>,
     ) -> Self {
@@ -467,6 +474,8 @@ impl World {
             pending: std::array::from_fn(|_| BTreeMap::new()),
             unwritten: HashMap::new(),
             source: "public notice".into(),
+            reads_nothing,
+            reads_one_person,
         }
     }
 
@@ -577,7 +586,7 @@ impl World {
     }
 
     /// Works through the page. A birth, death or other command comes back to Python as
-    /// (due, priority, subject, id, kind, payload), after everything so far has been written.
+    /// (due, priority, subject, id, kind, payload), after what it may read has been written.
     fn run(
         &mut self,
         py: Python,
@@ -620,7 +629,14 @@ impl World {
                     self.ask(py, "form", (subject,))?;
                 }
                 _ => {
-                    self.write(py)?;
+                    if self.reads_nothing.iter().any(|name| *name == *kind) {
+                        self.write_events(py)?;
+                        self.ask(py, "number", (self.last_place,))?;
+                    } else if self.reads_one_person.iter().any(|name| *name == *kind) {
+                        self.write_for(py, subject)?;
+                    } else {
+                        self.write(py)?;
+                    }
                     return Ok(Some((
                         due,
                         priority,
@@ -659,6 +675,147 @@ impl World {
     fn drop_ids(&mut self, ids: Vec<i64>) {
         self.gone.extend(ids)
     }
+    /// A command changed these in the save, where everything else had been written before it
+    /// (desk.py, after). The people are named with how they stand now, if they could work.
+    /// Vacancies that still go on follow through keep_vacancy and keep_application.
+    fn after(
+        &mut self,
+        people: Vec<(i64, Option<(i64, i64, i64, Option<i64>)>)>,
+        vacancies: Vec<i64>,
+        posts: Vec<i64>,
+        last_vacancy: Option<i64>,
+        last_place: i64,
+        last_event: i64,
+    ) {
+        for (npc, stands) in people {
+            self.people.remove(&npc);
+            if let Some(stands) = stands {
+                self.standing.insert(npc, stands);
+            }
+        }
+        for id in posts {
+            self.posts.remove(&id);
+        }
+        for id in vacancies {
+            self.take_down(id);
+            let Some(old) = self.vacancies.remove(&id) else { continue };
+            self.by_post.remove(&old.post);
+            for npc in old.applicants {
+                self.applications.remove(&(id, npc));
+                if let Some(sent) = self.sent.get_mut(&npc) {
+                    sent.retain(|other| *other != id)
+                }
+            }
+        }
+        self.last_vacancy = last_vacancy.unwrap_or(self.last_vacancy);
+        (self.last_place, self.last_event) = (last_place, last_event);
+    }
+
+    /// Before everything is read again.
+    fn save_page(&mut self, py: Python, last_place: i64, last_event: i64) -> PyResult<()> {
+        (self.last_place, self.last_event) = (last_place, last_event);
+        self.write(py)
+    }
+
+    #[getter]
+    fn helper(&self, py: Python) -> Py<PyAny> {
+        self.helper.clone_ref(py)
+    }
+
+    /// For tests only (tests/memory_check.py): reads these, so that two memories can be compared.
+    fn look_up(
+        &mut self,
+        py: Python,
+        people: Vec<i64>,
+        posts: Vec<i64>,
+        marks: Vec<(i64, i64)>,
+    ) -> PyResult<()> {
+        self.load(py, people)?;
+        for id in posts {
+            self.post(py, id)?;
+        }
+        for (npc, search) in marks {
+            let found: Vec<i64> = self.ask(py, "marked", (npc, search))?.extract()?;
+            self.marks.insert((npc, search), found.into_iter().collect());
+        }
+        Ok(())
+    }
+
+    /// For tests only: everything the job market remembers, in words.
+    fn remembered<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let found = PyDict::new(py);
+        let part = |name: &str| -> PyResult<Bound<'py, PyDict>> {
+            let part = PyDict::new(py);
+            found.set_item(name, &part)?;
+            Ok(part)
+        };
+        let (people, stands) = (part("people")?, part("stands")?);
+        for (npc, person) in &self.people {
+            let skills = person.as_ref().map(|person| {
+                let mut skills = person.skills.clone();
+                skills.sort_unstable();
+                skills
+            });
+            let rest = person.as_ref().map(|p| {
+                format!(
+                    "{:?}",
+                    (
+                        (p.home, p.reach, p.born, p.state, p.since, p.last_post, p.accepted),
+                        (p.ambition, p.adaptability, p.means, p.searching),
+                        (&p.beliefs, &p.aptitude, &p.aspirations, &p.job)
+                    )
+                )
+            });
+            people.set_item(npc, format!("{rest:?} {skills:?}"))?;
+            if let Some(found) = self.stands(*npc) {
+                stands.set_item(npc, found)?;
+            }
+        }
+        for npc in self.standing.keys() {
+            stands.set_item(npc, self.stands(*npc))?;
+        }
+        let (vacancies, of_posts) = (part("vacancies")?, part("of posts")?);
+        for (id, vacancy) in &self.vacancies {
+            vacancies.set_item(id, format!("{vacancy:?}"))?;
+        }
+        for (post, id) in &self.by_post {
+            of_posts.set_item(post, id)?;
+        }
+        let (applications, sent) = (part("applications")?, part("sent")?);
+        for (key, application) in &self.applications {
+            applications.set_item(key, format!("{application:?}"))?;
+        }
+        for (npc, ids) in self.sent.iter().filter(|row| !row.1.is_empty()) {
+            let mut ids = ids.clone();
+            ids.sort_unstable();
+            sent.set_item(npc, ids)?;
+        }
+        let (notices, known) = (part("notices")?, part("known")?);
+        for (at, kinds) in &self.notices {
+            for (grade, place, ids) in kinds {
+                let mut ids = ids.clone();
+                ids.sort_unstable();
+                notices.set_item((at.0, at.1, grade, place), ids)?;
+            }
+        }
+        for (reach, number) in self.known.iter().filter(|row| *row.1 != 0) {
+            known.set_item(reach, number)?;
+        }
+        let (posts, marks) = (part("posts")?, part("marks")?);
+        for (id, post) in &self.posts {
+            posts.set_item(id, format!("{post:?}"))?;
+        }
+        for (key, concerns) in &self.marks {
+            let mut concerns: Vec<_> = concerns.iter().copied().collect();
+            concerns.sort_unstable();
+            marks.set_item(key, concerns)?;
+        }
+        let waiting = self.pending.iter().filter(|rows| !rows.is_empty()).count();
+        found.set_item("to write", waiting + self.events.len() + self.queued.len())?;
+        found.set_item("last vacancy", self.last_vacancy)?;
+        Ok(found)
+    }
+
     /// After a command, carry this page on with a desk that has read the save again.
     fn hand_over(&mut self, next: &mut World, last_place: i64, last_event: i64) {
         next.heap = std::mem::take(&mut self.heap);
@@ -828,6 +985,29 @@ impl World {
             let rows = ids.into_iter().filter_map(|id| pending.remove_entry(&[id, 0, 0])).collect();
             self.write_rows(py, table, rows)?
         }
+        Ok(())
+    }
+
+    /// The job market, and only this person's timers and queued work. The rest can wait.
+    fn write_for(&mut self, py: Python, npc: i64) -> PyResult<()> {
+        let mut timers = std::mem::take(&mut self.timers);
+        for key in [(npc, false), (npc, true)] {
+            self.timers.extend(timers.remove_entry(&key));
+        }
+        let mut queued = std::mem::take(&mut self.queued);
+        for kind in KINDS {
+            // Taken out, so what is written now is never written again.
+            for id in self.by_subject.remove(&(Cow::Borrowed(kind), npc)).unwrap_or_default() {
+                self.queued.extend(queued.remove_entry(&id));
+            }
+        }
+        let by_subject = std::mem::take(&mut self.by_subject);
+        let finished = std::mem::take(&mut self.finished);
+        let levels = std::mem::take(&mut self.levels);
+        let changed_levels = std::mem::take(&mut self.changed_levels);
+        self.write(py)?;
+        (self.timers, self.queued, self.finished) = (timers, queued, finished);
+        (self.levels, self.changed_levels, self.by_subject) = (levels, changed_levels, by_subject);
         Ok(())
     }
 

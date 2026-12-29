@@ -8,7 +8,9 @@ import functools
 import json
 
 from origin.engine import (
-    aspirations, beliefs, calendar, education, hiring, job_rules, processes, versions, workplaces)
+    aspirations, beliefs, calendar, changed, education, hiring, job_rules, processes, versions,
+    workplaces)
+from origin.engine.changed import Changed
 from origin.engine.desk import _PERSON, _VACANCY
 from origin.engine.occupations import GRADE_YEARS, OCCUPATIONS
 from origin.engine.page import last_id, set_last_id
@@ -159,10 +161,13 @@ class Helper:
         found = education.step(self.conn, self.store.seed, self.config.work, now, kind, subject)
         return found.events, found.later, found.entering
 
-    def workplace(self, kind, place, now):
+    def served(self):
         if self._served is None:
             self._served = workplaces.Served(self.conn, self.config.work["demand"])
-        found = workplaces.step(self.conn, self.store.seed, self.config.work, now, self._served,
+        return self._served
+
+    def workplace(self, kind, place, now):
+        found = workplaces.step(self.conn, self.store.seed, self.config.work, now, self.served(),
                                 kind, place)
         return found.events, found.cut, found.notices, found.opened, found.later
 
@@ -196,6 +201,9 @@ class Helper:
         self.conn.executemany(work.PUT[name], puts)
         self.conn.executemany(work.DROP[name], drops)
 
+    def number(self, last_place):
+        set_last_id(self.store, "queue", last_place)
+
     def write_page(self, timers, levels, finished, queue, last_place):
         many = self.conn.executemany
         many("UPDATE process SET occurrence = ?, mean = ?, place = ?, next_due = ?"
@@ -213,7 +221,8 @@ _TABLES = tuple(work.TABLES)
 def _world(store, config):
     conn = store.conn
     world = versions.part()[0].World(
-        Helper(store, config), store.seed, Settings(config),
+        Helper(store, config), store.seed, Settings(config), changed.READS_NOTHING,
+        changed.READS_ONE_PERSON,
         conn.execute("SELECT COALESCE(MAX(id), 0) FROM vacancy").fetchone()[0],
         conn.execute("SELECT w.npc_id, w.state, w.since, n.birth_time, w.accepted FROM worker w"
                      " JOIN npc n ON n.id = w.npc_id").fetchall())
@@ -223,6 +232,29 @@ def _world(store, config):
                             " WHERE v.state < 3 ORDER BY a.vacancy_id, a.npc_id").fetchall():
         world.keep_application(*row[:6], row[6:])
     return world
+
+
+def _after(world, what: Changed) -> None:
+    """Read again only what a command changed, as Desk.after does."""
+    helper, one = world.helper, lambda sql, key: helper.conn.execute(sql, (key,)).fetchall()
+    stands = []  # nothing for a child
+    for npc_id, _, _ in what.died:
+        found = one("SELECT w.state, w.since, n.birth_time, w.accepted FROM worker w"
+                    " JOIN npc n ON n.id = w.npc_id WHERE w.npc_id = ?", npc_id)
+        stands.append((npc_id, found[0] if found else None))
+    world.after(
+        stands, what.vacancies, what.posts,
+        helper.conn.execute("SELECT COALESCE(MAX(id), 0) FROM vacancy").fetchone()[0]
+        if what.vacancies else None,
+        last_id(helper.store, "queue"), last_id(helper.store, "event"))
+    for vacancy_id in what.vacancies:
+        for row in one(_VACANCY + "v.id = ? AND v.state < 3", vacancy_id):
+            world.keep_vacancy(*row[:6], row[6:10], row[10:])
+            for sent in one("SELECT * FROM application WHERE vacancy_id = ? ORDER BY npc_id",
+                            vacancy_id):
+                world.keep_application(*sent[:6], sent[6:])
+    if helper._served is not None:
+        helper._served.after(what)
 
 
 def possible(config) -> bool:
@@ -253,15 +285,14 @@ def _run(store, config, rows, limit) -> int:
             world.join_row(row)
     try:
         while item := world.run():
-            store.desk = store.social = None  # a command may change anything
+            store.changed = None
             store.free += world.take_free()
             store.set_item_time(item[0])
             store.on_scheduled, store.on_cancelled = join, world.drop_ids
             _handle(store, config, item)
             store.on_scheduled = store.on_cancelled = None
-            following = _world(store, config)
-            world.hand_over(following, *last())
-            store.desk = world = following
+            store.desk = world = changed.of_world(store, config, world, store.changed)
+            changed.of_social(store, store.changed)
     finally:
         store.on_scheduled = store.on_cancelled = None
     store.set_item_time(world.now)

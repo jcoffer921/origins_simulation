@@ -3,7 +3,8 @@
 Everything a player page shows is built here, from allow-lists. A kind without a rule
 is invisible, payloads are never passed through, and event ids never leave, in any form:
 their gaps would show that hidden events exist. An event's key is made only from what the
-page already shows. This is the Stage 1A observer only. Origin's own
+page already shows. People and posts go by their public numbers (numbers.py). Everything here is
+asked by the internal number, and no answer holds one. This is the Stage 1A observer only. Origin's own
 knowledge will be a different viewer.
 """
 import dataclasses
@@ -17,9 +18,10 @@ from origin.engine.education import high_school_day
 from origin.engine.occupations import GRADE_YEARS, GRADES, OCCUPATIONS, pay, studied, study
 from origin.knowledge import asking
 from origin.knowledge.looks import Looks
+from origin.knowledge.numbers import Numbers
 from origin.store import encounters
 from origin.store.db import check_current
-from origin.store.work import LOST, STOPPED
+from origin.store.work import DIED, LOST, STOPPED
 from origin.text import plain
 from origin.world import lines
 
@@ -122,6 +124,7 @@ class PlayerView:
         self._steps_down = conn.execute(
             "SELECT 1 FROM world_policy WHERE rules_version >= 10").fetchone() is not None
         self.working_lives = conn.execute("SELECT 1 FROM workplace LIMIT 1").fetchone() is not None
+        self.numbers = Numbers(conn.execute("SELECT save_id FROM save_identity").fetchone()[0])
         self._began = self._last_advance_began()
         self._named: dict[int, list[tuple[int, str]]] = {}
         self._looks = Looks(conn, self.seed)
@@ -169,6 +172,10 @@ class PlayerView:
         self._load([event_id])
         return sorted(self._named[event_id])
 
+    def _shown(self, event_id: int) -> list[tuple[int, str]]:
+        """The same by their public numbers, as an address or an order may use them."""
+        return sorted((self.numbers.person(npc_id), role) for npc_id, role in self._people(event_id))
+
     def _key(self, event_id: int, kind: str, when: int) -> str:
         """Built from public content alone, so hidden events cannot show through it, and from the
         date alone, so the time of day cannot either. Identical public events are numbered among themselves, in the order they became
@@ -186,7 +193,7 @@ class PlayerView:
         number = sum((since := self._public_from(other, kind, at)) is not None
                      and _day(since) == _day(when) and self._order(other, kind) < order and self._people(other) == people
                      for other, at in twins)
-        return _address(kind, _day(when), people, number)
+        return _address(kind, _day(when), self._shown(event_id), number)
 
     def _order(self, event_id: int, kind: str) -> int:
         """Where a public event stands in the order of publication."""
@@ -278,6 +285,8 @@ class PlayerView:
             found += [(at, "grade", f"{work} ({GRADES[number]}), {place}") for number, at in (
                 (1, experienced), (2, senior)) if at is not None]
             if ended is not None:
+                if why == DIED:
+                    continue  # nobody left a job: their death says it
                 kind = {LOST: "job_loss", STOPPED: "retirement"}.get(why, "left_job")
                 if kind == "retirement":
                     retired.add(ended)
@@ -324,8 +333,9 @@ class PlayerView:
                 "date": calendar.to_date(when).isoformat(), "reason": reason, "cause": cause,
                 "detail": payload.get("name") if _rule(kind) == "itself" else detail,
                 "people": sorted(
-                    ({"id": i, "name": self._name(i), "role": role}
-                     for i, role in self._people(event_id)), key=lambda p: (p["role"] != "child", p["id"]))}
+                    ({"id": self.numbers.person(i), "name": self._name(i), "role": role}
+                     for i, role in self._people(event_id)),
+                    key=lambda p: (p["role"] != "child", p["name"], p["id"]))}
 
     def timeline(self, npc_id: int, after: int | None = None) -> list[dict]:
         """Oldest first. With `after`, only what became public later than that moment."""
@@ -360,11 +370,12 @@ class PlayerView:
             if kind == "hiring" and at in began:
                 kind, detail = began[at]
             shown.append({
-                "key": _address(kind, _day(at), [[npc_id, "subject"]], detail),
+                "key": _address(kind, _day(at), [[self.numbers.person(npc_id), "subject"]], detail),
                 "kind": kind, "date": _day(at),
                 "reason": UNKNOWN if kind in SURPRISING else None, "cause": None,
                 "detail": detail, "age": calendar.age(born[0], at),
-                "people": [{"id": npc_id, "name": self._name(npc_id), "role": "subject"}]})
+                "people": [{"id": self.numbers.person(npc_id), "name": self._name(npc_id),
+                            "role": "subject"}]})
         # Same-day order comes from public content too, never from creation order.
         return sorted(shown, key=lambda item: (item["date"], item["kind"] not in _FIRST,
                                                item["kind"], item["key"]))
@@ -437,7 +448,7 @@ class PlayerView:
         found = [event for event in found if event[2] != "left_job" or not any(
             event[-1] in moves[npc_id][1] for npc_id, _ in self._people(event[1]))]
         # Twins with nothing public between them keep the order they were published in.
-        found.sort(key=lambda e: (e[0], e[2] not in _FIRST, e[2], self._people(e[1]),
+        found.sort(key=lambda e: (e[0], e[2] not in _FIRST, e[2], self._shown(e[1]),
                                   self._order(e[1], e[2])), reverse=True)
         shown = []
         for _, event_id, kind, payload, first, when in found[:limit]:
@@ -481,6 +492,7 @@ class PlayerView:
         was printed on them: never whether anyone applied, was offered the post or took it, and
         never that the post was cut. An announced closure is public, so it may be told."""
         today = self.as_of // 86_400
+        self.conn.create_function("public_post", 1, self.numbers.post, deterministic=True)
         rows = self.conn.execute(
             "SELECT p.id, v.opening, w.name, r.name, p.occupation, p.grade, v.opened_at,"
             " v.closes_at, c.id IS NOT NULL FROM vacancy v"
@@ -488,7 +500,7 @@ class PlayerView:
             " JOIN region r ON r.id = w.region_id LEFT JOIN event c ON c.id = p.cut_event"
             " AND c.kind = 'closure' AND c.sim_time <= MIN(?, v.closes_at)"
             " WHERE v.opened_at <= ? AND v.closes_at >= ? AND (? IS NULL OR r.name = ?)"
-            " ORDER BY v.closes_at / 86400 DESC, p.id LIMIT ? OFFSET ?",
+            " ORDER BY v.closes_at / 86400 DESC, public_post(p.id), v.opening LIMIT ? OFFSET ?",
             (self.as_of, self.as_of, (today - CLOSED_NOTICES_DAYS + 1) * 86_400, settlement,
              settlement, limit + 1, after)).fetchall()
         found = []
@@ -497,7 +509,7 @@ class PlayerView:
             needs = [f"qualified as {work.name.lower()}"] if work.training else []
             needs += [f"{GRADE_YEARS[grade]} years in the occupation"] if grade else []
             found.append({
-                "number": f"{post}-{opening}", "workplace": place, "settlement": town,
+                "number": f"{self.numbers.post(post)}-{opening}", "workplace": place, "settlement": town,
                 "occupation": work.name, "grade": GRADES[grade],
                 "requirements": " and ".join(needs) or "none",
                 "pay": f"band {pay(occupation, grade)} of 5",
@@ -509,11 +521,13 @@ class PlayerView:
     # Small moments: what two people did where others could see it. They are kept apart from events,
     # so nothing else here can read them, and they are never news, a count or a reason for anything.
 
-    def small_moments(self, npc_id: int, after: int | None = None) -> list[dict]:
+    def small_moments(self, npc_id: int, after: int | None = None,
+                      answered: frozenset = frozenset()) -> list[dict]:
         """Oldest first: the date, the line as others would tell it, and where. The same for both
         people, except that each goes by first name on their own page. Nothing says why, how they
         know each other, or that a line was chosen. `ask` is where an argument or apology can be
-        asked about, and whether it still can."""
+        asked about, whether it still can, and whether the player has an answer. `answered` are the
+        moments of the player's file."""
         if not self.social_life:
             return []
         born, = self.conn.execute("SELECT birth_time FROM npc WHERE id = ?", (npc_id,)).fetchone()
@@ -525,7 +539,8 @@ class PlayerView:
                 continue
             item = {"date": _day(one.at), "age": calendar.age(born, one.at), **self.told(npc_id, one)}
             if talk := talks.get(one.encounter_id):
-                item["ask"] = {"person": talk.person, "key": talk.key, "open": talk.open}
+                item["ask"] = {"person": talk.person, "key": talk.address, "open": talk.open,
+                               "answered": talk.key in answered}
             found.append(item)
         # By what is shown alone, so that nothing tells which of two on one day came first. Only
         # identical ones are numbered as they happened (CONFIRMED, 2026-12-28).
@@ -561,15 +576,16 @@ class PlayerView:
         own = own if first.given != other.given else None
         where = [] if "{place}" in text else [place[0].upper() + place[1:]]
         for person in unnamed:  # the line speaks only their first name
-            where += [", with " if where else "With ", {"id": person.id,
+            where += [", with " if where else "With ", {"id": self.numbers.person(person.id),
                                                         "name": person.called(own)}]
         return {"pieces": [piece if isinstance(piece, str) else
-                           {"id": piece[0].id, "name": piece[1]} for piece in pieces],
+                           {"id": self.numbers.person(piece[0].id), "name": piece[1]} for piece in pieces],
                 "where": where}
 
-    def small_since_last_advance(self, npc_ids: list[int]) -> dict[int, list[dict]]:
+    def small_since_last_advance(self, npc_ids: list[int],
+                                 answered: frozenset = frozenset()) -> dict[int, list[dict]]:
         return {} if self._began is None else {
-            npc_id: self.small_moments(npc_id, self._began) for npc_id in npc_ids}
+            npc_id: self.small_moments(npc_id, self._began, answered) for npc_id in npc_ids}
 
     # People
 
@@ -579,13 +595,14 @@ class PlayerView:
 
     def stands(self, npc_id: int) -> dict:
         """Someone on the page of a moment."""
-        return {"id": npc_id, "name": self._name(npc_id), "look": self._look(npc_id)}
+        return {"id": self.numbers.person(npc_id), "name": self._name(npc_id),
+                "look": self._look(npc_id)}
 
     def _names(self, npc_id: int) -> tuple[str, str]:
         row = self.conn.execute(
             "SELECT given, family FROM person_name WHERE npc_id = ? AND since <= ?"
             " ORDER BY since DESC LIMIT 1", (npc_id, self.as_of)).fetchone()
-        return row or (f"Person {npc_id}", "")
+        return row or (f"Person {self.numbers.person(npc_id)}", "")
 
     def _name(self, npc_id: int) -> str:
         return " ".join(self._names(npc_id)).strip()
@@ -596,7 +613,7 @@ class PlayerView:
 
     def _summary(self, npc_id: int, born: int, died: int | None, settlement: str) -> dict:
         dead = died is not None and died <= self.as_of
-        return {"id": npc_id, "name": self._name(npc_id), "alive": not dead,
+        return {"id": self.numbers.person(npc_id), "name": self._name(npc_id), "alive": not dead,
                 "age": calendar.age(born, died if dead else self.as_of),
                 "settlement": settlement}
 
@@ -633,12 +650,12 @@ class PlayerView:
             group = next((place for place, end in enumerate(("partner", "parent", "sibling", "child"))
                           if relation.endswith(end)), 4)
             # By the day of birth, never the hour, which is not public.
-            found.append((group, born // 86_400, other,
+            found.append((group, born // 86_400, person["name"], person["id"],
                          {key: person[key] for key in ("id", "name", "age", "alive")}
                          | {"relation": relation, "look": self._look(other)}
                          | (self._school_and_job(other) if person["alive"] else
                             {"school": None, "job": None})))
-        return [relative for *_, relative in sorted(found, key=lambda row: row[:3])]
+        return [relative for *_, relative in sorted(found, key=lambda row: row[:4])]
 
     def profile(self, npc_id: int) -> dict | None:
         row = self.conn.execute(
@@ -649,9 +666,11 @@ class PlayerView:
             return None
         born, died, settlement, household, sex = row
         current = self.as_of == self.now
-        members = [{"id": i, "name": self._name(i)} for (i,) in self.conn.execute(
-            "SELECT id FROM npc WHERE household_id = ? AND id != ? AND death_time IS NULL"
-            " ORDER BY id", (household, npc_id)).fetchall()] if current else None
+        # The oldest first, by the day alone.
+        members = [{"id": number, "name": name} for _, name, number in sorted(
+            (day, self._name(i), self.numbers.person(i)) for i, day in self.conn.execute(
+                "SELECT id, birth_time / 86400 FROM npc WHERE household_id = ? AND id != ?"
+                " AND death_time IS NULL", (household, npc_id)).fetchall())] if current else None
         # Moves are not replayed in M1, so a past date cannot claim where someone lived.
         return {**self._summary(npc_id, born, died,
                                 settlement if current else NOT_RECORDED),
@@ -663,12 +682,24 @@ class PlayerView:
 
     def people(self, query: str = "", settlement: str | None = None, after: int = 0,
                limit: int = 50, ages: str | None = None) -> dict:
+        """By family name and then the first name. `after` is the number of the last person on the
+        page before."""
         found, wanted = [], plain(query)
         youngest, oldest = AGE_GROUPS.get(ages, (0, 10_000))
-        rows = self.conn.execute(
+        last, names = self.numbers.whose(after), {npc_id: name for npc_id, *name in self.conn.execute(
+            "SELECT npc_id, given, family FROM person_name WHERE since <= ? ORDER BY since",
+            (self.as_of,))}
+
+        def place_in_list(npc_id: int) -> tuple:
+            given, family = names.get(npc_id) or self._names(npc_id)
+            return plain(family), plain(given), self.numbers.person(npc_id)
+
+        rows = [row for row in self.conn.execute(
             "SELECT n.id, n.birth_time, n.death_time, r.name FROM npc n"
-            " JOIN region r ON r.id = n.region_id WHERE n.id > ? AND n.birth_time <= ?"
-            " ORDER BY n.id", (after, self.as_of))
+            " JOIN region r ON r.id = n.region_id WHERE n.birth_time <= ?", (self.as_of,))]
+        rows.sort(key=lambda row: place_in_list(row[0]))
+        if any(row[0] == last for row in rows):
+            rows = rows[[row[0] for row in rows].index(last) + 1:]
         for npc_id, born, died, place in rows:
             if self.as_of != self.now:
                 place = NOT_RECORDED  # today's place would show a later move

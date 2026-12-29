@@ -18,6 +18,7 @@ from origin.engine import calendar  # noqa: E402
 from origin.engine.clock import YEAR  # noqa: E402
 from origin.engine.commands import Saves  # noqa: E402
 from origin.engine.scheduler import advance  # noqa: E402
+from origin.knowledge import player  # noqa: E402
 from origin.store import encounters  # noqa: E402
 from origin.store.db import open_save  # noqa: E402
 from origin.store.encounters import Side  # noqa: E402
@@ -110,4 +111,7 @@ if __name__ == "__main__":
     child, worker = main(pathlib.Path(sys.argv[1]))
     print(f'py -3.14 -m origin.web --saves "{sys.argv[1]}" --port 8027 --developer')
     print(f"Then open  http://127.0.0.1:8027/w/{NAME}  , where both are bookmarked,")
+    conn = player.open_read(pathlib.Path(sys.argv[1]) / f"{NAME}.save")
+    child, worker = map(player.PlayerView(conn).numbers.person, (child, worker))
+    conn.close()
     print(f"or  /w/{NAME}/p/{child}  (a child)  and  /w/{NAME}/p/{worker}  (an adult).")

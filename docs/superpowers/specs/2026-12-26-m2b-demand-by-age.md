@@ -118,7 +118,7 @@ The owner's answers to these are in section 7.
 
 1. **The needs in section 3** are accepted as first guesses.
 2. **The smoother age mix** applies to new worlds in the test region only, with partners at most 9 years apart. The benchmark's ages stay as they are.
-3. **Schools may shrink and care may grow until M3.** Part 2 is judged on its first ten years.
+3. **Schools may shrink and care may grow until M3.** Part 2 is judged on its first ten years. **Since 2026-12-28:** births come before partners, so schools shrink again until partners exist.
 4. **Job losses:** reach about 3 a year for each 100 employed with a larger drift. Set it from the loss rate alone, never from employment or seekers. Choose it once, on worlds other than the ones used to report results, then leave it fixed. (Since 2026-12-27: fixed unless the owner sets a game value, [SIM-011](../../simulation.md).)
 5. **After giving up a post,** a workplace does not open the same occupation again for 2 years. This is a first guess and reads only its own history.
 6. **Closures (added after part 2 was reviewed):** need taken over from a closure does not count against the 5% limit, once (rule 5). The drift stays at 0.16, and nothing is tuned in answer to the results without the owner's decision.

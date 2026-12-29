@@ -10,6 +10,7 @@ import collections
 import operator
 
 from origin.engine import aspirations, job_rules, workplaces
+from origin.engine.changed import Changed
 from origin.engine.job_rules import Person
 from origin.engine.occupations import ENTRY, GRADE_YEARS, OCCUPATIONS, pay
 from origin.engine.rng import draw
@@ -144,13 +145,38 @@ class Desk:
         for row in self.conn.execute("SELECT a.* FROM application a JOIN vacancy v"
                                      " ON v.id = a.vacancy_id WHERE v.state < 3"
                                      " ORDER BY a.vacancy_id, a.npc_id").fetchall():
-            application = Application(row)
-            self.vacancies[application.vacancy].applications.append(application)
-            self.sent[application.npc_id][application.vacancy] = application
+            self._keep_application(Application(row))
         # The little that decides whether someone's own initiative turns to work at all.
         self.standing = {row[0]: row[1:] for row in self.conn.execute(
             "SELECT w.npc_id, w.state, w.since, n.birth_time, w.accepted FROM worker w"
             " JOIN npc n ON n.id = w.npc_id")}
+
+    def after(self, what: Changed) -> None:
+        """A command changed these in the save, where everything else had been written before it.
+        They are read again, at once or when somebody asks."""
+        for npc_id, _, _ in what.died:
+            self.people.pop(npc_id, None)
+            if stands := PlainDesk.stands(self, npc_id):  # None for a child
+                self.standing[npc_id] = stands
+        for post_id in what.posts:
+            self.posts.pop(post_id, None)
+        for vacancy_id in what.vacancies:
+            if old := self.vacancies.pop(vacancy_id, None):
+                self._take_down(old)
+                del self.by_post[old.post]
+                for application in old.applications:
+                    del self.sent[application.npc_id][vacancy_id]
+            for row in self.conn.execute(_VACANCY + "v.id = ? AND v.state < 3",
+                                         (vacancy_id,)).fetchall():
+                self._keep(Vacancy(row))
+            for row in self.conn.execute(
+                    "SELECT a.* FROM application a JOIN vacancy v ON v.id = a.vacancy_id"
+                    " WHERE v.id = ? AND v.state < 3 ORDER BY a.npc_id", (vacancy_id,)).fetchall():
+                self._keep_application(Application(row))
+        if what.vacancies:
+            self._last_vacancy = self._count()
+        if self._served is not None:
+            self._served.after(what)
 
     def _count(self) -> int:
         return self.conn.execute("SELECT COALESCE(MAX(id), 0) FROM vacancy").fetchone()[0]
@@ -161,6 +187,19 @@ class Desk:
             self.notices[vacancy.reach].setdefault(vacancy.occupation, {}).setdefault(
                 vacancy.kind, {})[vacancy.id] = vacancy
             self.known[vacancy.reach] += 1
+
+    def _keep_application(self, application: Application) -> None:
+        self.vacancies[application.vacancy].applications.append(application)
+        self.sent[application.npc_id][application.vacancy] = application
+
+    def _take_down(self, vacancy: Vacancy) -> None:
+        """It is no longer among the open notices, if it was."""
+        kinds = self.notices[vacancy.reach].get(vacancy.occupation, {})
+        if vacancy.id in kinds.get(vacancy.kind, ()):
+            del kinds[vacancy.kind][vacancy.id]
+            self.known[vacancy.reach] -= 1
+            if not kinds[vacancy.kind]:
+                del kinds[vacancy.kind]
 
     def stands(self, npc_id: int) -> tuple | None:
         """(state, since, born, accepted) of someone who could work, or None."""
@@ -295,12 +334,7 @@ class Desk:
         self.put("vacancy", vacancy.row())
         self.unwritten[vacancy.workplace][1].add((vacancy.id,))
         if vacancy.state != OPEN:
-            kinds = self.notices[vacancy.reach].get(vacancy.occupation, {})
-            if vacancy.id in kinds.get(vacancy.kind, ()):
-                del kinds[vacancy.kind][vacancy.id]
-                self.known[vacancy.reach] -= 1
-                if not kinds[vacancy.kind]:
-                    del kinds[vacancy.kind]
+            self._take_down(vacancy)
         if vacancy.state >= FILLED:
             self.vacancies.pop(vacancy.id, None)
             self.by_post.pop(vacancy.post, None)
@@ -347,7 +381,6 @@ class Desk:
 
     def write(self) -> None:
         """Everything that changed, in key order. Events are already written."""
-        self.idle.clear()
         self.unwritten.clear()
         many = self.conn.executemany
         for table, rows in self.pending.items():
@@ -359,6 +392,7 @@ class Desk:
 
     def prepare(self, rows: list[tuple]) -> None:
         """Load together the people a page is about to ask for. Changes no outcome."""
+        self.idle.clear()
         wanted = []
         for item in rows:
             if item[4] in ("seek", "reply", "job_end", "retire", "promotion"):

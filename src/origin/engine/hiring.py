@@ -11,6 +11,7 @@ import json
 import math
 
 from origin.engine import aspirations, beliefs, calendar, education, job_rules, scheduler, workplaces
+from origin.engine.changed import Changed
 from origin.engine.clock import DAY
 from origin.engine.desk import Application, Desk, PlainDesk, Vacancy
 from origin.engine.job_rules import Person
@@ -20,7 +21,7 @@ from origin.store import work
 from origin.store.db import Store
 from origin.store.events import record_event
 from origin.store.work import (
-    ACCEPTED, CHANGED, CHOOSING, CUT, DECLINED, FILLED, GAVE_UP, HIRED, LAPSED, LEFT, LOOKING, LOST,
+    ACCEPTED, CHANGED, CHOOSING, CUT, DECLINED, DIED, DIED_LOOKING, FILLED, GAVE_UP, HIRED, LAPSED, LEFT, LOOKING, LOST,
     MOVED, OFFERED, OPEN, OUT, RESERVED, RETIRED, SENT, STOPPED, UNFILLED, WITHDREW, WORKING)
 
 # Order within one second: workplaces (11), departures, new jobs, notices, closings and passed-on offers,
@@ -471,25 +472,65 @@ class Hiring:
                reasons: str | None = None) -> int:
         """A job ends. Those at home are touched by it, and the post opens at once, unless it is
         at its end too. A lost job names the cut or the closure behind it."""
+        post = self._end_job(person, why)
+        payload = ({"why": work.WHY[why]} | ({"load": note} if note else {})
+                   | ({} if reasons is None else {"reasons": reasons}))
+        event = self._event(_EVENT[why], person.id, payload, post[9] if why == LOST else None)
+        if why != MOVED:
+            self._touched(event, person.id)
+        self._vacate(post, event)
+        return event
+
+    def _end_job(self, person: Person, why: int) -> list:
+        """The job and what was learned in it. Returns the post, which still names them."""
         job, post = person.job, self.desk.post(person.job[3])
         if job_rules.held_grade(job) == 0:
             scheduler.cancel(self.store, "promotion", person.id)
-        job[8], job[9] = self.now, why
+        # Only a death can come in the first second of a job, and the save has none so short.
+        job[8], job[9] = max(self.now, job[1] + 1), why
         self.desk.put("job", tuple(job[:-1]))
         skill = person.skills.setdefault(job[4], [0, 0, 0])
         skill[1] += self.now - job[1]
         self.desk.put("proficiency", (person.id, job[4], *skill))
         person.job, person.last_post, person.since = None, job[3], self.now
         person.forget()
-        payload = ({"why": work.WHY[why]} | ({"load": note} if note else {})
-                   | ({} if reasons is None else {"reasons": reasons}))
-        event = self._event(_EVENT[why], person.id, payload, post[9] if why == LOST else None)
-        if why != MOVED:
-            self._touched(event, person.id)
+        return post
+
+    def _vacate(self, post: list, event: int) -> None:
         post[4], post[7] = None, self.now
         self.desk.save_post(post)
         self.open(post[0], event)
-        return event
+
+    def died(self, person: Person, event: int) -> tuple[list[int], list[int]]:
+        """Everything about work ends at once, and their post is advertised (N-016). The death says
+        it all: no page and no event tells of a job left or lost. Always on a plain desk, by the
+        command that records the death. Returns the vacancies and posts it changed."""
+        vacancies, posts = [], []
+        for number, application in sorted(person.applied.items()):
+            if application.state not in (SENT, OFFERED, ACCEPTED):
+                continue
+            vacancy, state = self.desk.vacancy(number), application.state
+            application.place = None  # they count as no applicant of that round any more
+            vacancies.append(number)
+            if state == ACCEPTED:
+                self._release(vacancy, application, LAPSED)
+            elif state == OFFERED:
+                self._end_offer(vacancy, application, LAPSED)
+            else:
+                application.state = LAPSED
+                self.desk.put("application", application.row())
+        self._end_search(person, DIED_LOOKING)
+        person.accepted = None
+        if person.state != RETIRED:
+            person.state = OUT
+        if person.job:
+            post = self._end_job(person, DIED)
+            self._vacate(post, event)
+            posts.append(post[0])
+            if vacancy := self.desk.going_on(post[0]):
+                vacancies.append(vacancy.id)
+        self.desk.save_person(person)
+        return vacancies, posts
 
     def depart(self, npc_id: int, why: int, note: str | None = None, post: int | None = None,
                reasons: str | None = None) -> None:
@@ -648,6 +689,20 @@ class Hiring:
 
 
 # ---------------------------------------------------------------- the scheduler's side
+
+class WorkingLife:
+    """Somebody's, read just before they die, while they still count as living."""
+
+    def __init__(self, store: Store, rules: dict, npc_id: int):
+        self.store, self.npc_id = store, npc_id
+        self.desk = PlainDesk(store, rules)
+        self.person = self.desk.person(npc_id)
+
+    def end(self, event: int) -> tuple[list[int], list[int]]:
+        """What the death changed: (vacancies, posts)."""
+        self.store.conn.execute("DELETE FROM applicant WHERE npc_id = ?", (self.npc_id,))
+        return Hiring(self.store, self.desk).died(self.person, event) if self.person else ([], [])
+
 
 def _desk(store: Store, config) -> Desk:
     if config.hiring_reference or not store.page:

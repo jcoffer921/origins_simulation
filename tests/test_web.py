@@ -35,9 +35,9 @@ class Web(WebCase):
         self.serve(developer=True)
         before = self.digest()
         for path in ("/", "/menu", "/worlds", "/new", "/settings", "/w/home", "/w/home/people?q=a&settlement=Fairmont",
-                     "/w/home/p/5", "/w/home/p/5?as_of=2000-01-01", "/w/home/dev",
+                     f"/w/home/p/{self.public(5)}", f"/w/home/p/{self.public(5)}?as_of=2000-01-01", "/w/home/dev",
                      "/w/home/notices", "/w/home/notices?settlement=Fairmont&as_of=2025-12-20",
-                     "/w/home/dev/p/5", "/style.css"):
+                     f"/w/home/dev/p/{self.public(5)}", "/style.css"):
             self.assertEqual(self.get(path)[0], 200, path)
         self.assertEqual(self.digest(), before)
 
@@ -56,7 +56,7 @@ class Web(WebCase):
 
     def test_pages_say_prototype_and_hide_private_fields(self):
         self.serve()
-        page = self.get("/w/home/p/5")[1]
+        page = self.get(f"/w/home/p/{self.public(5)}")[1]
         self.assertIn("PROTOTYPE", page)
         self.assertRegex(page, "Graduated high school|Dropped out of high school")
         self.assertNotIn("no job", page.lower())
@@ -78,12 +78,12 @@ class Web(WebCase):
     def test_developer_pages_exist_only_when_asked_for(self):
         self.serve()
         self.assertEqual(self.get("/w/home/dev")[0], 404)
-        self.assertEqual(self.get("/w/home/dev/p/5")[0], 404)
-        self.assertNotIn("/dev", self.get("/w/home/p/5")[1])
+        self.assertEqual(self.get(f"/w/home/dev/p/{self.public(5)}")[0], 404)
+        self.assertNotIn("/dev", self.get(f"/w/home/p/{self.public(5)}")[1])
 
     def test_developer_pages_carry_a_banner(self):
         self.serve(developer=True)
-        self.assertIn("DEVELOPER VIEW", self.get("/w/home/dev/p/5")[1])
+        self.assertIn("DEVELOPER VIEW", self.get(f"/w/home/dev/p/{self.public(5)}")[1])
 
     def test_advance_and_resubmit(self):
         self.serve()
@@ -110,21 +110,21 @@ class Web(WebCase):
         store.conn.execute("UPDATE person_name SET given = '<script>x' WHERE npc_id = 5")
         store.close()
         self.serve()
-        for path in ("/w/home/p/5", "/w/home/people"):
+        for path in (f"/w/home/p/{self.public(5)}", "/w/home/people"):
             self.assertNotIn("<script>x", self.get(path)[1])
         self.assertNotIn('"><b>', self.get("/w/home/people?q=%22%3E%3Cb%3E")[1])
 
     def test_missing_things_and_bad_input_reveal_nothing(self):
         self.serve()
         missing = self.get("/w/home/p/99999")
-        unborn = self.get("/w/home/p/5?as_of=1800-01-01")
+        unborn = self.get(f"/w/home/p/{self.public(5)}?as_of=1800-01-01")
         self.assertEqual(missing, unborn)
         self.assertEqual(missing[0], 404)
         for path in ("/w/nothing", "/w/..%2F..%2Fx", "/w/home/p/abc", "/nope"):
             status, body = self.get(path)
             self.assertEqual(status, 404, path)
             self.assertNotIn(str(self.directory), body)
-        self.assertEqual(self.get("/w/home/p/5?as_of=notadate")[0], 400)
+        self.assertEqual(self.get(f"/w/home/p/{self.public(5)}?as_of=notadate")[0], 400)
 
     def test_an_unexpected_failure_shows_no_details(self):
         self.serve()
@@ -143,10 +143,10 @@ class Web(WebCase):
         self.assertIn("confirm", body)
         self.assertEqual(self.request("POST", "/w/home/copy", fields | {"overwrite": "yes"})[0],
                          303)
-        mark = self.form("/w/home/p/5", "/w/home/bookmark")
+        mark = self.form(f"/w/home/p/{self.public(5)}", "/w/home/bookmark")
         self.assertEqual(self.request("POST", "/w/home/bookmark", mark)[0], 303)
         self.assertEqual(self.saves.bookmarks("home"), [5])
-        self.assertIn('href="/w/home/p/5"', self.get("/w/home")[1])
+        self.assertIn(f'href="/w/home/p/{self.public(5)}"', self.get("/w/home")[1])
 
     def test_an_idle_connection_does_not_stall_others(self):
         self.serve()
@@ -186,7 +186,7 @@ class Web(WebCase):
 
     def test_an_impossible_bookmark_is_refused_and_breaks_no_page(self):
         self.serve()
-        mark = self.form("/w/home/p/5", "/w/home/bookmark")
+        mark = self.form(f"/w/home/p/{self.public(5)}", "/w/home/bookmark")
         for person in ("99999", "0", str(10**30)):
             status, _, _ = self.request("POST", "/w/home/bookmark", mark | {"person": person})
             self.assertEqual(status, 400, person)
@@ -200,14 +200,14 @@ class Web(WebCase):
         self.serve()
         status, page = self.get("/w/home")
         self.assertEqual(status, 200)
-        self.assertIn('href="/w/home/p/5"', page)
+        self.assertIn(f'href="/w/home/p/{self.public(5)}"', page)
 
     def test_an_unsupported_save_explains_itself_on_every_page(self):
         store = open_save(self.directory / "home.save")
         store.conn.execute("UPDATE world_policy SET rules_version = 999")
         store.close()
         self.serve()
-        for path in ("/w/home", "/w/home/people", "/w/home/p/5"):
+        for path in ("/w/home", "/w/home/people", f"/w/home/p/{self.public(5)}"):
             status, page = self.get(path)
             self.assertEqual(status, 400, path)
             self.assertIn("rules version 999", page)
@@ -242,7 +242,7 @@ class Web(WebCase):
 
     def test_a_past_date_stays_chosen_while_moving_around(self):
         self.serve()
-        for path in ("/w/home/p/5", "/w/home", "/w/home/people"):
+        for path in (f"/w/home/p/{self.public(5)}", "/w/home", "/w/home/people"):
             page = self.get(path + "?as_of=2025-06-01")[1]
             links = re.findall(r'href="(/w/home[^"#]*)"', page)
             self.assertTrue(links)
@@ -259,8 +259,8 @@ class Web(WebCase):
                      participants=[(5, "subject")])
         store.close()
         self.serve()
-        self.assertNotIn("2026-02-10</time>", self.get("/w/home/p/5?as_of=2026-02-09")[1])
-        self.assertIn("2026-02-10</time>", self.get("/w/home/p/5?as_of=2026-02-10")[1])
+        self.assertNotIn("2026-02-10</time>", self.get(f"/w/home/p/{self.public(5)}?as_of=2026-02-09")[1])
+        self.assertIn("2026-02-10</time>", self.get(f"/w/home/p/{self.public(5)}?as_of=2026-02-10")[1])
 
     def unfinished_post(self, host):
         """A form post whose body has been promised and not sent."""
@@ -308,9 +308,11 @@ class Web(WebCase):
         page = self.get("/w/home")[1]
         rows = re.findall(r"<tr>(.*?)</tr>", re.search(
             r"<caption>Bookmarks</caption>(.*?)</table>", page, re.S)[1], re.S)[1:]
-        self.assertIn("Lost a job", rows[0])
-        self.assertIn("2026-02-10", rows[0])
-        self.assertIn("Nothing public changed", rows[1])
+        lost, = (row for row in rows if f"/p/{self.public(5)}\"" in row)
+        other, = (row for row in rows if f"/p/{self.public(6)}\"" in row)
+        self.assertIn("Lost a job", lost)
+        self.assertIn("2026-02-10", lost)
+        self.assertIn("Nothing public changed", other)
         self.assertIn("2026-01-31 to 2027-01-01", page)
         self.assertNotIn("refus", page.lower())
 
@@ -327,8 +329,8 @@ class Web(WebCase):
         page = self.get("/w/home")[1]
         recent = page[page.index("Recent public events"):]
         self.assertIn("Lost a job", recent)
-        self.assertIn('href="/w/home/p/7"', recent)
-        self.assertNotIn('href="/w/home/p/8"', recent)
+        self.assertIn(f'href="/w/home/p/{self.public(7)}"', recent)
+        self.assertNotIn(f'href="/w/home/p/{self.public(8)}"', recent)
 
     def test_a_step_down_reads_the_same_on_a_page_a_bookmark_and_in_the_news(self):
         store = open_save(self.directory / "home.save")
@@ -347,7 +349,7 @@ class Web(WebCase):
         self.saves.set_bookmark("home", person, True)
         self.serve()
         words = f"Stepped down to an experienced post at {name}"
-        overview, page = self.get("/w/home")[1], self.get(f"/w/home/p/{person}")[1]
+        overview, page = self.get("/w/home")[1], self.get(f"/w/home/p/{self.public(person)}")[1]
         self.assertEqual(overview.count(words), 2)  # beside the bookmark, and in recent events
         self.assertIn(words, page)
         self.assertIn("Left job", overview)
@@ -359,7 +361,7 @@ class Web(WebCase):
         store.close()
         self.serve()
         for person, word in zip(people, ("Female", "Male")):
-            page = self.get(f"/w/home/p/{person}")[1]
+            page = self.get(f"/w/home/p/{self.public(person)}")[1]
             self.assertRegex(page, "<dt>Age</dt><dd>[^<]*</dd></div>"
                                    f"<div><dt>Gender</dt><dd>{word}</dd></div>")
         for path in ("/w/home", "/w/home/people"):
@@ -383,7 +385,7 @@ class Web(WebCase):
         self.saves.set_bookmark("home", person, True)
         self.serve()
         words = f"Moved to a senior post at {name}"
-        overview, page = self.get("/w/home")[1], self.get(f"/w/home/p/{person}")[1]
+        overview, page = self.get("/w/home")[1], self.get(f"/w/home/p/{self.public(person)}")[1]
         self.assertEqual(overview.count(words), 2)  # beside the bookmark, and in recent events
         self.assertNotIn("Reason unknown", overview)
         self.assertEqual(page.count(words), 2)  # the latest event, and the life
@@ -401,7 +403,7 @@ class Web(WebCase):
                                      " -9000000 ORDER BY npc_id LIMIT 1").fetchone()
         store.close()
         self.serve()
-        page = self.get(f"/w/home/p/{person}")[1]
+        page = self.get(f"/w/home/p/{self.public(person)}")[1]
         order = [page.index(mark) for mark in ('class="summary"', "<caption>Family</caption>",
                                                "Life so far", "Childhood")]
         self.assertEqual(order, sorted(order))
@@ -437,11 +439,11 @@ class Web(WebCase):
                                      " kind != 'partner' LIMIT 1", (child,)).fetchone()
         store.close()
         self.serve()
-        self.assertIn("Not yet at school", self.get(f"/w/home/p/{parent}")[1])
+        self.assertIn("Not yet at school", self.get(f"/w/home/p/{self.public(parent)}")[1])
         store = open_save(path)
         advance(store, default_config(), 3 * 365 * DAY)
         store.close()
-        page = self.get(f"/w/home/p/{child}")[1]
+        page = self.get(f"/w/home/p/{self.public(child)}")[1]
         self.assertIn("Started school", page)
         self.assertIn("At school", page)
         self.assertNotIn("not built yet", page)
@@ -515,7 +517,7 @@ class Web(WebCase):
                                      " LIMIT 1").fetchone()
         store.close()
         self.serve()
-        page = self.get(f"/w/home/p/{parent}")[1]
+        page = self.get(f"/w/home/p/{self.public(parent)}")[1]
         self.assertIn("Child born", page)
         self.assertNotIn("(child ", page)
 
@@ -523,9 +525,9 @@ class Web(WebCase):
         self.prepared((5, "job_loss", 40))
         before = self.digest()
         self.serve()
-        mark = self.form("/w/home/p/5", "/w/home/bookmark")
+        mark = self.form(f"/w/home/p/{self.public(5)}", "/w/home/bookmark")
         self.assertEqual(self.request("POST", "/w/home/bookmark", mark)[0], 303)
-        for path in ("/", "/w/home", "/w/home?as_of=2026-02-01", "/w/home/p/5"):
+        for path in ("/", "/w/home", "/w/home?as_of=2026-02-01", f"/w/home/p/{self.public(5)}"):
             self.assertEqual(self.get(path)[0], 200)
         self.assertEqual(self.digest(), before)
 
@@ -538,7 +540,7 @@ class Web(WebCase):
         store.close()
         before = (self.directory / "home.save").read_bytes()
         self.serve()
-        for path in ("/w/home", "/w/home/p/5"):
+        for path in ("/w/home", f"/w/home/p/{self.public(5)}"):
             status, page = self.get(path)
             self.assertEqual(status, 400)
             self.assertIn("before working lives existed", page)
@@ -561,7 +563,7 @@ class Web(WebCase):
         self.serve()
         face = r'<img class="face" src="data:image/png;base64,[^"]+" alt="{}" width="{}" height="{}">'
         listed = face.format("", 64, 64)
-        page = self.get(f"/w/home/p/{child}")[1]
+        page = self.get(f"/w/home/p/{self.public(child)}")[1]
         name = re.search("<h1>(.*?)</h1>", page)[1]
         self.assertRegex(page, face.format(f"Portrait of {name}", 128, 128))
         family = re.search("<caption>Family.*?</table>", page, re.S)[0]
@@ -578,7 +580,7 @@ class Web(WebCase):
         store.close()
         self.serve()
         now, young = (re.search('src="(data:[^"]+)" alt="Portrait', self.get(
-            f"/w/home/p/{person}{past}")[1])[1] for past in ("", "?as_of=1980-01-01"))
+            f"/w/home/p/{self.public(person)}{past}")[1])[1] for past in ("", "?as_of=1980-01-01"))
         self.assertNotEqual(now, young)
 
     def test_accents_and_apostrophes_are_shown_and_need_not_be_typed(self):
@@ -596,10 +598,10 @@ class Web(WebCase):
         for typed in ("OBrien", "O'Brien", "o’brien", f"{given} obrien"):
             page = self.get("/w/home/people?" + urllib.parse.urlencode({"q": typed}))[1]
             self.assertIn(f">{given} O&#x27;Brien</a>", page, typed)
-        for path in ("/w/home", "/w/home/p/5"):
+        for path in ("/w/home", f"/w/home/p/{self.public(5)}"):
             self.assertIn("Renée Colón", self.get(path)[1])
-        self.assertIn("<h1>Renée Colón</h1>", self.get("/w/home/p/5")[1])
-        self.assertNotIn("\\u00", self.get("/w/home/dev/p/5")[1])
+        self.assertIn("<h1>Renée Colón</h1>", self.get(f"/w/home/p/{self.public(5)}")[1])
+        self.assertNotIn("\\u00", self.get(f"/w/home/dev/p/{self.public(5)}")[1])
 
     # Title, menu and settings
 
@@ -676,13 +678,13 @@ class Web(WebCase):
             self.assertIn(scene, self.get(f"/w/home/people?settlement={town}")[1])
             self.assertIn(scene, self.get(f"/w/home/notices?settlement={town}")[1])
         self.assertNotIn("/art/", self.get("/w/home/people")[1])
-        page = self.get("/w/home/p/5")[1]
+        page = self.get(f"/w/home/p/{self.public(5)}")[1]
         town = re.search("<dt>Settlement</dt><dd>(.*?)</dd>", page)[1]
         self.assertIn(f"/art/{town.lower()}-day.webp", page)
 
     def test_no_scene_claims_where_someone_lived_or_an_unknown_town(self):
         self.serve()
-        for path in ("/w/home/p/5?as_of=2020-01-01", "/w/home/people?settlement=Harbour",
+        for path in (f"/w/home/p/{self.public(5)}?as_of=2020-01-01", "/w/home/people?settlement=Harbour",
                      "/w/home?as_of=2020-01-01"):
             self.assertNotIn("/art/", self.get(path)[1], path)
 

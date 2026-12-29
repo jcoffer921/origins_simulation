@@ -59,7 +59,9 @@ def _gaps(conn: sqlite3.Connection, npc_id: int, jobs: list[dict], searches: lis
         left_school = max(left_school, first_working_time(conn.execute(
             "SELECT birth_time FROM npc WHERE id = ?", (npc_id,)).fetchone()[0]))
         ends.insert(0, (left_school, None))
-    starts = [job["started"] for job in jobs][0 if left_school is not None else 1:] + [None]
+    died = conn.execute("SELECT death_time FROM npc WHERE id = ?", (npc_id,)).fetchone()[0]
+    starts = [job["started"] for job in jobs][0 if left_school is not None else 1:] + [
+        died if died is not None and died <= now else None]  # nobody is without work after that
     found = []
     for (since, why), until in zip(ends, starts):
         if since is None or since > now or (until is not None and until <= since):

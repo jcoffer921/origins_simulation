@@ -432,7 +432,7 @@ def ten_questions(out: pathlib.Path) -> str:
                 continue
             left[question] -= 1
             used.add(key)
-            page = asking.page(view, talk.person, key, asking.NOTHING)
+            page = asking.page(view, talk.person, talk.address, asking.NOTHING)
             how, why = asking.intent(view, talk, who, question)
             reason, state = encounters.why(why)
             subject, resentment = conn.execute(
@@ -441,7 +441,7 @@ def ten_questions(out: pathlib.Path) -> str:
             line = "".join(piece if isinstance(piece, str) else piece["name"]
                            for piece in (*page["pieces"], " ", *page["where"])).strip()
             text += (f"\n\n{page['date']} {line}\n  {asking.QUESTIONS[question]}\n  {view.stands(who)['name']} "
-                     f"said: “{asking.reply(view, talk.person, key, who, question)}”\n  REALLY: {state}"
+                     f"said: “{asking.reply(view, talk.person, talk.address, view.numbers.person(who), question)}”\n  REALLY: {state}"
                      f"{f'; about {lines.SUBJECTS[subject]}' if subject else ''}; resentment {resentment:+d}; "
                      f"strongest reason: {reason or 'none'}. Chose to {how}.")
     conn.close()

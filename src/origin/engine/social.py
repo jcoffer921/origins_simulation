@@ -26,6 +26,7 @@ from array import array
 from origin.config import Config
 from origin.engine import (
     calendar, social_changes, social_choice, social_memory, social_rules, versions)
+from origin.engine.changed import Changed
 from origin.engine.clock import DAY, HOUR, YEAR
 from origin.engine.job_rules import first_working_time
 from origin.engine.rng import UNIT, draw, draw_raw
@@ -91,14 +92,16 @@ def active(store: Store) -> bool:
 class Social:
     """What the step keeps in memory during one advance. All of it is in the save as well."""
 
-    def __init__(self, store: Store, config: Config):
+    def __init__(self, store: Store, config: Config, since: int):
+        """Everyone who was alive at `since`, the beginning of the page just run, or is now."""
         self.store, self.conn, self.seed = store, store.conn, store.seed
         self.rules = config.social
         self.stands_up = "sibling" in self.rules  # not in a world from before step 4
         self.subjects = self.rules.get("subjects")  # nor these in one from before subjects
         self.possible: dict[tuple, list] = {}  # see _possible
         self.kept = _KEPT[versions.chosen()]
-        self._read_people()
+        self._read_people(since)
+        self.next_new = social_memory.ALWAYS  # when the first child born since then turns 6
         numbered = lines.of_world(self.conn)
         self.lines = lines.to_choose_from(self.conn)
         self.numbers = {line.code: number for number, line in numbered.items()}
@@ -119,10 +122,22 @@ class Social:
 
     # What is known about people
 
-    def _read_people(self) -> None:
+    def after(self, what: Changed) -> None:
+        """A command in the middle of a page. Work and school are read by date anyway."""
+        for npc_id, _, _ in what.died:
+            self.memory.died(npc_id, self.store.sim_time)
+        for _, born, _ in what.born:
+            self.next_new = min(self.next_new, _birthdays(born)[0])
+
+    def grown_up_by(self, until: int) -> bool:
+        """Whether somebody born since this was read is old enough by now to take part, so that it
+        has to be read again. In a long advance that is about once in six years."""
+        return self.next_new <= until
+
+    def _read_people(self, since: int) -> None:
         find = self.conn.execute
         named = ", ".join(map(str, social_rules.NAMES))
-        now = (self.store.sim_time,)  # whoever died before it takes part in nothing
+        now = (since,)  # whoever died before it takes part in nothing
         # Both versions of these, of the choices and of the changes below answer alike. All other rules are here.
         rust = versions.part()[0] if versions.chosen() == "rust" else None
         self.raw, self.draw = (rust.draw_raw, rust.draw) if rust else (draw_raw, draw)

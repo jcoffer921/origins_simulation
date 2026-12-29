@@ -1,6 +1,6 @@
 # Stage 1A: asking people about a public moment
 
-2026-12-28. **Built on Jay's order of that day, from the [proposal](../superpowers/specs/2026-12-28-asking-people.md), first version only. Awaiting his review and play test.** It works in worlds already made. No rule of the world changed, and nothing moved to Rust.
+2026-12-28. **Built on Jay's order of that day, from the [proposal](../superpowers/specs/2026-12-28-asking-people.md), first version only. Accepted by him the same day (9a62323).** It works in worlds already made. No rule of the world changed, and nothing moved to Rust.
 
 - 64% of questions get a real answer, 25% a true but empty one and 11% a refusal.
 - **Six questions a year bring about four real answers.**

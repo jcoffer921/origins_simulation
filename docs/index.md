@@ -33,7 +33,9 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [M2B job mobility](superpowers/specs/2026-12-25-m2b-job-mobility.md) | rates of looking for work, changing and leaving jobs, sample lives, and proposals for new posts and posts nobody can fill |
 | [M2B aspirations](superpowers/specs/2026-12-25-m2b-aspirations.md) | approved prototype values and list for N-010, proposed details and costs |
 | [M2B employment](superpowers/specs/2026-12-25-m2b-employment.md) | withdrawal, leaving a job, vacancies, progression and costs for N-011; decisions recorded |
-| [Births and deaths without reloading](superpowers/specs/2026-12-26-births-deaths-memory.md) | approved plan: keep the job market in memory through a birth or death; comes before part 3 of M3 |
+| [Births and deaths without reloading](superpowers/specs/2026-12-26-births-deaths-memory.md) | approved plan: keep the job market in memory through a birth or death. Built, awaiting review |
+| [Births, deaths and public numbers: results](benchmarks/stage1a-births-deaths-numbers.md) | times before and after, what a death does to work, what changed in page addresses, checks and limits. Awaiting review |
+| [Families, first part](superpowers/specs/2026-12-28-families-part-1.md) | proposal: births, deaths, carers and leaving home, with questions, lines for approval, a forecast, limits, an example, one page on a runaway child, and what the new order breaks. Not authorized for code |
 | [How people affect each other](superpowers/specs/2026-12-27-m3-how-people-affect-each-other.md) | M3 design v1.2, accepted: the owner's decisions, then proposals for what the player can see, personality, friends, partners, attraction, old hurts, playable parts and costs |
 | [First Century: Before Origin — Life in Crestwood County](superpowers/specs/2026-12-27-first-century-social-life.md) | approved social life design: childhood, teens and adults, what comes in Part 1 and what comes later, and four ten-year examples |
 | [Part 1 detail tables](superpowers/specs/2026-12-27-part-1-detail-tables.md) | the owner's approved lines for small moments, 264 of them for Part 1, with his changes, tags and plain wording |
@@ -44,7 +46,7 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [Argument subjects, new lines and one job move](superpowers/specs/2026-12-28-argument-subjects-plan.md) | answered by the owner: what an argument is about, the new lines and which are approved, and what happens when someone moves to a lower post. 36 lines and the job rule are built and accepted; subjects are built and accepted too |
 | [Argument subjects: results](benchmarks/stage1a-argument-subjects.md) | the approved weights, how often each subject comes up, plain wording, three quarrels to read, time and memory, and the 24 lines for declined games, standing up and races. Accepted |
 | [Asking people](superpowers/specs/2026-12-28-asking-people.md) | the first small player action: which questions, who answers, what limits asking, the 49 approved answers, cost and tests. Accepted; the first version is built |
-| [Asking people: results](benchmarks/stage1a-asking-people.md) | ten questions and answers beside what each person thought, how often people tell, hold back and refuse, what six questions a year bring, checks and time. Awaiting review |
+| [Asking people: results](benchmarks/stage1a-asking-people.md) | ten questions and answers beside what each person thought, how often people tell, hold back and refuse, what six questions a year bring, checks and time. Accepted |
 | [Sharing a person's initiative](superpowers/specs/2026-12-27-sharing-initiative.md) | one rule for work, step B and other people. The order, and the starting age and share for turning to others, are decided |
 | [Rates that make a world lively](superpowers/specs/2026-12-27-liveliness-rates.md) | realistic and present values of the rates that matter most, and where game values are recorded (SIM-011) |
 | [M2B step A plan](superpowers/specs/2026-12-26-m2b-step-a-plan.md) | approved plan; parts 1 to 3 accepted: school, training, leaving and losing jobs, new posts, closures, grades, household means and posts nobody can fill; retirement at 60; targets for M3 |
@@ -54,7 +56,7 @@ Updated to v0.5.2 (adds temporal powers, sacrifice, ability scaling, mastery, th
 | [Step A results](benchmarks/stage1a-m2b-step-a.md) | part 1 in ordinary worlds: quiet lives, children, seekers and posts over ten years, three lives |
 | [Step A results, part 2](benchmarks/stage1a-m2b-step-a-part-2.md) | posts that open and close, closures and new workplaces: lost jobs, empty posts, quiet lives, times, three lives. Accepted |
 | [Step A results, part 3](benchmarks/stage1a-m2b-step-a-part-3.md) | high school, further study by name, promotions and the privacy fixes: effects, quiet lives, times, three lives. Accepted |
-| [Privacy audit](benchmarks/stage1a-privacy-audit.md) | what a player could learn that they should not. Fixes 1 to 5 built; 6 and 7 wait until before births |
+| [Privacy audit](benchmarks/stage1a-privacy-audit.md) | what a player could learn that they should not. Fixes 1 to 5 accepted; 6 and 7 built, awaiting review |
 | [M2B measurements](benchmarks/stage1a-m2b-measurements.md) | the first step measured on the real system; before it, timers and the job search on invented data |
 | [Stage 1A M2A report](benchmarks/stage1a-m2a-report.md) | scheduler and database results, accepted |
 | [Phase 1 technical design](superpowers/specs/2026-12-24-phase1-technical-design.md) | foundation architecture, awaiting approval |

@@ -8,7 +8,7 @@ from origin.store.db import create_save
 from origin.store.digest import world_digest
 from origin.store.people import add_household, add_region, insert_person
 from origin.store.events import character_history, record_event
-from tests.helpers import StoreCase, build_world
+from tests.helpers import Inside, StoreCase, build_world, same_numbers
 
 NOW = 1000 * DAY
 
@@ -44,7 +44,7 @@ class Knowledge(StoreCase):
     def view(self, at=NOW):
         conn = player.open_read(self.store.path)
         self.addCleanup(conn.close)
-        return player.PlayerView(conn, as_of=at)
+        return Inside(player.PlayerView(conn, as_of=at))
 
     def kinds(self, view, npc_id=None):
         return [item["kind"] for item in view.timeline(npc_id or self.a)]
@@ -212,6 +212,7 @@ class Knowledge(StoreCase):
         def keys(name, private):
             store = self.track(create_save(self.directory / name, seed=2, cap=20,
                                            scheduling="event"))
+            same_numbers(store)
             (a, b, c), _, _ = build_world(store, 3, birth_time=-30 * 365 * DAY)
             store.sim_time = NOW
             for kind, day in (("job_loss", 5), ("move", 10), ("job_loss", 5)):
@@ -427,6 +428,7 @@ class Knowledge(StoreCase):
         def shown(name, order):
             store = self.track(create_save(self.directory / name, seed=2, cap=20,
                                            scheduling="event"))
+            same_numbers(store)
             ids, _, _ = build_world(store, 3, birth_time=-30 * 365 * DAY)
             store.sim_time = NOW
             for number in order:
@@ -462,6 +464,7 @@ class Knowledge(StoreCase):
         def keys(name, hours):
             store = self.track(create_save(self.directory / name, seed=2, cap=20,
                                            scheduling="event"))
+            same_numbers(store)
             (a, *_), _, _ = build_world(store, 3, birth_time=-30 * 365 * DAY)
             for who, at in (("job_loss", 0), ("hiring", 1), ("hiring", 2)):
                 record_event(store, sim_time=10 * DAY + hours * 3600 + at, kind=who, payload={},
@@ -551,9 +554,11 @@ class Knowledge(StoreCase):
         for parent, kind in ((younger, "adoptive"), (guardian, "guardian"), (older, "biological")):
             linked(parent, self.a, kind)
         linked(self.b, self.a, "partner")
-        # Twins keep the order of their numbers: the hour of a birth is never shown.
-        self.assertEqual([r["id"] for r in self.view().profile(self.a)["relatives"]],
-                         [self.b, older, younger, big, twin, twin_too, small, guardian, ward])
+        # Twins have no names yet, so they go by their public numbers: the hour is never shown.
+        view = self.view()
+        twins = sorted((twin, twin_too), key=lambda i: f"Person {view.numbers.person(i)}")
+        self.assertEqual([r["id"] for r in view.profile(self.a)["relatives"]],
+                         [self.b, older, younger, big, *twins, small, guardian, ward])
 
     def test_events_carry_the_age_they_happened_at(self):
         self.event("hiring", 500)
@@ -577,6 +582,7 @@ class Siblings(StoreCase):
                                             scheduling="event"))
         (self.mother, self.father, self.other), self.region, self.home = build_world(
             self.store, 3, birth_time=-50 * 365 * DAY)
+        self.store.conn.execute("UPDATE npc SET birth_time = birth_time + id * 86400")
         self.store.sim_time = NOW
 
     def child(self, years: float, *parents, home=None, region=None) -> int:
@@ -600,7 +606,7 @@ class Siblings(StoreCase):
         real = view._links
         view._links = lambda npc_id: [link for link in real(npc_id) if
                                       ((link[0], npc_id) if link[2] else (npc_id, link[0])) not in hidden]
-        return view
+        return Inside(view)
 
     def family(self, npc_id, relation=None, **options):
         found = self.view(**options).profile(npc_id)["relatives"]

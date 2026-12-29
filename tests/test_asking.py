@@ -158,9 +158,14 @@ class Case(Prepared):
         return [item.get("ask") for item in self.view(**options).small_moments(npc_id or self.ids[0])]
 
     def page(self, where, at=None):
-        return asking.page(self.view(at), where["person"], where["key"], self.saves.asked("w"))
+        """With the people by their internal numbers, as these tests name them."""
+        view = self.view(at)
+        page = asking.page(view, where["person"], where["key"], self.saves.asked("w"))
+        return page and page | {"people": [person | {"id": view.numbers.whose(person["id"])}
+                                           for person in page["people"]]}
 
     def ask(self, where, who, question, year=None, name="w"):
+        who = self.view().numbers.person(who)
         self.saves.ask(name, where["person"], where["key"], who, question,
                        year or calendar.to_date(self.store.sim_time).year)
 
@@ -238,11 +243,13 @@ class WhatCanBeAsked(Case):
         where, = self.moments()
         self.save(TODAY - 8, "plain.help.accepted")
         other = self.ids[2]
-        for person, key in ((where["person"], "0" * 16), (other, where["key"]),
-                            (self.ids[1], where["key"]), (999, where["key"])):
+        shown = [self.view().numbers.person(i) for i in self.ids]
+        for person, key in ((where["person"], "0" * 16), (shown[2], where["key"]),
+                            (max(shown[:2]), where["key"]), (999, where["key"]),
+                            (self.ids[0], where["key"])):
             self.assertIsNone(asking.page(self.view(), person, key, asking.NOTHING))
             with self.assertRaises(asking.NotThere):
-                self.saves.ask("w", person, key, self.ids[0], "wrong", 2028)
+                self.saves.ask("w", person, key, shown[0], "wrong", 2028)
         for who, question in ((other, "wrong"), (self.ids[0], "accepted"), (self.ids[0], "why")):
             with self.assertRaises(asking.NotThere):
                 self.ask(where, who, question)
@@ -297,7 +304,7 @@ class Telling(Case):
 
     def answer(self, where, who, question):
         view = self.view()
-        return asking.reply(view, where["person"], where["key"], who, question)
+        return asking.reply(view, where["person"], where["key"], view.numbers.person(who), question)
 
     def test_what_is_told_is_what_they_think(self):
         dana, eli, *_ = self.ids
@@ -330,7 +337,8 @@ class Telling(Case):
             for item in view.small_moments(self.ids[0]):
                 for who in self.ids[:2]:
                     for question in ("about", "wrong"):
-                        words = asking.reply(view, item["ask"]["person"], item["ask"]["key"], who, question)
+                        words = asking.reply(view, item["ask"]["person"], item["ask"]["key"],
+                                             view.numbers.person(who), question)
                         seen.append(words if words in {*kept["hold"], *kept["refuse"]} else "told")
             return [asking.page(view, item["ask"]["person"], item["ask"]["key"], asking.NOTHING)
                     for item in view.small_moments(self.ids[0])], seen
@@ -430,7 +438,8 @@ class ThePlayersFile(Case):
 
         def everything():
             view = self.view()
-            return [asking.reply(view, w["person"], w["key"], who, question) for w in places
+            return [asking.reply(view, w["person"], w["key"], view.numbers.person(who), question)
+                    for w in places
                     for who in self.ids[:2] for question in ("about", "wrong")]
 
         before = everything()
@@ -453,7 +462,9 @@ class ThePlayersFile(Case):
         self.assertEqual(set(data), {"save", "answers"})
         entry, = data["answers"]
         self.assertEqual(set(entry), {"asked", "person", "moment", "question", "said"})
-        self.assertEqual((entry["person"], entry["moment"]), (self.ids[0], where["key"]))
+        # The names the file has always used, so that answers from before still fit. No page has them.
+        self.assertEqual((entry["person"], entry["moment"]), (self.ids[0], "5a2d7d594efa0280"))
+        self.assertNotEqual(where["key"], entry["moment"])
         self.assertRegex(where["key"], r"^[0-9a-f]{16}$")
         self.assertNotIn("hold", self.file.read_text("utf-8"))
         self.assertLess(number, 99)  # so that the check above means something
@@ -519,7 +530,15 @@ class ThePlayersFile(Case):
         self.saves.copy("w", "copy")
         self.assertEqual(self.said("copy"), self.said())
         self.assertFalse(self.saves.asked("copy").fault)
-        self.saves.ask("copy", where["person"], where["key"], self.ids[1], "wrong", 2028)
+        # The answer still belongs to the same moment. Only its address differs in the copy.
+        conn = player.open_read(self.saves.path("copy"))
+        view = player.PlayerView(conn)
+        there = view.small_moments(self.ids[0], answered=self.saves.asked("copy").moments)[0]["ask"]
+        self.assertNotEqual((there["person"], there["key"]), (where["person"], where["key"]))
+        self.assertTrue(there["answered"])
+        conn.close()
+        self.saves.ask("copy", there["person"], there["key"], view.numbers.person(self.ids[1]),
+                       "wrong", 2028)
         self.assertEqual(len(self.said()), 1)
         old = (self.directory / "copy.asked.json").read_bytes()
         self.saves.copy("w", "copy", overwrite=True)
@@ -592,12 +611,11 @@ class TheWorldIsNeverChanged(StoreCase):
         conn = player.open_read(saves.path("home"))
         self.addCleanup(conn.close)
         view = player.PlayerView(conn)
-        pairs = {entry["moment"]: item["ask"]["person"] for entry in before
-                 for item in view.small_moments(entry["person"])
-                 if item.get("ask", {}).get("key") == entry["moment"]}
+        pairs = {talk.key: (talk.person, talk.address) for entry in before
+                 for talk in asking.talks(view, view.seen(entry["person"])).values()}
         with mock.patch.object(asking, "rules", lambda: dataclasses.replace(RULES, months=999)):
             self.assertEqual([entry["said"] for entry in before], [
-                asking.reply(view, pairs[entry["moment"]], entry["moment"], entry["person"],
+                asking.reply(view, *pairs[entry["moment"]], view.numbers.person(entry["person"]),
                              entry["question"]) for entry in before])
 
     def test_asking_leaves_the_save_file_byte_for_byte(self):
@@ -713,8 +731,8 @@ class InTheBrowser(WebCase):
 
     def test_an_answer_is_on_no_other_page(self):
         paths = ["/", "/menu", "/worlds", "/w/home", "/w/home/people", "/w/home/people?q=wrong",
-                 "/w/home/notices", *(f"/w/home/p/{i}" for i in (*self.people, 1, 2, 3))]
-        self.saves.set_bookmark("home", self.people[0], True)
+                 "/w/home/notices", *(f"/w/home/p/{i}" for i in (*self.people, *map(self.public, (1, 2, 3))))]
+        self.saves.set_bookmark("home", self.view.numbers.whose(self.people[0]), True)
 
         def read():
             return {path: re.sub(r'name="(token|operation)" value="[^"]*"', "", self.get(path)[1])
@@ -733,7 +751,7 @@ class InTheBrowser(WebCase):
         main = page[page.index("<main"):page.index("</main>")]
         for word in ("plain", "argue", "encounter", "household", "neighbors", "resentment"):
             self.assertNotIn(word, main)
-        names = {self.view._name(i) for i in self.people}
+        names = {self.view._name(self.view.numbers.whose(i)) for i in self.people}
         self.assertEqual(set(re.findall(r">([A-Z][a-z]+ [A-Z][a-zA-Z'’-]+)</a>", main)) & names, names)
 
     def test_a_damaged_file_is_said_and_stops_no_page(self):

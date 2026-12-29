@@ -10,7 +10,7 @@
 
 ## 1. What this stage must prove
 
-**Is an ordinary family’s century worth following?** Pick a household in 2026, bookmark its members and advance to 2126. Can you explain the turning points in their lives from evidence a player could see? Do the children’s choices reflect their circumstances while leaving room for surprise? Would you choose another household and run it again?
+**Is an ordinary family’s century worth following?** Pick a household in 2026, bookmark its members and advance to 2126. Can you explain the turning points in their lives from evidence a player could see? Do the children’s choices reflect their circumstances while leaving room for surprise? Would you choose another household and run it again? **Until partners are built this cannot be judged over a century,** because no new couples form (section 8).
 
 The engine runs the same experiment with the browser open, closed or never started. The observer lets one local tester control time and inspect records. Nobody needs to intervene to keep the world moving. A family can split up, leave the region under an approved migration policy, or die out. Each is a valid result.
 
@@ -34,7 +34,7 @@ The approved domain documents and explicit owner decisions govern the project. T
 | Three fictional settlements, households, school, work, friendships, partnerships, care, illness, loss, migration policy and family history | Real geography, changing technologies, full career catalog, prices, markets and political institutions |
 | Rule-driven choices, saved causes and a view limited to what a player can know | Simulation Agent calls, Overseer inference, budgets and provider integration |
 | Local browser controls, family trees, timelines, comparisons and diagnostics | Unity scenes, character art, animated maps, character controls, multiplayer and public hosting |
-| Ordinary disagreements, competition, broken promises and separations | Deliberate violence, theft and justice systems, until the Crime milestone ([mysteries.md](../../mysteries.md), MYS-002). Abuse, ideology and detailed memory distortion |
+| Ordinary disagreements, competition, broken promises and separations | Deliberate violence, theft and justice systems, until the Crime milestone ([mysteries.md](../../mysteries.md), MYS-002), which now comes before partners (section 8). Abuse, ideology and detailed memory distortion |
 | Ordinary lives with the supernatural need neutral | Origin, starting power distribution, powers, eligibility, grants, warnings, succession and Singularities |
 
 Existing engine protections continue to apply. Omitted actions have no execution path in this experiment. Power distribution belongs to the Stage 1B discussion. Keep the wider first-playable rules intact.
@@ -45,7 +45,7 @@ Existing engine protections continue to apply. Omitted actions have no execution
 2. Start in **Player knowledge**. Pick a settlement and a household before seeing the future. Bookmark a person and the family. Note what each adult does and what the children know about their circumstances.
 3. Advance a month, then a year. Open a change in the family timeline. Follow links to the people, workplace or earlier events that help explain it.
 4. Advance a decade. Compare two relatives’ schooling, relationships, work and moves. Pause a longer run, save, reopen it and continue to the original target.
-5. Advance to **2126**. Read the combined family report, including branches outside the original household. Identify a turning point, its consequences and anything the player cannot know.
+5. Advance to **2126** (once partners exist, section 8). Read the combined family report, including branches outside the original household. Identify a turning point, its consequences and anything the player cannot know.
 6. Record the player-view assessment before opening **Developer**. Inspect the same events and compare actual causes with the explanation the player saw. Distinguish plausible uncertainty from missing evidence or a broken rule.
 7. Repeat with at least two other seeds using the same selection method. Keep uneventful runs and extinct families in the review.
 
@@ -257,6 +257,8 @@ Enforce these rules in the engine-facing read service before sending data. Filte
 
 **How the pages keep to this (CONFIRMED, owner, 2026-12-27).** An event's address is made from its date, never the time of day. Each kind of event lists the roles it may name; anyone recorded in another role is left out, and their page does not show the event. Small moments have a list of their own, which news never reads, and none is ever given as a cause. A permanent test removes every private record from a copy of a world and compares every answer (`tests/test_private_records.py`).
 
+**Public numbers (built on 2026-12-28, awaiting review).** Every person and post has a public number that follows no order. Pages, addresses, bookmarks' links and searches use only that one, and lists go by name. It is worked out from the save's own identity, so a copy of a world has other numbers ([report](../../benchmarks/stage1a-births-deaths-numbers.md)).
+
 ## 7. Engine and browser integration
 
 ### 7.1 Proposed implementation
@@ -308,22 +310,30 @@ The later Unity client could reuse these operations and data definitions. Whethe
 
 ## 8. Build order and review points
 
-**Order of what remains (CONFIRMED, owner, 2026-12-27).** Parts 1 and 2 of step A are accepted.
+**Order of what remains (CONFIRMED, owner, 2026-12-28). It replaces the order of 2026-12-27.** This is an order, not an authorization: each step still needs its own. **Reason:** the player needs something to do before more to read.
 
-1. Step A, part 3: promotions only ([plan](2026-12-26-m2b-step-a-plan.md)). Built with high school and the privacy fixes, and accepted ([results](../../benchmarks/stage1a-m2b-step-a-part-3.md)).
-2. M3, parts 1 and 2: encounters and friends ([M3 design](2026-12-27-m3-how-people-affect-each-other.md)). Before part 1: the [privacy audit](../../benchmarks/stage1a-privacy-audit.md), [one rule for sharing a person's initiative](2026-12-27-sharing-initiative.md), and the cost measurement. All three are done, and the owner has set the limits for parts 1 and 2 ([plan](2026-12-27-social-life-part-1-plan.md)). **The speed and memory of part 1's step 3 came before its step 4 and before argument subjects (CONFIRMED, owner, 2026-12-28), and are accepted** ([report](../../benchmarks/stage1a-social-speed.md)).
-   - **What is left of parts 1 and 2 (CONFIRMED, owner, 2026-12-28):** step 4 (accepted), argument subjects (accepted), a small version of [asking people](2026-12-28-asking-people.md) (built, awaiting review), a play test by the owner, step 6 (report) of part 1, then Part 2. This is an order, not an authorization: the rest each still need their own. Step 5 (speed) of part 1 is closed: its work was done early.
-3. Step A, part 5, with household means and generated closures (CONFIRMED, 2026-12-27).
-4. Step B, then a short second privacy check.
-5. M2 speed check, with the social parts switched off, so it times M2 alone. It decides timing only. The `silence` check is brought forward to it.
-6. The rest of M3: partners, then births are switched on, promises and old hurts, confidences, family influence. Before partners: fast births and deaths, partnership end dates and dated households.
-7. Crime.
-8. M4.
-9. The rest of M2: how to leave a job (step A, part 4) and step C, with which the full M2 gate finishes.
-10. M5.
+1. **Families, first part:** births, deaths, and grown children leaving home ([design](2026-12-28-families-part-1.md), a proposal). Two jobs it needs are built and await review: births and deaths without reloading the job market, and public numbers that follow no order ([report](../../benchmarks/stage1a-births-deaths-numbers.md)). No births or deaths happen in ordinary worlds yet.
+2. **A child runs away:** the first mystery, solved by asking people ([MYS-001](../../mysteries.md)).
+3. **Crime, small,** starting with theft ([MYS-002](../../mysteries.md)).
+4. **After crime, in this order:**
+   1. step 6 (report) of [social life part 1](2026-12-27-social-life-part-1-plan.md)
+   2. Part 2 (friends)
+   3. step A, part 5, with household means ([plan](2026-12-26-m2b-step-a-plan.md))
+   4. step B
+   5. the second privacy check
+   6. the M2 speed check, with the social parts switched off, so it times M2 alone. It decides timing only. The `silence` check is brought forward to it
+   7. partners, romance and the rest of M3
+
+The new order does not name what followed M3. It stays as it was: M4, then the rest of M2 (step A part 4, how to leave a job, and step C, with which the full M2 gate finishes), then M5.
+
+**No new couples until partners are built (CONFIRMED, owner, 2026-12-28).** Babies come only from couples who already exist. **So a century cannot be judged before then:** births end after about 25 years, and in a rough forecast fewer than 25 of 2,000 people are left in 2126 ([forecast](2026-12-28-families-part-1.md#7-how-often-forecast-for-2000-people)).
+
+**What this order breaks in the documents** is listed in the [families design](2026-12-28-families-part-1.md#12-what-the-new-order-breaks), and waits for the owner.
+
+**Done and accepted:** step A parts 1 to 3; steps 1 to 5 of social life part 1; argument subjects; the first version of [asking people](2026-12-28-asking-people.md) (2026-12-28, 9a62323).
 
 - **CONFIRMED:** the parts of M2 that M3 does not need come after it.
-- **CONFIRMED:** a small Crime milestone follows M3 ([mysteries.md](../../mysteries.md), MYS-002).
+- **CONFIRMED (2026-12-28):** a small Crime milestone comes before partners, no longer after M3 ([mysteries.md](../../mysteries.md), MYS-002).
 - The speed check includes the expected cost of what comes later. The limit of 12.0 s is unchanged, and year ten decides as well as years one and two. It covers M2 only: M3 gets its own time and save-size limits, set by the owner after measurement (owner, 2026-12-27).
 
 ### M0 · Finish Stage 0.5 and obtain Gate B
@@ -349,13 +359,13 @@ Proposed split into M2A, M2B and M2C: [M2 architecture proposal](2026-12-25-m2-a
 
 ### M3 · Relationships and generations
 
-- **How people affect each other:** [M3 design](2026-12-27-m3-how-people-affect-each-other.md). Accepted (owner, 2026-12-27). [Part 1](2026-12-27-social-life-part-1-plan.md) is accepted up to its step 4, pending the owner's play test ([report](../../benchmarks/stage1a-social-step-4.md)). Argument subjects are accepted too ([report](../../benchmarks/stage1a-argument-subjects.md)); nothing after that is authorized. Parts 1 and 2 come earlier than the rest (the order above).
-- **Before part 3 (CONFIRMED, 2026-12-27):** partnerships with end dates, and dated households.
-- **Also before part 3 (CONFIRMED, 2026-12-26 and 27):** births and deaths without reloading the job market, aiming for 0.5 s a quarter. Above 1 s, work stops ([plan](2026-12-26-births-deaths-memory.md)).
+- **How people affect each other:** [M3 design](2026-12-27-m3-how-people-affect-each-other.md). Accepted (owner, 2026-12-27). [Part 1](2026-12-27-social-life-part-1-plan.md) is accepted up to its step 4, pending the owner's play test ([report](../../benchmarks/stage1a-social-step-4.md)). Argument subjects are accepted too ([report](../../benchmarks/stage1a-argument-subjects.md)); nothing after that is authorized. Families, a runaway child and crime now come before part 2 and partners (the order above).
+- **Before part 3 (CONFIRMED, 2026-12-27):** partnerships with end dates, and dated households. **Since 2026-12-28 families come first, and need dated households.** Whether end dates may wait is a question for the owner.
+- **Births and deaths without reloading the job market:** built, awaiting review. 250 of each add about 0.5 s to a quarter at 100,000 people ([report](../../benchmarks/stage1a-births-deaths-numbers.md)).
 - Death is permanent in the prototype, ends a person's working life at once and holds no place under the cap ([N-016](../../npc-system.md)).
 - **Simple moves (CONFIRMED, 2026-12-26):** partners moving in together, grown children leaving home, and a child running away ([mysteries.md](../../mysteries.md), MYS-001). **Added 2026-12-27:** one partner moving out within the region when they separate ([N-012](../../npc-system.md)). Larger moves and migration stay in M4.
 - Implement encounters, directed relationships, mutual commitments, separation, households, parenting decisions, care, adoption and approved pregnancy outcomes.
-- Before births are enabled: make person IDs in page addresses non-sequential, refuse a second conception during a pregnancy, and settle the least time between one mother's births (300 days is a fixture value). Multiple births, half-siblings through a father, adopted children and wards are exempt from that spacing.
+- Before births are enabled: make person IDs in page addresses non-sequential (built, awaiting review), refuse a second conception during a pregnancy, and settle the least time between one mother's births (300 days is a fixture value). Multiple births, half-siblings through a father, adopted children and wards are exempt from that spacing.
 - Implement the confirmed gestating-parent rule (section 3.2) and settle when a pregnancy can medically survive before enabling births. Establish safe handling of existing deaths and guardianship before creating new dependants.
 - Add parental influence on aspirations, consequences of commitment for relationships, regret, and the difference between contentment and having no direction (N-010).
 - Add the family tree, direct links between profiles and family histories that survive household changes.
@@ -499,12 +509,12 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Longest average initiative wait | One year for prototype tests: a configurable balancing value, not canon and not a limit on any single wait. |
 | Second-parent adoption | In generated same-sex couples, one biological and one adoptive parent is a temporary fixture shortcut. Automatic adoption is not simulation canon. |
 | Bookmarks | They follow the identity of the save file, never the world seed. |
-| Public person IDs | The redesign stays in M3, before births are enabled. |
+| Public person IDs | The redesign comes before births are enabled. Built on 2026-12-28, for people and for posts, awaiting review ([report](../../benchmarks/stage1a-births-deaths-numbers.md)). |
 | M2B first step | Accepted on 2026-12-26, with the pages, the "Reason unknown" list and the ages of the life stages as they stand at `9a39fd6`. |
 | Life stages on a person's page | Infancy from 0, childhood 3, adolescence 13, early adulthood 18, adulthood 30, later adulthood 45, elderhood 65. For reading only: N-014 still sets no ages for the simulation. |
 | Tuning rates | Real figures first, the owner may change any rate for a better game, odds never outcomes: SIM-011 in [simulation.md](../../simulation.md) (2026-12-27). |
 | Relationships in M3 | The owner's decisions are listed in the [M3 design](2026-12-27-m3-how-people-affect-each-other.md). |
-| Deliberate harm | Theft, robbery and murder come in a Crime milestone after M3. Violence, theft and justice systems stay excluded until then ([mysteries.md](../../mysteries.md), MYS-002). |
+| Deliberate harm | Theft, robbery and murder come in a Crime milestone, starting small with theft. Since 2026-12-28 it comes before partners, not after M3. Violence, theft and justice systems stay excluded until then ([mysteries.md](../../mysteries.md), MYS-002). |
 | M2 direction | Meaningful needs progression and consequences, circumstance-dependent rates, education, employment, competition and performance. The owner proposes distinct urban, suburban and rural opportunity structures, numbers configurable and tested. |
 
 ### 11.2 Still open
@@ -516,7 +526,7 @@ For each seed retain the starting family, bookmarked IDs, observed turning point
 | Two-way migration or the departure-only shortcut | Test separately from the closed baseline. | M4 external movement |
 | Loyalty, fear and temporary emotions (N-012). Attraction and its shares are decided (N-012, 2026-12-27) | Not in M2 (decided). Proposed milestones are in the [M2 proposal](2026-12-25-m2-architecture-proposal.md), section 4.12. | M3 |
 | Surviving a parent's death | The reservation rule is decided (section 3.2). Settle when a pregnancy can medically survive the parent. | M3 births |
-| Care and estates | Verify N-016 covers the no-carer case and simplified estate handling. | M3 dependants, M4 estates |
+| Care and estates | Verify N-016 covers the no-carer case and simplified estate handling. A rule for carers is proposed in the [families design](2026-12-28-families-part-1.md), section 3. | Births, M4 estates |
 
 The 12-second performance target was decided at Gate B and is tested at the end of M2.
 

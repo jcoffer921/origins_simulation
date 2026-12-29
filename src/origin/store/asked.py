@@ -7,10 +7,10 @@ answer first keeps it under another name.
 import dataclasses
 import datetime
 import json
-import os
 import pathlib
 import re
-import shutil
+
+from origin.store import beside
 
 QUESTIONS = ("about", "wrong", "accepted")
 DAMAGED, FOREIGN = "damaged", "of another world"
@@ -74,25 +74,8 @@ class Asked:
             self._write(answers, aside=before)
 
     def _write(self, answers: tuple[dict, ...], *, aside: bool) -> None:
-        """The whole file or nothing. OSError if that is not possible."""
-        text = json.dumps({"save": self._save_id, "answers": answers}, ensure_ascii=False, indent=1)
-        temporary = self._file.with_name(self._file.name + ".tmp")
-        try:
-            with open(temporary, "w", encoding="utf-8") as file:
-                file.write(text)
-                file.flush()
-                os.fsync(file.fileno())
-            if aside:
-                shutil.copyfile(self._file, self._unused())
-            os.replace(temporary, self._file)
-        finally:
-            temporary.unlink(missing_ok=True)
-
-    def _unused(self) -> pathlib.Path:
-        number = 1
-        while (kept := self._file.with_suffix(f".kept-{number}.json")).exists():
-            number += 1
-        return kept
+        beside.write(self._file, json.dumps({"save": self._save_id, "answers": answers},
+                                            ensure_ascii=False, indent=1), aside=aside)
 
 
 def _sound(entry) -> bool:

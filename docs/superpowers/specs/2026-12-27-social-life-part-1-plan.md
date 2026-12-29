@@ -221,7 +221,7 @@ Each ends with something Jay can look at, and stops there. **The order of steps 
 | **5. Speed** (closed, done early) | The rule step in Rust, whole-world comparisons, and the timings against the limits | The figures |
 | **6. Report** | Real numbers beside this forecast, by age, work and household, and three lives to read | Accepts Part 1, or changes the odds for new worlds |
 
-**The order after step 4 (CONFIRMED, Jay, 2026-12-28)** is in the [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8. **Step 5 (speed) is closed:** its work was done early. **Step 6 (report) comes after the play test and before Part 2.**
+**The order after step 4 (CONFIRMED, Jay, 2026-12-28)** is in the [Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8. **Step 5 (speed) is closed:** its work was done early. **Step 6 (report) now comes after crime, and before Part 2** (CONFIRMED, Jay, 2026-12-28, later that day).
 
 ## 11. Found on the way
 

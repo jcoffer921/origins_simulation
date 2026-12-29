@@ -356,14 +356,32 @@ impl Memory {
         Ok(())
     }
 
+    /// Somebody died at this second. Every group they were in is worked out again.
+    fn died(&mut self, id: i64, at: i64) {
+        let Some(number) = self.known(id) else { return }; // born since this was read
+        let person = &mut self.people[number as usize];
+        person.died = at;
+        for part in 0..2 {
+            self.groups.remove(&(NEIGHBORS, person.near as i64, part));
+        }
+        for job in &person.jobs {
+            self.groups.remove(&(COWORKERS, job.place, 0));
+        }
+        if let Some((year, _, _)) = person.school {
+            for middle in year - 1..=year + 1 {
+                self.groups.remove(&(SCHOOLMATES, person.home, middle));
+            }
+        }
+    }
+
     // Facts of one date
 
     fn person(&self, id: i64) -> PyResult<(i64, i64)> {
         self.of(id).map(|person| (person.born, person.home))
     }
 
-    fn here(&self, id: i64, at: i64) -> PyResult<bool> {
-        Ok(self.of(id)?.here(at))
+    fn here(&self, id: i64, at: i64) -> bool {
+        self.known(id).is_some_and(|number| self.people[number as usize].here(at))
     }
 
     fn grown(&self, id: i64, at: i64) -> PyResult<bool> {
@@ -522,17 +540,16 @@ impl Memory {
     }
 
     #[pyo3(signature = (wanted))]
-    fn missing(&mut self, wanted: Option<Vec<i64>>) -> PyResult<Vec<i64>> {
+    fn missing(&mut self, wanted: Option<Vec<i64>>) -> Vec<i64> {
         let wanted = wanted.unwrap_or_else(|| self.people.iter().map(|person| person.id).collect());
         let mut found = Vec::new();
         for id in wanted {
-            let number = self.number(id)?;
-            if !self.people[number].kept {
-                self.people[number].kept = true;
+            let Some(number) = self.known(id) else { continue };
+            if !std::mem::replace(&mut self.people[number as usize].kept, true) {
                 found.push(id);
             }
         }
-        Ok(found)
+        found
     }
 
     fn keep(&mut self, rows: &Bound<PyAny>) -> PyResult<()> {

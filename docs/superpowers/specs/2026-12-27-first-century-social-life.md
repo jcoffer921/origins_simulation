@@ -29,13 +29,13 @@
 | **LATER** | C-18 A broken confidence | | |
 | **LATER** | C-19 A moment during a game | | |
 
-**Order CONFIRMED by Jay on 2026-12-27.** Part 1 also has help, arguments and apologies between people of every tie in [M3](2026-12-27-m3-how-people-affect-each-other.md) part 1: household, family elsewhere, neighbors, coworkers and schoolmates. Playing and asking to join are for ages 6 to 12, and for siblings when one is 6 to 12. Part 1 has no fairs, clubs, teams, routines, romance or drifting apart. What the player reads is in the [detail tables](2026-12-27-part-1-detail-tables.md), and how it is built is in the [plan](2026-12-27-social-life-part-1-plan.md).
+**Order CONFIRMED by Jay on 2026-12-27. Since 2026-12-28 families, a runaway child and small crime come before NEXT** ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8). Part 1 also has help, arguments and apologies between people of every tie in [M3](2026-12-27-m3-how-people-affect-each-other.md) part 1: household, family elsewhere, neighbors, coworkers and schoolmates. Playing and asking to join are for ages 6 to 12, and for siblings when one is 6 to 12. Part 1 has no fairs, clubs, teams, routines, romance or drifting apart. What the player reads is in the [detail tables](2026-12-27-part-1-detail-tables.md), and how it is built is in the [plan](2026-12-27-social-life-part-1-plan.md).
 
 **Childhood v1.2 · Teens v1.1 · Adults v1.0 · Approved by Jay (CONFIRMED, 2026-12-27)**
 
 [Decisions](#decisions) · [Activities](#activities) · [Childhood](#childhood) · [Teens](#teens) · [Adults](#adults) · [Four lives over ten years](#ten-years-in-crestwood-county)
 
-About 2,000 people live in Millbrook, Fairmont and Oakridge, Pennsylvania, from 2026 to 2126. The player observes public events and works out what might connect them. Watching or bookmarking someone never affects their life. There are no powers in this game.
+About 2,000 people live in Millbrook, Fairmont and Oakridge, Pennsylvania, from 2026 to 2126. **Until partners are built no new couples form, so births run out after about 25 years and the world cannot last that century ([forecast](2026-12-28-families-part-1.md#7-how-often-forecast-for-2000-people)).** The player observes public events and works out what might connect them. Watching or bookmarking someone never affects their life. There are no powers in this game.
 
 **PART 1, NEXT and LATER** give the order in which situations become available. A situation can happen at any eligible age once available. Earlier numbers stay with their original situations. Soccer and art club come first among the activities in NEXT. Basketball, track and field, and county football follow, also in NEXT. A team can be short of players from day one. C-20 adds choices about what to do together when that happens.
 

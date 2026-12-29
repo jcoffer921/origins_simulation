@@ -174,18 +174,22 @@ class Handler(BaseHTTPRequestHandler):
         # A date means its last second, so everything the page dates that day is included.
         view = player.PlayerView(conn, calendar.to_time(
             datetime.date.fromisoformat(as_of)) + DAY - 1 if as_of else None)
+        # Pages name people by their public numbers. What the player keeps beside the save, and the
+        # view itself, go by the internal ones.
         if rest == "":
-            marks = [p for p in map(view.profile, self.saves.bookmarks(slot)) if p]
+            marks = [(npc_id, p) for npc_id in self.saves.bookmarks(slot) if (p := view.profile(npc_id))]
+            marks.sort(key=lambda mark: (mark[1]["name"].casefold(), mark[1]["id"]))
+            people = [npc_id for npc_id, _ in marks]
             with contextlib.suppress(OSError):  # only Continue would miss it
                 self.viewer.change(last=slot)
-            changes = view.since_last_advance([p["id"] for p in marks]) or {}
-            small = view.small_since_last_advance([p["id"] for p in marks])
-            marks = [p | {"changes": changes.get(p["id"], []), "small": small.get(p["id"], [])}
-                     for p in marks]
+            changes = view.since_last_advance(people) or {}
+            small = view.small_since_last_advance(people, self.saves.asked(slot).moments)
+            marks = [p | {"changes": changes.get(npc_id, []), "small": small.get(npc_id, [])}
+                     for npc_id, p in marks]
             return self._send(200, pages.world(
                 slot, view.overview(), marks, view.recent(), view.last_advance(),
                 self.saves.status(slot), self.token, secrets.token_hex(16), self.developer_mode, as_of,
-                view.example, self.saves.asked(slot).moments))
+                view.example, self.saves.bookmark_fault(slot)))
         if rest == "/people":
             wanted, place = query.get("q", ""), query.get("settlement", "")
             ages = query.get("ages", "")
@@ -200,13 +204,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, pages.notices(
                 slot, found, view.settlements(), place, as_of))
         if person := re.fullmatch(r"/p/(\d{1,12})", rest):
-            data = view.profile(int(person[1]))
+            npc_id = view.numbers.whose(int(person[1]))
+            data = None if npc_id is None else view.profile(npc_id)
             if data is None:
                 raise _NotFound
             return self._send(200, pages.profile(
-                slot, data, view.timeline(data["id"]), view.small_moments(data["id"]),
-                data["id"] in self.saves.bookmarks(slot), self.token, as_of, self.developer_mode,
-                view.example, self.saves.asked(slot).moments))
+                slot, data, view.timeline(npc_id),
+                view.small_moments(npc_id, answered=self.saves.asked(slot).moments),
+                npc_id in self.saves.bookmarks(slot), self.token, as_of, self.developer_mode,
+                view.example))
         if moment := re.fullmatch(r"/p/([1-9][0-9]{0,11})/moment/([0-9a-f]{16})", rest):
             data = asking.page(view, int(moment[1]), moment[2], self.saves.asked(slot))
             if data is None:
@@ -217,7 +223,8 @@ class Handler(BaseHTTPRequestHandler):
         if rest == "/dev":
             return self._send(200, pages.developer(slot, "Diagnostics", developer.overview(conn)))
         if person := re.fullmatch(r"/dev/p/(\d{1,12})", rest):
-            data = developer.profile(conn, int(person[1]), at=view.as_of)
+            npc_id = view.numbers.whose(int(person[1]))
+            data = None if npc_id is None else developer.profile(conn, npc_id, at=view.as_of)
             if data is None:
                 raise _NotFound
             return self._send(200, pages.developer(slot, f"Record {person[1]}", data))
@@ -249,7 +256,7 @@ class Handler(BaseHTTPRequestHandler):
         if not match:
             raise _NotFound
         slot, what = match[1], match[2]
-        self._slot(slot)
+        path = self._slot(slot)
         if what == "advance":
             self.saves.advance(slot, fields.get("operation", ""), int(fields.get("revision", "")),
                                months=int(fields.get("months", "")))
@@ -270,7 +277,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(303, location=f"/w/{slot}/p/{person}/moment/{moment}")
         as_of = fields.get("as_of", "")
         past = f"?as_of={datetime.date.fromisoformat(as_of)}" if as_of else ""
-        self.saves.set_bookmark(slot, person, fields.get("marked") == "yes")
+        with contextlib.closing(player.open_read(path)) as conn:
+            npc_id = player.PlayerView(conn).numbers.whose(person) or 0  # 0 is nobody
+        self.saves.set_bookmark(slot, npc_id, fields.get("marked") == "yes")
         return self._send(303, location=f"/w/{slot}/p/{person}{past}")
 
 

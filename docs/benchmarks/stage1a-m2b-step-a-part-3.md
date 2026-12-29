@@ -73,7 +73,7 @@ The share who train did not change, because leaving early never decided it. Peop
 
 **The permanent test** (`tests/test_private_records.py`) copies a world after four years, deletes or overwrites everything private, declined promotions and cuts included, and compares every page answer on two dates. It also checks that it would notice a leak, and that every new table is put on one side or the other.
 
-Fixes 6 and 7 wait until before births.
+Fixes 6 and 7 were built on 2026-12-28 ([report](stage1a-births-deaths-numbers.md)).
 
 ## Times
 

@@ -506,7 +506,7 @@ class Playing(Lived):
 
     def test_the_earlier_games_of_two_are_found_saved_or_not(self):
         """For a line such as asking for the finger game one more time."""
-        step, seen = social.Social(self.store, default_config()), 0
+        step, seen = social.Social(self.store, default_config(), self.store.sim_time), 0
         for row in self.rows:
             if row["act"] == "play" and row["line"]:
                 one, two = row["people"]

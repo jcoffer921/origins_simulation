@@ -16,7 +16,8 @@ from origin.config import default_config
 from origin.engine import calendar
 from origin.engine.scheduler import advance
 from origin.knowledge import asking, player
-from origin.store.asked import Asked, Kept
+from origin.store import beside
+from origin.store.asked import DAMAGED, FOREIGN, Asked, Kept
 from origin.store.db import SaveBusy, SaveError, Store, open_save, save_copy, upgrade
 from origin.store.ownership import Ownership
 from origin.world import answers, names, region
@@ -165,8 +166,11 @@ class Saves:
                 raise CommandError(f"saving failed; {dest} is unchanged: {error}") from error
             except (OSError, sqlite3.Error) as error:
                 raise CommandError(f"saving failed; {dest} is unchanged") from error
-        marks = self.bookmarks(source)
-        self._write_marks(dest, marks)
+        try:
+            before = self._prefs(dest).exists() and self.bookmarks(dest) != self.bookmarks(source)
+            self._write_marks(dest, self.bookmarks(source), aside=before)
+        except OSError as error:
+            raise CommandError(f"{dest} was saved, but without your bookmarks") from error
         try:
             Asked(destination, self._identity(dest)).replace(self.asked(source).answers)
         except OSError as error:
@@ -178,8 +182,9 @@ class Saves:
         return Asked(self.path(name), self._identity(name)).read()
 
     def ask(self, name: str, person: int, moment: str, who: int, question: str, year: int) -> None:
-        """Put one question to `who` about the moment at that address, and keep the answer. What
-        was asked before costs nothing. asking.NotThere if there is nothing like it to ask."""
+        """Put one question to `who` about the moment at that address, and keep the answer. Both
+        people are named by their public numbers. What was asked before costs nothing.
+        asking.NotThere if there is nothing like it to ask."""
         owner = Ownership(self.path(name))
         try:
             with owner.held(CommandError("this world is running in another window or program. "
@@ -203,10 +208,12 @@ class Saves:
             kept = file.read()
             if asking.page(view, person, moment, kept) is None:
                 raise asking.NotThere
-            if any(entry["question"] == question for entry in kept.about(who, moment)):
+            # The file names people and moments as it always has, by numbers that no page shows.
+            whom, about = asking.as_kept(view, person, moment, who)
+            if any(entry["question"] == question for entry in kept.about(whom, about)):
                 return
             said = asking.reply(view, person, moment, who, question)
-            if asking.has_refused(kept, who, moment):
+            if asking.has_refused(kept, whom, about):
                 return  # they will not talk about it at all
             today = calendar.to_date(view.now)
             if year != today.year:
@@ -214,7 +221,7 @@ class Saves:
             if kept.spent(year) >= asking.rules().questions_a_year:
                 raise CommandError(f"you have no questions left in {year}")
             try:
-                file.add({"asked": today.isoformat(), "person": who, "moment": moment,
+                file.add({"asked": today.isoformat(), "person": whom, "moment": about,
                           "question": question, "said": said})
             except OSError as error:
                 raise CommandError("the answer could not be written beside the save, so the "
@@ -232,32 +239,49 @@ class Saves:
         return self.path(name).with_suffix(".prefs.json")
 
     def bookmarks(self, name: str) -> list[int]:
-        """Only this save's own, and only numbers a person could have. Anything else in the
-        file is ignored: preferences must never stop a world from opening."""
+        """Only this save's own, and only numbers a person could have, which are the internal ones.
+        Anything else in the file is ignored: preferences must never stop a world from opening."""
+        return self._read_marks(name)[0]
+
+    def bookmark_fault(self, name: str) -> str:
+        """What is wrong with the file, or nothing. It is then kept aside before the next change."""
+        return self._read_marks(name)[1]
+
+    def _read_marks(self, name: str) -> tuple[list[int], str]:
         try:
             data = json.loads(self._prefs(name).read_text("utf-8"))
-        except (OSError, ValueError):
-            return []
-        if not isinstance(data, dict) or data.get("save") != self._identity(name):
-            return []
+        except FileNotFoundError:
+            return [], ""
+        except (OSError, ValueError, RecursionError):
+            return [], DAMAGED
+        if not isinstance(data, dict):
+            return [], DAMAGED
+        if data.get("save") != self._identity(name):
+            return [], FOREIGN if isinstance(data.get("save"), str) else DAMAGED
         marks = data.get("bookmarks")
-        return sorted({mark for mark in marks if _possible(mark)}
-                      if isinstance(marks, list) else [])
+        if not isinstance(marks, list):
+            return [], DAMAGED
+        found = sorted({mark for mark in marks if _possible(mark)})
+        return found, "" if all(map(_possible, marks)) else DAMAGED
 
-    def _write_marks(self, name: str, marks: list[int]) -> None:
-        self._prefs(name).write_text(
-            json.dumps({"save": self._identity(name), "bookmarks": marks}), "utf-8")
+    def _write_marks(self, name: str, marks: list[int], *, aside: bool) -> None:
+        beside.write(self._prefs(name), json.dumps(
+            {"save": self._identity(name), "bookmarks": marks}), aside=aside)
 
     def set_bookmark(self, name: str, npc_id: int, marked: bool) -> None:
+        """`npc_id` is the internal number."""
         if marked:
             with self._open(name) as store:
                 if not _possible(npc_id) or not store.conn.execute(
                         "SELECT 1 FROM npc WHERE id = ? AND birth_time <= ?",
                         (npc_id, store.sim_time)).fetchone():
                     raise CommandError("there is no such person to bookmark")
-        marks = set(self.bookmarks(name))
-        marks = marks | {npc_id} if marked else marks - {npc_id}
-        self._write_marks(name, sorted(marks))
+        marks, fault = self._read_marks(name)
+        marks = {*marks, npc_id} if marked else {*marks} - {npc_id}
+        try:
+            self._write_marks(name, sorted(marks), aside=bool(fault))
+        except OSError as error:
+            raise CommandError("the bookmark could not be written beside the save") from error
 
 
 def _possible(npc_id) -> bool:

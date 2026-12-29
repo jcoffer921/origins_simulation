@@ -3,7 +3,9 @@
 Everything here only reads. The person's saved side of the moment gives the answer, and only when
 they tell it. Whether they tell, hold back or refuse is settled first, from the moment, their traits
 and how that moment changed their feelings, so silence says nothing about what lies behind it.
-A moment's address is made only from what its page shows.
+A moment's address is made only from what its page shows, public numbers included. The answers and
+the player's file go by another key, made with the internal numbers as before there were public ones,
+and no page shows that one.
 """
 import collections
 import dataclasses
@@ -89,14 +91,15 @@ class Seen:
 class Talk:
     seen: Seen
     people: tuple[int, int]  # whoever acted, and the other
-    key: str
+    key: str  # in the player's file and for the draws, never on a page
+    person: int  # whose address it has: the lower public number, which says nothing of who did what
+    address: str
     same: tuple[int, int]  # (which of the identical ones that day, how many), as they happened
     open: bool  # to questions, now
 
-    @property
-    def person(self) -> int:
-        """Whose address it has. By number, so that it says nothing about who did what."""
-        return min(self.people)
+
+def _code(content) -> str:
+    return hashlib.blake2b(json.dumps(content).encode(), digest_size=8).hexdigest()
 
 
 def talks(view, seen: list[Seen]) -> dict[int, Talk]:
@@ -117,10 +120,11 @@ def talks(view, seen: list[Seen]) -> dict[int, Talk]:
         content = contents[one.encounter_id]
         number[content] += 1
         people = content[1:3]
-        key = hashlib.blake2b(json.dumps([*content, number[content]]).encode(),
-                              digest_size=8).hexdigest()
+        shown = [view.numbers.person(npc_id) for npc_id in people]
         made[one.encounter_id] = Talk(
-            one, people, key, (number[content], total[content]),
+            one, people, _code([*content, number[content]]), min(shown),
+            _code([content[0], *shown, *content[3:], number[content]]),
+            (number[content], total[content]),
             _recent(view, one.at) and any(_old_enough(view, npc_id) for npc_id in (
                 people if one.act == "argue" else people[1:])))
     return made
@@ -147,22 +151,32 @@ def questions(view, talk: Talk, who: int) -> list[str]:
     return ["about", "wrong"] if view.has_subjects and not talk.seen.subject else ["wrong"]
 
 
-def _find(view, person: int, key: str) -> Talk | None:
-    return next((talk for talk in talks(view, view.seen(person)).values()
-                 if (talk.person, talk.key) == (person, key)), None)
+def _find(view, person: int, address: str) -> Talk | None:
+    npc_id = view.numbers.whose(person)
+    return None if npc_id is None else next(
+        (talk for talk in talks(view, view.seen(npc_id)).values()
+         if (talk.person, talk.address) == (person, address)), None)
+
+
+def as_kept(view, person: int, address: str, who: int) -> tuple[int, str]:
+    """(who, which moment) as the player's file names them."""
+    talk, npc_id = _find(view, person, address), view.numbers.whose(who)
+    if talk is None or npc_id not in talk.people:
+        raise NotThere
+    return npc_id, talk.key
 
 
 # What the page shows, and one answer
 
-def page(view, person: int, key: str, kept: Kept) -> dict | None:
+def page(view, person: int, address: str, kept: Kept) -> dict | None:
     """Everything on the page of one moment. None if there is nothing to ask and nothing was."""
-    talk = _find(view, person, key)
-    if talk is None or not talk.open and key not in kept.moments:
+    talk = _find(view, person, address)
+    if talk is None or not talk.open and talk.key not in kept.moments:
         return None
     today, refusing = view.as_of == view.now, answers.read()["refuse"]
     year, people = calendar.to_date(view.now).year, []
     for npc_id in talk.people:
-        given = kept.about(npc_id, key)
+        given = kept.about(npc_id, talk.key)
         asked = {entry["question"] for entry in given}
         young = not given and not _old_enough(view, npc_id)
         closed = any(entry["said"] in refusing for entry in given)
@@ -175,7 +189,7 @@ def page(view, person: int, key: str, kept: Kept) -> dict | None:
             "questions": [] if closed or not today else [
                 {"id": question, "text": QUESTIONS[question]}
                 for question in questions(view, talk, npc_id) if question not in asked]})
-    return {"person": person, "key": key, "kind": talk.seen.act,
+    return {"person": person, "key": address, "kind": talk.seen.act,
             "date": calendar.to_date(talk.seen.at).isoformat(), "same": talk.same,
             **view.told(None, talk.seen), "people": people, "open": talk.open, "today": today,
             "year": year, "left": max(0, rules().questions_a_year - kept.spent(year)),
@@ -187,15 +201,15 @@ def has_refused(kept: Kept, who: int, key: str) -> bool:
     return any(entry["said"] in refusing for entry in kept.about(who, key))
 
 
-def reply(view, person: int, key: str, who: int, question: str) -> str:
+def reply(view, person: int, address: str, who: int, question: str) -> str:
     """What this person says to this question: always the same in the same world."""
-    talk = _find(view, person, key)
+    talk, who = _find(view, person, address), view.numbers.whose(who)
     if talk is None or who not in talk.people or question not in questions(view, talk, who):
         raise NotThere
     how, why = intent(view, talk, who, question)
     name = _told(view, talk, question, why) if how == "tell" else how
     texts = answers.read()[name]
-    text = texts[int(draw(view.seed, who, f"answer:{key}:{question}", 0) * len(texts))]
+    text = texts[int(draw(view.seed, who, f"answer:{talk.key}:{question}", 0) * len(texts))]
     other = talk.people[talk.people[0] == who]
     return answers.say(text, view.person(who), view.person(other))
 

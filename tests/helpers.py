@@ -1,4 +1,5 @@
 import contextlib
+import inspect
 import os
 import pathlib
 import tempfile
@@ -38,6 +39,35 @@ def build_world(store, people: int, birth_time: int = -30 * 31_557_600):
             region_id=region, household_id=household, traits=(1, 2, 3))
         ids.extend(result.entity_ids)
     return ids, region, household
+
+
+class Inside:
+    """A player view whose answers name people by the internal numbers again, so that a test can say
+    whom it means. Pages never see this: they get the public ones."""
+
+    def __init__(self, view):
+        self._view = view
+
+    def __getattr__(self, name):
+        found = getattr(self._view, name)
+        return (lambda *args, **options: self._named(found(*args, **options))) if inspect.ismethod(found) \
+            else found
+
+    def _named(self, answer):
+        if isinstance(answer, list):
+            return [self._named(item) for item in answer]
+        if not isinstance(answer, dict):
+            return answer
+        return {key: self._view.numbers.whose(value) if key == "id" and isinstance(value, int)
+                else self._named(value) for key, value in answer.items()}
+
+
+def same_numbers(store) -> None:
+    """Worlds that a test compares with each other need the same public numbers."""
+    with store.transaction():
+        store.conn.execute("UPDATE save_identity SET save_id = ?", ("5a" * 16,))
+    # A log that names another save than the file does is refused, so nothing may stay in the log.
+    store.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 
 
 def engine(name: str):

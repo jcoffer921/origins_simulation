@@ -16,6 +16,7 @@ import json
 import os
 import pathlib
 import platform
+import re
 import socket
 import struct
 import subprocess
@@ -329,9 +330,10 @@ def journey(page: Page, address: str, done: list) -> tuple[str, str]:
     page.shot("overview")
 
     page.follow("Find people")
-    wanted = page.rows("Results")[0][0].split()[-1]
-    page.type("q", wanted)
     page.choose("settlement", "Fairmont")
+    page.press("Search")
+    wanted = page.rows("Results")[0][0].split()[-1]  # a family name somebody there has
+    page.type("q", wanted)
     page.press("Search")
     found = page.rows("Results")
     check(found and all(wanted in row[0] and row[2] == "Fairmont" for row in found),
@@ -485,7 +487,9 @@ def main() -> None:
             check([row[0] for row in page.rows("Bookmarks")] == [name],
                   "keeps the bookmark in the copy", done)
             page.follow(name)
-            check(page.js("location.pathname") == f"/w/kept/p/{person}",
+            # A copy is a save of its own, with public numbers of its own. The bookmark still leads
+            # to the same person, which the name and the life so far show.
+            check(re.fullmatch(r"/w/kept/p/\d+", page.js("location.pathname")) and name in page.text(),
                   "finds the same person after reopening", done)
             page.shot("reopened")
             result["century"] = century(page, address, args.years, done)

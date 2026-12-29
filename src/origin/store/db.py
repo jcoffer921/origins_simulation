@@ -60,6 +60,7 @@ class Store:
         self.page = None  # page memory, while an event-driven world works through a page
         self.desk = None  # the job market in memory, during an advance (engine/desk.py)
         self.social = None  # what the social step remembers, during an advance (engine/social.py)
+        self.changed = None  # what the last command changed of those two (engine/changed.py)
         self.free = []  # moments of initiative that work left free, in the page being run
         self.tally = None  # a Counter, when a measurement wants to know what hiring did
         self._depth = 0

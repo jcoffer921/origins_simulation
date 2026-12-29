@@ -21,7 +21,7 @@ from origin.store.encounters import Side
 from origin.web import pages as style
 from origin.world import lines
 from origin.world.region import create_world
-from tests.helpers import StoreCase, build_world
+from tests.helpers import StoreCase, build_world, same_numbers
 from tests.web_case import WebCase
 
 NOW = 1000 * DAY
@@ -37,6 +37,7 @@ class Prepared(StoreCase):
 
     def prepare(self, name, social=True):
         store = self.track(create_save(self.directory / name, seed=2, cap=20, scheduling="event"))
+        same_numbers(store)
         self.ids, region, _ = build_world(store, 4, birth_time=-8 * 365 * DAY)
         for npc_id, given, family, sex in zip(self.ids, ("Dana", "Eli", "June", "Ada"),
                                               ("Cole", "Cole", "Hart", "Bell"), "fmff"):
@@ -208,7 +209,7 @@ class OnThePage(Prepared):
         stood = "{} stood beside {} outside Millbrook School 1 and said “Leave him alone.”"
         argued = ("{} and {} talked over each other about who got the first ride on "
                   "the scooter. Outside Millbrook School 1")
-        self.assertEqual([self.read(i) for i in (dana, eli, june)], [
+        self.assertEqual([sorted(self.read(i)) for i in (dana, eli, june)], [
             [stood.format("Dana", "Eli Cole")],
             [stood.format("Dana Cole", "Eli"), argued.format("Eli", "June Hart")],
             [argued.format("Eli Cole", "June")]])
@@ -294,13 +295,15 @@ class PrivateCauses(Prepared):
             self.save(30, "plain.apologize.none", one, two, mishap=why == 2)
             self.save(40, "CH01", one, two, tie="family" if why == 9 else "neighbors")
         for one, other in ((dana, june), (eli, ada)):
-            mine, theirs = (self.view().small_moments(i) for i in (one, other))
+            view = self.view()
+            mine, theirs = (view.small_moments(i) for i in (one, other))
+            pairs = [(view.numbers.person(i), view.numbers.person(j)) for i, j in ((june, dana), (ada, eli))]
             for item in (*mine, *theirs):  # an address differs with the people, as their names do
                 self.assertRegex(item.get("ask", {}).pop("key", "0" * 16), "^[0-9a-f]{16}$")
+                item.get("ask", {}).pop("person", None)
             text = json.dumps(theirs, ensure_ascii=False)
             for name, instead in (("June", "Dana"), ("Hart", "Cole"), ("Ada", "Eli"), ("Bell", "Cole"),
-                                  (f'"id": {june}', f'"id": {dana}'), (f'"id": {ada}', f'"id": {eli}'),
-                                  (f'"person": {june}', f'"person": {dana}')):
+                                  *((f'"id": {i}', f'"id": {j}') for i, j in pairs)):
                 text = text.replace(name, instead)
             self.assertEqual(json.loads(text), mine)
 
@@ -404,11 +407,11 @@ class InTheBrowser(WebCase):
             self.serve()
         finally:
             self.directory = kept
-        found = {}
+        found, self.first = {}, f"/w/home/p/{self.public(people[0], folder=folder)}"
         for path in ("/", "/menu", "/worlds", "/settings", "/new", "/w/home", "/w/home?as_of=2026-01-05",
                      "/w/home/people", "/w/home/people?q=scooter", "/w/home/notices", "/w/home/dev",
                      "/lines", "/w/home/p/999999", "/w/none",
-                     *(f"/w/home/p/{i}{date}" for i in people for date in ("", "?as_of=2026-01-05"))):
+                     *(f"/w/home/p/{self.public(i, folder=folder)}{date}" for i in people for date in ("", "?as_of=2026-01-05"))):
             status, body, headers = self.request("GET", path)
             body = re.sub(r'name="(token|operation)" value="[^"]*"', "", body)
             found[path] = status, body, sorted((k, v) for k, v in headers.items()
@@ -419,7 +422,7 @@ class InTheBrowser(WebCase):
         people = self.prepared(True, self.directory / "one")
         self.assertEqual(self.prepared(False, self.directory / "two"), people)
         one, two = (self.pages(self.directory / name, people) for name in ("one", "two"))
-        self.assertIn("I carried the last two", one[f"/w/home/p/{people[0]}"][1])
+        self.assertIn("I carried the last two", one[self.first][1])
         self.assertEqual([path for path in one if one[path] != two[path]], [])
 
     def test_the_summary_lists_three_at_most_below_the_larger_changes(self):
@@ -439,7 +442,7 @@ class InTheBrowser(WebCase):
             if "small" in rule[0].replace("small,", "") or "li.small" in rule[0]:
                 self.assertNotIn("color", rule[1], rule)
         people = self.prepared(True, self.directory / "one")
-        page = self.pages(self.directory / "one", people)[f"/w/home/p/{people[0]}"][1]
+        page = self.pages(self.directory / "one", people)[self.first][1]
         small = re.findall(r'<li class="small">.*?</li>', page)
         self.assertTrue(small)
         for item in small:
@@ -448,10 +451,10 @@ class InTheBrowser(WebCase):
 
     def test_the_other_person_is_a_link_and_no_code_is_in_the_page(self):
         people = self.prepared(True, self.directory / "one")
-        page = self.pages(self.directory / "one", people)[f"/w/home/p/{people[0]}"][1]
+        page = self.pages(self.directory / "one", people)[self.first][1]
         small = "".join(re.findall(r'<li class="small">.*?</li>', page))
-        self.assertIn(f'href="/w/home/p/{people[1]}"', small)
-        self.assertNotIn(f'href="/w/home/p/{people[0]}"', small)
+        self.assertIn(f'href="/w/home/p/{self.public(people[1], folder=self.directory / "one")}"', small)
+        self.assertNotIn(f'href="/w/home/p/{self.public(people[0], folder=self.directory / "one")}"', small)
         for word in ("FA03", "FX03", "NH11", "plain", "neighbor", "household", "id="):
             self.assertNotIn(word, small)
 

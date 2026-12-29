@@ -2,7 +2,7 @@
 import dataclasses
 
 from origin.config import Config, default_config
-from origin.engine import population, processes, scheduler
+from origin.engine import changed, hiring, population, processes, scheduler
 from origin.engine.population import RestorationPolicy
 from origin.engine.results import Result, accepted, once, rejected
 from origin.engine.rng import draw_int
@@ -27,6 +27,12 @@ def _person(store: Store, npc_id: int):
     return store.conn.execute(
         "SELECT death_time, region_id, household_id, level FROM npc WHERE id = ?",
         (npc_id,)).fetchone()
+
+
+def _within_reach_of(store: Store, region_id: int) -> int:
+    """The towns whose notices people there see count as one place, named by the region over them."""
+    return store.conn.execute("SELECT COALESCE(parent_id, id) FROM region WHERE id = ?",
+                              (region_id,)).fetchone()[0]
 
 
 def _alive(store: Store, npc_id: int) -> bool:
@@ -120,6 +126,9 @@ def deliver(store: Store, *, command_key: str, pregnancy_id: int, children: list
         event = _event(store, "birth", {"pregnancy": pregnancy_id},
                        [(child_id, "born") for child_id in ids]
                        + [(gestating_id, "gestating"), (other_id, "other_parent")])
+        reach = _within_reach_of(store, region_id)
+        changed.tell(store, changed.Changed(
+            born=tuple((child_id, store.sim_time, reach) for child_id in ids)))
         return accepted(event, *ids)
 
     return once(store, command_key, action)
@@ -132,15 +141,23 @@ def record_death(store: Store, *, command_key: str, npc_id: int, reversible: boo
     def action():
         if not _alive(store, npc_id):
             return rejected("only a living person can die")
-        now = store.sim_time
-        if (config or default_config()).journal_enabled:
+        now, settings = store.sim_time, config or default_config()
+        if settings.journal_enabled:
             journal.record(store, "npc", npc_id, {"death_time": None})
+        work = store.scheduling == "event" and hiring.WorkingLife(
+            store, effective_config(store, settings).work, npc_id)
         store.conn.execute("UPDATE npc SET death_time = ? WHERE id = ?", (now, npc_id))
         scheduler.cancel(store, "routine", npc_id)
         if store.scheduling == "event":
             processes.pause(store, npc_id)
         event = _event(store, "death", {"reversible": reversible}, [(npc_id, "died")],
                        cause_event_id)
+        vacancies, posts = work.end(event) if work else ((), ())
+        born, region_id = store.conn.execute(
+            "SELECT birth_time, region_id FROM npc WHERE id = ?", (npc_id,)).fetchone()
+        changed.tell(store, changed.Changed(
+            died=((npc_id, born, _within_reach_of(store, region_id)),),
+            vacancies=tuple(vacancies), posts=tuple(posts)))
         catastrophe = store.conn.execute(
             "SELECT 1 FROM catastrophe WHERE event_id = ?", (cause_event_id,)).fetchone()
         window = policy.window(reversible=reversible, catastrophe=catastrophe is not None)
