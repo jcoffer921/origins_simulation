@@ -108,6 +108,7 @@ The full rule is SIM-011 in [docs/simulation.md](docs/simulation.md). In short:
 - Re-read a file before editing it. Other sessions may be changing the docs.
 - When a decision changes, update the domain doc, then any affected entry in `config/` and `qa/`.
 - A new design doc also goes in the table in [docs/index.md](docs/index.md).
+- Write every new line a player reads in American English ([rule](docs/superpowers/specs/2026-12-27-m3-how-people-affect-each-other.md#rules-for-these-lines)).
 - Point out contradictions to the owner rather than silently choosing a side.
 - Never score demographic identity as morality, or encode real-world political views as traits of a character, faction or race.
 

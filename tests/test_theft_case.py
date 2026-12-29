@@ -33,6 +33,12 @@ class TheText(unittest.TestCase):
             self.assertGreaterEqual(sum(n["who"] == who for n in CASE["question"]), 3 - (who == "thomas"))
             self.assertIn(who, {*CASE["end"]["after"], CASE["thief"]})
 
+    def test_the_words_are_american(self):
+        text = (ROOT / "tools" / "theft_case.toml").read_text(encoding="utf-8").lower()
+        for word in ("till", "cupboard", "passage", "notice board", "washroom", "telephone", "shop", "round", "sorted",
+                     "wages", "any more"):
+            self.assertNotRegex(text, rf"\b{word}\b")
+
     def test_every_answer_gives_a_lead(self):
         for note in NOTES.values():
             self.assertTrue(note["leads"], note["id"])
@@ -139,7 +145,7 @@ class Playing(unittest.TestCase):
         self.assertIn("$640. Eleven weeks of it.", body)
         self.assertIn("13 questions left", body)
         self.assertEqual(len(set(re.findall(r'href="/w/EXAMPLE/case/p/(\w+)"', body))), 7)
-        self.assertIn("Where is the key to the cupboard kept?", self.get("/p/sam"))
+        self.assertIn("Where is the key to the cabinet kept?", self.get("/p/sam"))
 
     def test_asking_twice_costs_one(self):
         self.ask("s1", "s1")

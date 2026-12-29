@@ -14,7 +14,7 @@ thief = "kyle"
 
 intro = [
   "The staff of Fairmont Trading 3 have been collecting money for new instruments for the school band. The tin was full enough to take to the bank this morning. When {sam} went to fetch it, it was gone.",
-  "Nobody wants a fuss, and nobody has gone further than the shop with it. They would all like to know who it was, and they have agreed to talk to you.",
+  "Nobody wants a fuss, and nobody has gone further than the store with it. They would all like to know who it was, and they have agreed to talk to you.",
 ]
 rules = [
   "You have fifteen questions, and there are far more than fifteen to ask.",
@@ -28,7 +28,7 @@ rules = [
 id = 1101
 sex = "m"
 age = 59
-about = "Does the accounts, and kept count of the collection."
+about = "Does the books, and kept count of the collection."
 shrug = "I deal in figures. That isn't one."
 [people.angela]
 id = 1254
@@ -46,26 +46,26 @@ shrug = "Okay? I mean, I don't really know what you want me to say to that. Sorr
 id = 1510
 sex = "f"
 age = 38
-about = "Works on the shop floor. Plays cards on Thursdays."
+about = "Works on the sales floor. Plays cards on Thursdays."
 shrug = "Fascinating. Is there a question in there?"
 [people.diego]
 id = 1307
 sex = "m"
 age = 30
-about = "Works on the shop floor, and unloads the truck."
+about = "Works on the sales floor, and unloads the truck."
 shrug = "Nah. Got nothing for you on that."
 [people.thomas]
 id = 1822
 sex = "m"
 age = 47
-about = "Has the most experience on the shop floor. Drives in from Oakridge."
+about = "Has the most experience on the sales floor. Drives in from Oakridge."
 shrug = "I am afraid I cannot help you with that."
 [people.kyle]
 id = 590
 sex = "m"
 age = 45
 about = "Does the paperwork. Has been here for twelve years."
-shrug = "Ha! Well, there you go. People say all kinds of things, don't they?"
+shrug = "Couldn't tell you. I'd only be guessing."
 
 # --- Sam: short, dry, exact ---
 
@@ -74,14 +74,14 @@ id = "s1"
 who = "sam"
 ask = "What exactly is missing?"
 short = "how the money was counted"
-answer = "$640. Eleven weeks of it. I counted it yesterday at a quarter to five, and {gabriella} counted it after me. Same figure. It went into a green tin, the tin into the glass cupboard in the office, and I turned the key. This morning at half past eight, no tin. The glass isn't broken."
-leads = ["a person: {gabriella}", "an object: the key to the cupboard"]
+answer = "$640. Eleven weeks of it. I counted it yesterday at a quarter to five, and {gabriella} counted it after me. Same figure. It went into a green tin, the tin into the glass cabinet in the office, and I turned the key. This morning at eight, first thing, no tin. The glass isn't broken."
+leads = ["a person: {gabriella}", "an object: the key to the cabinet"]
 opens = ["gabriella"]
 
 [[question]]
 id = "s2"
 who = "sam"
-ask = "Where is the key to the cupboard kept?"
+ask = "Where is the key to the cabinet kept?"
 short = "who knows about the key"
 needs = ["s1", "g3"]
 answer = "There is one key. It hangs behind the wall calendar. I know that, {angela} knows that, and since yesterday {gabriella} does, because I hung it up in front of her. If there's a fourth, nobody told me."
@@ -92,8 +92,8 @@ id = "s3"
 who = "sam"
 ask = "When did you leave yesterday?"
 short = "his dentist's receipt"
-answer = "At 5:15, for the dentist across the road. I have the receipt here, since you'll want it. In at 5:20, out at 6:10, eighty-five dollars. The cupboard was locked when I put my coat on. I checked. I always check."
-leads = ["a time: 5:15, and the tin still there", "a place: the dentist's across the road"]
+answer = "At 5:15, for the dentist across the road. I have the receipt here, since you'll want it. In at 5:20, out at 6:10, eighty-five dollars. The cabinet was locked when I put my coat on. I checked. I always check."
+leads = ["a time: 5:15, and the tin still there", "a place: the dentist's office across the road"]
 
 [[question]]
 id = "s4"
@@ -110,7 +110,7 @@ who = "sam"
 ask = "Has anyone here been short of money?"
 short = "two people asked for an advance"
 needs = ["s1"]
-answer = "I do the wages, so I shouldn't say, and I won't say much. Two people asked me for an advance in December. {thomas} was one. {kyle} was the other. I said no twice."
+answer = "I do the payroll, so I shouldn't say, and I won't say much. Two people asked me for an advance in December. {thomas} was one. {kyle} was the other. I said no twice."
 leads = ["people: {thomas} and {kyle}, and why they needed it"]
 opens = ["thomas", "kyle"]
 
@@ -120,26 +120,26 @@ opens = ["thomas", "kyle"]
 id = "a1"
 who = "angela"
 ask = "What was yesterday evening like?"
-short = "her evening at the till"
-answer = "Dead, honey. Thursdays are, once the light goes. So I thought, right, that girl is going to learn to close a till. I had {gabriella} next to me from twenty to six until we locked the door, and she never left my side. We only went to the office the once, for a till roll."
-leads = ["a person: {gabriella}", "an object: the till roll"]
+short = "her evening at the register"
+answer = "Dead, honey. Thursdays are, once it gets dark. So I figured that girl was going to learn to close a register. I had {gabriella} right next to me from twenty to six until lights out at six. We only left it the once, for a receipt roll, and we went together."
+leads = ["a person: {gabriella}", "an object: the receipt roll"]
 opens = ["gabriella"]
 
 [[question]]
 id = "a2"
 who = "angela"
-ask = "What did you see when you fetched the till roll?"
+ask = "What did you see when you fetched the receipt roll?"
 short = "the tin at a quarter to six"
 needs = ["a1", "g2"]
-answer = "We went together, so she'd know where they live. Quarter to six it was, they were just starting the news on the radio. And there was that green tin behind the glass, plain as day. I remember because I thought, somebody ought to give that a wipe."
+answer = "We went together, so she'd know where they live. A quarter to six, because the radio was just starting the news. And there was that green tin behind the glass, plain as day. I remember because I thought, somebody ought to give that a wipe."
 leads = ["a time: a quarter to six, and the tin still there"]
 
 [[question]]
 id = "a3"
 who = "angela"
 ask = "How did you lock up?"
-short = "how the shop was locked"
-answer = "Same as ever. Lights off at six, coats, a bit of chat, and out the front at five past. Me, {gabriella}, {diego} and {thomas}, that was all of us. I set the alarm myself, and it was still set when I opened up at eight this morning. Nobody's been in here in the night, I'd swear to that."
+short = "how the store was locked"
+answer = "Same as ever. Lights off at six, coats, a bit of chat, and out the front at five past. Me, {gabriella}, {diego} and {thomas}, that was all of us. I set the alarm myself, and it was still set this morning. {sam} was waiting on the step when I opened up, and we went straight to that office together, before I had my coat off."
 leads = ["a time: before five past six", "people: {diego} and {thomas}, who left with her"]
 opens = ["diego", "thomas"]
 
@@ -159,8 +159,8 @@ who = "angela"
 ask = "Did you see {kyle} leave?"
 short = "{kyle} saying goodnight"
 needs = ["k1", "s4"]
-answer = "He called goodnight down the passage at half past five, like he does every day. You could set the clock by him. Did I see him go? No, now you ask. I had my head in the till. I heard him, that's all."
-leads = ["a place: the passage by the office"]
+answer = "He called goodnight down the hall at five thirty, like he does every day. You could set the clock by him. Did I see him go? No, now you ask. I had my head in the register. I heard him, that's all."
+leads = ["a place: the hall by the office"]
 
 # --- Gabriella: fast, nervous, says too much ---
 
@@ -177,9 +177,9 @@ leads = ["a person: {angela}", "a time: half past five, when she was by the offi
 id = "g2"
 who = "gabriella"
 ask = "Where were you until closing?"
-short = "what she saw from the till"
-answer = "At the till with {angela}, from twenty to six. We got a new roll from the office and that was it, the whole time. You can see right over the road from there. {miriam} was at the bus stop in that yellow coat the entire time, sort of hopping. I felt so bad for her."
-leads = ["an object: the till roll", "a person: {miriam}, at the bus stop"]
+short = "what she saw from the register"
+answer = "At the register with {angela}, from twenty to six until lights out. We got a new roll from the office and that was it. You can see right across the road from there. {miriam} was at the bus stop in that yellow coat the entire time, sort of hopping. I felt so bad for her."
+leads = ["an object: the receipt roll", "a person: {miriam}, at the bus stop"]
 opens = ["miriam"]
 
 [[question]]
@@ -187,7 +187,7 @@ id = "g3"
 who = "gabriella"
 ask = "Was anything out of place when you closed?"
 short = "the key was on the desk"
-answer = "So, this is tiny. I did the office light, at six, and the little key was just lying there on the desk. I thought {sam} forgot it, so I hung it back up behind the calendar. I didn't look at the cupboard. Should I have looked at the cupboard? I should have said this before."
+answer = "So, this is tiny. I did the office light, at six, and the little key was just lying there on the desk. I thought {sam} forgot it, so I hung it back up behind the calendar. I didn't look at the cabinet. Should I have looked at the cabinet? I should have said this before."
 leads = ["an object: the key, off its hook", "a time: six o'clock"]
 
 [[question]]
@@ -227,7 +227,7 @@ who = "diego"
 ask = "Was {thomas} in the stockroom before the truck came?"
 short = "nobody else was in the stockroom"
 needs = ["t1"]
-answer = "Before? Nope. I was in there from quarter past five, making room. Just me and a broom. If he'd come in, he'd have got the broom."
+answer = "Before? Nope. I was in there from a quarter past five, making room. Just me and a broom. If he'd come in, he'd be the one with the broom."
 leads = ["a place: the stockroom", "a person: {thomas}, from half past five"]
 
 [[question]]
@@ -235,7 +235,7 @@ id = "d3"
 who = "diego"
 ask = "Did you notice anything while you were unloading?"
 short = "the side door"
-answer = "Side door banged. The one at the end of the passage. Five to six, give or take, we were on the last few. Figured somebody went home. Nobody uses that door, though. It sticks."
+answer = "Side door banged. The one at the end of the hall. Five to six, give or take, we were on the last few. Figured somebody went home. Nobody uses that door, though. It sticks."
 leads = ["a place: the side door", "a time: five to six"]
 
 [[question]]
@@ -244,7 +244,7 @@ who = "diego"
 ask = "What do you know about {kyle}?"
 short = "{kyle}'s car at the garage"
 needs = ["s4", "s5", "g4", "a5"]
-answer = "Good guy. Lends you his pens. Rides the bus since November, poor man. His car's stuck at a garage in Millbrook. They fixed it, he couldn't pay, they kept it."
+answer = "Good guy. Lends you his pens. He's been riding the bus since November, poor man. His car's stuck at a garage in Millbrook. They fixed it, he couldn't pay, they kept it."
 leads = ["an object: {kyle}'s car"]
 opens = ["kyle"]
 
@@ -282,14 +282,14 @@ who = "miriam"
 ask = "Who else was waiting there?"
 short = "who came to the bus stop, and when"
 needs = ["m1", "m2", "g2"]
-answer = "Two boys with one skateboard, and a woman holding a cake like it was the crown jewels. And {kyle}, but only at the very end. He came round the corner at two or three minutes past six, puffing. I'd given up on saving him a seat."
+answer = "Two boys with one skateboard, and a woman holding a cake like it was the crown jewels. And {kyle}, but only at the very end. He came around the corner two or three minutes after six, out of breath."
 leads = ["a person: {kyle}", "a time: just after six"]
 opens = ["kyle"]
 
 [[question]]
 id = "m4"
 who = "miriam"
-ask = "Did you see {sam} at the dentist's?"
+ask = "Did you see {sam} at the dentist?"
 short = "{sam} in the dentist's chair"
 needs = ["s3"]
 answer = "See him? I had a front-row seat. It's right behind the bus stop, ground floor, no blinds. He was flat on his back in that chair for as long as I was out in the cold. I couldn't tell you who had the better evening."
@@ -301,7 +301,7 @@ who = "miriam"
 ask = "What was {kyle} like on the bus?"
 short = "{kyle}'s bag"
 needs = ["m3"]
-answer = "Quiet. {kyle}! He tells you about his sandwich, normally. He sat with his bag on his knees and both arms round it, all the way to Millbrook. I asked what had kept him and he said he'd gone back for his gloves. He wasn't wearing any gloves."
+answer = "Quiet, which isn't like him. Normally I get a full report on his sandwich. He sat with his bag on his lap and both arms around it, all the way to Millbrook. I asked what had kept him and he said he'd gone back for his gloves. He wasn't wearing any gloves."
 leads = ["an object: {kyle}'s bag", "an object: the gloves"]
 
 # --- Thomas: formal, careful ---
@@ -321,17 +321,17 @@ who = "thomas"
 ask = "Why did you ask {sam} for an advance?"
 short = "why he asked for an advance"
 needs = ["s5"]
-answer = "Because I drive in from Oakridge every day, and gasoline is not free. {sam} said no, and he was right to. I have since decided that the answer is not to borrow. It is to drive less."
+answer = "Because I drive in from Oakridge every day, and gas is not free. {sam} said no, and he was right to. I have since decided that the answer is not to borrow. It is to drive less."
 leads = ["a place: Oakridge"]
 
-# --- Kyle: friendly, talks too much ---
+# --- Kyle: plain and friendly, no more talkative than the others ---
 
 [[question]]
 id = "k1"
 who = "kyle"
 ask = "Where were you before closing?"
 short = "leaving at half past five"
-answer = "Me? Long gone, I'm afraid! Half past five, on the dot. Shut the drawer, shouted goodnight, off to the bus like always. I only heard about all this when I walked in this morning. Terrible thing. For the kids, too."
+answer = "Gone by then. I finish at five thirty, I say goodnight, I get my bus. I heard about the tin when I walked in this morning. That money was for the kids."
 leads = ["a time: half past five", "an object: his bus"]
 
 [[question]]
@@ -340,18 +340,17 @@ who = "kyle"
 ask = "Which bus did you take?"
 short = "the 5:35 bus"
 needs = ["k1"]
-answer = "The 5:35. It's always the 5:35. Got my seat by the heater, had a look at the paper, nearly slept past my stop. If you're ever going to Millbrook, that's the one to be on."
+answer = "The 5:35, same as always. There's a seat over the heater, and in January I would fight somebody for it."
 leads = ["a time: the 5:35 to Millbrook"]
 
 [[question]]
 id = "k3"
 who = "kyle"
-ask = "Do you know where the key to the cupboard is kept?"
-short = "the key to the cupboard"
+ask = "Do you know where the key to the cabinet is kept?"
+short = "the key to the cabinet"
 needs = ["s1", "s2", "g3"]
-answer = "The cupboard? No idea, honestly. That's {sam}'s kingdom in there. I wouldn't know where to start looking. You could try {gabriella}, wasn't she in there with him, counting? Not that I'm saying anything."
-leads = ["a person: {gabriella}, and the key"]
-opens = ["gabriella"]
+answer = "No. That's {sam}'s department. I do the paperwork, he does the money, and we're both happier that way."
+leads = ["an object: the key, and {sam}"]
 
 [[question]]
 id = "k4"
@@ -359,8 +358,8 @@ who = "kyle"
 ask = "Why did you ask {sam} for an advance?"
 short = "why he asked for an advance"
 needs = ["s5"]
-answer = "Oh, that! Car trouble. You know how garages are, they look at it and it's another hundred. {sam} couldn't help, no hard feelings. It's all sorted now, thanks for asking."
-leads = ["an object: his car, and how that was sorted"]
+answer = "My car. They quoted me one price, and then they opened it up. {sam} said no, which is his job. It's taken care of now."
+leads = ["an object: his car, and how that was settled"]
 
 [[question]]
 id = "k5"
@@ -368,7 +367,7 @@ who = "kyle"
 ask = "How did you get your car back?"
 short = "what he paid, and when"
 needs = ["d5", "k4"]
-answer = "Paid the man, that's how! First thing this morning, before work. Six hundred and ten dollars for a gearbox, can you believe it? A cousin of mine finally came through. Good old cousin."
+answer = "I paid the man. Six hundred and ten dollars, this morning before work. A cousin of mine helped me out."
 leads = ["an object: $610, paid this morning"]
 
 # --- Something one person said, put to another ---
@@ -377,9 +376,9 @@ leads = ["an object: $610, paid this morning"]
 id = "put-thomas"
 who = "thomas"
 notes = ["d2", "g5", "a4"]
-short = "his telephone call, and what he saw after it"
-answer = "I see. Then I had better correct myself. I was in the office, on the telephone, with the door locked. There is a post at a shop in Oakridge, close to home, and I should like to have it. {angela} does not know, and I ask you not to tell her. I came out at twenty to six, when I heard the truck. {kyle} was standing in the passage in his coat. I thought that was odd. He had said goodnight ten minutes earlier."
-leads = ["a person: {kyle}, in the passage", "a time: twenty to six"]
+short = "his phone call, and what he saw after it"
+answer = "I see. Then I had better correct myself. I was in the office, on the phone, with the door locked. There is a job open at a store in Oakridge, close to home, and I would like to have it. {angela} does not know, and I ask you not to tell her. I came out at twenty to six, when I heard the truck. {kyle} was standing in the hall in his coat. I thought that was odd. He had said goodnight ten minutes earlier."
+leads = ["a person: {kyle}, in the hall", "a time: twenty to six"]
 opens = ["kyle"]
 
 [[put]]
@@ -387,7 +386,7 @@ id = "put-kyle-1"
 who = "kyle"
 notes = ["m2"]
 short = "the 6:05 bus"
-answer = "It never came? Well, no, that's right, it didn't, did it? It was the 6:05 I got. They're all the same, those buses! I must have been standing there with {miriam} the whole time, freezing. You know how one evening runs into the next."
+answer = "It never came? Then I'm thinking of Wednesday. I got the 6:05. I was out at the stop before that, same as {miriam}."
 leads = ["a place: the bus stop, from half past five"]
 
 [[put]]
@@ -395,23 +394,23 @@ id = "put-kyle-2"
 who = "kyle"
 notes = ["m3"]
 short = "going back for his gloves"
-answer = "Puffing? I'm not twenty any more, I'm allowed to puff! No, I'd gone back for my gloves, that's all it was. In and out. Two minutes. I didn't see a soul, and I didn't go near the office."
-leads = ["an object: the gloves", "a place: back in the shop"]
+answer = "I'd gone back for my gloves. Two minutes. I didn't see anybody, and I wasn't near the office."
+leads = ["an object: the gloves", "a place: back in the store"]
 
 [[put]]
 id = "put-kyle-3"
 who = "kyle"
 notes = ["put-thomas"]
-short = "the notice board"
-answer = "In the passage? I was reading the notice board. Is that a crime? And did he tell you what he was up to in there, with the door locked? Because if I were you, that's what I'd be asking about."
-leads = ["a place: the passage, at twenty to six", "a person: {thomas}"]
+short = "the bulletin board"
+answer = "That was me, yes. I stopped to read the bulletin board on my way out. It's been the same potluck since October."
+leads = ["a place: the hall, at twenty to six"]
 
 [[put]]
 id = "put-kyle-4"
 who = "kyle"
 notes = ["g4"]
 short = "showing the key on the tour"
-answer = "Did I? On the tour? Well, if she says so. I show everybody everything, that's my trouble. It must have slipped my mind."
+answer = "If she says so. I showed her about forty things that day. I don't remember the key."
 leads = ["an object: the key behind the calendar"]
 
 [[put]]
@@ -435,14 +434,14 @@ id = "put-angela"
 who = "angela"
 notes = ["d3"]
 short = "the side door was none of them"
-answer = "The side door? Not us, honey, we were all at the front or out in the yard. I haven't touched that door since it took the skin off my knuckles. Five to six, he says? Then there was somebody in my shop I didn't know about."
+answer = "The side door? Not us, honey, we were all up front or out in the yard. I haven't touched that door since it took the skin off my knuckles. Five to six, he says? Then there was somebody in my store I didn't know about."
 leads = ["a time: five to six", "a place: the side door"]
 
 # --- The end ---
 
 [end]
 right = [
-  "You name {kyle}. He starts to say something about the bus, looks round at the others, and stops.",
+  "You name {kyle}. He starts to say something about the bus, looks around at the others, and stops.",
   "\"I was going to put it back,\" he says. \"On payday. All of it.\"",
   "He puts the thirty dollars he has left on the counter. {sam} writes down what is still owed, and {kyle} signs it. He will pay it off by the end of March, and the band will get its instruments a little later than planned. Nobody shouts. The next Thursday {miriam} asks him for a ride to Millbrook, which from her is a great deal.",
 ]
@@ -465,19 +464,19 @@ when = "November"
 what = "The garage in Millbrook repaired {kyle}'s car and kept it until he could pay the $610. In December he asked {sam} for an advance, and {sam} said no. The garage gave him until this Friday."
 [[end.happened]]
 when = "5:30"
-what = "{kyle} called goodnight, as always. He did not leave. {miriam} went to the bus stop. {thomas} locked himself in the office to telephone about a post nearer home."
+what = "{kyle} called goodnight, as always. He did not leave. {miriam} went to the bus stop. {thomas} locked himself in the office to make a call about a job nearer home."
 [[end.happened]]
 when = "5:40"
-what = "The truck came. {thomas} came out of the office and saw {kyle} in the passage. {thomas} went to help {diego} in the yard, and {gabriella} joined {angela} at the till."
+what = "The truck came. {thomas} came out of the office and saw {kyle} in the hall. {thomas} went to help {diego} in the yard, and {gabriella} joined {angela} at the register."
 [[end.happened]]
 when = "5:45"
-what = "{angela} and {gabriella} fetched a till roll. {kyle} heard them coming and waited in the washroom. The tin was still in the cupboard."
+what = "{angela} and {gabriella} fetched a receipt roll. {kyle} heard them coming and waited in the restroom. The tin was still in the cabinet."
 [[end.happened]]
 when = "5:50"
-what = "{kyle} took the key from behind the calendar, opened the cupboard, put the tin in his bag and locked the cupboard. He left the key on the desk."
+what = "{kyle} took the key from behind the calendar, opened the cabinet, put the tin in his bag and locked the cabinet. He left the key on the desk."
 [[end.happened]]
 when = "5:55"
-what = "He went out by the side door, which stuck and then banged. He walked round the block, so that he would not come to the bus stop from the shop."
+what = "He went out by the side door, which stuck and then banged. He walked around the block, so that he would not come to the bus stop from the store."
 [[end.happened]]
 when = "6:05"
 what = "He took the bus to Millbrook with {miriam}. The next morning he paid the garage and drove to work."
@@ -487,10 +486,10 @@ heard = ["a2"]
 what = "The tin was still there at a quarter to six, so it went after that."
 [[end.clue]]
 heard = ["g3", "a3"]
-what = "The key was off its hook at six, and the alarm was on all night. So it went before the shop was locked, and from the inside."
+what = "The key was off its hook at six, and the alarm was on all night. So it went before the store was locked, and from the inside."
 [[end.clue]]
 heard = ["a1", "g2"]
-what = "{angela} and {gabriella} were together at the till for all of that time."
+what = "{angela} and {gabriella} were together at the register for all of that time."
 [[end.clue]]
 heard = ["d1"]
 what = "{diego} and {thomas} were unloading for all of that time, and the slip shows it. {thomas} lied about the minutes before that, for a reason of his own that has nothing to do with the tin."
@@ -508,7 +507,7 @@ heard = ["m3", "m5"]
 what = "He reached the bus stop just after six, half an hour after he said he had left."
 [[end.clue]]
 heard = ["put-thomas"]
-what = "{thomas} saw him in the passage at twenty to six, in his coat."
+what = "{thomas} saw him in the hall at twenty to six, in his coat."
 [[end.clue]]
 heard = ["d3", "put-angela"]
 what = "Someone left by the side door at five to six, and it was none of the four who were still there."

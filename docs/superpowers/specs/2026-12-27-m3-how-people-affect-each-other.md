@@ -114,6 +114,7 @@ Existing events keep the wording the pages use today. "Both pages" means the two
 
 ### Rules for these lines
 
+- **American English in every new line (CONFIRMED, Jay, 2026-12-29).** It holds for everything a player reads: small moments, answers and cases. The towns are in Pennsylvania, so words and spelling are American: store, register, hall, phone, gas.
 - **The act alone chooses the words.** A handshake can follow making up, ordinary politeness or an effort to look civil. All three read the same. Never write "made up", "avoided her", "close friends", "dating" or "clue".
 - **No reason is ever shown for a small moment,** not even "Reason unknown". **One exception:** a person's own words when asked (decision 26). That phrase stays with its approved list ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 6.2).
 - Quote only words recorded as audible. Whispered content stays private even in a public place.
