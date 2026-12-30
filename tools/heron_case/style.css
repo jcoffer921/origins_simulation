@@ -30,10 +30,11 @@ header p { font-size: 23px; line-height: 30px; margin-top: 3px; white-space: now
 #clock svg { width: 34px; fill: var(--gold); }
 #keys { position: absolute; left: 14px; bottom: 12px; height: 54px; display: flex; align-items: center; font-size: 25px; white-space: nowrap; transition: opacity .2s; }
 #keys > span { margin-right: 14px; }
+#music span { display: inline-block; min-width: 100px; }
 #keys.faint { opacity: .25; }
 #open-notes { position: absolute; right: 12px; bottom: 12px; height: 54px; display: flex; align-items: center; gap: 12px; font-size: 27px; white-space: nowrap; }
 #open-notes svg { width: 44px; }
-#open-notes:focus-visible, #open-help:focus-visible { filter: brightness(1.35); }
+#open-notes:focus-visible, #open-help:focus-visible, #music:focus-visible { filter: brightness(1.35); }
 #tip { position: absolute; height: 48px; display: flex; align-items: center; white-space: nowrap; font-size: 25px; transform: translateX(-50%); pointer-events: none; }
 #tip::after { content: ""; position: absolute; left: calc(50% - 11px); bottom: -36px; border: 11px solid transparent; border-top: 16px solid var(--gold); }
 #tip.under::after { bottom: auto; top: -36px; border-top: 11px solid transparent; border-bottom: 16px solid var(--gold); }

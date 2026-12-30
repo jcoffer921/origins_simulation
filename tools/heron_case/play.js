@@ -540,7 +540,8 @@ function help(begins = false) {
       line("E, Enter, Space, or click", `Gold corners mark what you can use. Examine it (${m.look} minutes), or talk (${m.ask} minutes a question).`),
       line("N", `Your notebook. Put two notes side by side and say that they don’t match (${m.compare} minutes). Your theory is there too.`),
       line("Your theory", `Fill in WHO, HOW and WHY, and say it to somebody. They answer you once. Then accuse them, or step back and keep looking (${m.step} minutes).`),
-      line("Arrow keys, Tab, 1 to 9, Esc", "Choose, answer and go back, in every panel.")),
+      line("Arrow keys, Tab, 1 to 9, Esc", "Choose, answer and go back, in every panel."),
+      line("M", "Music on or off, at any time.")),
     make("p", { className: "soft", style: "margin-top:14px" }, "The evening ends at 8:00 PM, and people go home before that. There is not enough time for everything. People may be wrong, and people may lie."),
     begins ? null : make("p", { className: "soft", style: "margin-top:10px;font-size:23px" }, "Font: Crimson Text, SIL Open Font License 1.1."),
     make("div", { className: "buttons" }, green(begins ? "Look around" : "Back", close))));

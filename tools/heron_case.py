@@ -10,7 +10,7 @@ no world: what the player did is in EXAMPLE.heron.json, in the folder. To throw 
 tools/heron_case.py, tools/heron_case/ and tests/test_heron_case.py.
 
 The rules, the clock, the file and the server are those of tools/kitchen_case.py. This file has only
-what differs, above all how somebody is accused. To swap a picture, replace the file of that name in tools/heron_case/art.
+what differs, above all how somebody is accused. The music is made in tools/heron_case/music.js. To swap a picture, replace the file of that name in tools/heron_case/art.
 """
 import importlib.util
 import pathlib

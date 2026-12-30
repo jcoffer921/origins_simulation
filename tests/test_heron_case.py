@@ -348,7 +348,7 @@ class Playing(unittest.TestCase):
             self.assertEqual(text in sent, x["id"] in game.notes, x["id"])
         for word in ("thief", "conflict", "happened", "leaves", "needs", "gone", "timetable", "check", "sends", "reply", "break", "held"):
             self.assertNotIn(f'"{word}"', sent)
-        for name in ("play.js", "page.html", "style.css", "closeups.js"):
+        for name in ("play.js", "page.html", "style.css", "closeups.js", "music.js"):
             self.assertNotRegex((tool.HERE / name).read_text("utf-8"), r"(?i)\b(imani|theo|nora|edith)\b")
 
     def test_guessing_seldom_works(self):
@@ -445,6 +445,16 @@ class TheServer(unittest.TestCase):
 
     def test_the_font_carries_its_license(self):
         self.assertIn("SIL OPEN FONT LICENSE", (tool.HERE / "font" / "OFL.txt").read_text("utf-8").upper())
+
+    def test_the_music_gives_nothing_away(self):
+        """It is made in the page and never hears about the game, so it cannot change with what is found."""
+        page = (tool.HERE / "page.html").read_text("utf-8")
+        music = (tool.HERE / "music.js").read_text("utf-8")
+        self.assertEqual(self.ask("GET", "/music.js")[0], 200)
+        self.assertIn('src="/music.js"', page)
+        self.assertIn('id="music"', page)
+        self.assertNotRegex(music, r"(?<!\.)\b(fetch|state|token|facing|theory|clock)\b|https?:")
+        self.assertNotRegex((tool.HERE / "play.js").read_text("utf-8"), r"\bMusic\.")
 
     def test_nothing_in_the_game_knows_about_it(self):
         for file in (ROOT / "src").rglob("*.py"):
