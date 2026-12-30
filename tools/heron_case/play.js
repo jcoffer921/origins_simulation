@@ -575,32 +575,37 @@ function facing() {
   } });
 }
 
-function theEnd(part = "yours") {
+function theEnd(part = state.ending.won ? "yours" : "over") {
   const end = state.ending, table = (rows, small) => make("table", { className: small ? "small" : "" }, ...rows.map(row => make("tr", {}, ...row.map(cell => make("td", {}, cell)))));
   const { who, lines } = state.theory, named = state.people.find(p => p.id === who);
-  const mine = () => [...LINES.map(([word], n) => make("div", { className: "line said-line" }, make("h3", {}, word),
+  const mine = verdict => () => [...LINES.map(([word], n) => make("div", { className: "line said-line" }, make("h3", {}, word),
     n ? null : make("div", { className: named ? "named" : "slot none-yet" }, ...(named ? [portrait(named, "face"), named.name] : ["Empty"])),
     ...lines[n].map(id => { const note = state.notes.find(one => one.id === id); return make("div", { className: "slot" }, picture(note), make("span", {}, make("b", {}, note.asked ? `${first(note.from)}: ${note.asked}` : note.from), note.text)); }),
     n && !lines[n].length ? make("div", { className: "slot none-yet" }, "Empty") : null)),
-    end.said || !named ? null : make("p", { className: "soft" }, "You kept this theory to yourself."), make("p", { className: "point" }, end.point)];
+    end.said || !named ? null : make("p", { className: "soft" }, "You kept this theory to yourself."), verdict ? make("p", { className: "point" }, end.point) : null];
   const spent = Object.entries({ look: "Looking", ask: "Asking", compare: "Comparing", step: "Stepping back" }).map(([what, name]) => {
     const [times, minutes] = end.spent[what]; return [name, `${minutes} minutes`, times === 1 ? "once" : `${times} times`]; });
   const got = end.clues.filter(c => c.found), missed = end.clues.filter(c => !c.found);
-  // What gives the case away is behind a warning, and can be skipped. After a loss, so is "What came of it"
-  const parts = { yours: ["Your theory", mine],
+  // What gives the case away is behind a warning, and can be skipped. After a loss that is also where the
+  // theory broke and what came of it. The first warning is the same for every loss, so it tells nothing.
+  const parts = { yours: ["Your theory", mine(end.won)], judged: ["Your theory", mine(true)],
+    over: ["The evening is over", () => [make("p", { className: "point" }, "What comes next can spoil the case, because it may give the answer away. Skip it if you want to play this case again.")]],
     warned: ["What came of it", () => [make("p", { className: "point" }, "This can spoil the case, because it may give the answer away. Skip it if you want to play this case again.")]],
     came: [end.title, () => [make("div", { className: "end" }, picture({ shot: "photo", draw: "unmarked" }), make("div", {}, ...end.text.map(t => make("p", {}, t))))]],
     recap: ["Recap: where the time went", () => [table([...spent, ["Not used", `${state.left} minutes`, ""]]), make("p", { className: "point" }, "The rest of the recap gives the case away: which clues you found, which you missed, and what happened. Skip it if you want to play this case again.")]],
     clues: [`Recap: ${got.length} of ${end.clues.length} clues found`, () => [table([...got, ...missed].map(c => [c.found ? "Found" : "Missed", c.what]), true)]],
     happened: ["Recap: what really happened", () => [table(end.happened.map(h => [h.when, h.what]))]] };
   const go = (to, text) => green(text, () => theEnd(to));
-  const ways = { yours: [end.won ? go("came", "What came of it") : go("warned", "What came of it (spoilers)"), go("recap", "Recap")],
+  const ways = { over: [go("yours", "Skip the spoilers"), go("judged", "Show where my theory broke or held (spoilers)")],
+    yours: end.won ? [go("came", "What came of it"), go("recap", "Recap")]
+      : [go("recap", "Recap"), go("judged", "Show where it broke or held (spoilers)"), go("warned", "What came of it (spoilers)")],
+    judged: [go("warned", "What came of it (spoilers)"), go("recap", "Recap")],
     warned: [go("yours", "Skip the spoilers"), go("came", "Show what came of it (spoilers)")], came: [go("recap", "Recap"), go("yours", "Your theory")],
     recap: [go("yours", "Skip the spoilers"), go("clues", "Show the clues (spoilers)"), go("happened", "Show what happened (spoilers)")],
     clues: [go("happened", "What really happened"), go("recap", "Where the time went"), go("yours", "Your theory")],
     happened: [go("clues", "The clues"), go("recap", "Where the time went"), go("yours", "Your theory")] }[part];
   show(sheetOf(parts[part][0], ...parts[part][1](), make("div", { className: "buttons" }, ...ways, green("Play again", again),
-    make("span", { className: "soft", style: "font-size:21px" }, `You stopped at ${state.clock}.`))), { closed: false, focus: ways[0] });
+    part === "over" ? null : make("span", { className: "soft", style: "font-size:21px" }, `You stopped at ${state.clock}.`))), { closed: false, focus: ways[0] });
 }
 
 /* The same case from the start. The finished evening is kept in a file of its own. */

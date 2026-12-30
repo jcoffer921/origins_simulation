@@ -620,12 +620,14 @@ class TheEndPages(unittest.TestCase):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             folder = pathlib.Path(folder)
             with self.tool.browser(self.program, folder / "profile") as (tools, _):
-                page = self.tool.Page(tools, folder)
+                page, warnings = self.tool.Page(tools, folder), {}
                 for ending, (route, theory) in evenings.items():
                     with self.subTest(ending):
-                        self.walk(page, folder / ending, ending, [*route, *([theory, ["say"], ["accuse"]] if theory else [["let go"]])])
+                        self.walk(page, folder / ending, ending, [*route, *([theory, ["say"], ["accuse"]] if theory else [["let go"]])], warnings)
+                self.assertEqual(set(warnings), {"wrong", "weak", "nobody"})
+                self.assertEqual(len(set(warnings.values())), 1)  # word for word, and laid out alike
 
-    def walk(self, page, folder, ending, done):
+    def walk(self, page, folder, ending, done, warnings):
         folder.mkdir()
         (folder / "EXAMPLE.heron.json").write_text(json.dumps({"done": done, "at": None}))
         serving = tool.server(folder, port=0)
@@ -642,6 +644,22 @@ class TheEndPages(unittest.TestCase):
             time.sleep(0.05)
         self.assertEqual(tool.Evening(CASE, done).ending, ending)
         self.assertEqual(told(), [])
+        verdict = lambda: printed(end["point"]) in printed(page.js("panel.innerText"))  # noqa: E731
+        buttons = lambda: page.js("[...panel.querySelectorAll('button')].map(b => b.textContent)")  # noqa: E731
+        theory = lambda: page.js("panel.querySelectorAll('.said-line').length")  # noqa: E731
+        self.assertEqual(verdict(), end["won"])
+        if not end["won"]:
+            warnings[ending] = page.js("panel.innerHTML")
+            self.assertEqual(theory(), 0)
+            page.key("Enter", leads=False)
+            self.assertEqual((verdict(), theory(), told()), (False, 3, []))
+            self.assertLessEqual({"Recap", "Play again"}, set(buttons()))
+            page.key("Enter", leads=False)  # and pressing it again gives nothing away either
+            self.assertFalse(verdict() or told())
+            press("Skip")
+            self.assertEqual((verdict(), theory()), (False, 3))
+            press("Show where")
+            self.assertEqual((verdict(), theory()), (True, 3))
         press("What came of it")
         if not end["won"]:
             self.assertEqual(told(), [])  # only a warning so far, and Enter skips
@@ -649,6 +667,7 @@ class TheEndPages(unittest.TestCase):
             self.assertTrue(page.js("document.activeElement.textContent.startsWith('Skip')"))
             press("Skip")
             self.assertEqual((told(), page.js("panel.getAttribute('aria-label')")), ([], "Your theory"))
+            self.assertFalse(verdict())
             press("What came of it")
             press("Show")
         self.assertEqual(len(told()), len(end["text"]) + 1)
