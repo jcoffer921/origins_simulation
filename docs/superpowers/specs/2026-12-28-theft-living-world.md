@@ -214,7 +214,17 @@ Jay found answers vague and repetitive. The reason is in the save: an argument k
 
 ### Residents who act on their own
 
-Asked for by Jay on 2026-12-29. **Order changed (CONFIRMED, Jay, 2026-12-30).** Step 1 is built at his go-ahead that day, off unless asked for, and awaits his play test. **Steps 2 and 3 may not be built yet.** What is not marked CONFIRMED is PROPOSED.
+Asked for by Jay on 2026-12-29. **Order changed (CONFIRMED, Jay, 2026-12-30).** Step 1 is built at his go-ahead that day, off unless asked for. **It is accepted as a trial, not as final (Jay, 2026-12-30, 9597c12), and he has played it. **Nothing more may be built without his authorization,** steps 2 and 3 included. What is not marked CONFIRMED is PROPOSED.
+
+**His play test (Jay, 2026-12-30),** of the version with movement only:
+
+- **Movement:** the animation is good, and the room is more alive. It still feels like the screenshot.
+- **What he wants:** people who move as the player does, between things in the room or in their own part of it. Every walk has a sensible reason, such as going to the sink to wash their hands quickly. No aimless movement.
+- **Theory:** he does not like HOW and WHY. They seem pointless and take up time.
+- **Recap and music:** he likes both. He did not mention the timeline or the notice.
+- **Look:** the scenery, or perhaps the characters, could be more like a game.
+
+**OPEN after it:** when step 2 is built, what replaces HOW and WHY, and what changes in the look.
 
 | Step | What | When (CONFIRMED, Jay, 2026-12-30) |
 |---|---|---|
@@ -237,7 +247,9 @@ Asked for by Jay on 2026-12-29. **Order changed (CONFIRMED, Jay, 2026-12-30).** 
 
 It cannot show a blink, a turned head, a new arm position or a real washing or shaping motion: those have to be drawn. **The risk:** a painted body that slides may look cut out, and `room-empty.webp` is itself a repaired stand-in, so gaps may show around the sink and the right wheel.
 
-**Built (2026-12-30), without new art:** `py -3.14 tools/heron_case.py <folder> --moving`. Everybody's head and shoulders sink by two pixels of the picture, one painted pixel, and their hands shift by as much. P switches it off and on. Without `--moving` nobody moves, so his replay is not affected. It is in `tools/heron_case/motion.js`. In still pictures the joins hardly show; whether it looks right in motion is for Jay to judge.
+**Built (2026-12-30), without new art:** `py -3.14 tools/heron_case.py <folder> --moving`. Everybody's head and shoulders sink by two pixels of the picture, one painted pixel, and their hands shift by as much. P switches it off and on. Without `--moving` nobody moves, so his replay is not affected. It is in `tools/heron_case/motion.js`. Whether it looks right in motion is for Jay to judge.
+
+**Known flaw, not to be fixed yet (Jay, 2026-12-30):** a faint outline stays above Imani's, Theo's and Nora's heads when they sink.
 
 **What new art it would need,** if the trial is not good enough:
 
@@ -258,13 +270,13 @@ Step 1 does **not** need the shared walk; this document said so before, and that
 4. **Nothing that can be examined moves or changes.** Edith's hand moves in front of the open box, which itself stays still.
 5. **It takes no time in the case.** Like the rain, it goes on while the clock stands still, and stops with the "reduced motion" setting.
 6. **Help says it:** how people move means nothing.
-7. **Before Jay plays,** his reviewer checks every movement against every text in the case. Jay is not shown that list. **Not done yet:** so far only the coding agent has checked.
+7. **Before Jay plays,** his reviewer checks every movement against every text in the case. Jay is not shown that list. **Done for step 1 (2026-12-30):** the reviewer found no contradiction.
 
 **Smallest test:** all four people, breathing and hands, no new art, with a switch to turn it off so that he can compare. **Then stop for Jay:** keep it, ask for art, or drop it.
 
 #### Step 2: walking between spots
 
-Open questions only. Nothing is proposed until Jay has played step 1.
+Jay wants walks with a sensible reason (his play test, above). A [plan](2026-12-30-pottery-more-game.md) suggests answers and awaits his review. Open questions only; nothing is authorized.
 
 - **OPEN:** What moves people when the case clock stands still? Walking and standing cost the player no time.
 - **OPEN:** How do they avoid blocking the player?
