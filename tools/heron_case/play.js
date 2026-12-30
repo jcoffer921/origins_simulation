@@ -586,14 +586,16 @@ function theEnd(part = "yours") {
   const spent = Object.entries({ look: "Looking", ask: "Asking", compare: "Comparing", step: "Stepping back" }).map(([what, name]) => {
     const [times, minutes] = end.spent[what]; return [name, `${minutes} minutes`, times === 1 ? "once" : `${times} times`]; });
   const got = end.clues.filter(c => c.found), missed = end.clues.filter(c => !c.found);
-  // Everything after "What came of it" is behind a warning, and can be skipped
+  // What gives the case away is behind a warning, and can be skipped. After a loss, so is "What came of it"
   const parts = { yours: ["Your theory", mine],
+    warned: ["What came of it", () => [make("p", { className: "point" }, "This can spoil the case, because it may give the answer away. Skip it if you want to play this case again.")]],
     came: [end.title, () => [make("div", { className: "end" }, picture({ shot: "photo", draw: "unmarked" }), make("div", {}, ...end.text.map(t => make("p", {}, t))))]],
     recap: ["Recap: where the time went", () => [table([...spent, ["Not used", `${state.left} minutes`, ""]]), make("p", { className: "point" }, "The rest of the recap gives the case away: which clues you found, which you missed, and what happened. Skip it if you want to play this case again.")]],
     clues: [`Recap: ${got.length} of ${end.clues.length} clues found`, () => [table([...got, ...missed].map(c => [c.found ? "Found" : "Missed", c.what]), true)]],
     happened: ["Recap: what really happened", () => [table(end.happened.map(h => [h.when, h.what]))]] };
   const go = (to, text) => green(text, () => theEnd(to));
-  const ways = { yours: [go("came", "What came of it"), go("recap", "Recap")], came: [go("recap", "Recap"), go("yours", "Your theory")],
+  const ways = { yours: [end.won ? go("came", "What came of it") : go("warned", "What came of it (spoilers)"), go("recap", "Recap")],
+    warned: [go("yours", "Skip the spoilers"), go("came", "Show what came of it (spoilers)")], came: [go("recap", "Recap"), go("yours", "Your theory")],
     recap: [go("yours", "Skip the spoilers"), go("clues", "Show the clues (spoilers)"), go("happened", "Show what happened (spoilers)")],
     clues: [go("happened", "What really happened"), go("recap", "Where the time went"), go("yours", "Your theory")],
     happened: [go("clues", "The clues"), go("recap", "Where the time went"), go("yours", "Your theory")] }[part];

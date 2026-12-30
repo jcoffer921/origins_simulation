@@ -44,7 +44,7 @@ Nora's grandmother, Rosa Castell, made the heron in 1962 and never got the credi
 | Thing | Text |
 |---|---|
 | Open box | A plain clay jar, half out of its paper. The label says 5 lb 4 oz, weighed at 6:01, signed by Imani and Edith. The jar weighs exactly that. |
-| Open box, closer | The paper is last spring's newsletter. There is a gray thumbprint on it, under the string, pressed in while the clay was wet. |
+| Open box, closer | The paper is last spring's newsletter. There is a gray thumbprint on it, under the string, and it is still damp. |
 | Paper on the counter | From the buyer, sent at 5:57: "Thank you, Ms. Marlow, for ten patient minutes from 5:45. 8 lb 2 oz. IT MUST ARRIVE WHOLE." |
 | Photo | The heron vase in its display case. The print is marked 5:44 PM. |
 | Card on the kiln | 5:45, SHELF OUT. 5:55, SHELF IN. TAKES TWO: T.L. AND I.B. |
@@ -76,7 +76,7 @@ Nora's grandmother, Rosa Castell, made the heron in 1962 and never got the credi
 | Edith: What was under the towel? | Imani about the towel, and "I may have walked about" | A pie, dear. The kiln warms it so nicely. Please don't tell Theo. |
 | Nora: Did you leave your wheel? | The wheel was silent | To wash my hands. It takes longer than people think. |
 | Nora: Who was Rosa Castell? | The newsletter | My grandmother. She made mugs here. That's what it says on the card, anyway. |
-| Nora: Your thumbprint is on the paper. | The thumbprint, and Imani or Theo about their hands | I leave them everywhere. I expect that there's one on you. |
+| Nora: Your thumbprint is on the paper. | The thumbprint, and Imani or Theo about their hands | I got up to rinse my hands, and I moved a parcel out of the wet. It didn't say what it was. Neither did I, until now. |
 | Theo: Did you want to sell it? | The letter | I voted no. A heron can't fix a roof, but it can look at you while it leaks. |
 
 **When accused**
@@ -88,7 +88,7 @@ Nora's grandmother, Rosa Castell, made the heron in 1962 and never got the credi
 | Edith | At quarter to six I was telling a stranger what "whole" means. It took ten minutes. Read what they sent me. | The letter |
 | **Nora** | Imani has been looking straight at me since five past six. Ask her whether I got up even once. | Imani. **It is true, and it is about the wrong half hour** |
 
-**Lies:** Nora, that she was at her wheel all the time, and that she washed her hands. **Harmless:** Edith keeps quiet about the pie, and it makes her look worse than Nora. **Honest mistakes:** Imani and Edith believe that they packed the vase, and that the other one wrapped it.
+**Lies:** Nora, that she was at her wheel all the time, that she only washed her hands, and that she only moved the parcel. The print is under the string, so it was there before the parcel was tied. **Harmless:** Edith keeps quiet about the pie, and it makes her look worse than Nora. **Honest mistakes:** Imani and Edith believe that they packed the vase, and that the other one wrapped it.
 
 ### Two routes
 
@@ -99,11 +99,13 @@ Nora's grandmother, Rosa Castell, made the heron in 1962 and never got the credi
 | 3 | Compare them: 5 lb 4 oz is not 8 lb 2 oz (5) | The photo, 5:44 (5) |
 | 4 | Imani: did you see the vase itself (4) | Theo: where were you before six (4) |
 | 5 | Edith: what did you hear (4) | Imani: was there clay on your hands (4) |
-| 6 | Nora: where were you before six (4) | The spare wheel, twice (10) |
-| 7 | Compare that with the silent wheel (5) | Nora: where were you before six (4) |
-| 8 | The card on the kiln (5) | |
-| **Minutes** | **37** | **37** |
-| **Shared** | The box, and the claim that is broken | |
+| 6 | Nora: where were you before six (4) | Nora: where were you before six (4) |
+| 7 | The card on the kiln (5) | Nora: your thumbprint is on the paper (4) |
+| 8 | The spare wheel, twice (10) | Compare her two answers (5) |
+| **Minutes** | **42** | **36** |
+| **Shared** | The box, and the claim that is broken: "At this wheel, since half past five" | |
+| **What breaks it** | Edith heard the wheel stop for ten minutes | Nora's own second answer: she got up, and she touched the parcel. The parcel was tied between 5:44 and 5:55 |
+| **Enough to win** | Not at her wheel, and she hid the vase. Comparing is not needed: showing both notes is enough | Not at her wheel, and her hands made the parcel |
 
 **The step that proves it:** the jar weighs what the box weighed at 6:01, so the parcel was already wrong when it was packed. Only 5:45 to 5:55 matters.
 
@@ -114,11 +116,11 @@ Nora's grandmother, Rosa Castell, made the heron in 1962 and never got the credi
 | **Imani** | The card, and Edith: the string was never undone | Theo held the other end of the shelf, and then she packed with Edith |
 | **Theo** | Imani: bare at quarter to six, wrapped when they came out together | Imani held the other end, and his hands were dry |
 | **Edith** | The letter: on the telephone for those ten minutes. Then Imani was with her | Theo heard her on the telephone, and then she packed with Imani |
-| **Nora** | Edith heard her wheel stop | Wet clay before six was hers alone |
+| **Nora** | Edith heard her wheel stop | She says herself that she got up. Only she had wet clay before six |
 
 Nobody is cleared by their own word. Notes that a suspect wrote do not count for that suspect: Theo's card clears only Imani. The label counts for both, because two people signed it and one person did this alone.
 
-**Enough to win, two of three:** she was not at her wheel (Edith with Nora's claim); her hands made the parcel (the thumbprint, with Imani or Theo about their hands); she hid the vase (the spare wheel, with either of the others).
+**Enough to win, two of three:** she was not at her wheel (her claim, with Edith or with her own second answer); her hands made the parcel (the thumbprint, with Imani or Theo about their hands); she hid the vase (the spare wheel, with either of the others).
 
 ### The ending
 
@@ -132,3 +134,4 @@ Nobody is cleared by their own word. Notes that a suspect wrote do not count for
 - **Opening the box shows a jar.** Whoever knows this kind understands at once that the parcel was exchanged.
 - **Ten minutes** for wrapping, tying and hiding is enough, but not generous.
 - **The wheel's silence** depends on Edith alone. The thumbprint does not, which is why there are two routes.
+- **The second route needs her own admission.** If she is never asked about the thumbprint, that route only rules out the other three, and her claim still stands.

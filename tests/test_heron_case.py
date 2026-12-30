@@ -11,6 +11,7 @@ import random
 import re
 import tempfile
 import threading
+import time
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -598,6 +599,59 @@ class TheServer(unittest.TestCase):
         kitchen = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(kitchen)
         self.assertEqual((kitchen.FILE, kitchen.read()["starts"]), ("EXAMPLE.kitchen.json", 1080))
+
+
+class TheEndPages(unittest.TestCase):
+    """Clicked through in a real browser, because what is shown when is decided there."""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("browser_acceptance", ROOT / "tools" / "browser_acceptance.py")
+        cls.tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.tool)
+        cls.program = next((p for p in cls.tool.BROWSERS if pathlib.Path(p).exists()), None)
+        if not cls.program:
+            raise unittest.SkipTest("needs Edge or Chrome")
+
+    def test_a_lost_evening_warns_before_it_tells_what_came_of_it(self):
+        evenings = {"wrong": (PHOTO, ["theory", "imani", ["photo"], [], []]), "weak": (PHOTO[:3], ["theory", "edith", [], [], []]),
+                    "nobody": (PHOTO[:3], None), "home": (PHOTO, ["theory", "edith", ["photo", "e10"], ["glove"], []]),
+                    "found": (PHOTO[:7], ["theory", "edith", ["photo", "e10"], ["glove"], []])}
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            folder = pathlib.Path(folder)
+            with self.tool.browser(self.program, folder / "profile") as (tools, _):
+                page = self.tool.Page(tools, folder)
+                for ending, (route, theory) in evenings.items():
+                    with self.subTest(ending):
+                        self.walk(page, folder / ending, ending, [*route, *([theory, ["say"], ["accuse"]] if theory else [["let go"]])])
+
+    def walk(self, page, folder, ending, done):
+        folder.mkdir()
+        (folder / "EXAMPLE.heron.json").write_text(json.dumps({"done": done, "at": None}))
+        serving = tool.server(folder, port=0)
+        threading.Thread(target=serving.serve_forever, daemon=True).start()
+        self.addCleanup(serving.server_close)
+        self.addCleanup(serving.shutdown)
+        end = tool.Evening(CASE, done).view()["ending"]
+        printed = lambda text: re.sub(r"[“”‘’\"']", "", text)  # noqa: E731
+        told = lambda: [line for line in end["text"] + [end["title"]] if printed(line) in printed(page.js("panel.innerText"))]  # noqa: E731
+        press = lambda words: page.js(f"[...panel.querySelectorAll('button')].find(b => b.textContent.startsWith({json.dumps(words)})).click()")  # noqa: E731
+        page.goto(f"http://127.0.0.1:{serving.server_address[1]}/")
+        limit = time.monotonic() + 30
+        while page.js("panel.hidden") and time.monotonic() < limit:
+            time.sleep(0.05)
+        self.assertEqual(tool.Evening(CASE, done).ending, ending)
+        self.assertEqual(told(), [])
+        press("What came of it")
+        if not end["won"]:
+            self.assertEqual(told(), [])  # only a warning so far, and Enter skips
+            self.assertIn("spoil", page.js("panel.innerText"))
+            self.assertTrue(page.js("document.activeElement.textContent.startsWith('Skip')"))
+            press("Skip")
+            self.assertEqual((told(), page.js("panel.getAttribute('aria-label')")), ([], "Your theory"))
+            press("What came of it")
+            press("Show")
+        self.assertEqual(len(told()), len(end["text"]) + 1)
 
 
 if __name__ == "__main__":
