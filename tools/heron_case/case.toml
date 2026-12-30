@@ -27,6 +27,76 @@ intro = [
   "The heron vase is gone. It was sold this week, and a courier comes for it at eight. The four people who own the place have asked you to look around, because you are the only one who has just walked in.",
 ]
 
+# --- The timeline in the notebook ---
+#
+# What a note says about somebody, or about the room, before half past six. It is shown only once the
+# note is in the notebook. "words" are taken from the note as they stand, and "from" and "to" are
+# times that it gives, in minutes after midnight. One that is missing was not said. 0 is "long
+# before", and 1079 is "before six". Every note with such a time is here, true or not, and nothing
+# marks which it is. tests/test_heron_case.py holds this to it.
+
+when = [
+  { note = "photo", who = "room", from = 1098, to = 1098, words = "The heron vase in its display case." },
+  { note = "card", who = "room", from = 1090, to = 1100, words = "an inch at 6:10, halfway at 6:15, all the way at 6:20" },
+  { note = "box", who = "room", from = 1084, to = 1084, words = "weighed at 6:04" },
+  { note = "i1", who = "imani", from = 1080, to = 1080, words = "I packed the heron vase at six." },
+  { note = "i1", who = "room", from = 1080, words = "It stayed in the box." },
+  { note = "i2", who = "room", words = "On the packing table, beside Edith." },
+  { note = "i3", who = "room", words = "That print was lying face down on my table when Edith called out." },
+  { note = "i4", who = "theo", from = 1100, to = 1100, words = "Theo at twenty past, from the kiln to the sink." },
+  { note = "i4", who = "edith", from = 1100, words = "Then Edith, with a tray under a towel, to the kiln room." },
+  { note = "i5", who = "imani", from = 1098, to = 1098, words = "Right here, with my back to that case and both hands in this bowl." },
+  { note = "i5", who = "room", from = 1098, to = 1098, words = "I heard a click." },
+  { note = "i6", who = "imani", from = 1085, to = 1085, words = "I left at five past." },
+  { note = "i10", who = "nora", words = "It has squeaked all evening." },
+  { note = "i11", who = "theo", from = 1100, words = "I've had it from Theo since twenty past, without a pause." },
+  { note = "i13", who = "imani", from = 1085, words = "I only started this bowl at five past six" },
+  { note = "i13", who = "room", words = "Tonight, right after Theo went by." },
+  { note = "t1", who = "theo", to = 1100, words = "In the kiln room until twenty past, raising that lid an inch at a time." },
+  { note = "t1", who = "theo", from = 1100, words = "Since then I've been here, washing cups" },
+  { note = "t2", who = "theo", words = "I had just got to the leak when Edith called out." },
+  { note = "t4", who = "theo", from = 1100, to = 1100, words = "I covered that tray at twenty past, on my way out" },
+  { note = "t4", who = "room", from = 1100, words = "Somebody has been in there since." },
+  { note = "t5", who = "theo", from = 1100, to = 1100, words = "I hung up both of them at twenty past." },
+  { note = "t6", who = "room", words = "Not a soul while I was in there." },
+  { note = "t7", who = "theo", from = 1098, to = 1098, words = "At 6:18 I had a kiln lid in both hands." },
+  { note = "t9", who = "room", from = 1100, words = "It has been up since twenty past." },
+  { note = "t10", who = "room", words = "Somebody was fussing with a plant at the far end, a while ago." },
+  { note = "t11", who = "room", from = 1100, words = "Then it got there after twenty past." },
+  { note = "t12", who = "theo", from = 1020, to = 1020, words = "I did, at five today." },
+  { note = "t13", who = "nora", words = "Not tonight." },
+  { note = "t14", who = "room", words = "I did hear somebody say \"excuse me, dear\" to a plant." },
+  { note = "n1", who = "nora", from = 1050, words = "At this wheel, since half past five." },
+  { note = "n2", who = "room", words = "Somebody was moving around there a while ago." },
+  { note = "n3", who = "imani", from = 1085, words = "Not from five past six until Edith called out." },
+  { note = "n4", who = "theo", to = 1100, words = "Theo was in there fighting that lid until twenty past." },
+  { note = "n7", who = "edith", words = "Twice. To the kiln room, and back again a few minutes later." },
+  { note = "n8", who = "room", from = 0, to = 1079, words = "But this afternoon it lived in the little red pot." },
+  { note = "n9", who = "room", words = "It wasn't there when I sat down." },
+  { note = "e1", who = "edith", from = 1108, to = 1108, words = "I opened the box at 6:28, to put in a card, and there was only paper." },
+  { note = "e2", who = "edith", from = 1100, to = 1108, words = "Out on the front step, from twenty past, looking for the courier." },
+  { note = "e4", who = "edith", words = "No, dear. My glasses fog up in there and I walk into things." },
+  { note = "e5", who = "edith", words = "In the doorway, then." },
+  { note = "e10", who = "edith", to = 1100, words = "Until twenty past it sat right here in front of me, taped shut." },
+  { note = "e10", who = "room", to = 1100, words = "Until twenty past it sat right here in front of me, taped shut." },
+  { note = "e12", who = "edith", words = "I may have put my head in, to say good night to Theo." },
+  { note = "e19", who = "edith", words = "Then I did, and it went clean out of my head." },
+  { note = "ri1", who = "imani", from = 1098, to = 1098, words = "By 6:18 I had wet clay to the wrists." },
+  { note = "ri2", who = "imani", from = 1085, words = "by five past I was back at this bowl" },
+  { note = "ri3", who = "imani", from = 1085, words = "I was back at this bowl by five past six." },
+  { note = "ri3", who = "nora", from = 1085, words = "Nora has been copying it ever since, one move behind me." },
+  { note = "rt1", who = "theo", from = 1090, to = 1100, words = "I was at that lid at 6:10, at 6:15 and at 6:20, and Nora could see me there." },
+  { note = "rt3", who = "theo", from = 1100, words = "At twenty past I walked from the kiln to this sink, right past Imani, and I haven't stopped talking since." },
+  { note = "rn1", who = "theo", from = 1100, words = "Theo has been standing at it since twenty past." },
+  { note = "rn3", who = "nora", from = 1050, words = "I've been at this wheel since half past five." },
+  { note = "re1", who = "room", from = 0, words = "That glove has been on my shelf since Monday." },
+  { note = "re2", who = "room", words = "The heron stood in that case every evening this week" },
+  { note = "re3", who = "edith", words = "I carry a tray through here every evening" },
+  { note = "re4", who = "edith", from = 1100, words = "I was looking out for the courier from twenty past" },
+  { note = "re4", who = "edith", words = "I never went near that counter." },
+  { note = "re4", who = "theo", from = 1100, words = "Theo was standing at it the whole time." },
+]
+
 [minutes]
 look = 5
 ask = 4

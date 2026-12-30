@@ -8,7 +8,7 @@ const FOOT = { w: 30, h: 12 }, CELL = 16, REACH = 55, NEARBY = 230;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let state, token, floor, art = {}, base, mask, fronts = [], glow, cells;
 let me = { x: 0, y: 0, way: 0, walked: 0, moving: false };
-let held = new Set(), path = [], goal = null, near = null, busy = false, saved = "", stopped = 0, last = 0, over = null, onKey = null;
+let held = new Set(), path = [], goal = null, near = null, under_mouse = null, busy = false, saved = "", stopped = 0, last = 0, over = null, onKey = null;
 
 /* --- Talking to the game --- */
 
@@ -28,7 +28,8 @@ async function act(...what) {
   try {
     const answer = await call(what);
     take(answer.state);
-    if (answer.result.gone.length) news(answer.result.gone.join(" "));
+    const { gone, notice } = answer.result;
+    if (gone.length || notice) news([...gone, notice || ""].join(" "), notice ? 15000 : 7000);
     return answer.result;
   } catch (error) {
     news(error.message || "The game does not answer. Is it still running?");
@@ -37,9 +38,9 @@ async function act(...what) {
 }
 
 let hush = 0;
-function news(text) {
+function news(text, long = 7000) {
   $("news").textContent = text; $("news").hidden = false;
-  clearTimeout(hush); hush = setTimeout(() => { $("news").hidden = true; }, 7000);
+  clearTimeout(hush); hush = setTimeout(() => { $("news").hidden = true; }, long);
 }
 
 /* The case is written with plain quotes. The page shows printed ones. */
@@ -250,7 +251,7 @@ function frame(now) {
     saved = `${Math.round(me.x)},${Math.round(me.y)}`; call(null).catch(() => {});
   }
   near = open ? near : beside();
-  paint(now, seconds); tell(open);
+  paint(now, seconds); tell(open, under_mouse && targets().find(one => one.id === under_mouse) || near);
   requestAnimationFrame(frame);
 }
 
@@ -282,19 +283,22 @@ function corners(one, faint = false) {
   g.globalAlpha = 1;
 }
 
+/* The name of what can be used from here, and what it costs. With the mouse, of whatever it points at,
+   however far away: a click walks there and uses it. */
 let told = "";
-function tell(open) {
+function tell(open, one) {
+  const click = one && (!near || one.id !== near.id);
   $("keys").classList.toggle("faint", !open && me.y > 860 && me.x < 640);
-  const tall = 46 * floor.maya, shown = near && (near.person ? [near.mark[0], near.mark[1], 0, 200] : near.at);
+  const tall = 46 * floor.maya, shown = one && (one.person ? [one.mark[0], one.mark[1], 0, 200] : one.at);
   // Above the thing, or under it when the player's own head would be behind the words
-  const under = shown && !near.person && shown[1] - 78 < me.y - tall * 0.45 && shown[1] - 30 > me.y - tall && me.y < shown[1] + shown[3] && shown[1] + shown[3] < 800;
-  const now = open || !near ? "" : [near.id, near.seen, near.more, under].join();
+  const under = shown && !one.person && shown[1] - 78 < me.y - tall * 0.45 && shown[1] - 30 > me.y - tall && me.y < shown[1] + shown[3] && shown[1] + shown[3] < 800;
+  const now = open || !one ? "" : [one.id, one.seen, one.more, under, click].join();
   if (now === told) return;
   told = now; tip.hidden = !now;
   if (!now) return;
-  tip.replaceChildren(make("kbd", {}, "E"), ...(near.person ? [`Talk to ${near.name.split(" ")[0]}`]
-    : near.seen && near.more ? [`Look closer at the ${near.name}`, dot(), `${state.minutes.look} min`]
-    : near.seen ? [`Look again at the ${near.name}`] : [`Examine ${near.name}`, dot(), `${state.minutes.look} min`]));
+  tip.replaceChildren(make("kbd", {}, click ? "Click" : "E"), ...(one.person ? [`Talk to ${one.name.split(" ")[0]}`]
+    : one.seen && one.more ? [`Look closer at the ${one.name}`, dot(), `${state.minutes.look} min`]
+    : one.seen ? [`Look again at the ${one.name}`] : [`Examine ${one.name}`, dot(), `${state.minutes.look} min`]));
   const [x, y, w, h] = shown, half = tip.offsetWidth / 2;
   tip.classList.toggle("under", Boolean(under));
   tip.style.left = `${Math.max(half + 8, Math.min(floor.width - half - 8, x + w / 2))}px`;
@@ -423,8 +427,9 @@ function notebook(picked = [], back = null, message = "", focus = null) {
     make("h2", { className: "frame over top" }, "Compare notes"),
     says ? make("p", { className: "frame over says", role: "status" }, says) : null, same,
     button([key("Esc"), "Back"], close, { className: "frame corner left" }),
-    state.facing ? null : button("Your theory…", () => theory(() => again([])), { className: "frame corner right" })].filter(Boolean),
-  { closed: back, title: "Compare notes", keys: event => { if (event.code === "KeyE") { compare(); return true; } if (event.code === "KeyN") { close(); return true; } } });
+    state.facing ? null : button("Your theory…", () => theory(() => again([])), { className: "frame corner right" }),
+    button([key("T"), "Timeline"], () => timeline(() => again([])), { className: "frame corner second" })].filter(Boolean),
+  { closed: back, title: "Compare notes", keys: event => { if (event.code === "KeyE") { compare(); return true; } if (event.code === "KeyT") { timeline(() => again([])); return true; } if (event.code === "KeyN") { close(); return true; } } });
   const at = focus === null ? (same.disabled ? panel.querySelector(".change button:not(:disabled)") : same) : focus === 0 && !two[1] ? panel.querySelector("[data-side='1']") : same.disabled ? panel.querySelector(`[data-side='${focus}']`) : same;
   (at || panel.querySelector(".corner.left")).focus();
 }
@@ -464,6 +469,55 @@ function choose(done, without = [], drop = null) {
   open(of(shelf.kind).length ? shelf.kind : "all", shelf.at);
 }
 
+/* The timeline: who was where before the player came in, in the words of the notes and with whoever
+   said them. All of it comes from Python, and only for notes that are in the notebook. Nothing marks
+   what is true, what does not fit or what is missing. Reading it takes no time. */
+const SPAN = { begins: 1080, ends: 1110, before: 0, axis: 210, minute: 28, none: 1080, wide: 1430 };
+const inked = sheetCanvas(1, 1).getContext("2d");
+function timeline(back = null) {
+  const source = one => first(state.notes.find(n => n.id === one.note).who ? state.notes.find(n => n.id === one.note).from : "") || state.notes.find(n => n.id === one.note).from;
+  const spot = minute => minute < SPAN.begins ? SPAN.before : SPAN.axis + (minute - SPAN.begins) * SPAN.minute, edge = spot(SPAN.ends);
+  const place = (one, size) => {
+    inked.font = `${size}px Crimson`;
+    const { from, to } = one, words = Math.min(560, inked.measureText(`${source(one)}: “${one.words}”`).width + 14);
+    if (from === undefined && to === undefined) return { left: SPAN.none, wide: SPAN.wide - SPAN.none, bar: null };
+    const x = from === undefined ? SPAN.before : spot(from), y = to === undefined ? edge : to < SPAN.begins ? SPAN.axis - 14 : spot(to);
+    // The words begin where the time that was given is, or end there when there is no room
+    const at = from === undefined ? Math.max(SPAN.before, y - words) : Math.max(SPAN.before, Math.min(x, SPAN.none - 20 - words));
+    const left = Math.min(x, at), right = Math.max(y, at + words);
+    return { left, wide: right - left, text: at - left, bar: { left: x - left, wide: y - x, open: from === undefined ? "no-start" : to === undefined ? "no-end" : x === y ? "moment" : "" } };
+  };
+  const pack = size => [...state.people.map(p => [p.id, first(p.name)]), ["room", "The room"]].map(([id, name]) => {
+    const lanes = [], order = one => one.from ?? one.to ?? 9999;
+    for (const one of state.timeline.filter(t => t.who === id).sort((a, b) => order(a) - order(b))) {
+      const put = place(one, size), free = lanes.find(lane => lane.every(({ put: q }) => put.left > q.left + q.wide + 8 || put.left + put.wide + 8 < q.left));
+      if (free) free.push({ one, put }); else lanes.push([{ one, put }]);
+    }
+    return { name, lanes };
+  });
+  let size = 21, tall = 40, rows = pack(size);
+  while (size > 14 && rows.reduce((sum, row) => sum + Math.max(1, row.lanes.length) * tall + 14, 0) > 660) { size -= 1; tall = size + 12; rows = pack(size); }
+  const whole = make("div", { className: "whole", "aria-live": "polite" }), claims = [];
+  const time = ({ from, to }) => { const say = m => m < SPAN.begins ? "before 6:00" : `${Math.floor(m / 60) - 12}:${String(m % 60).padStart(2, "0")}`;
+    return from === undefined ? to === undefined ? "No time given" : `Until ${say(to)}` : to === undefined ? `From ${say(from)}` : from === to || from < SPAN.begins ? say(from) : `${say(from)} to ${say(to)}`; };
+  const read = one => { const note = state.notes.find(n => n.id === one.note); whole.replaceChildren(make("b", {}, note.who ? first(note.from) : note.from), note.asked ? make("i", {}, ` ${note.asked} `) : " ", make("span", {}, note.text)); };
+  const grid = rows.map(({ name, lanes }) => make("div", { className: "lane", style: `height:${Math.max(1, lanes.length) * tall + 14}px` }, make("h3", {}, name),
+    make("div", { className: "times" }, ...lanes.flatMap((lane, n) => lane.map(({ one, put }) => {
+      const claim = button([put.bar ? make("span", { className: `bar ${put.bar.open}`, style: `left:${put.bar.left}px;width:${put.bar.wide}px` }) : null,
+        make("span", { className: "words", style: `margin-left:${put.text || 0}px` }, make("b", {}, `${source(one)}:`), ` “${one.words}”`)],
+      () => notebook([one.note], () => timeline(back)), { className: "claim", style: `left:${put.left}px;top:${7 + n * tall}px;width:${put.wide}px;height:${tall - 4}px;font-size:${size}px`,
+        "aria-label": `${name}. ${time(one)}. ${source(one)}: ${one.words}`, onfocus: () => read(one), onmouseenter: () => read(one) });
+      claims.push(claim); return claim;
+    })))));
+  const ticks = [["Before 6:00", SPAN.before], ...[0, 5, 10, 15, 20, 25, 30].map(m => [`6:${String(m).padStart(2, "0")}`, SPAN.axis + m * SPAN.minute, true]), ["No time given", SPAN.none]];
+  whole.append(make("span", { className: "soft" }, state.timeline.length ? "Point at a line to read all of it." : "Nothing yet. What you are told about the time before you came in is put here."));
+  show(make("section", { className: "frame sheet timeline" }, make("h2", {}, "Timeline"),
+    make("p", { className: "soft" }, "Only what you have seen and been told, and who said it. A claim is not a fact. Dots mean that no beginning or no end was given."),
+    make("div", { className: "ticks", "aria-hidden": "true" }, ...ticks.map(([text, x, mid]) => make("span", { className: mid ? "mid" : "", style: `left:${x}px` }, text))),
+    ...grid, whole, make("div", { className: "buttons" }, green([key("Esc"), "Back"], close), make("span", { className: "soft" }, "Choosing a line puts it in Compare notes. Reading takes no time."))),
+  { closed: back, title: "Timeline", focus: claims[0], keys: event => { if (event.code === "KeyT") { close(); return true; } if (event.code === "KeyN") { notebook([], () => timeline(back)); return true; } } });
+}
+
 /* The theory: WHO, HOW and WHY, filled in from the notebook. It is kept as it is changed, and nothing
    here says whether it is any good. */
 const LINES = [["WHO", 2], ["HOW", 2], ["WHY", 1]];
@@ -490,8 +544,8 @@ function theory(back = null, focus = null) {
   const give = green(late ? "Let it go" : "Let it go and leave", async () => { if (await act("let go")) theEnd(); });
   show(sheetOf(late ? "Eight o’clock: your theory" : "Your theory",
     make("p", {}, late ? "The courier is at the door. Say it to one person, who answers once. Then accuse them, or let it go."
-      : `Say it to one person, and they answer once. Then accuse them, which ends the evening, or step back (${state.minutes.step} min).`),
-    ...rows, make("div", { className: "buttons" }, late ? null : green("Not yet", close), go, give)),
+      : `Say it to one person, and they answer once. That takes no time. Then accuse them, which ends the evening, or step back (${state.minutes.step} min).`),
+    ...rows, make("div", { className: "buttons" }, late ? null : green("Not yet", close), go, give, green("Timeline", () => timeline(() => theory(back, focus))))),
   { closed: late ? false : back, title: "Your theory" });
   const next = slots[focus] || cards[state.people.findIndex(p => p.id === focus)] || (named ? go : cards[0]);
   (next.disabled ? cards[0] : next).focus();
@@ -515,7 +569,7 @@ function facing() {
   } });
 }
 
-function theEnd(part = 0) {
+function theEnd(part = "yours") {
   const end = state.ending, table = (rows, small) => make("table", { className: small ? "small" : "" }, ...rows.map(row => make("tr", {}, ...row.map(cell => make("td", {}, cell)))));
   const { who, lines } = state.theory, named = state.people.find(p => p.id === who);
   const mine = () => [...LINES.map(([word], n) => make("div", { className: "line said-line" }, make("h3", {}, word),
@@ -523,13 +577,33 @@ function theEnd(part = 0) {
     ...lines[n].map(id => { const note = state.notes.find(one => one.id === id); return make("div", { className: "slot" }, picture(note), make("span", {}, make("b", {}, note.asked ? `${first(note.from)}: ${note.asked}` : note.from), note.text)); }),
     n && !lines[n].length ? make("div", { className: "slot none-yet" }, "Empty") : null)),
     end.said || !named ? null : make("p", { className: "soft" }, "You kept this theory to yourself."), make("p", { className: "point" }, end.point)];
-  const parts = [["Your theory", mine], [end.title, () => [make("div", { className: "end" }, picture({ shot: "photo", draw: "unmarked" }), make("div", {}, ...end.text.map(t => make("p", {}, t))))]],
-    ["What really happened", () => [table(end.happened.map(h => [h.when, h.what]))]],
-    ["What pointed to it", () => [table(end.clues.map(c => [c.found ? "Found" : "Missed", c.what]), true)]]];
-  const names = ["Your theory", "What came of it", "What really happened", "What pointed to it"], next = part + 1 < parts.length ? part + 1 : 0;
-  const tabs = names.map((text, i) => i === part ? null : green(text, () => theEnd(i)));
-  show(sheetOf(parts[part][0], ...parts[part][1](), make("div", { className: "buttons" }, ...tabs,
-    make("span", { className: "soft", style: "font-size:21px" }, `You stopped at ${state.clock}. To play again, use another empty folder.`))), { closed: false, focus: tabs[next] });
+  const spent = Object.entries({ look: "Looking", ask: "Asking", compare: "Comparing", step: "Stepping back" }).map(([what, name]) => {
+    const [times, minutes] = end.spent[what]; return [name, `${minutes} minutes`, times === 1 ? "once" : `${times} times`]; });
+  const got = end.clues.filter(c => c.found), missed = end.clues.filter(c => !c.found);
+  // Everything after "What came of it" is behind a warning, and can be skipped
+  const parts = { yours: ["Your theory", mine],
+    came: [end.title, () => [make("div", { className: "end" }, picture({ shot: "photo", draw: "unmarked" }), make("div", {}, ...end.text.map(t => make("p", {}, t))))]],
+    recap: ["Recap: where the time went", () => [table([...spent, ["Not used", `${state.left} minutes`, ""]]), make("p", { className: "point" }, "The rest of the recap gives the case away: which clues you found, which you missed, and what happened. Skip it if you want to play this case again.")]],
+    clues: [`Recap: ${got.length} of ${end.clues.length} clues found`, () => [table([...got, ...missed].map(c => [c.found ? "Found" : "Missed", c.what]), true)]],
+    happened: ["Recap: what really happened", () => [table(end.happened.map(h => [h.when, h.what]))]] };
+  const go = (to, text) => green(text, () => theEnd(to));
+  const ways = { yours: [go("came", "What came of it"), go("recap", "Recap")], came: [go("recap", "Recap"), go("yours", "Your theory")],
+    recap: [go("yours", "Skip the spoilers"), go("clues", "Show the clues (spoilers)"), go("happened", "Show what happened (spoilers)")],
+    clues: [go("happened", "What really happened"), go("recap", "Where the time went"), go("yours", "Your theory")],
+    happened: [go("clues", "The clues"), go("recap", "Where the time went"), go("yours", "Your theory")] }[part];
+  show(sheetOf(parts[part][0], ...parts[part][1](), make("div", { className: "buttons" }, ...ways, green("Play again", again),
+    make("span", { className: "soft", style: "font-size:21px" }, `You stopped at ${state.clock}.`))), { closed: false, focus: ways[0] });
+}
+
+/* The same case from the start. The finished evening is kept in a file of its own. */
+async function again() {
+  if (busy) return;
+  busy = true;
+  try {
+    const reply = await fetch("/again", { method: "POST", headers: { "Content-Type": "application/json", "X-Token": token }, body: "{}" });
+    if (!reply.ok) throw new Error((await reply.json()).error);
+    location.reload();
+  } catch (error) { news(error.message || "The game does not answer. Is it still running?"); busy = false; }
 }
 
 function help(begins = false) {
@@ -539,6 +613,7 @@ function help(begins = false) {
     make("table", {}, line("Arrow keys, WASD, or click", "Walk. It takes no time."),
       line("E, Enter, Space, or click", `Gold corners mark what you can use. Examine it (${m.look} minutes), or talk (${m.ask} minutes a question).`),
       line("N", `Your notebook. Put two notes side by side and say that they don’t match (${m.compare} minutes). Your theory is there too.`),
+      line("T", "Your timeline: who was where before you came in, and who says so. Reading it takes no time."),
       line("Your theory", `Fill in WHO, HOW and WHY, and say it to somebody. They answer you once. Then accuse them, or step back and keep looking (${m.step} minutes).`),
       line("Arrow keys, Tab, 1 to 9, Esc", "Choose, answer and go back, in every panel."),
       line("M", "Music on or off, at any time.")),
@@ -553,10 +628,12 @@ const KEYS = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", Arrow
 addEventListener("keydown", event => {
   if (!state && panel.hidden || event.ctrlKey || event.altKey || event.metaKey) return;
   if (!panel.hidden) return inPanel(event);
+  under_mouse = null;
   if (KEYS[event.code]) { held.add(KEYS[event.code]); event.preventDefault(); }
   else if (event.repeat || document.activeElement.tagName === "BUTTON" && ["Enter", "Space"].includes(event.code)) return;
   else if (["KeyE", "Enter", "Space"].includes(event.code)) { event.preventDefault(); path = []; goal = null; near = beside(); if (near) use(near); }
   else if (event.code === "KeyN") { event.preventDefault(); notebook(); }
+  else if (event.code === "KeyT") { event.preventDefault(); timeline(); }
   else if (event.code === "KeyH") { event.preventDefault(); help(); }
 });
 addEventListener("keyup", event => { held.delete(KEYS[event.code]); });
@@ -571,10 +648,16 @@ function inPanel(event) {
   if (move) { event.preventDefault(); if (all.length) all[at < 0 ? 0 : (at + move + all.length) % all.length].focus(); }
 }
 
-room.addEventListener("click", event => {
-  if (!state || !panel.hidden || busy) return;
+function pointed(event) {
   const area = room.getBoundingClientRect(), x = (event.clientX - area.left) * floor.width / area.width, y = (event.clientY - area.top) * floor.height / area.height;
   const hit = targets().filter(({ at: [a, b, w, h] }) => x >= a - 4 && x < a + w + 4 && y >= b - 4 && y < b + h + 4).sort((a, b) => a.at[2] * a.at[3] - b.at[2] * b.at[3])[0] || null;
+  return { x, y, hit };
+}
+room.addEventListener("pointermove", event => { if (state && panel.hidden && event.pointerType === "mouse") under_mouse = (pointed(event).hit || {}).id; });
+room.addEventListener("pointerleave", () => { under_mouse = null; });
+room.addEventListener("click", event => {
+  if (!state || !panel.hidden || busy) return;
+  const { x, y, hit } = pointed(event);
   held.clear();
   if (hit) {
     if (apart(hit, me.x, me.y) <= (hit.reach || REACH)) { path = []; goal = null; return use(hit); }

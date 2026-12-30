@@ -2,8 +2,8 @@
 
 Usage: py -3.14 tools/heron_case.py <folder> [PORT]
 
-An empty folder starts a new game. With a folder used earlier it goes on where you stopped. To play
-again, choose another empty folder. tools/heron_case/case.toml gives everything away.
+An empty folder starts a new game. With a folder used earlier it goes on where you stopped. After the
+end it offers to play again, and the finished evening is kept beside the new one. tools/heron_case/case.toml gives everything away.
 
 This is one EXAMPLE and no part of the game. Nothing in src/ knows about it, and it makes and changes
 no world: what the player did is in EXAMPLE.heron.json, in the folder. To throw it away, delete
@@ -13,7 +13,9 @@ The rules, the clock, the file and the server are those of tools/kitchen_case.py
 what differs, above all how somebody is accused. The music is made in tools/heron_case/music.js. To swap a picture, replace the file of that name in tools/heron_case/art.
 """
 import importlib.util
+import json
 import pathlib
+import secrets
 import sys
 from urllib.parse import urlsplit
 
@@ -32,6 +34,7 @@ FILES = {"/" if file.name == "page.html" else "/" + file.relative_to(HERE).as_po
 
 
 LINES = (2, 2, 1)  # how many notes fit on the lines WHO, HOW and WHY
+NOTICE = 30  # minutes before the end
 WHY = {"crack", "dent", "letter", "i8", "e8", "e9", "e13"}  # what speaks of the damage, or of what it would cost
 
 
@@ -46,6 +49,7 @@ class Evening(base.Evening):
         self.facing: dict | None = None  # who has just answered, and waits to hear what comes next
         self.cool: dict[str, int] = {}  # who has been stepped back from, and how often they answered since
         self.tones: dict[str, str] = {}
+        self.spent = {what: [0, 0] for what in case["minutes"]}  # how often, and how many minutes
         self.replies = {reply["id"]: reply for reply in case["reply"]}
         super().__init__(case, done)
 
@@ -69,7 +73,23 @@ class Evening(base.Evening):
         self.done.append([what, *which])
         gone = [person["gone"] for person in self.case["people"].values()
                 if before < person["leaves"] <= self.minute and person["leaves"] < self.case["ends"]]
+        if before < self.case["ends"] - NOTICE <= self.minute:
+            result = result | {"notice": self._notice()}
         return result | {"gone": gone}
+
+    def _spend(self, what: str) -> None:
+        before = self.minute
+        super()._spend(what)
+        self.spent[what][0] += 1
+        self.spent[what][1] += self.minute - before
+
+    def _notice(self) -> str:
+        """Once, with half an hour left. Which lines are empty, and not whether the others are any good."""
+        who, *lines = self.theory
+        empty = [name for name, filled in (("WHO", who), ("HOW", lines[1]), ("WHY", lines[2])) if not filled]
+        listed = " and ".join(filter(None, (", ".join(empty[:-1]), *empty[-1:])))
+        return (f"It is {clock(self.minute)}, and {self.case['ends'] - self.minute} minutes are left. "
+                + (f"Still empty in your theory: {listed}." if empty else "Your theory has something on every line."))
 
     def _ask(self, question: str) -> dict:
         result = super()._ask(question)
@@ -219,7 +239,8 @@ class Evening(base.Evening):
         shown = {"title": case["title"], "place": case["place"], "intro": case["intro"], "floor": case["floor"],
                  "front": case["front"], "light": case["light"], "minutes": case["minutes"], "clock": clock(self.minute),
                  "left": case["ends"] - self.minute, "people": people, "things": things,
-                 "notes": [self.note(i) for i in self.notes], "began": bool(self.done),
+                 "notes": [self.note(i) for i in self.notes],
+                 "timeline": [one for i in self.notes for one in case["when"] if one["note"] == i], "began": bool(self.done),
                  "theory": {"who": self.theory[0], "lines": self.theory[1:]}, "facing": self.facing}
         if self.ending:
             shown["ending"] = self._end()
@@ -234,7 +255,7 @@ class Evening(base.Evening):
         for word, value in words.items():
             text = [line.replace(word, value) for line in text]
         return {"title": end["title"], "won": end["won"], "said": self.ending != "nobody", "point": self._point(),
-                "text": text, "happened": self.case["happened"],
+                "text": text, "spent": self.spent, "happened": self.case["happened"],
                 "clues": [{"what": clue["what"], "found": bool(set(clue["notes"]) & set(self.notes))}
                           for clue in self.case["clue"]]}
 
@@ -253,6 +274,31 @@ class Handler(base.Handler):
         if urlsplit(self.path).path.startswith("/face/"):  # the second case draws its faces; here they are files
             return self._json(404, {"error": "There is nothing here."})
         return super().do_GET()
+
+    def do_POST(self):
+        if urlsplit(self.path).path != "/again":
+            return super().do_POST()
+        length = self.headers.get("Content-Length") or "0"
+        self.rfile.read(min(int(length), 100) if length.isascii() and length.isdigit() else 0)
+        if not self._ours() or not secrets.compare_digest(self.headers.get("X-Token", "").encode(), self.token.encode()):
+            return self._json(403, {"error": "This request is not allowed."})
+        try:
+            with base.web._TURN:
+                again(self.folder)
+        except NotPossible as error:
+            return self._json(400, {"error": str(error)})
+        return self._json(200, {})
+
+
+def again(folder: pathlib.Path) -> None:
+    """A new game in the same folder. The finished one is kept under another name."""
+    if not base.load(folder)[0].ending:
+        raise NotPossible("This evening is not over.")
+    number, file = 1, folder / base.FILE
+    while (kept := file.with_suffix(f".played-{number}.json")).exists():
+        number += 1
+    base.beside.write(kept, file.read_text("utf-8"), aside=False)
+    base.beside.write(file, json.dumps({"done": [], "at": None}), aside=False)
 
 
 base.HERE, base.FILE, base.FILES, base.Evening, base.Handler = HERE, "EXAMPLE.heron.json", FILES, Evening, Handler

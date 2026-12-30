@@ -351,6 +351,110 @@ class Playing(unittest.TestCase):
         for name in ("play.js", "page.html", "style.css", "closeups.js", "music.js"):
             self.assertNotRegex((tool.HERE / name).read_text("utf-8"), r"(?i)\b(imani|theo|nora|edith)\b")
 
+    # The timeline
+
+    def test_the_timeline_shows_only_what_was_collected(self):
+        """In every order: nothing before a note is there, and then exactly what that note says."""
+        every = collections.defaultdict(list)
+        for one in CASE["when"]:
+            every[one["note"]].append(one)
+        self.assertEqual(tool.Evening(CASE).view()["timeline"], [])
+        dice = random.Random(8)
+        for _ in range(40):
+            game = tool.Evening(CASE)
+            for note in dice.sample(NOTES, 25):
+                game.notes.append(note)
+                sent = game.view()["timeline"]
+                self.assertEqual(sorted(map(str, sent)), sorted(str(one) for n in game.notes for one in every[n]))
+        for steps in range(len(RAIN) + 1):  # and in a real evening
+            game = played(RAIN[:steps])
+            self.assertLessEqual({one["note"] for one in game.view()["timeline"]}, set(game.notes))
+
+    def test_the_timeline_adds_nothing_to_a_note(self):
+        """The words are the note's own, and so is every time and every name."""
+        said = {"at six": 1080, "6:04": 1084, "five past": 1085, "6:10": 1090, "6:18": 1098, "twenty past": 1100,
+                "6:20": 1100, "6:28": 1108, "seven or eight minutes": 1108, "half past five": 1050, "at five today": 1020}
+        whole = {x["id"]: (x.get("ask", ""), x.get("text") or x["answer"], x.get("who")) for x in CASE["thing"] + SAID}
+        for one in CASE["when"]:
+            ask, text, who = whole[one["note"]]
+            self.assertIn(one["words"], text)
+            for minute in {one.get("from"), one.get("to")} - {None, 0, 1079}:
+                self.assertTrue(any(at == minute and phrase in ask + text for phrase, at in said.items()), one)
+            if {0, 1079} & {one.get("from"), one.get("to")}:
+                self.assertRegex(text, "since Monday|this afternoon")
+            if one["who"] not in (who, "room"):
+                self.assertIn(one["who"].capitalize(), ask + text)
+            self.assertLessEqual(set(one), {"note", "who", "from", "to", "words"})  # no word about its worth
+        # Every note with a time before half past six is there, whether it matters or not
+        there = {one["note"] for one in CASE["when"]}
+        for note, (_, text, _) in whole.items():
+            if any(phrase in text for phrase in said):
+                self.assertIn(note, there)
+
+    def test_true_false_and_mistaken_claims_look_alike(self):
+        """Theo at the kiln is true, Edith on the step is a lie, and Imani is wrong about the box."""
+        game = tool.Evening(CASE)
+        for question in ("n4", "e2", "i1"):
+            game.do("ask", question) if question in game.asks(game.questions[question]["who"]) else self.fail(question)
+        sent = {(one["note"], one["who"]): one for one in game.view()["timeline"]}
+        self.assertEqual(sent["n4", "theo"], {"note": "n4", "who": "theo", "to": 1100,
+                                              "words": "Theo was in there fighting that lid until twenty past."})
+        self.assertEqual(sent["e2", "edith"]["from"], 1100)
+        self.assertEqual(sent["i1", "room"], {"note": "i1", "who": "room", "from": 1080, "words": "It stayed in the box."})
+        before = json.dumps(game.view()["timeline"])
+        game.do("ask", "i4")
+        game.do("compare", "e2", "i4")  # a conflict that was found changes nothing on it either
+        self.assertEqual(json.dumps([one for one in game.view()["timeline"] if one["note"] != "i4"]), before)
+
+    def test_reading_the_timeline_costs_nothing(self):
+        game = played(PHOTO[:3])
+        minute, done = game.minute, list(game.done)
+        game.view()
+        self.assertEqual((game.minute, game.done), (minute, done))
+        for what in ("timeline", "play again"):
+            with self.assertRaises(tool.NotPossible):
+                game.do(what)
+
+    # Half an hour left, and the recap
+
+    def test_one_notice_with_half_an_hour_left(self):
+        def heard(*theory):
+            game, words = tool.Evening(CASE), []
+            game.do("ask", "i1")
+            if theory:
+                game.do("theory", *theory)
+            while game.minute < CASE["ends"]:
+                words.append((game.minute, game.do(*(game.moves() or [("compare", *game.notes[:2])])[0]).get("notice"), game.minute))
+            return [w for w in words if w[1]]
+        (before, words, after), = heard()  # once
+        self.assertTrue(before < 1170 <= after)
+        self.assertEqual(words, f"It is {tool.clock(after)}, and {1200 - after} minutes are left. "
+                                "Still empty in your theory: WHO, HOW and WHY.")
+        self.assertIn("Still empty in your theory: HOW and WHY.", heard("theo", ["i1"], [], [])[0][1])
+        self.assertIn("Still empty in your theory: WHO and WHY.", heard(None, [], ["i1"], [])[0][1])
+        full = [heard(who, [], ["i1"], [])[0][1] for who in CASE["people"]]
+        self.assertEqual(len(set(full)), 1)  # the same, right or wrong
+        game = tool.Evening(CASE)
+        game.notes, game.minute = ["i1", "i2"], 1168
+        game.do("theory", "theo", [], ["i1"], ["i2"])
+        self.assertTrue(game.do("ask", "t1")["notice"].endswith("Your theory has something on every line."))
+
+    def test_the_recap_counts_the_minutes(self):
+        game = played(PHOTO)
+        game.do("compare", "photo", "e10")  # noticed before, so it was free
+        game.do("theory", "nora", ["photo"], [], [])
+        game.do("say")
+        game.do("step back")
+        self.assertNotIn("spent", game.view())
+        accuse(game, "edith", ["photo", "e10"], ["glove"])
+        end = game.view()["ending"]
+        self.assertEqual(end["spent"], {"look": [4, 20], "ask": [3, 12], "compare": [2, 10], "step": [1, 8]})
+        self.assertEqual(sum(m for _, m in end["spent"].values()), game.minute - CASE["starts"])
+        late = tool.Evening(CASE)
+        late.minute = 1198
+        late.do("look", "rug")
+        self.assertEqual(late.spent["look"], [1, 2])  # there were only two minutes left
+
     def test_guessing_seldom_works(self):
         roll, ends = random.Random(1), collections.Counter()
         for _ in range(1500):
@@ -412,6 +516,26 @@ class TheServer(unittest.TestCase):
         kept = json.loads((self.folder / "EXAMPLE.heron.json").read_text())["done"]
         self.assertEqual(len(kept), 3)  # a theory that was changed is kept once
         self.assertEqual(self.do("step back")[1]["state"]["clock"], "6:43 PM")
+
+    def test_playing_again_keeps_the_old_evening(self):
+        def again(**headers):
+            return self.ask("POST", "/again", {}, **({"X-Token": self.token} | headers))[0]
+        file = self.folder / "EXAMPLE.heron.json"
+        self.assertEqual(again(), 400)
+        self.do("look", "photo")
+        kept = file.read_text()
+        self.assertEqual((again(), file.read_text()), (400, kept))  # not before the end
+        for number in (1, 2):
+            self.do("let go")
+            kept = file.read_text()
+            self.assertEqual(again(**{"X-Token": "wrong"}), 403)
+            self.assertEqual(file.read_text(), kept)
+            self.assertEqual(again(), 200)
+            self.assertEqual((self.folder / f"EXAMPLE.heron.played-{number}.json").read_text(), kept)
+            state = self.ask("GET", "/state")[1]
+            self.assertEqual((state["at"], state["clock"], state["notes"], state["began"]), (None, "6:30 PM", [], False))
+        self.open()
+        self.assertEqual(self.do("look", "photo")[0], 200)
 
     def test_refusals_change_nothing(self):
         self.do("look", "photo")
