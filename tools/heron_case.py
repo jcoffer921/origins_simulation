@@ -1,9 +1,12 @@
 """The third theft written by hand: the second one's gameplay, with real pictures.
 
-Usage: py -3.14 tools/heron_case.py <folder> [PORT]
+Usage: py -3.14 tools/heron_case.py <folder> [PORT] [--moving]
 
 An empty folder starts a new game. With a folder used earlier it goes on where you stopped. After the
 end it offers to play again, and the finished evening is kept beside the new one. tools/heron_case/case.toml gives everything away.
+
+With --moving the people move a little in place (tools/heron_case/motion.js), and P switches that off and
+on. It is a test, it is never evidence, and it is not kept in the file.
 
 This is one EXAMPLE and no part of the game. Nothing in src/ knows about it, and it makes and changes
 no world: what the player did is in EXAMPLE.heron.json, in the folder. To throw it away, delete
@@ -44,6 +47,8 @@ class Evening(base.Evening):
 
     Accusing takes three steps. The player fills in a theory, which can be changed at any time. They
     say it to that person, who answers once. Then they hold to it, or step back."""
+
+    moving = False  # small movements in place, for everybody alike
 
     def __init__(self, case: dict, done=()):
         self.theory: list = [None, [], [], []]  # the person, and the notes for WHO, HOW and WHY
@@ -243,6 +248,8 @@ class Evening(base.Evening):
                  "notes": [self.note(i) for i in self.notes],
                  "timeline": [one for i in self.notes for one in case["when"] if one["note"] == i], "began": bool(self.done),
                  "theory": {"who": self.theory[0], "lines": self.theory[1:]}, "facing": self.facing}
+        if self.moving:
+            shown["moving"] = True
         if self.ending:
             shown["ending"] = self._end()
         return shown
@@ -299,7 +306,15 @@ def again(folder: pathlib.Path) -> None:
 
 base.HERE, base.FILE, base.FILES, base.Evening, base.Handler = HERE, "EXAMPLE.heron.json", FILES, Evening, Handler
 
-if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
+
+def arguments(given: list[str]) -> tuple[str, int, bool]:
+    """The folder, the port and whether people move."""
+    rest = [one for one in given if one != "--moving"]
+    if len(rest) not in (1, 2) or any(one.startswith("--") for one in rest):
         raise SystemExit(__doc__)
-    base.main(pathlib.Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) == 3 else 8029)
+    return rest[0], int(rest[1]) if len(rest) == 2 else 8029, len(rest) < len(given)
+
+
+if __name__ == "__main__":
+    folder, port, Evening.moving = arguments(sys.argv[1:])
+    base.main(pathlib.Path(folder), port)

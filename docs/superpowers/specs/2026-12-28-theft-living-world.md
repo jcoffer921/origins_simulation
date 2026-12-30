@@ -212,15 +212,63 @@ Jay found answers vague and repetitive. The reason is in the save: an argument k
 - **A lead follows naturally:** the answer names a person, a place or a date the player can open.
 - It changes the rule in Rust for what an argument is about, and needs new lines. So it needs its own approval.
 
-### Residents who act on their own (later)
+### Residents who act on their own
 
-**Asked for by Jay on 2026-12-29, to record and not to build.** Inside a case, residents act on their own, in this order:
+Asked for by Jay on 2026-12-29. **Order changed (CONFIRMED, Jay, 2026-12-30).** Step 1 is built at his go-ahead that day, off unless asked for, and awaits his play test. **Steps 2 and 3 may not be built yet.** What is not marked CONFIRMED is PROPOSED.
 
-1. Small movements in place.
-2. Walking between spots on a schedule.
-3. Choosing where to go from what they want, know and fear.
+| Step | What | When (CONFIRMED, Jay, 2026-12-30) |
+|---|---|---|
+| **1** | Small movements in place | Right after his replay of The Heron Vase, as a small test in that case |
+| **2** | Walking between spots | **Undecided.** After playing step 1 he chooses whether it comes before or after theft |
+| **3** | Choosing where to go from what they want, know and fear | After theft |
 
-Steps 1 and 2 need the shared walk and other art ([N-014](../../npc-system.md#walking-animation)). Not decided: whether what they do counts as something a player can see and use as evidence.
+**Movement is not evidence for now (CONFIRMED, Jay, 2026-12-30).** It must never contradict the case or seem to hint at the answer. **OPEN:** whether it becomes a clue in a later case.
+
+#### Step 1: small movements in place
+
+**The question for Jay:** does the room feel more alive, or do the movements distract?
+
+**The difficulty:** the four people are not separate figures. They are painted into one picture, `room-people.webp`. When somebody leaves, their piece of `room-empty.webp` is laid over them.
+
+**What could be tried without new art.** Code cuts a piece out of the painting, moves it one or two pixels and fills the gap from `room-empty.webp`:
+
+- **Breathing:** head and shoulders rise and sink slightly.
+- **Working hands:** hands and forearms shift a little over the task they are painted doing.
+
+It cannot show a blink, a turned head, a new arm position or a real washing or shaping motion: those have to be drawn. **The risk:** a painted body that slides may look cut out, and `room-empty.webp` is itself a repaired stand-in, so gaps may show around the sink and the right wheel.
+
+**Built (2026-12-30), without new art:** `py -3.14 tools/heron_case.py <folder> --moving`. Everybody's head and shoulders sink by two pixels of the picture, one painted pixel, and their hands shift by as much. P switches it off and on. Without `--moving` nobody moves, so his replay is not affected. It is in `tools/heron_case/motion.js`. In still pictures the joins hardly show; whether it looks right in motion is for Jay to judge.
+
+**What new art it would need,** if the trial is not good enough:
+
+| Piece | How many | Must match |
+|---|---|---|
+| Each person at their task, cut free, on a transparent background: the painted pose and two more | 12 small pictures, 3 a person | The size, style and light of `room-people.webp`. Only the moving parts differ between the three |
+| The real `room-empty.webp`, without repairs | 1, [already on the list](../../design/interiors/README.md#needed-next) | `room-people.webp`, to the pixel |
+
+Step 1 does **not** need the shared walk; this document said so before, and that was wrong. Step 2 does ([N-014](../../npc-system.md#walking-animation)).
+
+**Who would make it:** Jay supplies new paintings, as he did the pottery screens. The coding agent cuts them out, lines them up and sets the timing, but does not paint them. **Suggested:** try it without new art first, and ask for the 12 pictures only if Jay likes the idea but not the look.
+
+**Rules, so that movement is never evidence:**
+
+1. **Everybody moves all the time they are in the room,** by a similar amount. Nobody is calmer or more restless than the others.
+2. **Movement reacts to nothing:** not the clock, the notes, a question, a lie, an accusation or the player coming near. The code that moves people is told only who is in the room.
+3. **No glances, turned heads or pauses.** They look like meaning, and some of the case's texts say where a person is looking.
+4. **Nothing that can be examined moves or changes.** Edith's hand moves in front of the open box, which itself stays still.
+5. **It takes no time in the case.** Like the rain, it goes on while the clock stands still, and stops with the "reduced motion" setting.
+6. **Help says it:** how people move means nothing.
+7. **Before Jay plays,** his reviewer checks every movement against every text in the case. Jay is not shown that list. **Not done yet:** so far only the coding agent has checked.
+
+**Smallest test:** all four people, breathing and hands, no new art, with a switch to turn it off so that he can compare. **Then stop for Jay:** keep it, ask for art, or drop it.
+
+#### Step 2: walking between spots
+
+Open questions only. Nothing is proposed until Jay has played step 1.
+
+- **OPEN:** What moves people when the case clock stands still? Walking and standing cost the player no time.
+- **OPEN:** How do they avoid blocking the player?
+- **OPEN:** How do they avoid being hard to reach when the player wants to talk to them?
 
 ## 9. Steps
 
@@ -233,7 +281,7 @@ Each ends with something to play and stops for Jay.
 | **2. Asking** | The case page, answers with facts, passing things on, the twelve questions, the lines | Solve real cases on paper. Nothing can be named yet |
 | **3. Naming** | The command and what follows, in both versions | The whole game, for ten years |
 | **4. Report** | How often, how many could be solved, time and size, privacy check | Accept, or change the odds |
-| **Later** | [Residents who act on their own](#residents-who-act-on-their-own-later) inside a case. Arguments with real facts. Suspicion among the people themselves. Robbery. Homes and strangers | |
+| **Later** | [Residents who choose where to go](#residents-who-act-on-their-own) inside a case (its step 3; steps 1 and 2 have their own order). Arguments with real facts. Suspicion among the people themselves. Robbery. Homes and strangers | |
 
 **If step 0 is not fun, stop there.** The rest would only make more of it.
 

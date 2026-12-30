@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("heron_case", ROOT / "tools" / "heron_case.py")
@@ -488,7 +489,7 @@ class TheServer(unittest.TestCase):
     def ask(self, how, path, body=None, **headers):
         conn = http.client.HTTPConnection("127.0.0.1", self.serving.server_address[1], timeout=30)
         self.addCleanup(conn.close)
-        conn.request(how, path, body and json.dumps(body), headers)
+        conn.request(how, path, None if body is None else json.dumps(body), headers)
         reply = conn.getresponse()
         data = reply.read()
         self.policy = reply.getheader("Content-Security-Policy")
@@ -589,6 +590,27 @@ class TheServer(unittest.TestCase):
         self.assertNotRegex(music, r"(?<!\.)\b(fetch|state|token|facing|theory|clock)\b|https?:")
         self.assertNotRegex((tool.HERE / "play.js").read_text("utf-8"), r"\bMusic\.")
 
+    def test_people_move_only_when_asked_for(self):
+        """Without --moving the game is as it was. With it, one word more is sent, and nothing else changes."""
+        still = tool.Evening(CASE).view()
+        self.assertNotIn("moving", still)
+        with unittest.mock.patch.object(tool.Evening, "moving", True):
+            self.assertEqual(tool.Evening(CASE).view(), still | {"moving": True})
+        self.assertEqual(tool.arguments(["x"]), ("x", 8029, False))
+        self.assertEqual(tool.arguments(["x", "8040", "--moving"]), ("x", 8040, True))
+        self.assertEqual(tool.arguments(["--moving", "x"]), ("x", 8029, True))
+        for wrong in ([], ["--moving"], ["--movng", "x"], ["x", "--movng"], ["x", "1", "2"]):
+            with self.assertRaises(SystemExit):
+                tool.arguments(wrong)
+
+    def test_moving_gives_nothing_away(self):
+        """What moves people hears who is in the room and the time that has passed on the screen, never the game."""
+        motion = (tool.HERE / "motion.js").read_text("utf-8")
+        self.assertNotRegex(motion, r"(?<!\.)\b(fetch|state|token|facing|theory|clock|notes|me|near|panel|random)\b|https?:")
+        play = (tool.HERE / "play.js").read_text("utf-8")
+        self.assertEqual(sorted(set(re.findall(r"Motion\.\w+\([^\n]*?\);", play))),
+                         ["Motion.draw(b, still, art[\"room-empty\"], pose);", "Motion.pose(there, now);"])
+
     def test_nothing_in_the_game_knows_about_it(self):
         for file in (ROOT / "src").rglob("*.py"):
             self.assertIsNone(re.search(r"heron_case|kitchen_case|theft_case", file.read_text("utf-8")), file)
@@ -601,8 +623,7 @@ class TheServer(unittest.TestCase):
         self.assertEqual((kitchen.FILE, kitchen.read()["starts"]), ("EXAMPLE.kitchen.json", 1080))
 
 
-class TheEndPages(unittest.TestCase):
-    """Clicked through in a real browser, because what is shown when is decided there."""
+class InABrowser(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
@@ -612,6 +633,93 @@ class TheEndPages(unittest.TestCase):
         cls.program = next((p for p in cls.tool.BROWSERS if pathlib.Path(p).exists()), None)
         if not cls.program:
             raise unittest.SkipTest("needs Edge or Chrome")
+
+
+class PeopleMoving(InABrowser):
+    """Small movements in place. They are never evidence: everybody moves alike, and nothing else does."""
+
+    def test_small_movements(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            folder = pathlib.Path(folder)
+            with self.tool.browser(self.program, folder / "profile") as (tools, _):
+                page = self.tool.Page(tools, folder)
+                with self.subTest("not asked for"):
+                    self.start(page, folder / "still")
+                    self.assertEqual(page.js("[still === null, panel.innerText.includes('People move')]"), [True, False])
+                with unittest.mock.patch.object(tool.Evening, "moving", True):
+                    self.start(page, folder / "moving")
+                self.assertTrue(page.js("panel.innerText.includes('It never means anything.')"))
+                self.alike(page)
+                self.only_people(page)
+                self.switch(page)
+
+    def start(self, page, folder):
+        serving = tool.server(folder, port=0)
+        threading.Thread(target=serving.serve_forever, daemon=True).start()
+        self.addCleanup(serving.server_close)
+        self.addCleanup(serving.shutdown)
+        page.goto(f"http://127.0.0.1:{serving.server_address[1]}/")
+        self.until(page, "!panel.hidden")
+
+    def until(self, page, what):
+        limit = time.monotonic() + 30
+        while not page.js(what):
+            self.assertLess(time.monotonic(), limit, what)
+            time.sleep(0.05)
+
+    def alike(self, page):
+        everybody = list(CASE["people"])
+        self.assertEqual(sorted(page.js("Object.keys(Motion.PEOPLE)")), sorted(everybody))
+        times = page.js("""(() => { const ids = Object.keys(Motion.PEOPLE), out = Object.fromEntries(ids.map(i => [i, [0, 0]])); let was = null;
+            for (let t = 0; t < 114000; t += 50) { const now = Motion.pose(ids, t);
+              if (was) for (const i of ids) for (const k of [0, 1]) out[i][k] += now[i][k] !== was[i][k];
+              was = now; } return out; })()""")
+        for part in (0, 1):
+            counts = [times[who][part] for who in everybody]
+            self.assertGreater(min(counts), 50)
+            self.assertLessEqual(max(counts) - min(counts), 1)
+        self.assertEqual({tuple(sorted(map(abs, p["by"]))) for who in page.js("Object.values(Motion.PEOPLE)") for p in who}, {(0, 2)})
+        self.assertEqual(page.js("Object.keys(Motion.pose(['nora'], 0))"), ["nora"])  # whoever has left does not move
+
+    def only_people(self, page):
+        """Every pixel that changes is on somebody, and none is on a thing, but for the hands on the open box."""
+        changed = page.js("""(() => { const c = sheetCanvas(), b = c.getContext("2d", { willReadFrequently: true }), out = {};
+            const read = () => b.getImageData(0, 0, c.width, c.height).data;
+            b.drawImage(still, 0, 0); const before = read();
+            for (const who of Object.keys(Motion.PEOPLE)) { b.drawImage(still, 0, 0);
+              Motion.draw(b, still, art["room-empty"], { [who]: [1, 1] }); const after = read(), box = [1e9, 1e9, 0, 0], on = {}; let n = 0;
+              for (let i = 0; i < after.length; i += 4) if (after[i] !== before[i] || after[i + 1] !== before[i + 1] || after[i + 2] !== before[i + 2]) {
+                const x = i / 4 % c.width, y = Math.floor(i / 4 / c.width); n++;
+                box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y);
+                for (const t of state.things) if (x >= t.at[0] && x < t.at[0] + t.at[2] && y >= t.at[1] && y < t.at[1] + t.at[3]) on[t.id] = (on[t.id] || 0) + 1; }
+              out[who] = { n, box, on }; }
+            return out; })()""")
+        for who, person in CASE["people"].items():
+            x, y, w, h = person["box"]
+            left, top, right, bottom = changed[who]["box"]
+            self.assertGreater(changed[who]["n"], 300, who)
+            self.assertTrue(x <= left and y <= top and right < x + w and bottom < y + h, who)
+            self.assertLessEqual(set(changed[who]["on"]), {"box"} if who == "edith" else set(), who)
+            self.assertLess(changed[who]["on"].get("box", 0), 300)
+
+    def switch(self, page):
+        page.js("close()")
+        self.until(page, "Object.values(posed).flat().some(Boolean)")
+        page.js("dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP' }))")
+        self.until(page, "!Object.values(posed).flat().some(Boolean)")
+        same = """(() => { const of = c => c.getContext("2d").getImageData(0, 0, c.width, c.height).data, a = of(base), b = of(still);
+            return a.every((v, i) => v === b[i]); })()"""
+        self.assertTrue(page.js(same))
+        self.assertIn("off", page.js("$('news').textContent"))
+        page.js("dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP' }))")
+        self.until(page, "Object.values(posed).flat().some(Boolean)")
+        page.tools.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
+        self.until(page, "!Object.values(posed).flat().some(Boolean)")
+        self.assertTrue(page.js(same))
+
+
+class TheEndPages(InABrowser):
+    """Clicked through in a real browser, because what is shown when is decided there."""
 
     def test_a_lost_evening_warns_before_it_tells_what_came_of_it(self):
         evenings = {"wrong": (PHOTO, ["theory", "imani", ["photo"], [], []]), "weak": (PHOTO[:3], ["theory", "edith", [], [], []]),

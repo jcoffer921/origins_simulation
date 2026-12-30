@@ -8,6 +8,7 @@ const FOOT = { w: 30, h: 12 }, CELL = 16, REACH = 55, NEARBY = 230;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let state, token, floor, art = {}, base, mask, fronts = [], glow, cells;
 let me = { x: 0, y: 0, way: 0, walked: 0, moving: false };
+let still = null, posed = {}, moving = true;  // the room as painted, how people are drawn now, and the switch
 let held = new Set(), path = [], goal = null, near = null, under_mouse = null, busy = false, saved = "", stopped = 0, last = 0, over = null, onKey = null;
 
 /* --- Talking to the game --- */
@@ -93,12 +94,31 @@ function build() {
     if (!one.here && art["room-empty"]) b.drawImage(art["room-empty"], ...one.box, ...one.box);
   }
   print(b);
+  if (state.moving && art["room-people"] && art["room-empty"]) { still = sheetCanvas(); still.getContext("2d").drawImage(base, 0, 0); posed = {}; }
+  cut();
+}
+
+/* What the player can stand behind. */
+function cut() {
   fronts = [...state.front, ...state.people.filter(p => p.here)].map(one => {
     const xs = one.shape.map(p => p[0]), ys = one.shape.map(p => p[1]), x = Math.min(...xs), y = Math.min(...ys);
     const c = sheetCanvas(Math.max(...xs) - x, Math.max(...ys) - y), q = c.getContext("2d");
     q.translate(-x, -y); q.clip(outline(one.shape)); q.drawImage(base, 0, 0);
     return { foot: one.foot, x, y, w: c.width, h: c.height, c };
   }).sort((a, b) => a.foot - b.foot);
+}
+
+/* Small movements, only if the game was started with --moving. They mean nothing. */
+function move(now) {
+  if (!still) return;
+  const there = moving && !calm.matches ? state.people.filter(p => p.here).map(p => p.id) : [];
+  const pose = Motion.pose(there, now);
+  if (JSON.stringify(pose) === JSON.stringify(posed)) return;
+  const b = base.getContext("2d");
+  posed = pose;
+  b.drawImage(still, 0, 0);
+  Motion.draw(b, still, art["room-empty"], pose);
+  cut();
 }
 
 function plain(b) {
@@ -251,7 +271,7 @@ function frame(now) {
     saved = `${Math.round(me.x)},${Math.round(me.y)}`; call(null).catch(() => {});
   }
   near = open ? near : beside();
-  paint(now, seconds); tell(open, under_mouse && targets().find(one => one.id === under_mouse) || near);
+  move(now); paint(now, seconds); tell(open, under_mouse && targets().find(one => one.id === under_mouse) || near);
   requestAnimationFrame(frame);
 }
 
@@ -629,7 +649,8 @@ function help(begins = false) {
       line("T", "Your timeline: who was where before you came in, and who says so. Reading it takes no time."),
       line("Your theory", `Fill in WHO, HOW and WHY, and say it to somebody. They answer you once. Then accuse them, or step back and keep looking (${m.step} minutes).`),
       line("Arrow keys, Tab, 1 to 9, Esc", "Choose, answer and go back, in every panel."),
-      line("M", "Music on or off, at any time.")),
+      line("M", "Music on or off, at any time."),
+      state.moving ? line("P", "People move a little, or keep still. It never means anything.") : null),
     make("p", { className: "soft", style: "margin-top:14px" }, "The evening ends at 8:00 PM, and people go home before that. There is not enough time for everything. People may be wrong, and people may lie."),
     begins ? null : make("p", { className: "soft", style: "margin-top:10px;font-size:23px" }, "Font: Crimson Text, SIL Open Font License 1.1."),
     make("div", { className: "buttons" }, green(begins ? "Look around" : "Back", close))));
@@ -647,6 +668,7 @@ addEventListener("keydown", event => {
   else if (["KeyE", "Enter", "Space"].includes(event.code)) { event.preventDefault(); path = []; goal = null; near = beside(); if (near) use(near); }
   else if (event.code === "KeyN") { event.preventDefault(); notebook(); }
   else if (event.code === "KeyT") { event.preventDefault(); timeline(); }
+  else if (event.code === "KeyP" && still) { event.preventDefault(); moving = !moving; news(`Small movements are ${moving ? "on" : "off"}.`, 3000); }
   else if (event.code === "KeyH") { event.preventDefault(); help(); }
 });
 addEventListener("keyup", event => { held.delete(KEYS[event.code]); });
