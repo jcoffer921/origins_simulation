@@ -511,5 +511,6 @@ Rules are in [npc-system.md](../docs/npc-system.md) (N-008, names in a new world
 | LOOK-T6 / N-008 | Make 20 new worlds. | No one has a blocked full or last name, first names suit the year of birth, and no close family have first names one letter apart. |
 | LOOK-T7 / N-008 | Search for "Renee", "Colon" and "OBrien". | Renée, Colón and O'Brien are found, and shown correctly on every page. |
 | LOOK-T3 / N-014 | View someone today and on a past date. | The portrait has the age of the date viewed, and the world is unchanged. |
+| LOOK-T8 / N-014 | Open a conversation from a public moment and in each handwritten case. Ask a question and read the answer. Check the public moment at phone width with large text too. | The speaker keeps the same neutral face in the round gold frame before and after the question. Text and choices stay clear of the portrait. Profiles and bookmarks keep square portraits. |
 | LOOK-T4 | Go from the title to a world and back with the keyboard only, then at phone width. | Every choice can be reached, the chosen one is visible, and no page is wider than the screen. |
 | LOOK-T5 | Quit from the menu. | Everything is saved, the page says so, and the program stops. |

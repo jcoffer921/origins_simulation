@@ -255,6 +255,10 @@ class TheServer(unittest.TestCase):
             self.assertEqual(self.do("look", "board")[0], 400)
             self.assertEqual((self.folder / tool.FILE).read_text(), text)
 
+    def test_conversation_portraits(self):
+        self.assertIn(b'href="/conversation.css"', self.ask("GET", "/")[1])
+        self.assertIn(b".cameo", self.ask("GET", "/conversation.css")[1])
+
     def test_only_its_own_files_are_served(self):
         for path in tool.FILES:
             self.assertEqual(self.ask("GET", path)[0], 200, path)

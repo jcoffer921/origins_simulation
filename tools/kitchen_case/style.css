@@ -36,13 +36,22 @@ dialog::backdrop { background: #03060fa0; }
 h1, h2 { font-family: var(--title); color: var(--gold); margin: 0 0 .5rem; font-size: 1.5rem; }
 h2 { font-size: 1.15rem; margin-top: 1rem; }
 .town { display: block; width: 100%; height: 9rem; object-fit: cover; object-position: 50% 75%; margin-bottom: .8rem; }
-.talk { display: flex; gap: 1.2rem; align-items: flex-start; }
+.talk { --diameter: 256px; display: flex; gap: 1.2rem; align-items: flex-start; }
 .talk > div { flex: 1; min-width: 0; }
+dialog:has(.talk) { border: 5px double #f5d46c; border-radius: 1rem; box-shadow: none;
+  font: 1.1rem/1.4 Georgia, serif; }
+dialog:has(.talk) h1 { font: bold 1.7rem Georgia, serif; color: #f5d46c;
+  padding-bottom: .5rem; border-bottom: 1px solid #f5d46c; }
+.talk .asked { font-style: italic; color: #f5d46c; }
+.talk .asks button { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem;
+  color: var(--cream); border: 1px solid #f5d46c; background: var(--panel); }
+.talk .asks button:hover, .talk .asks button:focus { background: #203b32; }
+.talk .asks button:focus-visible { outline: 2px solid #f5d46c; }
 .face { flex: none; image-rendering: pixelated; background: #737a84; border: 3px solid var(--low); }
 .said { font-size: 1.25rem; min-height: 5.5rem; }
 .asked, .from, .soft { color: var(--soft); }
 .asks button, .menu button { display: block; width: 100%; margin-bottom: .4rem; }
-.asks span { float: right; opacity: .75; font-size: .85em; padding-left: 1rem; }
+.asks span { white-space: nowrap; opacity: .75; font-size: .85em; }
 .end { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
 .notes { list-style: none; margin: 0 0 .5rem; padding: 0; }
 .notes button { display: block; width: 100%; margin-bottom: .35rem; }
@@ -60,4 +69,11 @@ table { border-collapse: collapse; width: 100%; }
 td { border-top: 1px solid var(--low); padding: .3rem .6rem .3rem 0; vertical-align: top; }
 td:first-child { white-space: nowrap; color: var(--soft); }
 .missed { color: var(--soft); }
-@media (max-width: 40rem) { .talk { flex-direction: column; } .said { min-height: 0; } }
+@media (max-width: 40rem) {
+  dialog:has(.talk) .clock { float: none; font-size: 1rem; text-align: center; }
+  dialog:has(.talk) h1 { text-align: center; }
+  .talk { --diameter: 128px; flex-direction: column; }
+  .talk .cameo { align-self: center; }
+  .talk > div { width: 100%; }
+  .said { min-height: 0; }
+}

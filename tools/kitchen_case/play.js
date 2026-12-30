@@ -225,6 +225,14 @@ async function look(thing, closer = false) {
     [button("Done", close, { className: "main" }), more].filter(Boolean));
 }
 
+function speaker(who) {
+  // Sample only the painted floor, without people, hints or position markers.
+  const backdrop = make("canvas", { width: 96, height: 96 });
+  backdrop.getContext("2d").drawImage(world, camera(), 0, VIEW.w, VIEW.h, 0, 0, 96, 96);
+  return make("span", { className: "cameo", "aria-hidden": "true" },
+    make("span", { className: "cameo-window" }, backdrop, face(who, 256)));
+}
+
 function talk(who, note = null) {
   const said = note && state.notes.find(n => n.id === note);
   const asks = state.left ? who.asks : [];
@@ -234,7 +242,7 @@ function talk(who, note = null) {
   const before = state.notes.filter(n => n.who === who.id && n.id !== note);
   const words = said ? [make("p", { className: "asked" }, said.asked), make("p", { className: "said", "aria-live": "polite" }, `“${said.text}”`)]
     : [make("p", { className: "said soft" }, who.about)];
-  show(who.name, [make("div", { className: "talk" }, face(who, 256), make("div", {}, ...words, list,
+  show(who.name, [make("div", { className: "talk" }, speaker(who), make("div", {}, ...words, list,
     before.length ? make("details", {}, make("summary", {}, "What they told you before"),
       ...before.map(n => make("p", {}, make("span", { className: "asked" }, n.asked, " "), `“${n.text}”`))) : null))],
   [button("Goodbye", close, { className: "main" }), button("Notebook", () => notebook()),
@@ -379,7 +387,9 @@ $("open-notes").onclick = () => state && !panel.open && notebook();
 $("open-help").onclick = () => state && !panel.open && help();
 
 function size() {
-  const scale = Math.max(1, Math.min(Math.floor((innerWidth - 8) / VIEW.w), Math.floor((innerHeight - 130) / VIEW.h)));
+  // An oversized stage makes mobile browsers shrink the conversation with it.
+  const fit = (document.documentElement.clientWidth - 8) / VIEW.w;
+  const scale = fit < 1 ? fit : Math.max(1, Math.min(Math.floor(fit), Math.floor((innerHeight - 130) / VIEW.h)));
   stage.style.width = `${VIEW.w * scale + 8}px`; stage.style.height = `${VIEW.h * scale + 8}px`;
 }
 addEventListener("resize", size);

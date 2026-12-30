@@ -64,15 +64,17 @@ def e(value) -> str:
     return escape(str(value), quote=True)
 
 
-def _page(title: str, inside: str, kind: str = "") -> str:
+def _page(title: str, inside: str, kind: str = "", *, conversation: bool = False) -> str:
     """The server adds the player's settings to the html element."""
+    style = '<link rel="stylesheet" href="/conversation.css">' if conversation else ""
     return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f"<title>{e(title)}</title>"
-            f'<link rel="stylesheet" href="/style.css"></head><body{kind}>{inside}</body></html>')
+            f'<link rel="stylesheet" href="/style.css">{style}</head><body{kind}>{inside}</body></html>')
 
 
-def layout(title: str, body: str, *, developer: bool = False, top: str = "") -> str:
+def layout(title: str, body: str, *, developer: bool = False, top: str = "",
+           conversation: bool = False) -> str:
     """`top` goes above the heading."""
     banner = ('<p class="developer">DEVELOPER VIEW: engine truth, not player knowledge</p>'
               if developer else "")
@@ -80,7 +82,7 @@ def layout(title: str, body: str, *, developer: bool = False, top: str = "") -> 
                  '<header><a href="/menu">Menu</a> <a href="/worlds">Saved worlds</a> '
                  '<span class="label">PROTOTYPE</span></header>'
                  f"{banner}<main>{top}<h1>{e(title)}</h1>{body}</main>"
-                 f"<footer>{e(versions.describe())}</footer>")
+                 f"<footer>{e(versions.describe())}</footer>", conversation=conversation)
 
 
 def _front(title: str, inside: str) -> str:
@@ -155,6 +157,13 @@ def face(look: dict, size: int = 64, name: str = "") -> str:
 
 def _who(slot: str, person: dict, as_of: str = "") -> str:
     return f'<div class="who">{face(person["look"])}{person_link(slot, person, as_of)}</div>'
+
+
+def conversation(person: dict, heading: str, words: str) -> str:
+    """Use the same neutral face as the list, including when viewing a past date."""
+    return ('<section class="conversation"><span class="cameo" aria-hidden="true">'
+            f'<span class="cameo-window">{face(person["look"], 192)}</span></span>'
+            f'<div class="speech"><h2>{heading}</h2>{words}</div></section>')
 
 
 def scene(town: str) -> str:
@@ -279,8 +288,9 @@ def moment(slot: str, data: dict, token: str, as_of: str = "") -> str:
                                             "moment": data["key"], "who": person["id"]}, buttons)
         elif person["nothing"]:
             said += "<p>There is nothing to ask them about this.</p>"
-        body += f'<section class="asked"><h2>{_who(slot, person, as_of)}</h2>{said}</section>'
-    return layout("An argument" if data["kind"] == "argue" else "An apology", body)
+        body += conversation(person, person_link(slot, person, as_of), said)
+    return layout("An argument" if data["kind"] == "argue" else "An apology", body,
+                  conversation=True)
 
 
 def _changes(slot: str, items: list[dict], small: list[dict], person: int) -> str:

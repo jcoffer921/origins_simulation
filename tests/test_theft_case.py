@@ -128,6 +128,13 @@ class Playing(unittest.TestCase):
             note = NOTES[i]
             self.assertEqual(self.post("ask", who=note["who"], question=i), 303, i)
 
+    def test_only_the_conversation_has_a_large_round_portrait(self):
+        self.assertNotIn('class="cameo"', self.get())
+        for who in CASE["start"]:
+            page = self.get("/p/" + who)
+            self.assertEqual(page.count('class="cameo"'), 1)
+            self.assertIn('href="/conversation.css"', page)
+
     def test_the_start(self):
         body = self.get()
         self.assertIn("EXAMPLE", body)

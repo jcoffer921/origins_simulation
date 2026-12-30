@@ -31,6 +31,7 @@ _KINDS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=
           ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".ttf": "font/ttf"}
 FILES = {"/" if file.name == "page.html" else "/" + file.relative_to(HERE).as_posix(): (file, _KINDS[file.suffix])
          for file in sorted(HERE.rglob("*")) if file.suffix in _KINDS}
+FILES["/conversation.css"] = base.FILES["/conversation.css"]
 
 
 LINES = (2, 2, 1)  # how many notes fit on the lines WHO, HOW and WHY
@@ -269,11 +270,6 @@ class Evening(base.Evening):
 class Handler(base.Handler):
     def send_header(self, name: str, value: str) -> None:
         super().send_header(name, value + "; font-src 'self'" if name == "Content-Security-Policy" else value)
-
-    def do_GET(self):
-        if urlsplit(self.path).path.startswith("/face/"):  # the second case draws its faces; here they are files
-            return self._json(404, {"error": "There is nothing here."})
-        return super().do_GET()
 
     def do_POST(self):
         if urlsplit(self.path).path != "/again":

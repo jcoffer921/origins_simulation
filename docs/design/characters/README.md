@@ -16,7 +16,7 @@ The pack has its own [design notes](references-v2.0/Origin-Character-References-
 
 ### Portraits for the third handwritten case
 
-Large, waist up, for conversations in "The Heron Vase" (`tools/heron_case.py`), an example outside the game. They are not the game's own [portraits](#portraits).
+The waist-up paintings appear in the theory panel in "The Heron Vase" (`tools/heron_case.py`), an example outside the game. Conversations use the game's [generated portraits](../../npc-system.md#portraits).
 
 | File | Shows | Status |
 |---|---|---|
@@ -110,7 +110,7 @@ The extracted files in this folder are in version control, so a clone needs no e
 
 | Piece | Status |
 |---|---|
-| Portraits at 64 × 64, high puff and afro included | made, awaiting approval |
+| Portraits at 64 × 64, high puff and afro included | [approved](#portraits) |
 | A tall resident with a high puff or afro at walking size, to test headroom | not made |
 | Portraits of Theo, Nora and Edith in the style of Imani's, for the third handwritten case | not received |
 | Head and hair for each person, three drawings each, to go on the shared walk ([N-014](../../npc-system.md#walking-animation)) | not made |

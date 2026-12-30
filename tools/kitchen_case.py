@@ -37,6 +37,7 @@ FILES = {"/": (HERE / "page.html", "text/html; charset=utf-8"),
          "/play.js": (HERE / "play.js", "text/javascript; charset=utf-8"),
          "/draw.js": (HERE / "draw.js", "text/javascript; charset=utf-8"),
          "/style.css": (HERE / "style.css", "text/css; charset=utf-8"),
+         "/conversation.css": (web.CONVERSATION_CSS, "text/css; charset=utf-8"),
          "/maya.png": (ROOT / "docs/design/animations/maya-walk-v1.0/Maya-Atlas.png", "image/png"),
          "/town.webp": (_TOWNS / "oakridge-night.webp", "image/webp")}
 

@@ -65,7 +65,9 @@ header p { font-size: 23px; line-height: 30px; margin-top: 3px; white-space: now
 .row .pic { width: 88px; height: 68px; padding: 4px; margin: -22px 0; transform: rotate(-3deg); }
 
 /* Talking */
-.talk { position: absolute; left: 10px; right: 10px; bottom: 8px; min-height: 428px; padding: 0 6px 0 528px; display: flex; flex-direction: column; }
+.talk { position: absolute; left: 10px; right: 10px; bottom: 8px; min-height: 428px; padding: 0 6px 0 440px; display: flex; flex-direction: column; }
+.talk .cameo { --diameter: 320px; --backdrop: url(/art/room-empty.webp) 49% 14% / 250% auto;
+  position: absolute; left: 52px; top: 50%; transform: translateY(-50%); margin: 0; }
 .talk .who { display: flex; align-items: center; gap: 22px; padding-bottom: 8px; border-bottom: 2px solid var(--low); margin-bottom: 12px; }
 .talk .who i { border-left: 2px solid var(--low); padding-left: 24px; font-size: 27px; }
 .talk .who .buttons { margin-left: auto; font-size: 24px; gap: 26px; }
@@ -78,8 +80,7 @@ header p { font-size: 23px; line-height: 30px; margin-top: 3px; white-space: now
 .asks.two .row { min-height: 54px; gap: 11px; }
 .asks.two .row kbd { font-size: 21px; line-height: 30px; min-width: 31px; }
 .asks.two .row .pic { width: 70px; height: 54px; }
-.portrait { position: absolute; left: 36px; bottom: 0; width: 507px; height: 571px; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; pointer-events: none; }
-div.portrait, .card div.face { display: grid; place-items: center; font-size: 200px; color: var(--low); }
+div.face { display: grid; place-items: center; color: var(--low); }
 
 /* Looking */
 .look { bottom: 60px; width: 1040px; display: flex; gap: 34px; padding: 10px 14px; }

@@ -154,6 +154,7 @@ windows = [[430, 36, 272, 182], [734, 36, 214, 182], [980, 36, 280, 182]]
 # --- People ---
 
 [people.imani]
+look = { skin = 1, face = "oval", eyes = "classic", brows = "arched", hair = "high puff", color = "black", grey = 0, beard = "", top = "open jacket", cloth = 5, stage = "adult" }
 name = "Imani Brooks"
 role = "Instructor"
 about = "She is shaping a bowl, and she looks at you as if you might be useful."
@@ -168,6 +169,7 @@ cooled = "She goes on with her bowl, and she has stopped looking up."
 cool = ["She says it to the bowl.", "She takes her time, and none of it is for you.", "It is a polite answer. She was warmer when you were only wet."]
 gone = "Imani covers her bowl and goes home."
 [people.theo]
+look = { skin = 5, face = "square", eyes = "classic", brows = "thick", hair = "curls", color = "brown", grey = 0, beard = "short boxed", top = "collared shirt", cloth = 2, stage = "adult" }
 name = "Theo Lindgren"
 role = "Kiln technician"
 about = "He is washing a cup that has been clean for some time."
@@ -182,6 +184,7 @@ cooled = "He is washing the same cup, harder."
 cool = ["He doesn't turn around.", "He waits a while before he says it.", "He says it to the wall over the sink."]
 gone = "Theo puts the last cup on the shelf and goes home."
 [people.nora]
+look = { skin = 10, face = "oval", eyes = "classic", brows = "fine", hair = "high puff", color = "black", grey = 0, beard = "", top = "crewneck", cloth = 4, stage = "adult" }
 name = "Nora Castell"
 role = "Potter"
 about = "She does not look up. The pot has all of her attention, and it is using it badly."
@@ -196,6 +199,7 @@ cooled = "She does not look up. This time she means it."
 cool = ["She says it to the pot.", "She lets you stand there first.", "Her voice is flatter than her last cylinder."]
 gone = "Nora folds her towel and goes home."
 [people.edith]
+look = { skin = 11, face = "round", eyes = "short", brows = "fine", hair = "high puff", color = "brown", grey = 3, beard = "", top = "collared shirt", cloth = 3, stage = "adult" }
 name = "Edith Marlow"
 role = "Packing and accounts"
 about = "She is going through the packing paper once more, in case. She smiles when she sees you."

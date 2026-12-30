@@ -117,9 +117,10 @@ def _path(rest: str = "") -> str:
     return f"/w/{NAME}/case{rest}"
 
 
-def _page(title: str, body: str, *, back: bool = True) -> str:
+def _page(title: str, body: str, *, back: bool = True, conversation: bool = False) -> str:
     links = f'<p class="links"><a href="{_path()}">Back to the case</a></p>' if back else ""
-    return pages.layout(title, links + body, top=f'<p class="developer">{e(BANNER)}</p>')
+    return pages.layout(title, links + body, top=f'<p class="developer">{e(BANNER)}</p>',
+                        conversation=conversation)
 
 
 def _left(case: dict, state: dict) -> str:
@@ -191,9 +192,8 @@ def case_page(view, case: dict, state: dict, names: dict) -> str:
 def person_page(view, case: dict, state: dict, names: dict, who: str, token: str) -> str:
     heard, person = state["heard"], view.stands(case["people"][who]["id"])
     shown = view.profile(case["people"][who]["id"])
-    body = (f'<div class="person">{pages.face(person["look"], 128, person["name"])}<div>'
-            f"<p>{e(shown['age'])}. {e(shown['job'])}.</p><p>{e(case['people'][who]['about'])}</p>"
-            f'<p>{pages.link(f"/w/{NAME}/p/{person["id"]}", "Their page in this world")}</p></div></div>'
+    body = (f"<p>{e(case['people'][who]['about'])}</p>"
+            f'<p>{pages.link(f"/w/{NAME}/p/{person["id"]}", "Their page in this world")}</p>'
             f"<p><strong>{_left(case, state)}</strong></p>")
     said = [i for i in heard if _said(case, i)["who"] == who]
     if said and said[-1] == heard[-1]:
@@ -217,7 +217,8 @@ def person_page(view, case: dict, state: dict, names: dict, who: str, token: str
                      "<button>Tell them</button>"))
     if said:
         body += "<h2>Earlier</h2>" + "".join(_note(case, heard, i, names) for i in reversed(said))
-    return _page(person["name"], body)
+    heading = f"{e(shown['age'])}. {e(shown['job'])}."
+    return _page(person["name"], pages.conversation(person, heading, body), conversation=True)
 
 
 def _answered(case: dict, heard: list[str], who: str, what: str) -> bool:

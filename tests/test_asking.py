@@ -661,6 +661,22 @@ class InTheBrowser(WebCase):
         fields = dict(re.findall(r'type="hidden" name="(\w+)" value="([^"]*)"', block))
         return self.request("POST", "/w/home/ask", fields | {"question": question} | changed)
 
+    def test_conversation_uses_both_residents_faces_before_and_after_asking(self):
+        page = self.get(self.path)[1]
+        self.assertIn('href="/conversation.css"', page)
+        self.assertEqual(self.get("/conversation.css")[0], 200)
+        portraits = re.findall(r'<span class="cameo".*?src="(data:image/png;base64,[^"]+)"', page)
+        self.assertEqual(len(portraits), 2)
+        for who in self.people:
+            profile = self.get(f"/w/home/p/{who}")[1]
+            self.assertNotIn('class="cameo"', profile)
+            self.assertIn(re.search(r'<img class="face" src="([^"]+)"', profile)[1], portraits)
+        self.press(self.people[0], "about")
+        answered = self.get(self.path)[1]
+        self.assertEqual(answered.count('class="cameo"'), 2)
+        for portrait in portraits:
+            self.assertIn(portrait, answered)
+
     def test_from_a_persons_page_to_an_answer_and_back(self):
         one, two = self.people
         for npc_id in self.people:

@@ -22,6 +22,7 @@ from origin.web.viewer import Viewer
 from origin.world import answers, lines
 
 _CSS = pathlib.Path(__file__).with_name("style.css")
+CONVERSATION_CSS = _CSS.with_name("conversation.css")
 _ASSETS = _CSS.with_name("assets")
 # The only pictures served, by the name in their address.
 _ART = {"title": _ASSETS / "title" / "background.webp"} | {
@@ -152,6 +153,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, _ART[art[1]].read_bytes(), kind="image/webp")
         if url.path == "/style.css":
             return self._send(200, _CSS.read_text("utf-8"), kind="text/css")
+        if url.path == "/conversation.css":
+            return self._send(200, CONVERSATION_CSS.read_text("utf-8"), kind="text/css")
         match = re.fullmatch(rf"/w/{_SLOT}(/.*)?", url.path)
         if not match:
             raise _NotFound

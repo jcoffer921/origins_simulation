@@ -353,6 +353,12 @@ function portrait(who, className) {
   return art[who.id] ? make("img", { className, src: art[who.id].src, alt: "" }) : make("div", { className }, who.name[0]);
 }
 
+function speaker(who) {
+  const image = make("img", { className: "face", src: `/face/${who.id}.png`, alt: "", width: 320, height: 320 });
+  return make("span", { className: "cameo", "aria-hidden": "true" },
+    make("span", { className: "cameo-window" }, image));
+}
+
 function use(one) {
   face(one);
   return one.person ? talk(state.people.find(p => p.id === one.id)) : look(state.things.find(t => t.id === one.id));
@@ -384,12 +390,12 @@ function talk(who, note = null) {
   const words = said ? [make("p", { className: "asked" }, said.asked), make("p", { className: `said ${sizeOf(said.text)}`, "aria-live": "polite" }, said.text)]
     : [make("p", { className: "said mid soft" }, state.left ? who.about : "It is eight o'clock.")];
   const again = () => talk(state.people.find(p => p.id === who.id), note);
-  show([make("section", { className: "frame talk" },
+  show(make("section", { className: "frame talk" }, speaker(who),
     make("div", { className: "who" }, make("h2", {}, who.name), make("i", {}, who.role + (who.until ? `, here until ${who.until}` : "")),
       make("div", { className: "buttons" }, button([key("N"), " Notebook"], () => notebook([], again), { className: "link", tabIndex: -1 }),
         button(`Accuse ${first(who.name)}…`, () => name(who.id, again), { className: "link", tabIndex: -1 }))),
     said && said.tone ? make("p", { className: "tone" }, said.tone) : null,
-    ...words, make("div", { className: rows.length > 4 ? "asks two" : "asks" }, ...rows)), portrait(who, "portrait")],
+    ...words, make("div", { className: rows.length > 4 ? "asks two" : "asks" }, ...rows)),
   { dim: false, focus: rows[0], title: who.name, keys: event => {
     const number = /^(?:Digit|Numpad)([1-9])$/.exec(event.code);
     if (number && rows[number[1] - 1]) { rows[number[1] - 1].click(); return true; }
@@ -557,11 +563,11 @@ function facing() {
   const rows = [button([key(1), `I accuse you, ${first(who.name)}.`, make("span", { className: "cost" }, "ends the evening")], async () => { if (await act("accuse")) theEnd(); }, { className: "row" }),
     late ? button([key(2), "Let it go.", make("span", { className: "cost" }, "ends the evening")], async () => { if (await act("let go")) theEnd(); }, { className: "row" })
       : button([key(2), "Step back, and keep looking.", make("span", { className: "cost" }, `${state.minutes.step} min`)], async () => { if (await act("step back")) { over = null; close(); } }, { className: "row" })];
-  show([make("section", { className: "frame talk" },
+  show(make("section", { className: "frame talk" }, speaker(who),
     make("div", { className: "who" }, make("h2", {}, who.name), make("i", {}, who.role),
       make("div", { className: "buttons" }, button([key("N"), " Notebook"], () => notebook([], facing), { className: "link", tabIndex: -1 }))),
     make("p", { className: "asked" }, `${called ? called + " " : ""}You say what you think happened.`), make("p", { className: `said ${sizeOf(text)}`, "aria-live": "polite" }, text),
-    make("div", { className: "asks" }, ...rows)), portrait(who, "portrait")],
+    make("div", { className: "asks" }, ...rows)),
   { closed: false, dim: false, focus: rows[1], title: who.name, keys: event => {
     const number = /^(?:Digit|Numpad)([12])$/.exec(event.code);
     if (number) { rows[number[1] - 1].click(); return true; }

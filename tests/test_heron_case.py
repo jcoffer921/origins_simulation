@@ -80,6 +80,8 @@ class TheText(unittest.TestCase):
 
     def test_answers_are_short_and_american(self):
         text = (tool.HERE / "case.toml").read_text(encoding="utf-8").lower()
+        # The portrait renderer calls its numeric hair field "grey".
+        text = re.sub(r"\bgrey(?=\s*=\s*\d)", "", text)
         for word in ("till roll", "cupboard", "colour", "grey", "favourite", "neighbour", "whilst", "shop", "queue",
                      "autumn", "film star", "torch", "centre"):
             self.assertNotRegex(text, rf"\b{word}\b")
@@ -560,11 +562,17 @@ class TheServer(unittest.TestCase):
             self.assertEqual(self.do("look", "photo")[0], 400)
             self.assertEqual(file.read_text(), text)
 
+    def test_conversation_portraits(self):
+        self.assertIn(b'href="/conversation.css"', self.ask("GET", "/")[1])
+        self.assertIn(b".cameo", self.ask("GET", "/conversation.css")[1])
+        for who in CASE["people"]:
+            self.assertEqual(self.ask("GET", f"/face/{who}.png")[1], tool.base.face(CASE, who))
+
     def test_only_its_own_files_are_served(self):
         for path in tool.FILES:
             self.assertEqual(self.ask("GET", path)[0], 200, path)
         self.assertIn("font-src 'self'", self.policy)
-        for path in ("/case.toml", "/face/imani.png", "/../heron_case.py", "/SOLUTION.md", "/town.webp", "/art/none.webp"):
+        for path in ("/case.toml", "/face/unknown.png", "/../heron_case.py", "/SOLUTION.md", "/town.webp", "/art/none.webp"):
             self.assertEqual(self.ask("GET", path)[0], 404, path)
 
     def test_the_font_carries_its_license(self):
