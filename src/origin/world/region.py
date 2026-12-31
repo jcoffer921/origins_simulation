@@ -24,7 +24,7 @@ from origin.store.policy import effective_config
 from origin.world import lines, names
 from origin.world.working import Economy
 
-PRESET, PRESET_VERSION = "three-settlements", 15
+PRESET, PRESET_VERSION = "three-settlements", 16
 REGION = "Crestwood County"
 SETTLEMENTS = (("Millbrook", 1100), ("Oakridge", 600), ("Fairmont", 300))
 CAP = 2600
@@ -349,8 +349,9 @@ def create_world(path: pathlib.Path, *, seed: int, config: Config | None = None,
     if preset not in (BEFORE_HOURS, PRESET_VERSION):
         raise SaveError(f"there is no preset {preset}")
     if preset == BEFORE_HOURS:
+        demand = {name: value for name, value in config.work["demand"].items() if name != "never_close"}
         config = dataclasses.replace(config, work={
-            name: value for name, value in config.work.items() if name != "schedules"})
+            name: value for name, value in config.work.items() if name != "schedules"} | {"demand": demand})
     if path.exists():
         raise SaveError(f"{path.name} already exists")
     partial = path.with_name(path.name + ".partial")

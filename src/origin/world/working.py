@@ -6,7 +6,7 @@ simpler lives than a real world has. Everything is keyed to the person or the pl
 import math
 
 from origin.config import Config
-from origin.engine import aspirations, beliefs, calendar, education, scheduler, workplaces
+from origin.engine import aspirations, beliefs, calendar, education, scheduler, shifts, workplaces
 from origin.engine.clock import DAY, YEAR
 from origin.engine.hiring import CLOSING, LEAVING, SEEKING, STARTING
 from origin.engine.job_rules import RETIRES_FROM, held_grade, next_offer
@@ -273,6 +273,15 @@ class Economy:
                 "SELECT household_id, COUNT(*) FROM npc WHERE death_time IS NULL"
                 " GROUP BY household_id ORDER BY household_id").fetchall()])
         held, vacancies, closing = list(self.posts), [], []
+
+        def advertise(like: tuple, opened: int) -> None:
+            """An empty post like this one, with its notice out."""
+            self.posts.append((len(self.posts) + 1, *like[1:4], None, 1, None, opened, None, None))
+            closes = opened + rules["open_days"] * DAY
+            vacancies.append((len(vacancies) + 1, len(self.posts), 1, opened, closes, 0, None, None,
+                              None, None))
+            closing.append((closes, CLOSING, "vacancy_close", len(vacancies)))
+
         by_place: dict[int, list] = {}
         place_of = {row[0]: row[1] for row in self.workplaces}
         for post in held:
@@ -283,13 +292,19 @@ class Economy:
                 like = here[draw_int(self.seed, place, "empty post", number, len(here))]
                 opened = -draw_int(self.seed, place, "empty since", number,
                                    rules["open_days"] * DAY)
-                post = (len(self.posts) + 1, *like[1:4], None, 1, None, opened, None, None)
-                self.posts.append(post)
-                closes = opened + rules["open_days"] * DAY
-                vacancies.append((len(vacancies) + 1, post[0], 1, opened, closes, 0, None, None,
-                                  None, None))
-                closing.append((closes, CLOSING, "vacancy_close", len(vacancies)))
+                advertise(like, opened)
         conn.executemany(PUT["post"], self.posts[len(held):])
+        if rules.get("schedules"):
+            shifts.assign(conn, rules["schedules"])
+            before = len(self.posts)
+            for place, occupation, lacking in shifts.short_of(conn, rules["schedules"]):
+                alike = [post for post in by_place.get(place, ()) if post[2] == occupation]
+                for number in range(lacking):
+                    like = alike[draw_int(self.seed, place, "starting post", number, len(alike))] if alike else (
+                        None, place, occupation, 0)
+                    advertise(like, -draw_int(self.seed, place, "starting post since", number,
+                                              rules["open_days"] * DAY))
+            conn.executemany(PUT["post"], self.posts[before:])
         conn.executemany(PUT["vacancy"], vacancies)
         scheduler.schedule_many(self.store, closing)
         self._courses()

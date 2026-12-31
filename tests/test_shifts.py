@@ -2,7 +2,10 @@
 docs/superpowers/specs/2026-12-31-finish-jobs.md."""
 import contextlib
 import dataclasses
+import hashlib
+import json
 import pathlib
+import shutil
 import sqlite3
 import tempfile
 import unittest
@@ -18,17 +21,46 @@ from origin.store.db import open_save
 from origin.store.digest import world_digest
 from origin.world.region import create_world
 from tests.helpers import StoreCase, engine
+from tests.test_social import VERSIONS
 
 RULES = default_config().work["schedules"]
 POLICE, FIRE, RETAIL, CLERK, PHYSICIAN, CLEANER = 11, 12, 31, 34, 1, 32
+ELECTRICIAN, PLUMBER = (next(o.id for o in OCCUPATIONS.values() if o.name == name)
+                        for name in ("Electrician", "Plumber"))
 NAMES = ("Early morning", "Early day", "Standard day", "School day", "Afternoon", "Evening", "Overnight",
          "Rotating", "Flexible")
+
+
+FIRST_BUILT = "5e1d6b74bb058704e2e9545c9d7a7077ce88fb0c5a0ad5089b3e257e555627fd"
+
+
+def mark(conn) -> str:
+    """Everything the job market saved."""
+    found = hashlib.sha256()
+    for table in ("post", "post_shift", "service", "workplace", "workplace_size", "staffing_choice", "vacancy",
+                  "job", "search", "worker", "workplace_need", "workplace_level", "education", "retirement"):
+        for row in sorted(map(repr, conn.execute(f"SELECT * FROM {table}"))):
+            found.update(f"{table} {row}".encode())
+    return found.hexdigest()
 
 
 def hours(name, turn=0, span=84):
     """Worked in an average week."""
     cycle = RULES["patterns"][name]["cycle"]
     return 7 / 4 * sum(one[1] - one[0] for one in cycle if one) / len(cycle)
+
+
+def as_first_built() -> dict:
+    """The rules of work of a world made by the first version of J1 (preset 15)."""
+    work = json.loads(json.dumps(default_config().work))
+    del work["demand"]["never_close"]
+    for service in work["schedules"]["services"].values():
+        service.pop("starting_posts", None)
+        service.pop("call_weeks", None)
+    for name, words in (("three on, nights", "{0}, three days on, three days off"),
+                        ("every other night", "{0}, every other day")):
+        work["schedules"]["patterns"][name]["words"] = words
+    return work
 
 
 class Patterns(unittest.TestCase):
@@ -64,16 +96,25 @@ class Patterns(unittest.TestCase):
     def test_words(self):
         for name, turn, words in (
                 ("standard", 0, "9 AM to 5 PM, Monday to Friday"),
+                ("three on, days", 0, "7 AM to 7 PM, three days on, three days off"),
+                ("every other night", 0, "7 PM to 7 AM the next day, every other night"),
                 ("school", 0, "7:30 AM to 3:30 PM, school days"),
                 ("standard, any days", 1, "9 AM to 5 PM, Tuesday to Saturday"),
                 ("standard, any days", 3, "9 AM to 5 PM, Thursday to Monday"),
-                ("three on, nights", 0, "7 PM to 7 AM the next day, three days on, three days off"),
+                ("three on, nights", 0, "7 PM to 7 AM the next day, three nights on, three nights off"),
                 ("every other day", 1, "7 AM to 7 PM, every other day"),
                 ("desk", 0, "Rotating: 7 AM to 4 PM, then 2 PM to 11 PM, then a day off"),
                 ("flexible", 0, "Flexible: 8 hours between 7 AM and 7 PM, Monday to Friday")):
-            self.assertEqual(shifts.words(RULES, name, turn, None), words)
-        self.assertEqual(shifts.words(RULES, "early day", 0, 2),
-                         "7 AM to 3 PM, Monday to Friday, and on call one week in four")
+            self.assertEqual(shifts.words(RULES, POLICE, name, turn, None), words)
+
+    def test_how_often_somebody_is_on_call_follows_the_service(self):
+        day = "7 AM to 3 PM, Monday to Friday, and on call "
+        for occupation, words in ((FIRE, "every other week"), (ELECTRICIAN, "one week in four"),
+                                  (PLUMBER, "one week in four")):
+            self.assertEqual(shifts.words(RULES, occupation, "early day", 0, 1), day + words)
+        # A world made before that was saved with the service keeps one week in four.
+        self.assertEqual(shifts.words(as_first_built()["schedules"], FIRE, "early day", 0, 1),
+                         day + "one week in four")
 
 
 class Services(StoreCase):
@@ -142,9 +183,12 @@ class Choosing(unittest.TestCase):
 
     def test_people_on_call_take_different_weeks(self):
         crew = self.crew(FIRE, ["Fire call-out"], 5, "small")
+        self.assertEqual([one.call for one in crew], [0, 1, 0, 1, 0])
+        self.assertEqual(shifts.losses(RULES, FIRE, ["Fire call-out"], crew[:2]), [84, 84])
+        self.assertEqual(shifts.losses(RULES, FIRE, ["Fire call-out"], crew[:3]), [0, 84, 0])
+        crew = self.crew(ELECTRICIAN, ["Emergency repairs"], 5)
         self.assertEqual([one.call for one in crew], [0, 1, 2, 3, 0])
-        self.assertEqual([lost > 0 for lost in shifts.losses(RULES, FIRE, ["Fire call-out"], crew)],
-                         [False, True, True, True, False])
+        self.assertEqual(shifts.losses(RULES, ELECTRICIAN, ["Emergency repairs"], crew), [0, 42, 42, 42, 0])
 
 
 class NewWorlds(unittest.TestCase):
@@ -267,7 +311,79 @@ class NewWorlds(unittest.TestCase):
             self.assertEqual(covered, service["required"])
 
 
+class PublicSafety(StoreCase):
+    def starting(self, path) -> dict:
+        with contextlib.closing(sqlite3.connect(path)) as conn:
+            return dict(conn.execute(
+                "SELECT r.name, COUNT(*) FROM post p JOIN workplace w ON w.id = p.workplace_id JOIN region r"
+                " ON r.id = w.region_id WHERE p.occupation = ? GROUP BY r.name", (POLICE,)))
+
+    def test_a_new_world_starts_with_enough_police_posts_which_may_be_empty(self):
+        config, added = dataclasses.replace(default_config(), work=as_first_built()), 0
+        for seed in (32, 101, 102, 103):
+            path, before = self.directory / f"{seed}.save", self.directory / f"{seed}-before.save"
+            create_world(path, seed=seed, social=False)
+            create_world(before, seed=seed, social=False, config=config)
+            now, then = self.starting(path), self.starting(before)
+            self.assertEqual(now, {"Millbrook": max(4, then.get("Millbrook", 0)),
+                                   "Oakridge": max(3, then.get("Oakridge", 0))}, seed)
+            with contextlib.closing(sqlite3.connect(path)) as conn:
+                # What was added is an ordinary empty post with a notice out. Nobody was put into it.
+                extra = conn.execute("SELECT p.occupation, p.holder_id, v.state FROM post p LEFT JOIN vacancy v"
+                                     " ON v.post_id = p.id WHERE p.id > ?", (self.posts(before),)).fetchall()
+                self.assertEqual(len(extra), sum(now.values()) - sum(then.values()))
+                self.assertEqual(set(extra) - {(POLICE, None, 0)}, set())
+                added += len(extra)
+        self.assertGreater(added, 0)
+
+    @staticmethod
+    def posts(path) -> int:
+        with contextlib.closing(sqlite3.connect(path)) as conn:
+            return conn.execute("SELECT MAX(id) FROM post").fetchone()[0]
+
+    def test_it_never_closes_in_the_yearly_draw_and_everything_else_may(self):
+        path = self.directory / "w.save"
+        work = json.loads(json.dumps(default_config().work))
+        work["demand"]["closing"] = 2  # every review of every workplace
+        create_world(path, seed=32, social=False, config=dataclasses.replace(default_config(), work=work))
+        store = self.track(open_save(path))
+        advance(store, default_config(), YEAR)
+        self.assertEqual(store.conn.execute("SELECT COUNT(closing_at) FROM workplace WHERE sector = 'Public safety'")
+                         .fetchone(), (0,))
+        self.assertGreater(store.conn.execute("SELECT COUNT(closing_at) FROM workplace").fetchone()[0], 20)
+
+    def test_a_station_can_still_lose_posts(self):
+        """No post is protected, not even one of the starting minimum."""
+        path = self.directory / "w.save"
+        create_world(path, seed=32, social=False)
+        store = self.track(open_save(path))
+        with store.transaction():
+            store.conn.execute("UPDATE workplace_need SET share = 0 WHERE occupation = ?", (POLICE,))
+        advance(store, default_config(), 3 * YEAR)
+        self.assertGreater(store.conn.execute("SELECT COUNT(*) FROM post WHERE occupation = ? AND cut_at"
+                                              " IS NOT NULL", (POLICE,)).fetchone()[0], 0)
+
+
 class OlderWorlds(StoreCase):
+    def test_a_world_of_the_first_version_of_j1_goes_on_exactly_as_it_did(self):
+        """The mark was made with the code of ff98f02."""
+        path = self.directory / "first.save"
+        create_world(path, seed=31, config=dataclasses.replace(default_config(), work=as_first_built()))
+        with contextlib.closing(sqlite3.connect(path)) as conn:
+            conn.execute("UPDATE world_policy SET rules_version = 14, preset_version = 15")
+            conn.commit()
+        found = {}
+        for version in VERSIONS:
+            copy = self.directory / f"{version}.save"
+            shutil.copyfile(path, copy)
+            with engine(version):
+                store = self.track(open_save(copy))
+                advance(store, default_config(), 7 * YEAR)
+            found[version] = mark(store.conn)
+            self.assertEqual(store.conn.execute(  # as the reviewer found: this station does close
+                "SELECT COUNT(closing_at) FROM workplace WHERE sector = 'Public safety'").fetchone(), (1,))
+        self.assertEqual(found, dict.fromkeys(VERSIONS, FIRST_BUILT))
+
     def test_the_recipe_before_gives_a_world_without_saved_hours(self):
         path = self.directory / "old.save"
         create_world(path, seed=5, preset=14)

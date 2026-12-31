@@ -16,7 +16,7 @@ SCHEMA_VERSION = 12
 # Opened as they are. A world of schema 9 has no place for small moments, one of schema 10 none for
 # what an argument is about, and one of schema 11 none for hours of work. Each goes on without.
 _ALSO_OPENED = (9, 10, 11)
-RULES_VERSION = 14
+RULES_VERSION = 15
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
 # Rules 9 added social life, which a world of rules 8 does not have and goes on without.
@@ -30,7 +30,9 @@ CALENDAR = "gregorian-utc-1"
 # a declined race. An older world keeps its own lines, which have none of these.
 # Rules 14 save hours with each post, and cuts and new posts look at them. An older world's settings
 # have no schedules, so it goes on without.
-SUPPORTED_RULES = (8, 9, 10, 11, 12, 13, RULES_VERSION)
+# Rules 15 never close a workplace of public safety by the yearly draw, and a service may have its own
+# weeks on call. The world's own settings say both, and an older world has neither.
+SUPPORTED_RULES = (8, 9, 10, 11, 12, 13, 14, RULES_VERSION)
 QUARTERLY_RULES = tuple(range(1, RULES_VERSION + 1))  # M2 changed nothing for quarterly worlds
 SUPPORTED_CALENDARS = (CALENDAR,)
 _LOOKS = 10

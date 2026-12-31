@@ -58,7 +58,7 @@
     "drop_lower_applications": true,
     "empty_posts": 0.03,
     "schedules": {
-      "note": "J1. Test inputs, not staffing standards. Hours in quarter hours since midnight; a cycle has one entry a day, a week begins on Monday. relief: they come a quarter of an hour early. rank: which service gets the people who are there first. once: at one workplace for the whole county.",
+      "note": "J1. Test inputs, not staffing standards. Hours in quarter hours since midnight; a cycle has one entry a day, a week begins on Monday. relief: they come a quarter of an hour early. rank: which service gets the people who are there first. once: at one workplace for the whole county. call_weeks: on call one week in so many; a service may have its own. starting_posts: a new world has at least so many posts for it, which may be empty and may be cut later (CONFIRMED, 2026-12-31).",
       "call_weeks": 4,
       "patterns": {
         "early morning": { "schedule": "Early morning", "cycle": [[20, 52], [20, 52], [20, 52], [20, 52], [20, 52], null, null], "turns": [0, 1, 2, 3, 4, 5, 6] },
@@ -72,9 +72,9 @@
         "evening, any days": { "schedule": "Evening", "cycle": [[60, 92], [60, 92], [60, 92], [60, 92], [60, 92], null, null], "turns": [0, 1, 2, 3, 4, 5, 6], "relief": true },
         "overnight": { "schedule": "Overnight", "cycle": [[92, 124], [92, 124], [92, 124], [92, 124], [92, 124], null, null], "turns": [0, 1, 2, 3, 4, 5, 6], "relief": true },
         "three on, days": { "schedule": "Rotating", "cycle": [[28, 76], [28, 76], [28, 76], null, null, null], "turns": [0, 3], "relief": true, "words": "{0}, three days on, three days off" },
-        "three on, nights": { "schedule": "Rotating", "cycle": [[76, 124], [76, 124], [76, 124], null, null, null], "turns": [0, 3], "relief": true, "words": "{0}, three days on, three days off" },
+        "three on, nights": { "schedule": "Rotating", "cycle": [[76, 124], [76, 124], [76, 124], null, null, null], "turns": [0, 3], "relief": true, "words": "{0}, three nights on, three nights off" },
         "every other day": { "schedule": "Rotating", "cycle": [[28, 76], null], "turns": [0, 1], "relief": true, "words": "{0}, every other day" },
-        "every other night": { "schedule": "Rotating", "cycle": [[76, 124], null], "turns": [0, 1], "relief": true, "words": "{0}, every other day" },
+        "every other night": { "schedule": "Rotating", "cycle": [[76, 124], null], "turns": [0, 1], "relief": true, "words": "{0}, every other night" },
         "desk": { "schedule": "Rotating", "cycle": [[28, 64], [56, 92], null], "turns": [0, 1, 2], "words": "Rotating: {0}, then {1}, then a day off" },
         "flexible": { "schedule": "Flexible", "cycle": [[28, 76], [28, 76], [28, 76], [28, 76], [28, 76], null, null], "length": 32, "words": "Flexible: 8 hours between 7 AM and 7 PM, Monday to Friday" }
       },
@@ -97,11 +97,11 @@
         "Food service worker": ["early day, any days", "evening, any days"], "Bartender": ["evening, any days"]
       },
       "services": {
-        "Police desk": { "rank": 1, "sector": "Public safety", "where": "main", "once": true, "level": 1, "crew": { "Police officer": [1, 1] } },
+        "Police desk": { "rank": 1, "starting_posts": 4, "sector": "Public safety", "where": "main", "once": true, "level": 1, "crew": { "Police officer": [1, 1] } },
         "Police patrol": { "rank": 2, "sector": "Public safety", "where": "main", "once": true, "level": 1, "crew": { "Police officer": [1, 1] } },
-        "Police day desk": { "rank": 3, "sector": "Public safety", "where": "small", "level": 2, "hours": [28, 92], "crew": { "Police officer": [1, 1] } },
+        "Police day desk": { "rank": 3, "starting_posts": 3, "sector": "Public safety", "where": "small", "level": 2, "hours": [28, 92], "crew": { "Police officer": [1, 1] } },
         "Fire crew": { "rank": 4, "sector": "Public safety", "where": "main", "once": true, "level": 1, "crew": { "Firefighter": [1, 1] } },
-        "Fire call-out": { "rank": 5, "sector": "Public safety", "where": "small", "level": 3, "hours": [0, 96], "crew": { "Firefighter": [1, 1] } },
+        "Fire call-out": { "rank": 5, "call_weeks": 2, "sector": "Public safety", "where": "small", "level": 3, "hours": [0, 96], "crew": { "Firefighter": [1, 1] } },
         "Nursing care": { "rank": 6, "sector": "Healthcare", "level": 1, "crew": { "Nurse": [1, 2] } },
         "Emergency doctor": { "rank": 7, "sector": "Healthcare", "once": true, "level": 1, "crew": { "Physician": [1, 1] } },
         "Ambulance": { "rank": 8, "sector": "Healthcare", "once": true, "level": 1, "crew": { "Paramedic": [1, 1] } },
@@ -118,6 +118,7 @@
       "drift": 0.16,
       "most": 0.05,
       "closing": 0.01,
+      "never_close": ["Public safety"],
       "notice_days": 60,
       "unserved_days": 180,
       "give_up_years": 2,

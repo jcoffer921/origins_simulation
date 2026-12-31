@@ -103,10 +103,18 @@ def _needed(rules: dict, occupation: int, kinds) -> list[int]:
     return _layers(found)
 
 
-def _called(rules: dict, occupation: int, kinds) -> int:
-    """Quarter hours in a week for which somebody of this occupation is on call here."""
-    return sum(one[1] - one[0] for kind in kinds if rules["services"][kind]["level"] == ON_CALL
-               and seats(rules["services"][kind], occupation) for one in window(rules["services"][kind]) if one)
+def call_weeks(rules: dict, service: dict) -> int:
+    """On call one week in so many. A service may have its own number."""
+    return service.get("call_weeks", rules["call_weeks"])
+
+
+def _called(rules: dict, occupation: int, kinds) -> tuple[int, int]:
+    """(quarter hours in a week for which somebody of this occupation is on call here, one week in how
+    many)"""
+    found = [service for service in (rules["services"][kind] for kind in kinds)
+             if service["level"] == ON_CALL and seats(service, occupation)]
+    return (sum(one[1] - one[0] for service in found for one in window(service) if one),
+            call_weeks(rules, found[0]) if found else 0)
 
 
 def _covered(needed: list[int], there: list[int]) -> int:
@@ -126,7 +134,8 @@ def missing(rules: dict, occupation: int, kinds, crew: list[Shift]) -> float:
 
 def losses(rules: dict, occupation: int, kinds, crew: list[Shift]) -> list[float]:
     """For each post, the covered hours a week that would go with it."""
-    needed, called = _needed(rules, occupation, kinds), _called(rules, occupation, kinds)
+    needed = _needed(rules, occupation, kinds)
+    called, cycle = _called(rules, occupation, kinds)
     found = [0.0] * len(crew)
     if needed:
         masks = [mask(rules, one.pattern, one.turn) for one in crew]
@@ -137,7 +146,7 @@ def losses(rules: dict, occupation: int, kinds, crew: list[Shift]) -> list[float
         weeks = collections.Counter(one.call for one in crew)
         for number, one in enumerate(crew):
             if one.call is not None and weeks[one.call] == 1:
-                found[number] += called / 4 / rules["call_weeks"]
+                found[number] += called / 4 / cycle
     return found
 
 
@@ -161,10 +170,10 @@ def choose(rules: dict, occupation: int, size: str, kinds, crew: list[Shift]) ->
             if best is None or key < best[0]:
                 best = key, name, turn
     key, name, turn = best
-    call = None
-    if _called(rules, occupation, kinds):
+    call, (called, cycle) = None, _called(rules, occupation, kinds)
+    if called:
         weeks = collections.Counter(one.call for one in crew)
-        call = min(range(rules["call_weeks"]), key=lambda week: (weeks[week], week))
+        call = min(range(cycle), key=lambda week: (weeks[week], week))
     return Shift(name, turn, call), _weekly(-key[0])
 
 
@@ -212,8 +221,8 @@ def _best_staffed(conn, service: dict, places: list[int]) -> int:
         (place, *wanted)).fetchone()[0], place))
 
 
-def begin(conn, rules: dict) -> None:
-    """For a new world: which services each workplace has, and hours for every post."""
+def assign(conn, rules: dict) -> None:
+    """For a new world whose posts are made: which services each workplace has."""
     people = dict(conn.execute("SELECT region_id, COUNT(*) FROM npc WHERE death_time IS NULL GROUP BY 1"))
     places = conn.execute("SELECT w.id, w.sector, w.region_id, COALESCE(r.parent_id, r.id) FROM workplace w"
                           " JOIN region r ON r.id = w.region_id ORDER BY w.id").fetchall()
@@ -234,6 +243,29 @@ def begin(conn, rules: dict) -> None:
     conn.executemany("INSERT INTO workplace_size VALUES (?, ?)", sizes.items())
     conn.executemany("INSERT INTO service VALUES (?, ?, ?, 0)", [
         (place, rules["services"][kind]["rank"], kind) for place, kinds in found.items() for kind in kinds])
+
+
+def short_of(conn, rules: dict) -> list[tuple[int, int, int]]:
+    """For a new world: (workplace, occupation, how many posts it lacks of those it is to start with)."""
+    found = []
+    for place, kind in conn.execute("SELECT workplace_id, kind FROM service ORDER BY 1, rank").fetchall():
+        service = rules["services"][kind]
+        for occupation in [o.id for o in OCCUPATIONS.values() if seats(service, o.id)]:
+            have, = conn.execute("SELECT COUNT(*) FROM post WHERE workplace_id = ? AND occupation = ?",
+                                 (place, occupation)).fetchone()
+            if (lacking := service.get("starting_posts", 0) - have) > 0:
+                found.append((place, occupation, lacking))
+    return found
+
+
+def begin(conn, rules: dict) -> None:
+    """For a new world: hours for every post."""
+    if not conn.execute("SELECT 1 FROM workplace_size LIMIT 1").fetchone():
+        assign(conn, rules)
+    sizes = dict(conn.execute("SELECT workplace_id, size FROM workplace_size"))
+    found: dict[int, list[str]] = {}
+    for place, kind in conn.execute("SELECT workplace_id, kind FROM service ORDER BY workplace_id, rank"):
+        found.setdefault(place, []).append(kind)
     crews: dict[tuple, list[Shift]] = {}
     rows = []
     for post, place, occupation in conn.execute(
@@ -276,7 +308,14 @@ def _span(one) -> str:
     return f"{_clock(one[0])} to {_clock(one[1])}{' the next day' if one[1] > 96 else ''}"
 
 
-def words(rules: dict, name: str, turn: int, call: int | None) -> str:
+def _on_call(rules: dict, occupation: int) -> str:
+    cycle = next(call_weeks(rules, one) for one in sorted(rules["services"].values(), key=lambda s: s["rank"])
+                 if one["level"] == ON_CALL and seats(one, occupation))
+    return {1: "every week", 2: "every other week"}.get(
+        cycle, f"one week in {({3: 'three', 4: 'four', 5: 'five', 6: 'six'}).get(cycle, cycle)}")
+
+
+def words(rules: dict, occupation: int, name: str, turn: int, call: int | None) -> str:
     pattern = rules["patterns"][name]
     cycle = pattern["cycle"]
     times = [one for one in cycle if one]
@@ -287,4 +326,4 @@ def words(rules: dict, name: str, turn: int, call: int | None) -> str:
     else:
         first, last = _WEEKDAYS[turn % 7], _WEEKDAYS[(turn + len(times) - 1) % 7]
         text = f"{_span(times[0])}, {first} to {last}"
-    return text + (", and on call one week in four" if call is not None else "")
+    return text + (f", and on call {_on_call(rules, occupation)}" if call is not None else "")

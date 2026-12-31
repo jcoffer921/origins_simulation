@@ -83,10 +83,10 @@ def day(rule: Days, place: int, number: int) -> list[dict]:
     found = [{"service": kind, "level": service["level"], "need": {
         name: seats for name, (seats, _) in service["crew"].items()}, "intervals": [], "required": 0,
         "open": shifts.window(service)[(number + 3) % 7], "uncovered": 0} for kind, service in services]
-    week = (number + 3) // 7 % schedules["call_weeks"]
     for start, end in zip(edges, edges[1:]):
         used: set[int] = set()
         for (kind, service), entry in zip(services, found):
+            week = (number + 3) // 7 % shifts.call_weeks(schedules, service)
             if not entry["open"] or not entry["open"][0] <= start < entry["open"][1]:
                 continue  # closed as planned, which is no shortage
             crew, missing, reasons = {}, {}, []

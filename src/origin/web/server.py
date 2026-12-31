@@ -226,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, pages.world(
                 slot, view.overview(), marks, view.recent(), view.last_advance(),
                 self.saves.status(slot), self.token, secrets.token_hex(16), self.developer_mode, as_of,
-                view.example, self.saves.bookmark_fault(slot), library.stands_in(view)))
+                view.example, self.saves.bookmark_fault(slot), library.stands_in(view), view.preset))
         if rest == "/people":
             wanted, place = query.get("q", ""), query.get("settlement", "")
             ages = query.get("ages", "")
@@ -234,12 +234,12 @@ class Handler(BaseHTTPRequestHandler):
                                 ages=ages or None)
             return self._send(200, pages.people(
                 slot, found, view.settlements(), wanted, place, ages,
-                as_of))
+                as_of, view.preset))
         if rest == "/notices":
             place = query.get("settlement", "")
             found = view.notices(place or None, max(0, int(query.get("after", 0))))
             return self._send(200, pages.notices(
-                slot, found, view.settlements(), place, as_of))
+                slot, found, view.settlements(), place, as_of, view.preset))
         if person := re.fullmatch(r"/p/(\d{1,12})", rest):
             npc_id = view.numbers.whose(int(person[1]))
             data = None if npc_id is None else view.profile(npc_id)
@@ -249,7 +249,7 @@ class Handler(BaseHTTPRequestHandler):
                 slot, data, view.timeline(npc_id),
                 view.small_moments(npc_id, answered=self.saves.asked(slot).moments),
                 npc_id in self.saves.bookmarks(slot), self.token, as_of, self.developer_mode,
-                view.example))
+                view.example, view.preset))
         if moment := re.fullmatch(r"/p/([1-9][0-9]{0,11})/moment/([0-9a-f]{16})", rest):
             data = asking.page(view, int(moment[1]), moment[2], self.saves.asked(slot))
             if data is None:

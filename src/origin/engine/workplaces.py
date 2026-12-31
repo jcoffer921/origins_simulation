@@ -161,7 +161,8 @@ class _Step:
                 self.rules["not_again_years"] * YEAR))).fetchall()
         given_up = {post[1] for post in posts if not post[5]}
         posts = [post for post in posts if post[5]]
-        if posts and draw(self.seed, place, "closure", turn) < self.rules["closing"] / 2:
+        if posts and draw(self.seed, place, "closure", turn) < self.rules["closing"] / 2 and (
+                self._about(place)[2] not in self.rules.get("never_close", ())):
             return self._close(place, posts)
         level = (1 + self.rules["keep"] * (level - 1)
                  + self.rules["drift"] * (2 * draw(self.seed, place, "drift", turn) - 1))

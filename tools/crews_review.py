@@ -7,6 +7,9 @@ example   One week in a clinic, a station and a shop, arranged by hand to show e
 worlds    Three ordinary worlds over ten years, each made twice: with saved hours, and by the recipe
           from before. Work, job seekers, quiet lives, cuts, and what was not covered. Side by side;
           not for timing. Seeds 31, 32 and 33, those of the report on daily places.
+stations  Seeds 101 to 120 over 20 years: police and fire posts by town, whether a station closed, and
+          every service a town lost because its workplace closed. Side by side; not for timing. Ends
+          with an error if a station closed or a world began with too few police posts.
 timed     Seconds and megabytes a year at 2,000 people, one at a time.
 
 The example shows what the rule does with such a week. It says nothing about how often one happens.
@@ -38,6 +41,9 @@ from origin.store.db import discard, open_save  # noqa: E402
 from origin.world.region import BEFORE_HOURS, PRESET_VERSION, create_world  # noqa: E402
 
 SEEDS, YEARS, EVERY = (31, 32, 33), 10, 10
+STATIONS = range(101, 121)
+STARTING = {"Millbrook": 4, "Oakridge": 3}  # police posts (CONFIRMED, 2026-12-31)
+CLOSED = "its workplace has closed"
 NUMBER = {o.name: o.id for o in OCCUPATIONS.values()}
 MONDAY = 32  # February 2, 2026
 LEVELS = {1: "at all hours", 2: "daily", 3: "on call"}
@@ -47,7 +53,8 @@ EXAMPLE = {
     "Consultations": {"sector": "-", "level": 2, "days": 5, "hours": [36, 68], "crew": {"Physician": [1, 1]}},
     "Desk": {"sector": "-", "level": 1, "crew": {"Police officer": [1, 1]}},
     "Patrol": {"sector": "-", "level": 1, "crew": {"Police officer": [1, 1]}},
-    "Fire call-out": {"sector": "-", "level": 3, "hours": [0, 96], "crew": {"Firefighter": [1, 1]}},
+    "Fire call-out": {"sector": "-", "level": 3, "hours": [0, 96], "call_weeks": 2,
+                      "crew": {"Firefighter": [1, 1]}},
     "Sales": {"sector": "-", "level": 2, "hours": [36, 68], "crew": {"Retail worker": [1, 2]}}}
 
 
@@ -73,7 +80,7 @@ class Example:
             run(f"DROP TRIGGER {trigger}")
         settings = json.loads(run("SELECT settings FROM world_policy").fetchone()[0])
         schedules = settings["work"]["schedules"]
-        schedules["services"] = EXAMPLE | {f"{kind} ": one for kind, one in schedules["services"].items()}
+        schedules["services"] = {kind: {"rank": 0} | one for kind, one in EXAMPLE.items()} | {f"{kind} ": one for kind, one in schedules["services"].items()}
         run("UPDATE service SET kind = kind || ' '")  # those of the other workplaces stay as they are
         run("UPDATE world_policy SET settings = ?", (json.dumps(settings),))
         self.free = [row[0] for row in run(
@@ -133,9 +140,9 @@ class Example:
                 self.hold(post, **how)
             if pattern == "every other night" and turn == 0:
                 self.hold(post, since=3 + 18 / 24)  # the same day
-        for week in range(4):
+        for week in range(2):
             self.hold(self.post(station, "Firefighter", "early day, any days", week, call=week),
-                      until=4.5 if week == (MONDAY + 3) // 7 % 4 else None)
+                      until=4.5 if week == (MONDAY + 3) // 7 % 2 else None)
         shop = self.place("Fairmont", "Business", ["Sales"])
         self.hold(self.post(shop, "Retail worker", "standard, any days", 0))
         self.hold(self.post(shop, "Retail worker", "standard, any days", 1))
@@ -177,7 +184,7 @@ def example(folder: pathlib.Path) -> None:
         for job in sorted(rule.staff[place], key=lambda one: (one.post, one.started)):
             shift = rule.shift_of(job.post, MONDAY)
             staff[job.npc] = (len(staff) + 1, view._name(job.npc), OCCUPATIONS[job.occupation].name,
-                              shifts.words(rule.schedules, *shift))
+                              shifts.words(rule.schedules, job.occupation, *shift))
         parts.append(f"<h2>{e(title)}</h2><ul>" + "".join(f"<li>{e(note)}</li>" for note in NOTES[title]) + "</ul>")
         parts.append('<div class="wrap"><table><tr><th>Day</th><th>Service</th><th><div class="scale">'
                      "<span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>"
@@ -254,12 +261,49 @@ def nobody(conn) -> dict:
     return {names[place]: round(100 * a / b, 1) for place, (a, b) in found.items()}
 
 
+class Kept:
+    """Which services each town has had since the world began, and who provided them until when."""
+
+    def __init__(self, conn, rule: days.Days):
+        self.services = rule.schedules["services"]
+        self.provided: dict[tuple[str, str], list[tuple[int, int | None]]] = {}
+        for town, kind, begun, closing in conn.execute(
+                "SELECT r.name, s.kind, s.from_at, w.closing_at FROM service s JOIN workplace w ON w.id ="
+                " s.workplace_id JOIN region r ON r.id = w.region_id ORDER BY 1, 2, 3"):
+            self.provided.setdefault((town, kind), []).append((begun, closing))
+
+    def lost(self, day: int) -> list[tuple[str, str]]:
+        """What a town had before and nobody there provides on this day, because the workplace closed."""
+        return [key for key, those in self.provided.items() if those[0][0] < (day + 1) * DAY and not any(
+            begun < (day + 1) * DAY and (closing is None or closing > day * DAY) for begun, closing in those)]
+
+    def gaps(self) -> list[tuple[str, str, int, int | None]]:
+        """(town, service, from, to or None) for every time a town went without."""
+        found = []
+        for (town, kind), those in self.provided.items():
+            until = those[0][0]
+            for begun, closing in those:  # in the order in which they began
+                if until is not None and begun > until:
+                    found.append((town, kind, until, begun))
+                until = None if until is None or closing is None else max(until, closing)
+            if until is not None:
+                found.append((town, kind, until, None))
+        return found
+
+
 def uncovered(conn) -> dict:
-    """(town, service) -> hours needed and missing, by day and by night, and why."""
+    """(town, service) -> hours needed and missing, by day and by night, and why. A service whose
+    workplace has closed is missing until another workplace in the same town provides it."""
     rule, found = days.Days(conn), {}
+    kept_up = Kept(conn, rule)
     towns = dict(conn.execute("SELECT w.id, r.name FROM workplace w JOIN region r ON r.id = w.region_id"))
     served = [place for place, in conn.execute("SELECT DISTINCT workplace_id FROM service ORDER BY 1")]
     for day in range(3, rule.now // DAY - 1, EVERY):
+        for town, kind in kept_up.lost(day):
+            here = found.setdefault(f"{town}: {kind}", collections.Counter())
+            for quarter in range(*(shifts.window(rule.schedules["services"][kind])[(day + 3) % 7] or (0, 0))):
+                when = "day" if 28 <= quarter < 76 else "night"
+                here.update((f"needed, {when}", f"missing, {when}", f"why: {CLOSED}"))
         for place in served:
             for service in roster.day(rule, place, day):
                 here = found.setdefault(f"{towns[place]}: {service['service']}", collections.Counter())
@@ -359,6 +403,51 @@ def worlds(folder: pathlib.Path) -> None:
         print(f"  {name:32}", *shares, {key: f"{100 * number / sum(why.values()):.0f}%" for key, number in why.items()})
 
 
+def station(job: tuple) -> dict:
+    out, seed = job
+    path = pathlib.Path(out) / f"stations-{seed}.save"
+    discard(path)
+    create_world(path, seed=seed)
+    store, found = open_save(path), {"seed": seed, "posts": {}}
+    for year in (0, 10, 20):
+        advance(store, default_config(), year * YEAR)
+        found["posts"][year] = {f"{town}, {work}": store.conn.execute(
+            "SELECT COUNT(*), COUNT(p.holder_id) FROM post p JOIN workplace w ON w.id = p.workplace_id JOIN region r"
+            " ON r.id = w.region_id WHERE r.name = ? AND p.occupation = ? AND p.cut_at IS NULL",
+            (town, NUMBER[name])).fetchone() for town in STARTING
+            for work, name in (("police", "Police officer"), ("fire", "Firefighter"))}
+    names = store.conn.execute("SELECT name, closing_at FROM workplace WHERE closing_at IS NOT NULL").fetchall()
+    found |= {"stations closed": [name for name, _ in names if " Station " in name], "closed": len(names),
+              "lost": Kept(store.conn, days.Days(store.conn)).gaps(), "failed": check_invariants(store)}
+    store.close()
+    return found
+
+
+def stations(folder: pathlib.Path) -> None:
+    with concurrent.futures.ProcessPoolExecutor(8) as pool:
+        rows = list(pool.map(station, [(str(folder), seed) for seed in STATIONS]))
+    (folder / "stations.json").write_text(json.dumps(rows, indent=1), "utf-8")
+    print("Posts, and in brackets those held, at the start and after 10 and 20 years")
+    for name in rows[0]["posts"][0]:
+        print(f"  {name}")
+        for row in rows:
+            print(f"    seed {row['seed']}:", *(f"{all_} ({held})".rjust(8) for all_, held in (
+                row["posts"][year][name] for year in (0, 10, 20))))
+    print("Services a town lost because the workplace closed, in years since the start")
+    for row in rows:
+        for town, kind, begun, ended in row["lost"]:
+            print(f"  seed {row['seed']}: {town}, {kind}, from {begun / YEAR:.1f} to "
+                  + ("the end" if ended is None else f"{ended / YEAR:.1f}"))
+    faults = [f"seed {row['seed']}: {what}" for row in rows for what in (
+        [f"{name} closed" for name in row["stations closed"]] + row["failed"]
+        + [f"{town} began with too few police posts" for town, least in STARTING.items()
+           if row["posts"][0][f"{town}, police"][0] < least])]
+    print(sum(row["closed"] for row in rows), "workplaces closed in all;", faults or
+          "no station closed, every world began with enough police posts, all SOUND")
+    if faults:
+        raise SystemExit(1)
+
+
 def timed(folder: pathlib.Path) -> None:
     print(versions.start())
     for preset in (BEFORE_HOURS, PRESET_VERSION):
@@ -390,4 +479,4 @@ def timed(folder: pathlib.Path) -> None:
 if __name__ == "__main__":
     out = pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    {"example": example, "worlds": worlds, "timed": timed}[sys.argv[1]](out)
+    {"example": example, "worlds": worlds, "stations": stations, "timed": timed}[sys.argv[1]](out)

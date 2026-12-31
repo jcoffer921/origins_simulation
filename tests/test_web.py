@@ -16,6 +16,7 @@ from origin.store.db import open_save
 from origin.store.digest import world_digest
 from origin.store.events import record_event
 from origin.web import __main__ as launcher
+from origin.web import pages
 from origin.web.server import make_server
 from tests.web_case import WebCase
 
@@ -673,15 +674,36 @@ class Web(WebCase):
     def test_a_towns_scene_heads_the_pages_about_that_town(self):
         self.serve()
         overview = self.get("/w/home")[1]
-        for town in ("Millbrook", "Fairmont", "Oakridge"):
-            scene = f"/art/{town.lower()}-day.webp"
+        shown = {"Millbrook": "millbrook", "Fairmont": "oakridge", "Oakridge": "fairmont"}
+        for town, picture in shown.items():
+            scene = f"/art/{picture}-day.webp"
             self.assertIn(scene, overview)
             self.assertIn(scene, self.get(f"/w/home/people?settlement={town}")[1])
             self.assertIn(scene, self.get(f"/w/home/notices?settlement={town}")[1])
         self.assertNotIn("/art/", self.get("/w/home/people")[1])
         page = self.get(f"/w/home/p/{self.public(5)}")[1]
         town = re.search("<dt>Settlement</dt><dd>(.*?)</dd>", page)[1]
-        self.assertIn(f"/art/{town.lower()}-day.webp", page)
+        self.assertIn(f"/art/{shown[town]}-day.webp", page)
+
+    def test_an_older_world_keeps_the_pictures_it_was_made_with(self):
+        """Also one that has the towns the new way round and was made before the pictures changed."""
+        for preset in (14, 15, None):
+            self.assertEqual(pages.scenes(preset)["Oakridge"], ("oakridge-day", "oakridge-night"))
+            self.assertEqual(pages.scenes(preset)["Fairmont"], ("fairmont-day", "fairmont-night"))
+        store = open_save(self.directory / "home.save")
+        with store.transaction():
+            store.conn.execute("UPDATE world_policy SET preset_version = 15")
+        store.close()
+        self.serve()
+        for town, other in (("Fairmont", "oakridge"), ("Oakridge", "fairmont")):
+            for page in (f"/w/home/people?settlement={town}", f"/w/home/notices?settlement={town}"):
+                body = self.get(page)[1]
+                self.assertIn(f"/art/{town.lower()}-day.webp", body)
+                self.assertNotIn(f"/art/{other}-day.webp", body)
+        overview = self.get("/w/home")[1]
+        self.assertLess(overview.index("oakridge-day.webp"), overview.index("<span>Oakridge"))
+        self.assertLess(overview.index("fairmont-day.webp"), overview.index("<span>Fairmont"))
+        self.assertLess(overview.index("oakridge-day.webp"), overview.index("fairmont-day.webp"))
 
     def test_no_scene_claims_where_someone_lived_or_an_unknown_town(self):
         self.serve()

@@ -19,7 +19,7 @@
 
 These are loading screens. The town's name, "September 21, 2026" and a part-filled bar are painted into each one, so the game cannot use them for another date. The people in them are art samples, not simulated people.
 
-**In the game since 2026-12-27:** the part above the lettering heads the pages about a town, with the town's name in real text. Day scenes show with light colors and night scenes with dark ones. The Millbrook night scene shows rain, so the game darkens the day scene instead.
+**In the game since 2026-12-27:** the part above the lettering heads the pages about a town, with the town's name in real text. In worlds made from 2026-12-31 on, the Oakridge pictures head Fairmont's pages and the Fairmont pictures Oakridge's, because the towns changed roles; the files keep their names (CONFIRMED). Day scenes show with light colors and night scenes with dark ones. The Millbrook night scene shows rain, so the game darkens the day scene instead.
 
 ## Needed next
 

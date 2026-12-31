@@ -123,6 +123,8 @@ class PlayerView:
         # Worlds made before these words keep the ones they had (CONFIRMED, 2026-12-28).
         self._steps_down = conn.execute(
             "SELECT 1 FROM world_policy WHERE rules_version >= 10").fetchone() is not None
+        # Which recipe made it: the pictures of its towns follow from that.
+        self.preset, = conn.execute("SELECT preset_version FROM world_policy").fetchone()
         self.working_lives = conn.execute("SELECT 1 FROM workplace LIMIT 1").fetchone() is not None
         self.numbers = Numbers(conn.execute("SELECT save_id FROM save_identity").fetchone()[0])
         self._began = self._last_advance_began()
@@ -516,15 +518,15 @@ class PlayerView:
                 "opened": _day(opened), "apply_by": _day(closes),
                 "past": closes // 86_400 <= today,
                 "note": "This workplace is closing" if closing else None}
-                | (self._hours(schedules, post, opened) if schedules else {}))
+                | (self._hours(schedules, occupation, post, opened) if schedules else {}))
         return {"notices": found, "next": after + limit if len(rows) > limit else None}
 
-    def _hours(self, schedules: dict, post: int, opened: int) -> dict:
+    def _hours(self, schedules: dict, occupation: int, post: int, opened: int) -> dict:
         """As printed on the notice: those the post had when it was advertised."""
         row = self.conn.execute(
             "SELECT pattern, turn, call_week FROM post_shift WHERE post_id = ? AND from_at <= ?"
             " ORDER BY from_at DESC LIMIT 1", (post, max(0, opened))).fetchone()
-        return {"hours": shifts.words(schedules, *row)} if row else {}
+        return {"hours": shifts.words(schedules, occupation, *row)} if row else {}
 
     # Small moments: what two people did where others could see it. They are kept apart from events,
     # so nothing else here can read them, and they are never news, a count or a reason for anything.

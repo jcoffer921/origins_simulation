@@ -59,8 +59,16 @@ _NOTHING_PUBLIC = "Nothing public is recorded"
 _SMALL_SHOWN = 3
 # Town -> its scenes by day and by night. Millbrook's night scene shows rain, and the game has no
 # weather, so its day scene is darkened instead.
-SCENES = {"Millbrook": ("millbrook-day",), "Fairmont": ("fairmont-day", "fairmont-night"),
-          "Oakridge": ("oakridge-day", "oakridge-night")}
+OLDER_SCENES = {"Millbrook": ("millbrook-day",), "Fairmont": ("fairmont-day", "fairmont-night"),
+                "Oakridge": ("oakridge-day", "oakridge-night")}
+# From preset 16 on, the farm town is Fairmont and the one with the railway station Oakridge. A picture
+# keeps the name of its file, and a world the pictures it was made with (CONFIRMED, 2026-12-31).
+SCENES = OLDER_SCENES | {"Fairmont": OLDER_SCENES["Oakridge"], "Oakridge": OLDER_SCENES["Fairmont"]}
+
+
+def scenes(preset: int | None) -> dict[str, tuple]:
+    """The pictures for a world made by this version of the recipe."""
+    return SCENES if preset is not None and preset >= 16 else OLDER_SCENES
 
 
 def e(value) -> str:
@@ -197,16 +205,16 @@ def conversation(person: dict, heading: str, words: str) -> str:
             f'<div class="speech"><h2>{heading}</h2>{words}</div></section>')
 
 
-def scene(town: str) -> str:
+def scene(town: str, preset: int | None) -> str:
     """The town's picture by day and night; the style sheet shows the one for the colors in use."""
-    pictures = SCENES.get(town, ())
+    pictures = scenes(preset).get(town, ())
     kinds = ("day", "night") if len(pictures) == 2 else ("both",)
     return "".join(f'<img class="{kind}" src="/art/{name}.webp" alt="" loading="lazy" '
                    'width="1672" height="690">' for kind, name in zip(kinds, pictures))
 
 
-def _town(town: str) -> str:
-    found = scene(town)
+def _town(town: str, preset: int | None) -> str:
+    found = scene(town, preset)
     return f'<div class="town">{found}<p>{e(town)}</p></div>' if found else ""
 
 
@@ -385,7 +393,8 @@ def old_world(before: str, text: str) -> str:
 
 def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dict | None,
           status: dict, token: str, operation: str, developer: bool, as_of: str = "",
-          example: bool = False, fault: str = "", library: bool = False) -> str:
+          example: bool = False, fault: str = "", library: bool = False,
+          preset: int | None = None) -> str:
     """`marks` are profiles, each with its public `changes` since `run`, the last advance, and the
     `small` moments since then. `fault` says what is wrong with the file of bookmarks."""
     def built(number) -> str:
@@ -439,7 +448,7 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
         controls, save = past_notice(f"/w/{slot}", as_of), ""
     towns = "".join(
         f'<li><a class="town" href="/w/{e(slot)}/people?{e(urlencode({"settlement": s["name"]}))}">'
-        f'{scene(s["name"])}<span>{e(s["name"])}</span></a></li>'
+        f'{scene(s["name"], preset)}<span>{e(s["name"])}</span></a></li>'
         for s in data["settlements"] if s["name"] in SCENES)
     towns = f'<ul class="towns">{towns}</ul>' if towns else ""
     return layout(f"World {slot}", towns + facts + f'<div class="controls">{controls}</div>' + links
@@ -447,7 +456,7 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
 
 
 def people(slot: str, found: dict, names: list[str], query: str, settlement: str,
-           ages: str = "", as_of: str = "") -> str:
+           ages: str = "", as_of: str = "", preset: int | None = None) -> str:
     options = "".join(
         f'<option value="{e(n)}"{" selected" if n == settlement else ""}>{e(n)}</option>'
         for n in names)
@@ -472,10 +481,11 @@ def people(slot: str, found: dict, names: list[str], query: str, settlement: str
     return layout("People", f"<p>{link(f'/w/{slot}', 'Overview', as_of)}</p>"
                   + past_notice(f"/w/{slot}/people", as_of) + search
                   + table("Results", ["Name", "Age", "Settlement", "Status"], rows,
-                          "Nobody matches") + more, top=_town(settlement))
+                          "Nobody matches") + more, top=_town(settlement, preset))
 
 
-def notices(slot: str, found: dict, names: list[str], settlement: str, as_of: str = "") -> str:
+def notices(slot: str, found: dict, names: list[str], settlement: str, as_of: str = "",
+            preset: int | None = None) -> str:
     options = "".join(
         f'<option value="{e(n)}"{" selected" if n == settlement else ""}>{e(n)}</option>'
         for n in names)
@@ -504,7 +514,7 @@ def notices(slot: str, found: dict, names: list[str], settlement: str, as_of: st
                   + listed("Notices", False, "None on this page")
                   + "<p>Past notices are those whose deadline was in the last 30 days.</p>"
                   + listed("Past notices", True, "None on this page") + more,
-                  top=_town(settlement))
+                  top=_town(settlement, preset))
 
 
 def _work_or_school(person: dict) -> str:
@@ -571,7 +581,8 @@ def _life(slot: str, timeline: list[dict], small: list[dict], person: int, as_of
 
 
 def profile(slot: str, data: dict, timeline: list[dict], small: list[dict], marked: bool,
-            token: str, as_of: str, developer: bool, example: bool = False) -> str:
+            token: str, as_of: str, developer: bool, example: bool = False,
+            preset: int | None = None) -> str:
     household = data["household"]
     household = (e(household) if isinstance(household, str) else
                  ", ".join(person_link(slot, p, as_of) for p in household) or "Lives alone")
@@ -605,7 +616,7 @@ def profile(slot: str, data: dict, timeline: list[dict], small: list[dict], mark
     return layout(data["name"], links + "</p>" + past_notice(f"/w/{slot}/p/{data['id']}", as_of)
                   + summary + f'<div class="controls">{bookmark}{view}</div>' + relatives
                   + _life(slot, timeline, small, data["id"], as_of),
-                  top=_example(example) + _town(data["settlement"]))
+                  top=_example(example) + _town(data["settlement"], preset))
 
 
 def developer(slot: str, title: str, data: dict, *, days: bool = False) -> str:
