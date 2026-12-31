@@ -1,25 +1,34 @@
 # Making the pottery feel more like a game
 
-2026-12-30. Asked for by Jay after his play test that day ([what he said](2026-12-28-theft-living-world.md#residents-who-act-on-their-own)). **A plan only: nothing here may be built yet.** Everything is PROPOSED unless marked CONFIRMED. It says nothing about who took the heron vase.
+2026-12-30. Asked for by Jay after his play test that day ([what he said](2026-12-28-theft-living-world.md#residents-who-act-on-their-own)). **Accepted by Jay that day (b4491fb). Later that day he paused parts 1 and 3. Part 2 awaits its own approval.** He then chose another [visual direction](#4-the-visual-direction-a-painted-isometric-room) to test. What is not marked CONFIRMED is PROPOSED. It says nothing about who took the heron vase.
 
 ## In short
 
 | Part | What changes | Smallest thing to play |
 |---|---|---|
-| **1. People who walk** | The four people become separate figures, like the player, and walk for a reason | The room without a mystery, with four people going about their work |
-| **2. A simpler theory** | A person and up to three notes. HOW and WHY go | The Heron Vase with the new theory panel |
-| **3. Better close-ups** | What is drawn over the close-ups becomes finer and matches the painting | Four of them, old and new side by side |
+| **1. People who walk** | The four people become separate figures, like the player, and walk for a reason | The room without a mystery, with four people going about their work. **Paused** (Jay, 2026-12-30) |
+| **2. A simpler theory** | A person and up to four notes. HOW and WHY go | The Heron Vase with the new theory panel. Awaits its own approval |
+| **3. Better close-ups** | What is drawn over the close-ups becomes finer and matches the painting | Four of them, old and new side by side. **Paused** (Jay, 2026-12-30) |
 
 Each part is built, played and judged alone, in this order, so that Jay can tell which one helped. Each needs its own authorization.
 
-## Questions for Jay
+## What is decided
 
-| # | Question | Suggested answer |
+All CONFIRMED (Jay, 2026-12-30).
+
+| # | Question | Answer |
 |---|---|---|
-| 1 | May walking first be tried in the room without a mystery? | **Yes.** The Heron Vase was written for people who stay where they are (part 1) |
-| 2 | May the four look like the player for now: chunkier than the painted room? | **Yes, for the trial.** It needs no new paintings |
-| 3 | Is a theory one person and up to three notes? | **Yes** |
+| 1 | May walking first be tried in the room without a mystery? | **Yes** |
+| 2 | May the four look like the player for now: chunkier than the painted room? | **Yes, for the trial** |
+| 3 | What is a theory? | **One person and up to four notes,** not three as suggested: under today's rules some winning sets need four |
 | 4 | Who makes the better close-ups? | **Code first,** four of them. New paintings only if those are not good enough |
+
+**Part 1 was authorized in two stages, and is now paused:**
+
+1. **A still picture first:** the four figures at their places in the empty room, beside the player, with the four short lines. Visible gaps where the painted people were are pointed out. Made, and good enough to test with (Jay, 2026-12-30). The gaps stay for the trial.
+2. **Walking, only after he approves the picture and the lines.** Built as described below, with its checks, as a separate trial that does not change The Heron Vase. **Built (2026-12-30): `py -3.14 tools/pottery_walk.py`.** It is kept, and nothing more is built.
+
+**The look can get better:** if walking is worth keeping, painted figures in the style of the room would replace these (PROPOSED). They need new art.
 
 ## 1. People who walk
 
@@ -58,12 +67,12 @@ Each part is built, played and judged alone, in this order, so that Jay can tell
 
 ## 2. A simpler theory
 
-Now a theory has WHO, HOW and WHY, with five places for notes. **New:** choose a person, then up to three notes that show it was them. Say it, hear one answer, then accuse or step back, as now.
+Now a theory has WHO, HOW and WHY, with five places for notes. **New:** choose a person, then up to four notes that show it was them. Say it, hear one answer, then accuse or step back, as now.
 
 - **Little changes underneath.** The game already looks at all notes together, whichever line they are on, and the best ending needs no WHY.
 - **The endings stay.** The lines that mention WHY are rewritten or dropped, and Help and the half-hour notice change with them. The notice says only whether a person and any notes are chosen.
 - **Recap, timeline and music** stay as they are. The recap shows the person and the notes.
-- **To check first:** every way to win today must still win with three notes. If one needs four, there are four places.
+- **To check first:** every way to win today must still win with four notes.
 - **Guessing** must not become easier: the existing test for guessing is run again with the new panel.
 - **Games already begun** still open. Notes from the old lines are kept as far as they fit, and finished games keep their ending.
 
@@ -84,6 +93,24 @@ Now a theory has WHO, HOW and WHY, with five places for notes. **New:** choose a
 **First only four,** two papers and two objects, drawn by lot so that the choice hints at nothing. Jay sees old and new side by side. If they are good, the other 16 follow.
 
 **If they are not good enough:** 20 paintings, 640 × 480 or larger, in the style of the room. Jay supplies them, as he did the pottery screens; the coding agent cuts them to size.
+
+## 4. The visual direction: a painted isometric room
+
+**CONFIRMED FOR TESTING, not final (Jay, 2026-12-30):** painted, fixed-angle isometric 2D. What it means for the "2D" rules: [W-001](../../worldbuilding.md#w-001--core-vision-confirmed).
+
+**Authorized, one thing only:** the Millbrook Library as a room to walk around in, without a mystery and without talking. **Built (2026-12-30): `py -3.14 tools/library_room.py`. It awaits Jay's play test,** and nothing more is built until then.
+
+- **A separate, throwaway tool,** marked EXAMPLE. It changes nothing in `src/`, in saved worlds or in The Heron Vase, and works offline.
+- **The room is Jay's picture.** The painted player, the marker above and the label are covered by code. The other people stay painted and still.
+- **Maya's walk from The Heron Vase stands in** for new art. It faces the wrong way for this angle.
+- **Every large object has an outline on the floor.** It blocks her, and its slanted lower edge decides whether she is in front or behind.
+- **What hides her from the waist up fades,** then returns.
+
+**Not authorized:** the town scene, residents who walk, The Heron Vase in this view, combat, powers, or changes to the simulation.
+
+**OPEN:** what people on screen do in the living world, see [W-001](../../worldbuilding.md#w-001--core-vision-confirmed).
+
+**Replaced: the pottery in 3D.** Earlier that day a test in 3D was ordered. It was built (`tools/pottery_3d.py`, with three.js for that test only) and then stopped when Jay chose this direction. It is kept, not continued.
 
 ## Not in this plan
 

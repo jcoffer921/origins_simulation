@@ -1,0 +1,138 @@
+# The pottery without a mystery. EXAMPLE. Places are pixels of the room picture, 1672 by 941.
+# Jay approved the four lines for this trial (2026-12-30). No line may touch any case.
+width = 1672
+height = 941
+big = 4  # how many times a figure is enlarged
+
+speed = 300  # the player, in pixels a second
+walking = 170  # everybody else
+every = 30  # seconds between one errand and the next
+stay = 3  # seconds at an errand
+at_once = 2  # how many walk at the same time
+
+# Where feet may be, less what stands there
+walk = [
+  [392, 424, 870, 80], [378, 500, 918, 192], [376, 690, 924, 245], [190, 884, 1110, 51],
+  [330, 505, 62, 57], [126, 518, 212, 154], [34, 655, 116, 80],
+  [1285, 505, 60, 57], [1332, 482, 36, 254], [1332, 482, 163, 116], [1332, 655, 308, 80],
+]
+solid = [
+  [540, 520, 430, 86], [500, 600, 195, 62], [975, 590, 170, 72], [185, 795, 362, 80],
+  [1058, 795, 241, 85], [1300, 862, 100, 34],
+]
+doors = [[330, 505, 62, 57], [1285, 505, 60, 57]]  # nobody stops here
+lamps = [[537, 128], [836, 128], [1168, 128]]
+kiln = [165, 372]
+windows = [[430, 36, 272, 182], [734, 36, 214, 182], [980, 36, 280, 182]]
+
+[player]
+at = [810, 800]
+
+[people.imani]
+name = "Imani"
+at = [668, 482]
+way = "front"
+line = "Go ahead, touch the clay. Everybody's first bowl is an ashtray."
+skin = ["#a35a35", "#7b3f26"]
+hair = ["#30242d", "#4b3a45"]
+top = ["#f3e2c2", "#c9ad86"]
+apron = ["#24495c", "#18323f"]
+legs = ["#3a4354", "#2a3040"]
+[[people.imani.errand]]
+what = "rinse her hands"
+at = [540, 446]
+way = "back"
+[[people.imani.errand]]
+what = "fetch a tool"
+at = [574, 830]
+way = "left"
+back = "tool"
+[[people.imani.errand]]
+what = "look at how Nora is doing"
+at = [1124, 548]
+way = "left"
+[people.theo]
+name = "Theo"
+at = [472, 452]
+way = "back"
+line = "Don't mind me. The kiln does the work, and I do its dishes."
+skin = ["#eda56b", "#bd7446"]
+hair = ["#83502b", "#b57a3f"]
+top = ["#8e3d42", "#4a2c40"]
+apron = ["#e8c392", "#b98f63"]
+legs = ["#5b5662", "#434050"]
+[[people.theo.errand]]
+what = "put a cup on the shelf"
+at = [850, 440]
+way = "back"
+out = "cup"
+[[people.theo.errand]]
+what = "check the kiln"
+at = [172, 538]
+way = "back"
+[[people.theo.errand]]
+what = "fetch a cup from the rack"
+at = [300, 538]
+way = "back"
+back = "cup"
+[people.nora]
+name = "Nora"
+at = [1042, 552]
+way = "front"
+line = "It's a cylinder. If I look away, it's a bowl."
+skin = ["#f0ae78", "#c47d50"]
+hair = ["#262029", "#453a48"]
+top = ["#8f5596", "#66396f"]
+apron = ["#f0d2a2", "#bf9a6c"]
+legs = ["#2f4a72", "#223654"]
+[[people.nora.errand]]
+what = "rinse her hands"
+at = [540, 446]
+way = "back"
+[[people.nora.errand]]
+what = "fetch clay"
+at = [574, 860]
+way = "left"
+back = "clay"
+[[people.nora.errand]]
+what = "put a pot on the rack"
+at = [144, 600]
+way = "left"
+out = "pot"
+[people.edith]
+name = "Edith"
+at = [1432, 552]
+way = "front"
+line = "Careful by the boxes, dear. The light ones are the ones that break."
+skin = ["#f0b083", "#c4805a"]
+hair = ["#c3b4b8", "#e9dcdc"]
+top = ["#74884f", "#526238"]
+apron = ["#4a4a58", "#353542"]
+legs = ["#2c3a55", "#202b40"]
+[[people.edith.errand]]
+what = "weigh a parcel"
+at = [1462, 500]
+way = "back"
+out = "parcel"
+back = "parcel"
+[[people.edith.errand]]
+what = "fetch paper"
+at = [1372, 500]
+way = "back"
+back = "paper"
+[[people.edith.errand]]
+what = "bring a box to the main room"
+at = [1036, 830]
+way = "right"
+out = "box"
+
+# What stands in front of anybody whose feet are higher up than "foot"
+[[front]]
+foot = 562
+shape = [[538, 545], [538, 520], [545, 433], [570, 432], [572, 412], [604, 412], [640, 418], [712, 432], [735, 440], [971, 443], [971, 545]]
+[[front]]
+foot = 620
+shape = [[980, 612], [990, 575], [992, 540], [1004, 522], [1032, 512], [1033, 499], [1066, 499], [1068, 514], [1092, 530], [1096, 574], [1090, 630], [1000, 640]]
+[[front]]
+foot = 625
+shape = [[1364, 565], [1364, 525], [1414, 523], [1414, 508], [1460, 490], [1500, 507], [1496, 424], [1528, 420], [1528, 395], [1560, 395], [1565, 402], [1632, 402], [1646, 420], [1646, 648], [1520, 648], [1375, 648]]

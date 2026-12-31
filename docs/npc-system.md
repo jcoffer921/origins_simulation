@@ -344,6 +344,14 @@ Appearance evolves through aging, puberty, nutrition and exercise, living condit
 
 **PROPOSED, pending graphical testing:** the exact speed multipliers and how a person's speed is calculated. The [walk study](design/animations/README.md) compares 0.75×, 1× and 1.25×; no mood is assigned to any of them.
 
+### The player and walking figures
+
+**CONFIRMED FOR TESTING (owner, 2026-12-30):** the player and new walking figures use a [taller, more detailed style](design/characters/taller-style/README.md). The 2,000 residents' [generated portraits](#portraits) stay as they are.
+
+**PROPOSED:** portraits offer every choice. Walking figures use 3 builds and 3 heights.
+
+**OPEN:** which 3 of the 7 builds and 5 heights, and how this fits the "one plain body" [above](#walking-animation). The new sheets also [differ](design/characters/taller-style/README.md#differences-from-the-approved-sheets-and-the-code) from the approved ones and from the code.
+
 ### Life stages and lifespan
 
 Life stages: infancy, childhood, adolescence, early adulthood, adulthood, later adulthood and elderhood. Relevant interests, physical and psychological development, attachment, education, career, participation, relationships and ability access evolve with stage. Do not force parenthood, marriage, traditional milestones, higher education, retirement, or a particular life path.

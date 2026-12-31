@@ -1,0 +1,8 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #02061a; color: #f3e6c8; font: 16px/1.4 Georgia, serif; }
+canvas { display: block; width: 100vw; height: 100vh; outline: none; cursor: pointer; }
+#keys { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); margin: 0; padding: 2px 12px; width: max-content; max-width: 60vw; text-align: center; background: #02061acc; border-radius: 4px; pointer-events: none; }
+b { color: #f0d264; font-weight: normal; }
+#keys i { opacity: .5; font-style: normal; }
+#photos { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(520px, 80vw); padding: 24px 32px; text-align: center; background: #0a1030; border: 3px solid #f0d264; border-radius: 6px; }
+#photos[hidden] { display: none; }
+#photos h1 { margin: 0 0 12px; font-size: 26px; font-weight: normal; color: #f0d264; }

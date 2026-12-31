@@ -1,0 +1,275 @@
+# The Millbrook pottery in 3D, without a mystery. EXAMPLE. Every value is invented for this trial.
+# Meters. x runs to the right, z toward the front of the building. A box is [left, back, right, front].
+
+body = 0.25     # how much room a person needs around them
+running = 2.6   # Maya, in meters a second
+walking = 1.35  # everybody else
+every = 30      # seconds between one errand and the next
+stay = 4        # seconds at an errand
+at_once = 2     # how many walk at the same time
+
+areas = [[-4.9, -3.9, 4.9, 3.9], [-8.7, -3.1, -5.1, 2.1], [5.1, -3.1, 8.7, 2.1], [-5.1, -0.2, -4.9, 1.5], [4.9, -0.2, 5.1, 1.5]]
+doors = [[-5.1, -0.2, -4.9, 1.5], [4.9, -0.2, 5.1, 1.5]]  # nobody stops here
+
+[player]
+at = [0, 2.5]
+way = "back"
+
+# --- Walls. `from` is where a piece above a doorway begins ---
+[[thing]]
+kind = "wall"
+name = "back wall"
+box = [-5.1, -4.1, 5.1, -3.9]
+high = 2.6
+windows = [[-4.4, -1.6], [-1.3, 1.5], [1.8, 4.6]]
+[[thing]]
+kind = "wall"
+name = "front wall"
+box = [-5.1, 3.9, 5.1, 4.1]
+high = 2.6
+door = [-0.55, 0.55]
+[[thing]]
+kind = "wall"
+name = "kiln side, back"
+box = [-5.1, -3.9, -4.9, -0.2]
+high = 2.6
+[[thing]]
+kind = "wall"
+name = "kiln side, front"
+box = [-5.1, 1.5, -4.9, 3.9]
+high = 2.6
+[[thing]]
+kind = "wall"
+name = "above the kiln doorway"
+box = [-5.1, -0.2, -4.9, 1.5]
+from = 2.15
+high = 2.6
+[[thing]]
+kind = "wall"
+name = "packing side, back"
+box = [4.9, -3.9, 5.1, -0.2]
+high = 2.6
+[[thing]]
+kind = "wall"
+name = "packing side, front"
+box = [4.9, 1.5, 5.1, 3.9]
+high = 2.6
+[[thing]]
+kind = "wall"
+name = "above the packing doorway"
+box = [4.9, -0.2, 5.1, 1.5]
+from = 2.15
+high = 2.6
+[[thing]]
+kind = "wall"
+name = "kiln room, back"
+box = [-8.9, -3.3, -5.1, -3.1]
+high = 2.4
+[[thing]]
+kind = "wall"
+name = "kiln room, front"
+box = [-8.9, 2.1, -5.1, 2.3]
+high = 2.4
+[[thing]]
+kind = "wall"
+name = "kiln room, side"
+box = [-8.9, -3.1, -8.7, 2.1]
+high = 2.4
+[[thing]]
+kind = "wall"
+name = "packing room, back"
+box = [5.1, -3.3, 8.9, -3.1]
+high = 2.4
+[[thing]]
+kind = "wall"
+name = "packing room, front"
+box = [5.1, 2.1, 8.9, 2.3]
+high = 2.4
+[[thing]]
+kind = "wall"
+name = "packing room, side"
+box = [8.7, -3.1, 8.9, 2.1]
+high = 2.4
+
+# --- Main room ---
+[[thing]]
+kind = "counter"
+box = [-4.9, -3.9, 2.2, -3.25]
+high = 0.95
+sink = [-3.9, -2.75]
+[[thing]]
+kind = "cups"
+box = [-1.1, -3.9, 1.3, -3.6]
+from = 0.95
+high = 1.85
+[[thing]]
+kind = "case"
+box = [2.7, -3.8, 3.7, -3.1]
+high = 1.75
+[[thing]]
+kind = "table"
+box = [-2.2, -1.3, 1.5, -0.1]
+high = 0.82
+[[thing]]
+kind = "wheel"
+round = [-1.7, 0.9, 0.42]
+high = 0.8
+[[thing]]
+kind = "stool"
+round = [-2.45, 0.9, 0.19]
+high = 0.55
+[[thing]]
+kind = "wheel"
+round = [3.0, -0.35, 0.42]
+high = 0.95
+pot = true
+[[thing]]
+kind = "stool"
+round = [3.75, -0.3, 0.19]
+high = 0.55
+[[thing]]
+kind = "clayshelf"
+box = [-4.9, 2.3, -1.6, 2.85]
+high = 0.9
+[[thing]]
+kind = "bowlshelf"
+box = [1.9, 2.3, 4.9, 2.85]
+high = 0.9
+[[thing]]
+kind = "flowers"
+round = [4.45, 3.45, 0.3]
+high = 1.25
+[[thing]]
+kind = "plant"
+round = [4.4, -3.4, 0.28]
+high = 1.7
+[[thing]]
+kind = "lamp"
+round = [-2.4, -0.7, 0.24]
+from = 2.25
+high = 2.75
+[[thing]]
+kind = "lamp"
+round = [0.6, -0.7, 0.24]
+from = 2.25
+high = 2.75
+[[thing]]
+kind = "lamp"
+round = [3.0, 0.6, 0.24]
+from = 2.25
+high = 2.75
+
+# --- Kiln room ---
+[[thing]]
+kind = "kiln"
+round = [-7.5, -2.2, 0.75]
+high = 1.1
+[[thing]]
+kind = "rack"
+box = [-6.35, -3.1, -5.25, -2.6]
+high = 1.6
+[[thing]]
+kind = "rack"
+box = [-8.7, -0.9, -8.2, 0.3]
+high = 1.6
+[[thing]]
+kind = "plant"
+round = [-8.35, 1.75, 0.28]
+high = 1.3
+
+# --- Packing room ---
+[[thing]]
+kind = "boxshelf"
+box = [5.1, -3.1, 8.7, -2.6]
+high = 2.1
+[[thing]]
+kind = "packing"
+box = [6.8, -0.9, 8.7, -0.2]
+high = 0.85
+[[thing]]
+kind = "side"
+box = [8.1, -2.6, 8.7, -0.9]
+high = 0.85
+
+# --- People, and the errands of the pottery plan ---
+[people.imani]
+name = "Imani"
+at = [-0.8, -1.65]
+way = "front"
+work = "shape"
+[[people.imani.errand]]
+what = "rinse her hands"
+at = [-2.95, -2.9]
+way = "back"
+work = "rinse"
+[[people.imani.errand]]
+what = "fetch a tool"
+at = [-2.3, 1.95]
+way = "front"
+back = "tool"
+[[people.imani.errand]]
+what = "look at how Nora is doing"
+at = [3.8, -1.15]
+way = "left"
+work = "look"
+[people.theo]
+name = "Theo"
+at = [-3.75, -2.9]
+way = "back"
+work = "rinse"
+[[people.theo.errand]]
+what = "put a cup on the shelf"
+at = [0.2, -2.9]
+way = "back"
+out = "cup"
+[[people.theo.errand]]
+what = "check the kiln"
+at = [-7.5, -1.1]
+way = "back"
+work = "look"
+[[people.theo.errand]]
+what = "fetch a cup from the rack"
+at = [-5.8, -2.25]
+way = "back"
+back = "cup"
+[people.nora]
+name = "Nora"
+at = [3.0, -1.12]
+way = "front"
+work = "shape"
+[[people.nora.errand]]
+what = "rinse her hands"
+at = [-2.95, -2.9]
+way = "back"
+work = "rinse"
+[[people.nora.errand]]
+what = "fetch clay"
+at = [-3.6, 1.95]
+way = "front"
+back = "clay"
+[[people.nora.errand]]
+what = "put a pot on the rack"
+at = [-7.85, -0.3]
+way = "left"
+out = "pot"
+[people.edith]
+name = "Edith"
+at = [7.5, -1.25]
+way = "front"
+work = "pack"
+[[people.edith.errand]]
+what = "weigh a parcel"
+at = [7.2, -2.25]
+way = "back"
+out = "parcel"
+back = "parcel"
+[[people.edith.errand]]
+what = "fetch paper"
+at = [5.8, -2.25]
+way = "back"
+back = "paper"
+[[people.edith.errand]]
+what = "bring a box to the main room"
+at = [3.0, 1.95]
+way = "front"
+out = "box"

@@ -1,0 +1,7 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #171225; color: #f3e6c8; font: 16px/1.4 Georgia, serif; }
+canvas { display: block; width: 100vw; height: 100vh; outline: none; cursor: pointer; touch-action: none; }
+#mark, #keys { position: fixed; margin: 0; padding: 4px 12px; background: #171225cc; border-radius: 4px; pointer-events: none; }
+#mark { top: 10px; left: 10px; color: #f0d264; letter-spacing: 1px; }
+#keys { bottom: 10px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 94vw; box-sizing: border-box; text-align: center; }
+#keys b { color: #f0d264; font-weight: normal; }
+#keys i { opacity: .5; font-style: normal; }

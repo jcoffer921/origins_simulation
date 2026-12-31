@@ -8,9 +8,12 @@ Concept art for how people in the game might look. It gives design discussions s
 
 ## Contents
 
+The older sheets stay, and the residents' portraits keep following them.
+
 | Folder | What it holds | Start with |
 |---|---|---|
 | [references-v2.0](references-v2.0/Origin-Character-References-v2.0/) | 17 concept sheets: 10 of characters, 7 of clothing (84 outfits) | [Millbrook lineup](references-v2.0/Origin-Character-References-v2.0/Characters/01-Millbrook-Lineup.png), or open `Start-Here.html` locally for the gallery |
+| [taller-style](taller-style/README.md) | Seven sheets in a taller, more detailed style (2026-12-30), for the player and new walking figures. Being tested | [Builds](taller-style/builds.webp) |
 
 The pack has its own [design notes](references-v2.0/Origin-Character-References-v2.0/Continue-Here.md). The [walk study](../animations/README.md) is the follow-up that they propose as the next step.
 

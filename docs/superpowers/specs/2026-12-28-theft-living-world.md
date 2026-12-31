@@ -276,7 +276,7 @@ Step 1 does **not** need the shared walk; this document said so before, and that
 
 #### Step 2: walking between spots
 
-Jay wants walks with a sensible reason (his play test, above). A [plan](2026-12-30-pottery-more-game.md) suggests answers and awaits his review. Open questions only; nothing is authorized.
+Jay wants walks with a sensible reason (his play test, above). A [plan](2026-12-30-pottery-more-game.md) suggests answers and is accepted (Jay, 2026-12-30); its trial of walking has no case. Inside a case nothing is authorized.
 
 - **OPEN:** What moves people when the case clock stands still? Walking and standing cost the player no time.
 - **OPEN:** How do they avoid blocking the player?

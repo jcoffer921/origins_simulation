@@ -1,0 +1,7 @@
+body { margin: 0; background: #0b0d1c; color: #f3e6c8; font: 18px/1.4 Georgia, serif; }
+main { width: min(100vw, calc((100vh - 44px) * 1672 / 941)); margin: 0 auto; }
+canvas { display: block; width: 100%; cursor: pointer; outline: none; }
+#keys { margin: 8px 12px; white-space: nowrap; }
+#keys b { color: #f0d264; }
+button { font: inherit; color: inherit; background: none; border: 1px solid #6d5638; border-radius: 4px; cursor: pointer; }
+#said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
