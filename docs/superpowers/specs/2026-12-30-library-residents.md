@@ -1,14 +1,15 @@
 # Real residents in the library
 
-2026-12-30. Asked for by Jay the same day. **Step 1, the still picture, was authorized and built that day and awaits Jay's review. Step 2, walking and talking, is not authorized.** What is not marked CONFIRMED is PROPOSED. Counts come from a copy of one saved world (Millbrook, January 1, 2033: 942 adults).
+2026-12-30. Asked for by Jay the same day. **Step 1, the still picture, was authorized and built that day and awaits Jay's review. Step 2, walking and talking, and step 3, joining it to the game, were authorized and built the same day and await his play test.** What is not marked CONFIRMED is PROPOSED. Counts come from a copy of one saved world (Millbrook, January 1, 2033: 942 adults).
 
 ## In short
 
 - A few adults from a saved world walk into the Millbrook Library, do something there and leave. The player can walk up to them, see who they are and, if there is something to ask, ask it.
 - **They look like the player, not like stickers (CONFIRMED, Jay, 2026-12-30).** What that means is in [section 1](#1-not-stickers).
-- It is built in two steps: a still picture first, then walking and talking. Each needs Jay's go-ahead.
-- **Heads (CONFIRMED, Jay, 2026-12-30):** the first set, with waves, high puff and hair colors from the second ([section 2](#2-what-they-look-like)).
-- It only reads a copy of the world. Nothing in `src/` changes, and no visit is ever saved or true in the simulation.
+- **The screen is Phaser (CONFIRMED, Jay, 2026-12-30).** The library runs on it. Phaser draws and plays; the engine decides.
+- It is built in three steps: a still picture, walking and talking, and joining it to the game. Each needs Jay's go-ahead.
+- **Heads (CONFIRMED, Jay, 2026-12-30):** the first set, with waves, bob, high pony and hair colors from the second ([section 2](#2-what-they-look-like)).
+- It only reads the world. No visit is ever saved or true in the simulation. Only questions are kept, in the player's own file, as everywhere in the game.
 
 **What it can show:** whether the simulated town feels alive when you walk through it. **What it cannot show:** whether there is enough to do. Only about one adult in five has something to be asked at any time.
 
@@ -51,9 +52,9 @@ Residents already have a look, which their portrait shows ([N-014](../../npc-sys
 | Waves | Short | Long, as on the portraits |
 | High puff | Low, to fit the cell | Tall; its cells have more room above |
 
-**Chosen (CONFIRMED, Jay, 2026-12-30):** the first set, with waves, high puff and hair colors from the second.
+**Chosen (CONFIRMED, Jay, 2026-12-30):** the first set, with waves, bob, high pony and hair colors from the second. The high puff is the first set's.
 
-**What the still picture showed**, for Jay to decide:
+**What the still picture showed**, and why the choice was changed:
 
 - **High puff:** the portrait's is wide and low. The first set is closer to it than the second.
 - **Bob and high pony:** the second set is closer. The first set's bob is wavy where the portrait's is straight, and its ponytail hangs on the other side.
@@ -70,11 +71,10 @@ Residents already have a look, which their portrait shows ([N-014](../../npc-sys
 | Look for a book | The bookcases along the walls and in front |
 | Look at the exhibition | The display wall |
 | Look at the old photos | The photo table |
-| Ask something at the desk | Beside the boy, one at a time |
 | Bring a book back | The returns cart |
 
 - **They stay out of the way:** they walk around the player and each other. If the way is blocked they wait, then choose another. The door is never blocked.
-- **The painted people stay** where they are, seated or standing still. They are not residents and cannot be talked to.
+- **The four painted people are gone (CONFIRMED, Jay, 2026-12-30).** What they covered is filled from the painting itself (`src/origin/web/assets/library/empty.toml`); Jay's picture is unchanged. The desk is empty, so nobody asks anything there.
 - **With "reduced motion"** people stand at their places and do not walk.
 
 **Never a fact.** The simulation has no buildings, positions or schedules ([W-001](../../worldbuilding.md#w-001--core-vision-confirmed)), so the screen makes the visits up. A visit is never saved, never shown on a page and never a clue. Real places and times have to exist before anybody's whereabouts can matter in a crime.
@@ -85,26 +85,30 @@ Residents already have a look, which their portrait shows ([N-014](../../npc-sys
 2. They stop and turn to the player.
 3. A panel shows their large portrait, name, age and work or school, exactly as on their page.
 4. If they were part of a public argument or apology that can still be asked about, the questions are there, under the [rules for asking](2026-12-28-asking-people.md), including six a year.
-5. If not, the panel says so. **This is the one new line, and Jay must approve it.** Suggested: "There is nothing to ask them about right now."
+5. If not, the panel says so. The line, accepted by Jay on 2026-12-30: "There is nothing to ask them about right now."
 6. Esc closes it, and they go on with what they were doing.
 
 Nobody speaks unprompted. More lines would be needed for that, and Jay approves every line.
 
 ## 5. How it is built
 
-- **Started with** `py -3.14 tools/library_room.py --world NAME`. Without `--world` the library stays as it is.
-- **It works on a copy** of the save, in a folder of its own. The player's saves, and the questions they have left, are not touched.
-- **It reads only what a player's page may show,** through the existing read-only views. The page gets public numbers, never internal ones.
+- **In the game** (`src/origin/web/library.py`): "Millbrook Library" in the menu, for the world that Continue opens, and on a world's page. "Back to the world" leads back to where time is advanced.
+- **It uses the real save.** Looking changes nothing. A question is asked under the ordinary rules and kept in the same file as those asked on a person's page, so both show it and both count toward the six a year.
+- **It shows the present only:** a past date has no library. Nor has a world without a town called Millbrook, as some older ones.
+- **Scripts run on this page only,** and only the game's own. Every other page still allows none.
+- **By itself, on a copy:** `py -3.14 tools/library_phaser.py --world NAME`. Without `--world` nobody is there.
+- **It reads only what a player's page may show,** through the existing read-only views. The page gets public numbers, never internal ones. Who comes is drawn from the seed and the internal number, as a portrait is; the second privacy check should look at both.
 - **The painted date and time are covered:** they would contradict the world's date, and the simulation has no time of day. The world's date is shown instead.
 
-**Checks:** the rules in section 1; everybody reaches every stop and nobody is stuck in ten minutes, wherever the player stands; each figure agrees with its portrait; the copy is unchanged after an hour except for questions asked; four residents cost no visible slowness.
+**Checks:** the rules in section 1; everybody reaches every stop and nobody is stuck in ten minutes, wherever the player stands; each figure agrees with its portrait; the save is unchanged except for questions asked; four residents cost no visible slowness.
 
 ## 6. The steps
 
 | Step | What Jay sees | Needs |
 |---|---|---|
 | **1. A still picture** | Four real residents and the player in the library, and the residents beside their portraits | Built (2026-12-30): `py -3.14 tools/library_residents.py SAVE <empty folder>` |
-| **2. Walking and talking** | The library with visitors | Approval of step 1 and of the one line |
+| **2. Walking and talking** | The library with visitors | Built (2026-12-30). Awaits his play test |
+| **3. In the game** | The library from the menu, other people after time has passed, and questions that are kept | Built (2026-12-30): `py -3.14 -m origin.web`. Awaits his play test |
 
 After it, in this order (PROPOSED, a change to the current order): real daily places and times in the simulation, theft in the living world, and then a first unscripted mystery.
 
@@ -112,7 +116,7 @@ After it, in this order (PROPOSED, a change to the current order): real daily pl
 
 | # | Question | Suggested |
 |---|---|---|
-| 1 | Which set of heads? | Answered (CONFIRMED): **the first,** with waves, high puff and hair colors from the second |
+| 1 | Which set of heads? | Answered (CONFIRMED): **the first,** with waves, bob, high pony and hair colors from the second |
 | 2 | May the screen make visits up, for this trial only? | **Yes,** never as a fact or a clue |
 | 3 | ~~May only people whose hairstyle is drawn visit?~~ | Not needed any more: all 15 are drawn |
 | 4 | Everybody in the open jacket for now? | **Yes, for step 1.** Then decide from the picture |

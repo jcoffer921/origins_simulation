@@ -24,8 +24,8 @@ def module(name):
 tool = module("library_room")
 
 
-def served():
-    serving = tool.server(0)
+def served(which=tool):
+    serving = which.server(0)
     threading.Thread(target=serving.serve_forever, daemon=True).start()
     return serving
 
@@ -79,7 +79,7 @@ class TheTrial(unittest.TestCase):
 
     def test_the_picture(self):
         room = tool.read()
-        self.assertEqual(struct.unpack(">II", (HERE / "art" / "library.png").read_bytes()[16:24]), (room["width"], room["height"]))
+        self.assertEqual(struct.unpack(">II", (tool.GAMES / "art" / "library.png").read_bytes()[16:24]), (room["width"], room["height"]))
 
     def test_the_figure_is_the_one_jay_made(self):
         made = ROOT / "docs" / "design" / "animations" / "taller-walk-v1.0" / "walk.webp"
@@ -87,13 +87,15 @@ class TheTrial(unittest.TestCase):
 
 
 class InTheBrowser(unittest.TestCase):
+    tool = tool
+
     @classmethod
     def setUpClass(cls):
         acceptance = module("browser_acceptance")
         program = next((p for p in acceptance.BROWSERS if pathlib.Path(p).exists()), None)
         if not program:
             raise unittest.SkipTest("needs Edge or Chrome")
-        cls.serving = served()
+        cls.serving = served(cls.tool)
         cls.addClassCleanup(cls.serving.server_close)
         cls.addClassCleanup(cls.serving.shutdown)
         folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
@@ -343,7 +345,7 @@ class InTheBrowser(unittest.TestCase):
         """Close up, every pixel of the picture is a whole square of screen pixels."""
         self.wheel(-100)
         self.until("trial.view().scale === 2")
-        self.assertEqual(self.page.js("""(() => { trial.paused = true; trial.draw(); const c = document.getElementById("room"), v = trial.view(), x0 = (2 - v.left % 2) % 2 + 400, y0 = (2 - v.top % 2) % 2 + 400, d = c.getContext("2d").getImageData(x0, y0, 400, 200).data; let odd = 0;
+        self.assertEqual(self.page.js("""(() => { trial.paused = true; trial.draw(); const c = document.getElementById("room"), v = trial.view(), x0 = (2 - v.left % 2) % 2 + 400, y0 = (2 - v.top % 2) % 2 + 400, t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const q = t.getContext("2d"); q.drawImage(c, 0, 0); const d = q.getImageData(x0, y0, 400, 200).data; let odd = 0;
             for (let y = 0; y < 200; y += 2) for (let x = 0; x < 400; x += 2) { const i = (y * 400 + x) * 4; for (const j of [i + 4, i + 1600, i + 1604]) odd += d[i] !== d[j] || d[i + 1] !== d[j + 1] || d[i + 2] !== d[j + 2]; } return [odd, c.width === innerWidth * devicePixelRatio]; })()"""), [0, True])
 
     # --- The photo table ---

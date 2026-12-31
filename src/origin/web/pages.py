@@ -107,15 +107,43 @@ def title() -> str:
                   + '<a class="start" href="/menu" autofocus>Press Enter or click to start</a>')
 
 
-def menu(last: str | None, token: str) -> str:
-    """`last` is the world that Continue opens."""
+def menu(last: str | None, token: str, library: bool = False) -> str:
+    """`last` is the world that Continue opens, and `library` whether its library can be visited."""
     first, second = ("", " autofocus") if last is None else (" autofocus", "")
     going_on = ('<span aria-disabled="true" title="No saved world yet">Continue</span>'
                 if last is None else f'<a href="/w/{e(last)}"{first}>Continue</a>')
     return _front("Menu — First Century", _name("h1") + '<nav class="panel menu" aria-label="Menu">'
-                  f'{going_on}<a href="/new"{second}>New World</a><a href="/worlds">Load World</a>'
+                  f'{going_on}{library_link(last) if library else ""}<a href="/new"{second}>New World</a><a href="/worlds">Load World</a>'
                   '<hr><a href="/settings">Settings</a>'
                   + form("/quit", {"token": token}, "<button>Quit</button>") + "</nav>")
+
+
+def library_link(slot: str) -> str:
+    return f'<a href="/w/{e(slot)}/library">Millbrook Library</a>'
+
+
+def library(at: str, token: str, back: str = "", label: str = "PROTOTYPE") -> str:
+    """The room itself is drawn by a script, the only one in the game. `at` is where its world is
+    asked, and `back` the page of that world."""
+    away = f'<a id="back" href="{e(back)}">Back to the world</a>' if back else ""
+    return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            "<title>Millbrook Library — First Century</title>"
+            '<link rel="stylesheet" href="/library/style.css">'
+            '<link rel="stylesheet" href="/library/panel.css"></head>'
+            f'<body data-at="{e(at)}" data-token="{e(token)}">'
+            '<canvas id="room" tabindex="0" role="application" aria-label="The Millbrook Library, '
+            "seen from above. Walk with W, A, S and D, or click a spot. Beside somebody, E talks to "
+            f'them."></canvas>{away}'
+            f"<p id=\"keys\">{e(label)} <i>·</i> <b>WASD</b> or click: walk <i>·</i> <b>Wheel</b>: "
+            "closer, whole room <i>·</i> <b>E</b>: talk, or look at the photo table</p>"
+            '<section id="photos" role="dialog" aria-labelledby="title" hidden>'
+            '<h1 id="title">Millbrook in Pictures</h1>'
+            "<p>Placeholder. The photos will be here later.</p><p><b>Esc</b>: close</p></section>"
+            '<section id="talk" role="dialog" aria-label="Talking" tabindex="-1" hidden></section>'
+            '<p id="sorry" hidden>This needs WebGL, which this browser does not offer. Try Edge or '
+            "Chrome with hardware acceleration on.</p>"
+            '<script src="/library/phaser.min.js"></script>'
+            '<script type="module" src="/library/game.js"></script></body></html>')
 
 
 def new_world(token: str) -> str:
@@ -354,7 +382,7 @@ def old_world(before: str, text: str) -> str:
 
 def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dict | None,
           status: dict, token: str, operation: str, developer: bool, as_of: str = "",
-          example: bool = False, fault: str = "") -> str:
+          example: bool = False, fault: str = "", library: bool = False) -> str:
     """`marks` are profiles, each with its public `changes` since `run`, the last advance, and the
     `small` moments since then. `fault` says what is wrong with the file of bookmarks."""
     def built(number) -> str:
@@ -399,6 +427,8 @@ def world(slot: str, data: dict, marks: list[dict], recent: list[dict], run: dic
         "<p>Nothing public has happened since the world began.</p>")
     links = ('<p class="links">' + link(f"/w/{slot}/people", "Find people", as_of) + " · "
              + link(f"/w/{slot}/notices", "Vacancy notices", as_of))
+    if library and not as_of:  # it shows the present only
+        links += " · " + library_link(slot)
     if developer:
         links += (f' · <a href="/w/{e(slot)}/dev">Developer diagnostics</a>'
                   ' · <a href="/lines">Lines for small moments</a>')

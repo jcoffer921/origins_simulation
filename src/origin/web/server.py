@@ -2,6 +2,7 @@
 import contextlib
 import datetime
 import functools
+import json
 import pathlib
 import re
 import secrets
@@ -17,7 +18,7 @@ from origin.engine.clock import DAY
 from origin.engine.commands import CommandError, Saves
 from origin.knowledge import asking, developer, player
 from origin.store.db import SaveError
-from origin.web import pages
+from origin.web import library, pages
 from origin.web.viewer import Viewer
 from origin.world import answers, lines
 
@@ -27,6 +28,10 @@ _ASSETS = _CSS.with_name("assets")
 # The only pictures served, by the name in their address.
 _ART = {"title": _ASSETS / "title" / "background.webp"} | {
     name: _ASSETS / "towns" / f"{name}.webp" for names in pages.SCENES.values() for name in names}
+_NO_SCRIPTS = "default-src 'none'; style-src 'self'; img-src 'self' data:; form-action 'self'"
+# The library is drawn by a script. Phaser hands pictures on inside the page.
+_OWN_SCRIPTS = ("default-src 'none'; script-src 'self'; style-src 'self'; "
+                "img-src 'self' blob: data:; connect-src 'self'; form-action 'self'")
 _MOST_BYTES = 10_000
 _SLOT = r"([A-Za-z0-9_-]{1,40})"
 # Connections wait on their own threads, but requests are answered one at a time, so
@@ -54,7 +59,7 @@ class Handler(BaseHTTPRequestHandler):
         pass  # requests name people; they are not kept
 
     def _send(self, status: int, body: str | bytes = "", *, kind: str = "text/html",
-              location: str | None = None) -> None:
+              location: str | None = None, policy: str = _NO_SCRIPTS) -> None:
         picture = isinstance(body, bytes)
         if kind == "text/html" and body:
             chosen = self.viewer.read()
@@ -65,9 +70,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind if picture else f"{kind}; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "max-age=3600" if picture else "no-store")
-        self.send_header("Content-Security-Policy",
-                         "default-src 'none'; style-src 'self'; img-src 'self' data:; "
-                         "form-action 'self'")
+        self.send_header("Content-Security-Policy", policy)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "same-origin")
         if location:
@@ -133,7 +136,8 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/":
             return self._send(200, pages.title())
         if url.path == "/menu":
-            return self._send(200, pages.menu(self._continue(), self.token))
+            last = self._continue()
+            return self._send(200, pages.menu(last, self.token, last is not None and self._library_in(last)))
         if url.path == "/worlds":
             return self._send(200, pages.worlds(
                 [save | {"before": player.made_before(self.saves.path(save["name"]))}
@@ -151,6 +155,12 @@ class Handler(BaseHTTPRequestHandler):
             if art[1] not in _ART:
                 raise _NotFound
             return self._send(200, _ART[art[1]].read_bytes(), kind="image/webp")
+        if url.path.startswith("/library/"):
+            if (name := url.path.removeprefix("/library/")) not in library.FILES:
+                raise _NotFound
+            file, kind = library.FILES[name]
+            data = file.read_bytes()
+            return self._send(200, data if kind.startswith("image/") else data.decode(), kind=kind)
         if url.path == "/style.css":
             return self._send(200, _CSS.read_text("utf-8"), kind="text/css")
         if url.path == "/conversation.css":
@@ -172,7 +182,31 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             conn.close()
 
+    def _library_in(self, slot: str) -> bool:
+        with contextlib.closing(player.open_read(self.saves.path(slot))) as conn:
+            return library.stands_in(player.PlayerView(conn))
+
+    def _library(self, view, slot: str, rest: str) -> None:
+        """The room, and what it asks about its world as it is now."""
+        if not library.stands_in(view):
+            raise _NotFound
+        if rest == "":
+            return self._send(200, pages.library(f"/w/{slot}/library/", self.token, f"/w/{slot}"),
+                              policy=_OWN_SCRIPTS)
+        if rest == "/room":
+            return self._json(library.room())
+        if rest == "/world":
+            return self._json(library.world(view))
+        if person := re.fullmatch(r"/person/(\d{1,12})", rest):
+            return self._json(library.talk(view, int(person[1]), self.saves.asked(slot)))
+        raise _NotFound
+
+    def _json(self, data) -> None:
+        self._send(200, json.dumps(data), kind="application/json")
+
     def _world_page(self, conn, slot: str, rest: str, query: dict) -> None:
+        if rest == "/library" or rest.startswith("/library/"):
+            return self._library(player.PlayerView(conn), slot, rest.removeprefix("/library"))
         as_of = query.get("as_of", "")
         # A date means its last second, so everything the page dates that day is included.
         view = player.PlayerView(conn, calendar.to_time(
@@ -192,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, pages.world(
                 slot, view.overview(), marks, view.recent(), view.last_advance(),
                 self.saves.status(slot), self.token, secrets.token_hex(16), self.developer_mode, as_of,
-                view.example, self.saves.bookmark_fault(slot)))
+                view.example, self.saves.bookmark_fault(slot), library.stands_in(view)))
         if rest == "/people":
             wanted, place = query.get("q", ""), query.get("settlement", "")
             ages = query.get("ages", "")
@@ -255,7 +289,8 @@ class Handler(BaseHTTPRequestHandler):
             # From another thread, since stopping waits for the loop that started this request, and
             # late enough for the browser to fetch the style and picture of the page just sent.
             return threading.Timer(1.5, self.server.shutdown).start()
-        match = re.fullmatch(rf"/w/{_SLOT}/(advance|resume|cancel|copy|bookmark|ask)", url.path)
+        match = re.fullmatch(rf"/w/{_SLOT}/(advance|resume|cancel|copy|bookmark|ask|library/ask)",
+                             url.path)
         if not match:
             raise _NotFound
         slot, what = match[1], match[2]
@@ -278,6 +313,15 @@ class Handler(BaseHTTPRequestHandler):
             self.saves.ask(slot, person, moment, int(fields.get("who", "")),
                            fields.get("question", ""), int(fields.get("year", "")))
             return self._send(303, location=f"/w/{slot}/p/{person}/moment/{moment}")
+        if what == "library/ask":
+            who = int(fields.get("who", ""))
+            try:
+                self.saves.ask(slot, person, fields.get("moment", ""), who,
+                               fields.get("question", ""), int(fields.get("year", "")))
+            except CommandError as error:  # the room shows this in its panel, not as a page
+                return self._send(409, str(error), kind="text/plain")
+            with contextlib.closing(player.open_read(path)) as conn:
+                return self._json(library.talk(player.PlayerView(conn), who, self.saves.asked(slot)))
         as_of = fields.get("as_of", "")
         past = f"?as_of={datetime.date.fromisoformat(as_of)}" if as_of else ""
         with contextlib.closing(player.open_read(path)) as conn:

@@ -59,15 +59,15 @@ export class Floor {
     for (let n = 0; n < this.cells.length; n++) if (this.cells[n]) { const [a, b] = this.centre(n), far = (a - x) ** 2 + (2 * (b - y)) ** 2; if (far < least && (any || this.cells[n])) { least = far; best = n; } }
     return best;
   }
-  clear([a, b], [c, d]) {
+  clear([a, b], [c, d], near = () => false) {
     const steps = Math.ceil(Math.hypot(c - a, 2 * (d - b)) / 3);
-    for (let i = 1; i <= steps; i++) if (!this.free(a + (c - a) * i / steps, b + (d - b) * i / steps)) return false;
+    for (let i = 1; i <= steps; i++) if (!this.free(a + (c - a) * i / steps, b + (d - b) * i / steps) || near(a + (c - a) * i / steps, b + (d - b) * i / steps)) return false;
     return true;
   }
 
-  /* The way as points with straight lines between them. */
-  route(from, to) {
-    const { wide, cells } = this, start = this.nearest(...from), end = this.nearest(...to), cost = new Float32Array(cells.length).fill(Infinity), come = new Int32Array(cells.length).fill(-1), rows = [[start]]; cost[start] = 0;
+  /* The way as points with straight lines between them, around whatever is `near` somebody. */
+  route(from, to, near) {
+    const { wide } = this, cells = near ? this.cells.map((v, n) => v && !near(...this.centre(n)) ? 1 : 0) : this.cells, start = this.nearest(...from), end = this.nearest(...to), cost = new Float32Array(cells.length).fill(Infinity), come = new Int32Array(cells.length).fill(-1), rows = [[start]]; cost[start] = 0;
     for (let r = 0; r < rows.length && cost[end] === Infinity; r++) for (let k = 0; rows[r] && k < rows[r].length; k++) {
       const n = rows[r][k]; if (cost[n] < r - 0.01 || cost[n] >= r + 1) continue;
       for (const [d, long] of [[-1, 1], [1, 1], [-wide, 1], [wide, 1], [-wide - 1, 1.414], [-wide + 1, 1.414], [wide - 1, 1.414], [wide + 1, 1.414]]) {
@@ -80,7 +80,7 @@ export class Floor {
     const points = []; for (let n = end; n >= 0; n = come[n]) points.unshift(this.centre(n));
     if (this.open(...to)) points.push([...to]);
     const path = []; let at = from, i = 0;
-    while (i < points.length) { let j = points.length - 1; while (j > i && !this.clear(at, points[j])) j--; at = points[j]; path.push(at); i = j + 1; }
+    while (i < points.length) { let j = points.length - 1; while (j > i && !this.clear(at, points[j], near)) j--; at = points[j]; path.push(at); i = j + 1; }
     return path;
   }
 }

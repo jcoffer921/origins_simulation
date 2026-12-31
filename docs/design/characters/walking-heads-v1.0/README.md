@@ -1,6 +1,6 @@
 # Heads drawn by code for the taller walk
 
-**For review (2026-12-30). A second version:** the first one, made from Jay's own pictures, is [here](../../animations/README.md#hair-and-skin). Jay chose the first, with waves, high puff and hair colors from this one (2026-12-30), for the [residents in the library](../../../superpowers/specs/2026-12-30-library-residents.md). The game loads neither.
+**For review (2026-12-30). A second version:** the first one, made from Jay's own pictures, is [here](../../animations/README.md#hair-and-skin). Jay chose the first, with waves, bob, high pony and hair colors from this one (2026-12-30), for the [residents in the library](../../../superpowers/specs/2026-12-30-library-residents.md). The game loads neither.
 
 Start with the [overview](overview.webp), which names everything.
 

@@ -41,6 +41,13 @@ class WhoVisits(unittest.TestCase):
         self.assertEqual(files(self.folder), before)
         self.assertEqual(tool.visitors(self.save, 4)["people"], first["people"][:4])
 
+    def test_the_same_world_made_again_has_the_same_visitors(self):
+        """Public numbers belong to one save, so the lot must not go by them."""
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
+            again = make(pathlib.Path(temp))
+            told = [[(one["name"], one["age"], one["trousers"]) for one in tool.visitors(save, 12)["people"]] for save in (self.save, again)]
+        self.assertEqual(*told)
+
     def test_they_are_different_adults_of_the_town_with_what_their_page_shows(self):
         found = tool.visitors(self.save, 12)["people"]
         self.assertEqual(len({one["id"] for one in found}), 12)
@@ -60,7 +67,7 @@ class HowTheyLook(unittest.TestCase):
         for styles in looks.STYLES.values():
             for hair in styles:
                 put = tool.outfit(look(hair=hair), 0.5)
-                self.assertEqual(put["own"], hair in ("waves", "high puff"), hair)
+                self.assertEqual(put["own"], hair in ("waves", "bob", "high pony"), hair)
                 self.assertIn(put["hair"], range(15))
         self.assertEqual(set(tool.BEARDS), set(looks.BEARDS))
         self.assertEqual(tool.outfit(look(), 0.5)["beard"], 0)

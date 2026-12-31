@@ -222,6 +222,14 @@ def server(saves: pathlib.Path):
         process.wait(timeout=60)
 
 
+def written(file: pathlib.Path) -> str:
+    """What stands in the file, or nothing while it is missing or still being written."""
+    try:
+        return file.read_text().strip()
+    except OSError:
+        return ""
+
+
 @contextlib.contextmanager
 def browser(program: str, profile: pathlib.Path):
     process = subprocess.Popen(
@@ -233,11 +241,11 @@ def browser(program: str, profile: pathlib.Path):
     try:
         marker = profile / "DevToolsActivePort"
         end = time.monotonic() + 60
-        while not (marker.exists() and marker.read_text().strip()):
+        while not (told := written(marker)):
             if time.monotonic() > end:
                 raise RuntimeError("the browser did not start")
             time.sleep(0.1)
-        port = marker.read_text().split()[0]
+        port = told.split()[0]
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list") as reply:
             target = next(t for t in json.load(reply) if t["type"] == "page")
         tools = DevTools(target["webSocketDebuggerUrl"])
@@ -290,10 +298,10 @@ def by_keyboard(page: Page, address: str, done: list) -> None:
     check(page.focused() == "Continue",
           "then the menu starts at Continue", done)
     seen = []
-    for _ in range(5):
+    for _ in range(6):
         seen.append(page.focused())
         page.key("Tab", leads=False)
-    check(seen == ["Continue", "New World", "Load World", "Settings", "Quit"],
+    check(seen == ["Continue", "Millbrook Library", "New World", "Load World", "Settings", "Quit"],
           "Tab goes through the menu in order", done)
     page.goto(address + "/menu")
     page.key("Enter")

@@ -1,0 +1,13 @@
+#back { position: fixed; top: 10px; left: 14px; padding: 4px 14px; color: #f3e6c8; background: #02061acc; border: 2px solid #c9a54a; border-radius: 4px; text-decoration: none; }
+#back:hover, #back:focus-visible { background: #2a3770; outline: 2px solid #f0d264; }
+#talk { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: min(640px, 92vw); max-height: 86vh; overflow: auto; padding: 22px 28px; background: #0a1030; border: 3px solid #f0d264; border-radius: 6px; outline: none; }
+#talk[hidden] { display: none; }
+#talk header { display: flex; gap: 20px; align-items: center; }
+#talk img { width: 128px; height: 128px; image-rendering: pixelated; background: #e9d3ae; border: 2px solid #c9a54a; }
+#talk h1 { margin: 0 0 4px; font-size: 26px; font-weight: normal; color: #f0d264; }
+#talk p { margin: 8px 0; }
+#talk article { margin-top: 14px; padding-top: 10px; border-top: 1px solid #c9a54a66; }
+#talk time, #talk small { color: #c8c3da; font-size: 14px; }
+#talk button { margin: 4px 8px 4px 0; padding: 6px 14px; font: inherit; color: #f3e6c8; background: #1a2450; border: 2px solid #c9a54a; border-radius: 4px; cursor: pointer; }
+#talk button:hover, #talk button:focus-visible { background: #2a3770; outline: 2px solid #f0d264; }
+#talk footer { margin-top: 14px; }
