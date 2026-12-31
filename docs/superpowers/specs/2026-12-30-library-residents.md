@@ -1,13 +1,13 @@
 # Real residents in the library
 
-2026-12-30. Asked for by Jay the same day. **A proposal: not authorized to build.** What is not marked CONFIRMED is PROPOSED. Counts come from a copy of one saved world (Millbrook, January 1, 2033: 942 adults).
+2026-12-30. Asked for by Jay the same day. **Step 1, the still picture, was authorized and built that day and awaits Jay's review. Step 2, walking and talking, is not authorized.** What is not marked CONFIRMED is PROPOSED. Counts come from a copy of one saved world (Millbrook, January 1, 2033: 942 adults).
 
 ## In short
 
 - A few adults from a saved world walk into the Millbrook Library, do something there and leave. The player can walk up to them, see who they are and, if there is something to ask, ask it.
 - **They look like the player, not like stickers (CONFIRMED, Jay, 2026-12-30).** What that means is in [section 1](#1-not-stickers).
 - It is built in two steps: a still picture first, then walking and talking. Each needs Jay's go-ahead.
-- **Needed from Jay:** a choice between two sets of heads for the [walking figure](../../design/animations/README.md#taller-walk). Both have all 15 hairstyles ([section 2](#2-what-they-look-like)).
+- **Heads (CONFIRMED, Jay, 2026-12-30):** the first set, with waves, high puff and hair colors from the second ([section 2](#2-what-they-look-like)).
 - It only reads a copy of the world. Nothing in `src/` changes, and no visit is ever saved or true in the simulation.
 
 **What it can show:** whether the simulated town feels alive when you walk through it. **What it cannot show:** whether there is enough to do. Only about one adult in five has something to be asked at any time.
@@ -40,7 +40,7 @@ Residents already have a look, which their portrait shows ([N-014](../../npc-sys
 | Kind of top, face shape | The portrait | Not yet: everybody wears the open jacket |
 | Trousers and shoes | Not in the portrait | A few plain colors, drawn by lot |
 
-**Two sets of heads exist, both for review.** The five heads this plan first asked for are no longer needed.
+**Two sets of heads exist.** The five heads this plan first asked for are no longer needed.
 
 | | [First set](../../design/animations/README.md#hair-and-skin) | [Second set](../../design/characters/walking-heads-v1.0/README.md) |
 |---|---|---|
@@ -51,7 +51,14 @@ Residents already have a look, which their portrait shows ([N-014](../../npc-sys
 | Waves | Short | Long, as on the portraits |
 | High puff | Low, to fit the cell | Tall; its cells have more room above |
 
-**Suggested:** the first set, with waves, high puff and hair colors from the second. The combination has not been tried yet. A rough still picture with the second set looked right: eight people, each different, in the same light as the player.
+**Chosen (CONFIRMED, Jay, 2026-12-30):** the first set, with waves, high puff and hair colors from the second.
+
+**What the still picture showed**, for Jay to decide:
+
+- **High puff:** the portrait's is wide and low. The first set is closer to it than the second.
+- **Bob and high pony:** the second set is closer. The first set's bob is wavy where the portrait's is straight, and its ponytail hangs on the other side.
+- **Beards:** the portraits' 12 kinds are drawn with the nearest of the four that exist.
+- **Skin:** the first set is a little more orange than the portraits.
 
 ## 3. Who visits, and what they do
 
@@ -96,7 +103,7 @@ Nobody speaks unprompted. More lines would be needed for that, and Jay approves 
 
 | Step | What Jay sees | Needs |
 |---|---|---|
-| **1. A still picture** | Four real residents and the player in the library, each beside their portrait | The choice of heads |
+| **1. A still picture** | Four real residents and the player in the library, and the residents beside their portraits | Built (2026-12-30): `py -3.14 tools/library_residents.py SAVE <empty folder>` |
 | **2. Walking and talking** | The library with visitors | Approval of step 1 and of the one line |
 
 After it, in this order (PROPOSED, a change to the current order): real daily places and times in the simulation, theft in the living world, and then a first unscripted mystery.
@@ -105,7 +112,7 @@ After it, in this order (PROPOSED, a change to the current order): real daily pl
 
 | # | Question | Suggested |
 |---|---|---|
-| 1 | Which set of heads? | **The first,** with waves, high puff and hair colors from the second |
+| 1 | Which set of heads? | Answered (CONFIRMED): **the first,** with waves, high puff and hair colors from the second |
 | 2 | May the screen make visits up, for this trial only? | **Yes,** never as a fact or a clue |
 | 3 | ~~May only people whose hairstyle is drawn visit?~~ | Not needed any more: all 15 are drawn |
 | 4 | Everybody in the open jacket for now? | **Yes, for step 1.** Then decide from the picture |
