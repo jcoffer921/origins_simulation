@@ -206,7 +206,7 @@ class _Step:
 
     def _least_missed(self, place: int, occupation: int, posts: list[tuple]) -> tuple[list[tuple], float]:
         """(the posts that take the fewest covered hours of an essential service with them, how many
-        hours a week). Who holds a post is not read."""
+        hours a week). The first service counts before the next. Who holds a post is not read."""
         crew = shifts.crew_of(self.conn, place, occupation)
         known = [post for post in posts if post[0] in crew]
         if len(known) < len(posts):
@@ -214,7 +214,7 @@ class _Step:
         lost = shifts.losses(self.schedules, occupation, shifts.services_of(self.conn, place),
                              [crew[post[0]] for post in known])  # without those cut a moment ago
         least = min(lost)
-        return [post for post, hours in zip(posts, lost) if hours == least], least
+        return [post for post, hours in zip(posts, lost) if hours == least], sum(least)
 
     def _shrink(self, place: int, occupation: int, all_posts: list[tuple]) -> None:
         """One post of one occupation ends: of those whose hours are missed least, the one that has

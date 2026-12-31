@@ -58,8 +58,9 @@
     "drop_lower_applications": true,
     "empty_posts": 0.03,
     "schedules": {
-      "note": "J1. Test inputs, not staffing standards. Hours in quarter hours since midnight; a cycle has one entry a day, a week begins on Monday. relief: they come a quarter of an hour early. rank: which service gets the people who are there first. once: at one workplace for the whole county. call_weeks: on call one week in so many; a service may have its own. starting_posts: a new world has at least so many posts for it, which may be empty and may be cut later (CONFIRMED, 2026-12-31).",
+      "note": "J1. Test inputs, not staffing standards. Hours in quarter hours since midnight; a cycle has one entry a day, a week begins on Monday. relief: they come a quarter of an hour early. rank: which service gets the people who are there first. once: at one workplace for the whole county. call_weeks: on call one week in so many; a service may have its own. in_rank: hours of an occupation go to its services in the order of their rank (CONFIRMED, 2026-12-31). starting_posts: a new world has at least so many posts for it, which may be empty and may be cut later (CONFIRMED, 2026-12-31).",
       "call_weeks": 4,
+      "in_rank": true,
       "patterns": {
         "early morning": { "schedule": "Early morning", "cycle": [[20, 52], [20, 52], [20, 52], [20, 52], [20, 52], null, null], "turns": [0, 1, 2, 3, 4, 5, 6] },
         "early day": { "schedule": "Early day", "cycle": [[28, 60], [28, 60], [28, 60], [28, 60], [28, 60], null, null] },
@@ -118,7 +119,7 @@
       "drift": 0.16,
       "most": 0.05,
       "closing": 0.01,
-      "never_close": ["Public safety"],
+      "never_close": ["Public safety", "Education", "Healthcare"],
       "notice_days": 60,
       "unserved_days": 180,
       "give_up_years": 2,

@@ -1,26 +1,21 @@
 # Stage 1A: schedules and crews (J1)
 
-2026-12-31. Built on Jay's order of that day, from his J1 handoff v1.0 and the [jobs plan](../superpowers/specs/2026-12-31-finish-jobs.md). **He accepted the hours and asked for six changes (CONFIRMED, 2026-12-31). They are built and await his review.** For new worlds only.
+2026-12-31. For new worlds only. Jay accepted the hours and the six changes of b9baa91. **This report covers his last decisions for J1. They are built and await his review.** Nothing is committed. The report on the six changes is this file in b9baa91.
 
-- **Every post has its own hours, saved with it.** They stay the same whoever holds the post, comes or goes.
-- **Cuts and new posts look at hours.** The post whose hours are missed least goes. A new one gets hours that nobody covers.
-- **Shortages happen, and stay.** Nobody is forced to work.
-- **No station closes any more.** In 20 worlds over 20 years none did. Before the change, stations closed in 7 of them.
-- **Four police posts do not yet cover Millbrook's desk,** even if all are filled ([why](#four-posts-do-not-cover-the-desk)). That needs Jay's decision.
-- **Schools can leave a town for good, and in one world the only clinic was gone for half a year** ([list](#5-police-fire-and-what-towns-lose)). Nothing was changed there.
+- **Four police posts now cover Millbrook's desk at all hours.** Before, four left it open 56 hours a week.
+- **No station, school or clinic closed** in 20 worlds over 20 years.
+- **The price is the patrol and consultations.** Whoever covers the desk or emergencies is not there for them.
+- **Fewer closures mean slightly fewer lost jobs.** Job seekers and quiet lives barely change.
+- **A school that never closes can still end up with no posts,** because no children are born yet ([more](#4-schools-without-posts)).
 
-## What Jay decided, and what was done
+## What Jay decided (CONFIRMED, 2026-12-31)
 
-| Decision (CONFIRMED, 2026-12-31) | Built as |
+| Decision | Built as |
 |---|---|
-| 1. The hours are accepted | Unchanged |
-| 2. Public safety never closes through the yearly draw | The draw no longer applies to stations. They still shrink, have empty posts and run short |
-| 3. At least 4 police posts in Millbrook and 3 in Oakridge at the start | What is missing is added as ordinary empty posts with a notice out. Like every other post at the start, they count as the need the station begins with. They can be cut later |
-| 4. Oakridge's firefighters are on call every other week | Saved with the service. Electricians and plumbers stay at one week in four |
-| 5. Oakridge and Fairmont swap pictures in new worlds | Chosen by the saved version of the world's recipe (16). The files keep their names |
-| 6. "Three nights on, three nights off" and "every other night" | In new worlds. Older ones keep their wording |
-
-**To look at:** `py -3.14 tools/crews_review.py example bench-results/crews-review-2`, then open `week.html` there.
+| The six changes in b9baa91 are accepted | |
+| Hours go to a workplace's services in their saved rank | For a new post and for a cut, the first service counts before any other. The world's settings say so |
+| Schools and clinics never close through the yearly draw, like stations | They still shrink, have empty posts and run short |
+| Workshops, shops and other places keep today's closing rule | Unchanged. J2 changes it |
 
 ## 1. Hours
 
@@ -43,7 +38,7 @@
 - Oakridge now has 600 people and Fairmont 300. Fairmont has the farms and no station.
 - Clinics have office clerks at reception. The number of clerks in the county follows the same rule as before.
 
-## 2. The smallest crews
+### The smallest crews
 
 Test inputs, not staffing standards. "Posts" is the fewest that can cover it, if all are filled.
 
@@ -55,218 +50,133 @@ Test inputs, not staffing standards. "Posts" is the fewest that can cover it, if
 | Fire crew | Millbrook | Always | 1 firefighter | 4 |
 | Fire call-out | Oakridge | On call, always | 1 firefighter | 2 |
 | Nursing care | Each clinic | Always | 1 nurse, better 2 | 4 |
-| Emergency doctor, ambulance | One clinic for the county | Always | 1 physician, 1 paramedic | 4 each |
+| Emergency doctor, ambulance | One clinic for the county | Always | 1 physician, 1 paramedic | 4 each ([physicians get there with 5](#2-the-desk-first)) |
 | Consultations, pharmacy, reception | Each clinic | Monday to Friday, 9 to 5 | 1 each | 1 each |
 | Sales | Each business | Daily, 9 AM to 8 PM | 1 retail worker, better 2 | 3 |
 | Emergency repairs | Each workshop | On call, always | 1 electrician, 1 plumber | 4 each |
 
-So Millbrook and Oakridge need 11 officers together. The three worlds start with 13, 7 and 15 police posts. Before the minimum, the second had 5.
+## 2. The desk first
 
-### Four posts do not cover the desk
+Hours a week that stay open if all posts are filled, for posts that get their hours one after another. `tools/crews_review.py hours` shows them.
 
-**The rule that gives posts their hours treats the desk and the patrol as equal.** Millbrook's third and fourth officers therefore get days that partly overlap with the first two, which helps the patrol and leaves the desk open.
+| Posts | Police desk, before → now | Patrol | Both | Emergency doctor, before → now | Consultations | Both |
+|---|---|---|---|---|---|---|
+| 1 | 126 → 126 | 168 → 168 | 294 → 294 | 123 → 123 | 40 → 40 | 163 → 163 |
+| 2 | 84 → 84 | 168 → 168 | 252 → 252 | 81 → 81 | 40 → 40 | 121 → 121 |
+| **3** | 70 → **42** | 140 → 168 | 210 → 210 | 39 → 39 | 40 → 40 | 79 → 79 |
+| **4** | 56 → **0** | 112 → 168 | 168 → 168 | 39 → **19.5** | 0 → 20 | 39 → **39.5** |
+| 5 | 28 → 0 | 98 → 126 | 126 → 126 | 19.5 → 0 | 0 → 0 | 19.5 → 0 |
+| 6 | 0 → 0 | 84 → 84 | 84 → 84 | 0 → 0 | 0 → 0 | 0 → 0 |
+| 7 | 0 → 0 | 42 → 42 | 42 → 42 | 0 → 0 | 0 → 0 | 0 → 0 |
+| 8 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
 
-| Police posts in Millbrook, all filled | Hours a week with nobody at the desk |
-|---|---|
-| 4 | 56, a third of the week |
-| 5 | 28 |
-| 6 or more | 0 |
-
-Filling the desk first would cover it with four. That changes a rule, so it was not done. Of seeds 101 to 120, four begin with 4 or 5 posts in Millbrook: 102, 113, 114 and 120.
+- **The reviewer's two figures are right:** 0 hours with four police posts, 42 with three.
+- **Four physicians still leave emergencies open for 19.5 hours; five cover them.** The first one gets 8 AM to 5 PM on weekdays, because that is 45 hours against 42 for the long shifts. The others cannot fill the rest exactly. With four, emergencies and consultations together are half an hour worse than before. Not changed: it would be another rule.
+- **A cut from five police posts to four leaves the desk covered whenever five covered it.** Checked for every possible set of hours, and in 20 worlds over 20 years: six of the seven such cuts. In the seventh (seed 105), the desk was already open for 14 hours before the cut, and still was after it.
+- **One thing can still open the desk with four posts or more: a post that stayed empty for two years is given up, and that rule does not look at hours.** It happened in 5 of the 20 worlds (101, 105, 108, 111 and 114) and left 14 to 42 hours a week open for half a year up to seven and a half years. Not changed.
 
 ## 3. What was not covered
 
-Seeds 31, 32 and 33, 2,000 people, ten years, every tenth day. Percent of the hours needed, by day / by night.
-
-**The first version of this table was wrong for seed 31.** Oakridge's workshop closed after 5.1 years and its station after 6.1, and a closed workplace was left out of the count. Now a service counts as missing after its workplace closes, unless another one in the same town provides it. The other two seeds were not affected.
-
-| Seed 31, Oakridge, before Jay's changes | As first reported | Corrected |
-|---|---|---|
-| Police day desk | 11 / 13 | **46 / 47** |
-| Fire call-out | 51 | **70** |
-| Emergency repairs | 6 | **52** |
-
-**With Jay's changes:**
+Seeds 31, 32 and 33, 2,000 people, ten years, every tenth day. Percent of the hours needed, by day / by night, in b9baa91 → now. Empty posts count too. Bold: changed by 5 points or more.
 
 | Service | Seed 31 | Seed 32 | Seed 33 |
 |---|---|---|---|
-| **Police desk, Millbrook** | 0 / 0 | **1 / 41** (was 33 / 53) | 1 / 0 |
-| **Police patrol, Millbrook** | 17 / 16 (was 1 / 13) | **35 / 76** (was 100 / 100) | 18 / 9 |
-| Police day desk, Oakridge | 13 / 15 (was 46 / 47) | 11 / 13 | 1 / 1 |
-| Fire crew, Millbrook | 0 / 0 | 1 / 5 | 0 / 19 |
-| **Fire call-out, Oakridge** | 1 (was 70) | 33 (was 52) | 0 (was 10) |
-| Emergency doctor | 0 / 13 | 0 / 2 | 16 / 9 |
-| Ambulance | 5 / 1 | 5 / 7 | 0 / 11 |
-| **Consultations** | 0 | **45** | 12 |
-| **Emergency repairs, Oakridge** | **52** | 17 | **59** |
-| **Emergency repairs, Millbrook** | 7 | **67** | 47 |
-| Sales, worst town | 4 / 8 | 4 / 9 | 3 / 9 |
+| Police desk, Millbrook | 0 / 0 → 0 / 0 | **1 / 41 → 1 / 7** | 1 / 0 → 0 / 0 |
+| Police patrol, Millbrook | 17 / 16 → 18 / 13 | **35 / 76 → 100 / 100** | 18 / 9 → 19 / 12 |
+| Emergency doctor | **0 / 13 → 7 / 1** | 0 / 2 → 0 / 2 | **16 / 9 → 0 / 9** |
+| Consultations, Millbrook | **0 → 8** | **45 → 50** | **12 → 35** |
+| Ambulance | 5 / 1 → 5 / 1 | 5 / 7 → 5 / 8 | 0 / 11 → 0 / 11 |
+| Police day desk, Oakridge | 13 / 15 → 13 / 15 | 11 / 13 → 11 / 13 | 1 / 1 → 1 / 1 |
+| Fire crew, Millbrook | 0 / 0 → 0 / 0 | 1 / 5 → 1 / 5 | 0 / 19 → 0 / 19 |
+| Fire call-out, Oakridge | 1 → 1 | 33 → 36 | 0 → 0 |
+| Emergency repairs, Oakridge | 52 → 52 | 17 → 17 | 59 → 59 |
+| Emergency repairs, Millbrook | 7 → 7 | 67 → 66 | 47 → 47 |
+| Sales, worst town | 4 / 8 → 4 / 8 | 4 / 9 → 4 / 9 | 3 / 9 → 3 / 9 |
 
-Nursing care and reception were never missing, and pharmacy at most 2%.
+Nursing care and reception were never missing, pharmacy at most 2%.
 
-- **Seed 31: Millbrook's patrol got worse because Oakridge's station stayed.** When that one closed, Millbrook took over its posts.
-- **Seed 32: nights at Millbrook's desk are still weak.** It begins with four posts, whose hours overlap as shown above. One officer also left after 5.7 years; that post was cut, and the next one was filled a year later.
-- **Oakridge still has no workshop in seed 31 after year five.** Millbrook's took over its work, and nobody in Oakridge is on call.
-- **Most other gaps still come from too few posts, not from empty ones.** The number of posts follows people's ages and does not know what a service needs.
-- **When only one officer is there, the desk gets them.** That is why the patrol is missing more often.
+- **Seed 32 has only four police posts in Millbrook.** They now sit at the desk, so there is no patrol at all.
+- **Consultations wait more often in all three worlds.**
 
-## 4. Before and after
+**Work after ten years.** "Before J1" is the older recipe.
 
-The same seeds, each world made once by the old recipe and once by the new one, after ten years.
-
-| | Seed 31, before / now | Seed 32 | Seed 33 |
+| | Seed 31: before J1 / b9baa91 / now | Seed 32 | Seed 33 |
 |---|---|---|---|
-| In work | 901 / 904 | 819 / 838 | 861 / 869 |
-| Looking for work | 70 / 69 | 127 / 124 | 88 / 75 |
-| The same, of all working or looking | 7.2 / 7.1% | 13.4 / 12.9% | 9.3 / 7.9% |
-| Posts, of which empty | 983, 82 / 983, 79 | 878, 59 / 895, 57 | 933, 72 / 933, 64 |
-| Jobs lost a year, for each 100 in work | 2.5 / 2.5 | 3.5 / 3.5 | 2.9 / 3.0 |
-| No public change in ten years, ages 18 to 64 | 32.6 / 31.4% | 32.4 / 30.6% | 31.9 / 32.8% |
-| Evenings or nights, of all in work | 10.7 / 14.7% | 9.3 / 14.5% | 11.1 / 15.3% |
-| Hours with nobody at Millbrook's station | 0 / 0% | 18 / 0% | 5 / 0% |
+| In work | 901 / 904 / 909 | 819 / 838 / 854 | 861 / 869 / 869 |
+| Looking for work | 70 / 69 / 66 | 127 / 124 / 110 | 88 / 75 / 75 |
+| The same, of all working or looking | 7.2 / 7.1 / 6.8% | 13.4 / 12.9 / 11.4% | 9.3 / 7.9 / 7.9% |
+| Posts, of which empty, now | 986, 77 | 912, 58 | 933, 64 |
+| Jobs lost a year, for each 100 in work | 2.5 / 2.5 / 2.5 | 3.5 / 3.5 / 3.1 | 2.9 / 3.0 / 3.0 |
+| No public change in ten years, ages 18 to 64 | 32.6 / 31.4 / 31.7% | 32.4 / 30.6 / 31.7% | 31.9 / 32.8 / 32.8% |
+| Evenings or nights, of all in work | 10.7 / 14.7 / 14.7% | 9.3 / 14.5 / 15.2% | 11.1 / 15.3 / 15.3% |
 
-"Before" is the recipe from before J1. "Now" includes Jay's changes.
+### What fewer closures change
 
-- **These are small differences between single worlds.** The new recipe also has clerks in clinics, so not every difference comes from hours.
-- **844 posts were cut in the three worlds. 28 of those cuts took hours that nobody else covered.** In two of the 614 cuts of a held post, an empty post of the same kind stayed beside it, because its hours were missed more.
-- Seed 32 already had many job seekers before.
+Seeds 101 to 120 over 20 years, each made twice: once with schools and clinics that may close, once without. Nothing else differs. Averages:
 
-## 5. Police, fire and what towns lose
+| | Schools and clinics may close | They never close | Difference |
+|---|---|---|---|
+| Workplaces closed, all 20 worlds | 187 | 165 | 22 fewer |
+| **Jobs lost a year, for each 100 in work** | 2.96 | 2.82 | **0.15 fewer.** 12 worlds lower, 1 higher |
+| Of them through a closure | 1.07 | 0.92 | 0.15 fewer |
+| Looking for work, average over 20 years | 8.69% | 8.57% | 0.12 points lower |
+| In work after 20 years | 843 | 850 | 6 more |
+| No public change in 20 years, ages 18 to 64 | 13.0% | 13.2% | 0.2 points higher |
 
-Seeds 101 to 120 for 20 years. **No station closed.** Every world began with at least 4 police posts in Millbrook and 3 in Oakridge. The first version of J1, with the same seeds, lost Oakridge's station in 103, 106, 107 and 114, and Millbrook's in 105, 108 and 112.
+**The chance of closing was not raised to make up for it.**
 
-Posts at the start, after 10 years and after 20 years, filled or not:
+## 4. Schools without posts
 
-| Seed | Police, Millbrook | Police, Oakridge | Fire, Millbrook | Fire, Oakridge |
-|---|---|---|---|---|
-| 101 | 6, 5, 6 | 5, 6, 5 | 7, 6, 8 | 4, 4, 4 |
-| 102 | 5, 6, 5 | 11, 8, 9 | 6, 6, 3 | 5, 4, 4 |
-| 103 | 9, 8, 5 | 5, 6, 4 | 9, 9, 5 | 6, 7, 4 |
-| 104 | 8, 8, 5 | 6, 6, 6 | 4, 3, 3 | 4, 4, 4 |
-| 105 | 6, 5, 6 | 7, 7, 8 | 3, 3, 4 | 3, 3, 3 |
-| 106 | 12, 8, 12 | 5, 6, 2 | 2, 1, 2 | 1, 1, 1 |
-| 107 | 15, 11, 15 | 4, 4, 4 | 2, 1, 1 | 1, 1, 1 |
-| 108 | 7, 5, 6 | 3, 4, 3 | 13, 8, 10 | 1, 1, 1 |
-| 109 | 14, 14, 10 | 3, 5, 3 | 6, 5, 7 | 3, 5, 4 |
-| 110 | 10, 9, 10 | 8, 6, 12 | 4, 3, 3 | 2, 1, 1 |
-| 111 | 10, 7, 7 | 3, 3, 3 | 5, 3, 2 | 2, 1, 2 |
-| 112 | 10, 10, 8 | 3, 1, 3 | 6, 7, 5 | 6, 4, 7 |
-| 113 | 5, 5, 7 | 3, 4, 3 | 4, 4, 6 | 5, 5, 4 |
-| 114 | 4, 4, 4 | 4, 4, 4 | 8, 8, 10 | 3, 3, 3 |
-| 115 | 12, 10, 14 | 6, 8, 7 | 6, 7, 8 | 5, 5, 6 |
-| 116 | 7, 7, 7 | 3, 3, 3 | 4, 4, 3 | 2, 2, 3 |
-| 117 | 10, 10, 10 | 8, 7, 7 | 6, 6, 5 | 3, 2, 2 |
-| 118 | 11, 10, 8 | 4, 5, 5 | 6, 5, 5 | 2, 2, 3 |
-| 119 | 14, 14, 14 | 4, 3, 5 | 5, 5, 4 | 4, 3, 1 |
-| 120 | 5, 4, 5 | 5, 4, 4 | 2, 2, 1 | 2, 2, 1 |
+**By year 20, 5 of the 20 worlds have a school that is open in name but has no posts:** Fairmont's in 104, 108, 112, 114 and 115, and one of Millbrook's two in 108. In 109, Oakridge's had none for a year. No clinic or station ever fell to zero.
 
-- **The minimum holds at the start only, as decided.** Oakridge falls to one police post in seed 112 after 10 years, and to two in seed 106 after 20.
-- **Some towns begin with one firefighter,** who can be on call only every other week. There is no minimum for them.
+**The reason is that ordinary worlds have no births yet.** The need for teachers follows the number of children, and after 18 years nobody is under 18. All these schools lost their last post between years 17.9 and 19.6. This should end once births are switched on. Nothing was changed.
 
-### Services that ended because a workplace closed
+**Other places that a town lost for good, by the unchanged rule:** Oakridge's emergency repairs in 106, 110, 112 and 118, and Fairmont's shops in 103. Medical care no longer stops in any of the 20 worlds.
 
-187 workplaces closed in the 20 worlds. **None of these rules was changed.** Years since the start:
+## 5. Time
 
-| Service | Where | When |
+**No gate fails.** The yearly work changed a little: a cut or a new post now weighs each service by itself, and schools and clinics stay to be reviewed. So 100,000 people were measured again. The slower year takes 8.44 s, against a limit of 12.0 s.
+
+| Seconds a year, median | b9baa91 | Now |
 |---|---|---|
-| **All medical care in the county** | Millbrook, seed 106 | Years 7.4 to 7.9. Its only clinic closed, and a new one opened half a year later |
-| **Emergency repairs** | Oakridge, seeds 106, 110, 112 and 118 | From years 7.5, 1.1, 9.9 and 12.8, for good |
-| **Shops** | Fairmont, seed 103 | From year 17.9, for good |
+| **100,000 people, with Rust,** year one, three runs in turn | 7.42 | 8.14 |
+| Year two | 7.83 | **8.44** (8.05 to 8.62) |
+| 2,000 people, with Rust, ten years, four runs | 0.162 | 0.170 |
+| 2,000 people, Python only | 0.360 | 0.364 |
 
-**Workplaces without a listed service leave towns too.** For good:
+- **At 100,000 people that is about 0.6 to 0.7 s a year more,** 8 to 10%. The new runs also spread more, so the exact figure is uncertain. Memory (418 to 419 MB) and growth of the save did not change. At 2,000 people the difference is too small to tell from chance.
+- The reference measurement (M1) gave 11.82 s before and 12.04 s after. Same computer and method as in b9baa91.
 
-| Kind | Town and seed |
-|---|---|
-| **Schools** | Fairmont in 102, 112, 115 and 120. Oakridge in 105, 111 and 120 |
-| Transportation | Fairmont in 102, 105, 109 and 114. Oakridge in 104, 108 and 120. Millbrook in 117 |
-| Restaurants | Fairmont in 101, 105, 106 and 120 |
-| Cleaning and maintenance | Fairmont in 102 and 117. Oakridge in 103 |
+- J1 as a whole cost 0.2 to 0.3 s a year at 100,000 people when it was first built.
+- Asking who covers what is separate. Only the developer review does it, never the running world.
 
-- **It is for good because another town takes over.** A new workplace opens in the same place only if no other of its kind is left in the county.
-- **In seed 120 Millbrook has the only schools.** Children do not change schools in a way anybody sees, because the game does not save which school a child goes to.
-- Kinds that exist only in one town, such as farms, government and law offices, come back after half a year. In seed 115 Millbrook's care office had closed shortly before year 20.
-
-## 6. The week by hand
-
-One clinic, one station and one shop from Monday, February 2, 2026, with the Sunday before and the Monday after. **It shows what the rule does, not how often it happens.**
-
-| Place | What happens | Not covered |
-|---|---|---|
-| Millbrook clinic | The physician leaves on Wednesday at noon. Reception goes on. The weekend is closed as planned | Consultations, 21 hours |
-| Oakridge station | One night post is empty and one officer is not qualified. One officer leaves and is replaced the same day. Another job ends at 2 AM, in the middle of a shift. The firefighter on call leaves on Friday | Desk 10 hours, patrol 101, call-out 60 |
-| Fairmont shop | One can sell, two are better. On Sunday only the cleaner is there | Sales, 8 hours |
-
-The page also shows whether Millbrook's officers could help Oakridge. That week they never could: both on duty are needed at home. Travel comes with J5.
-
-## 7. Time and size
-
-**No gate fails.** At 100,000 people the slower of the two years takes 7.80 s, against a limit of 12.0 s. This was measured with the first version of J1.
-
-**100,000 people were not measured again,** because the yearly work did not change: a workplace is reviewed as before, and its kind is looked up only when the draw would close it. At 2,000 people, seed 33 for ten years, four runs of each in turn, the change is too small to tell from chance:
-
-| Seconds a year, median | First version of J1 | With Jay's changes |
-|---|---|---|
-| With Rust | 0.206 | 0.191 |
-| Python only | 0.424 | 0.434 |
-
-**J1 against the code before it:**
-
-| | Before J1 | First version of J1 |
-|---|---|---|
-| **100,000 people, with Rust,** year one, median of three runs | 7.31 s | 7.53 s |
-| Year two | 7.48 s | **7.80 s** |
-| Most memory used | 409 to 413 MB | 417 to 419 MB |
-| Save at the start | 294 MB | 295 MB |
-| Growth, year one / two | 7.7 / 6.1 MB | 7.9 / 6.2 MB |
-| **2,000 people, with Rust,** a year | 0.149 s | 0.156 s |
-| 2,000 people, Python only, a year | 0.255 s | 0.258 s |
-| Most memory used, 2,000 people | 45 to 46 MB | 46 MB |
-
-- **J1 costs about 0.2 to 0.3 s a year at 100,000 people,** 3 to 4%. At 2,000 people it is too small to tell from chance.
-- These worlds have the job market but no small moments between people. With them, a world of 2,000 takes 0.18 s a year with Rust and 0.39 s without, by the old recipe and by the new. An earlier Python-only round showed 0.41 and 0.47 s; a second did not repeat that difference.
-- **Asking who covers what is separate.** One week for the 21 workplaces with services takes 0.16 to 0.25 s in a world of 2,000. Only the developer review asks it, never the running world. It was not measured at 100,000 people.
-- **Later years were not measured at 100,000 people.** Year ten was slower than year two in earlier reports.
-
-| How it was measured | |
-|---|---|
-| Code | 96d9c82, against the same with the uncommitted J1 changes. Rules 13 and 14, save version 11 and 12 |
-| Computer | Intel Core Ultra 9 185H, 32 GB, Windows 11, on mains power, no other measurement or test running |
-| Build | Python 3.14 with the optimized Rust part of each version, or `ORIGIN_ENGINE=python` |
-| Worlds | Seed 2026. 100,000 people for two years, three runs of each, in turn. 2,000 people for ten years, three runs with Rust and eight without |
-| Reference (M1) | 12.08 s before and 11.87 s after, inside the agreed window, so the result counts |
-
-## 8. Checks
+## 6. Checks
 
 | Check | Result |
 |---|---|
-| All tests, with Python alone and with Rust | Passed: 1,172 tests in 70 files on each, none skipped. One earlier Python round, with 20 test processes at once, had two files fail from overload; both passed alone and in a full repeat |
-| The same world in one step, in several, closed and reopened on the way, in both versions | Passed |
-| Copies of two of Jay's worlds, one made before J1 and two made by its first version (ff98f02), continued for three years with the old and the new code, in both versions | The same in every table, in days and in notices. None was migrated |
-| A world of the first version, where a station closes, goes on as it did | Passed, and kept as a permanent test |
-| No station closes in seeds 101 to 120 over 20 years, and each begins with the police minimum | Passed: `tools/crews_review.py stations`. The permanent tests check the rule itself, with the draw forced for every workplace, and the minimum in four worlds |
-| Older worlds keep their town names, pictures and wording | Passed |
-| A colleague who leaves changes nobody else's hours; hours cannot be changed or deleted | Passed |
-| Nobody works after their job ends, in two places, or for two services at once | Passed |
-| A past day after ten more years; the same whoever is asked about first | Passed |
-| Notices give the hours of the post and no colleague's hours. No player page reads who is where | Passed |
+| All tests, with Rust and with Python alone | With Rust: 1,176 tests in 70 files, all passed, none skipped. With Python alone: all passed but one, a picture check in the library, explained below |
+| No station, school or clinic closes in seeds 101 to 120 over 20 years, all worlds sound, police minimum at the start | Passed: `tools/crews_review.py stations` |
+| The same with the draw forced for every workplace | Passed: only those three kinds stay open |
+| Copies of six older worlds, continued for three years with the code of b9baa91 and now, in both versions: two of Jay's, one from before J1, one of ff98f02 and two of b9baa91 | The same in every table, in days and in notices |
+| A world of ff98f02 and one of b9baa91, in which a clinic closes | Go on as they did. Both kept as permanent tests |
+| Same seed: in one step, in several, closed and reopened on the way, with Rust and with Python alone | The same world |
 
-**One mistake was found by measuring and fixed:** saved settings are sorted by name, so consultations got the only doctor before emergencies did. Services now have a saved rank.
+**One older test fails now and then, and still does:** `test_ten_minutes_of_visits` for the library lets visitors move by chance without a fixed seed. It failed in 4 of 21 runs with the code of b9baa91 too. Nothing in this work touches it.
 
-**No rule moved to Rust.** The Rust part only had to be built again for the new rules version (15).
+**One picture check in the library failed once:** `test_what_is_in_front_of_her_stays_solid`, at one of the places it checks, in the last Python round with 14 test files at a time. It then passed 7 of 7 runs by itself and once with its whole file, and 6 of 6 with the code of b9baa91. The cause was not found. No file of the library was changed.
 
-## 9. What looks wrong, or is left out
+New worlds have recipe 17 and rules 16. No rule moved to Rust.
+
+## 7. What is left out
 
 - **A workplace cannot ask somebody to change shifts.** So a night post can stay empty beside a well-covered day.
-- **People do not look at hours when they apply.** The handoff leaves that out.
+- **People do not look at hours when they apply.** Holidays, illness and breaks do not exist.
 - **"Trading 3" may be an office, and still has to sell from 9 to 8.** That ends with real places (J2).
-- Holidays, illness and breaks do not exist.
-- The first handwritten theft case still gets its old world, so that its people fit.
 
-## 10. For Jay to decide
+## 8. For Jay to decide
 
 | # | Question | Suggested |
 |---|---|---|
-| 1 | Are these changes accepted, and is J1 closed? | |
-| 2 | Should Millbrook's posts fill the desk before the patrol? Then four officers are enough for it. New worlds only | **Yes.** Without it the minimum of four leaves the desk empty for a third of the week |
-| 3 | May a town lose its last school, workshop or shop for good? | **Not schools.** The others can stay as they are until places are real (J2) |
-| 4 | May the county be without any medical care for half a year when its only clinic closes? | **No:** treat clinics like stations |
+| 1 | Is J1 closed? | |
+| 2 | Should the first four physicians get long shifts, so that four cover emergencies around the clock? | **Later.** With five it already works |
+| 3 | Should giving up a post that stayed empty for two years look at hours too? | **Not now.** It opens the desk rarely, and J4 (extra shifts) touches the same problem |

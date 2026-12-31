@@ -1,6 +1,6 @@
 # Finish jobs before theft
 
-2026-12-31. After Jay's order and his employment design of that day. **J1 was authorized and built on 2026-12-31. Jay accepted its hours and asked for six changes, which are built and await his review ([report](../../benchmarks/stage1a-j1-crews.md)). Nothing else here is authorized for code.** Everything is PROPOSED unless marked CONFIRMED. His full list of jobs is in the [occupation catalog](2026-12-31-occupation-catalog.md).
+2026-12-31. After Jay's order and his employment design of that day. **J1 was authorized and built on 2026-12-31. Jay accepted its hours and the six changes he asked for. His last decisions for J1 are built and await his review ([report](../../benchmarks/stage1a-j1-crews.md)). Nothing else here is authorized for code.** Everything is PROPOSED unless marked CONFIRMED. His full list of jobs is in the [occupation catalog](2026-12-31-occupation-catalog.md).
 
 ## What Jay decided (CONFIRMED, 2026-12-31)
 
@@ -10,7 +10,9 @@
 - **The first police crew to test:** in Millbrook a desk and a patrol at all hours, in Oakridge a desk from 7 AM to 11 PM. A test value, not a target. Shortages can still happen.
 - **Days on and off depend on the person's schedule.** Some work three days in a row and then have days off, others work every other day. So there is no single rest rule for everybody.
 - **Ordinary jobs have 40 hours a week. More essential ones, like healthcare, have more.** Built as 12-hour shifts with three days on and three off, or every other day: 42 hours in an average week. He accepted the hours as built.
-- **Public safety workplaces never close through the yearly draw.** They can still shrink, have empty posts and run short.
+- **Stations, schools and clinics never close through the yearly draw.** They can still shrink, have empty posts and run short.
+- **Workshops, shops and other places keep today's closing rule.** J2 changes it.
+- **When one occupation covers several services at a workplace, hours go to the services in their saved rank.** For police in Millbrook the desk comes first, then the patrol. This applies when a post gets its hours and when choosing which post to cut.
 - **A new world starts with at least 4 police posts in Millbrook and 3 in Oakridge.** This is a starting minimum, not a target. Posts may stay empty, none is protected from later cuts, and nobody is forced to work. Patrols and other services get no minimum.
 - **Oakridge's firefighters are on call every other week.** Electricians and plumbers stay at one week in four.
 - **The pictures of Oakridge and Fairmont change places in new worlds.** Older worlds keep theirs.
@@ -109,4 +111,4 @@ Each ends with something to look at, stops for Jay and needs his go-ahead. All f
 | 1 | Can essential services run short of people? | **Yes,** autonomous coverage, as in the design |
 | 2 | Do Fairmont and Oakridge change roles in new worlds? | **Answered: yes,** and their sizes too (CONFIRMED, 2026-12-31) |
 | 3 | May the 101 jobs be added to C-003? | **Yes,** as the list for this county. They are built step by step |
-| 4 | May J1 be built? | **Answered: yes** (2026-12-31). Built. The hours are accepted, his changes await review |
+| 4 | May J1 be built? | **Answered: yes** (2026-12-31). Built. The hours and the six changes are accepted, his last decisions await review |

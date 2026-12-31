@@ -94,15 +94,6 @@ def _layers(masks) -> list[int]:
     return found
 
 
-def _needed(rules: dict, occupation: int, kinds) -> list[int]:
-    found = []
-    for kind in kinds:
-        service = rules["services"][kind]
-        if service["level"] != ON_CALL:
-            found += [_mask(window(service), 0)] * seats(service, occupation)
-    return _layers(found)
-
-
 def call_weeks(rules: dict, service: dict) -> int:
     """On call one week in so many. A service may have its own number."""
     return service.get("call_weeks", rules["call_weeks"])
@@ -117,64 +108,89 @@ def _called(rules: dict, occupation: int, kinds) -> tuple[int, int]:
             call_weeks(rules, found[0]) if found else 0)
 
 
-def _covered(needed: list[int], there: list[int]) -> int:
-    return sum((need & have).bit_count() for need, have in zip(needed, there))
+def _covered(rules: dict, occupation: int, kinds, masks) -> list[int]:
+    """Half hours covered of each service, in their order. The first gets whoever is there first."""
+    there, found = _layers(masks), []
+    for kind in kinds:
+        service, covered = rules["services"][kind], 0
+        for _ in range(seats(service, occupation) if service["level"] != ON_CALL else 0):
+            if not there:
+                break
+            got = _mask(window(service), 0) & there[0]
+            covered += got.bit_count()
+            there = [layer & ~got | above & got for layer, above in zip(there, [*there[1:], 0])]
+        found.append(covered)
+    return found
+
+
+def _masks(rules: dict, crew) -> list[int]:
+    return [mask(rules, one.pattern, one.turn) for one in crew]
 
 
 def _weekly(half_hours: int) -> float:
     return half_hours * 7 / (2 * SPAN)
 
 
+def _worth(rules: dict, half_hours: list[int]) -> tuple:
+    """To compare: the hours of the first service count before any of the next. A world made before
+    that was decided weighs all services alike, and its settings do not say `in_rank`."""
+    return tuple(half_hours) if rules.get("in_rank") else (sum(half_hours),)
+
+
+def missing_each(rules: dict, occupation: int, kinds, crew: list[Shift]) -> list[float]:
+    """Hours a week that these posts leave open in each service, were all of them held."""
+    needed = [_mask(window(service), 0).bit_count() * seats(service, occupation)
+              if service["level"] != ON_CALL else 0 for service in (rules["services"][kind] for kind in kinds)]
+    return [_weekly(need - have) for need, have in zip(
+        needed, _covered(rules, occupation, kinds, _masks(rules, crew)))]
+
+
 def missing(rules: dict, occupation: int, kinds, crew: list[Shift]) -> float:
-    """Hours a week that these posts leave open, were all of them held."""
-    needed = _needed(rules, occupation, kinds)
-    there = _layers(mask(rules, one.pattern, one.turn) for one in crew)
-    return _weekly(sum(need.bit_count() for need in needed) - _covered(needed, there))
+    return sum(missing_each(rules, occupation, kinds, crew))
 
 
-def losses(rules: dict, occupation: int, kinds, crew: list[Shift]) -> list[float]:
-    """For each post, the covered hours a week that would go with it."""
-    needed = _needed(rules, occupation, kinds)
-    called, cycle = _called(rules, occupation, kinds)
-    found = [0.0] * len(crew)
-    if needed:
-        masks = [mask(rules, one.pattern, one.turn) for one in crew]
-        whole = _covered(needed, _layers(masks))
-        found = [_weekly(whole - _covered(needed, _layers(masks[:n] + masks[n + 1:])))
-                 for n in range(len(masks))]
-    if called:
-        weeks = collections.Counter(one.call for one in crew)
-        for number, one in enumerate(crew):
-            if one.call is not None and weeks[one.call] == 1:
-                found[number] += called / 4 / cycle
+def losses(rules: dict, occupation: int, kinds, crew: list[Shift]) -> list[tuple[float, ...]]:
+    """For each post, the covered hours a week that would go with it: of each service in their order,
+    then of being on call. Tuples compare as they should: the first service counts first."""
+    masks, called, cycle = _masks(rules, crew), *_called(rules, occupation, kinds)
+    whole = _covered(rules, occupation, kinds, masks)
+    weeks = collections.Counter(one.call for one in crew)
+    found = []
+    for number, one in enumerate(crew):
+        left = _covered(rules, occupation, kinds, masks[:number] + masks[number + 1:]) if any(whole) else whole
+        lost = [_weekly(hours) for hours in _worth(rules, [a - b for a, b in zip(whole, left)])]
+        if called:
+            alone = one.call is not None and weeks[one.call] == 1
+            lost.append(called / 4 / cycle if alone else 0.0)
+        found.append(tuple(lost) if rules.get("in_rank") else (sum(lost),))
     return found
 
 
 def choose(rules: dict, occupation: int, size: str, kinds, crew: list[Shift]) -> tuple[Shift, float]:
     """(the hours of a new post, the hours a week it covers that nobody did). What is not covered
-    comes first. Then the pattern and the turn that the fewest posts have, in the order of the
-    settings."""
-    names = options(rules, occupation, size)
-    needed = _needed(rules, occupation, kinds)
-    there = _layers(mask(rules, one.pattern, one.turn) for one in crew)
-    before = [_ALL, *there]
-    gaps = [need & before[number] & ~(there[number] if number < len(there) else 0) if number < len(before) else 0
-            for number, need in enumerate(needed)]
+    comes first, in the order of the services. Then the pattern and the turn that the fewest posts
+    have, in the order of the settings."""
+    names, masks = options(rules, occupation, size), _masks(rules, crew)
+    needed = any(seats(rules["services"][kind], occupation) and rules["services"][kind]["level"] != ON_CALL
+                 for kind in kinds)
+    before = _covered(rules, occupation, kinds, masks)
     patterns = collections.Counter(one.pattern for one in crew)
     turns = collections.Counter((one.pattern, one.turn) for one in crew)
     best = None
     for order, name in enumerate(dict.fromkeys(names)):
         for turn in _turns(rules, name):
-            gain = sum((gap & mask(rules, name, turn)).bit_count() for gap in gaps) if needed else 0
-            key = -gain, patterns[name] / names.count(name), turns[name, turn], order, turn
+            gain = [after - had for after, had in zip(_covered(
+                rules, occupation, kinds, [*masks, mask(rules, name, turn)]), before)] if needed else []
+            key = (tuple(-one for one in _worth(rules, gain)), patterns[name] / names.count(name),
+                   turns[name, turn], order, turn)
             if best is None or key < best[0]:
-                best = key, name, turn
-    key, name, turn = best
+                best = key, name, turn, sum(gain)
+    _, name, turn, gain = best
     call, (called, cycle) = None, _called(rules, occupation, kinds)
     if called:
         weeks = collections.Counter(one.call for one in crew)
         call = min(range(cycle), key=lambda week: (weeks[week], week))
-    return Shift(name, turn, call), _weekly(-key[0])
+    return Shift(name, turn, call), _weekly(gain)
 
 
 # What is saved

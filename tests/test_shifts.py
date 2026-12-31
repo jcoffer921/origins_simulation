@@ -3,6 +3,7 @@ docs/superpowers/specs/2026-12-31-finish-jobs.md."""
 import contextlib
 import dataclasses
 import hashlib
+import itertools
 import json
 import pathlib
 import shutil
@@ -32,6 +33,7 @@ NAMES = ("Early morning", "Early day", "Standard day", "School day", "Afternoon"
 
 
 FIRST_BUILT = "5e1d6b74bb058704e2e9545c9d7a7077ce88fb0c5a0ad5089b3e257e555627fd"
+SECOND_BUILT = "2257356f29d0692477f38454708f921712ff89f6e5e7d13df19f5764a77be0eb"
 
 
 def mark(conn) -> str:
@@ -50,9 +52,17 @@ def hours(name, turn=0, span=84):
     return 7 / 4 * sum(one[1] - one[0] for one in cycle if one) / len(cycle)
 
 
+def as_second_built() -> dict:
+    """The rules of work of a world made with the owner's first six changes (preset 16)."""
+    work = json.loads(json.dumps(default_config().work))
+    work["demand"]["never_close"] = ["Public safety"]
+    work["schedules"].pop("in_rank", None)
+    return work
+
+
 def as_first_built() -> dict:
     """The rules of work of a world made by the first version of J1 (preset 15)."""
-    work = json.loads(json.dumps(default_config().work))
+    work = as_second_built()
     del work["demand"]["never_close"]
     for service in work["schedules"]["services"].values():
         service.pop("starting_posts", None)
@@ -166,9 +176,9 @@ class Choosing(unittest.TestCase):
     def test_the_post_whose_hours_others_have_too_costs_nothing(self):
         crew = self.crew(POLICE, ["Police desk"], 5)
         lost = shifts.losses(RULES, POLICE, ["Police desk"], crew)
-        self.assertEqual(sorted(lost)[0], 0)
-        self.assertGreater(max(lost), 0)
-        self.assertEqual(shifts.losses(RULES, CLEANER, [], self.crew(CLEANER, [], 3)), [0, 0, 0])
+        self.assertEqual(min(lost), (0,))
+        self.assertGreater(max(lost), (0,))
+        self.assertEqual(shifts.losses(RULES, CLEANER, [], self.crew(CLEANER, [], 3)), [(), (), ()])
 
     def test_a_gap_is_filled_by_the_next_post(self):
         crew = self.crew(POLICE, ["Police desk"], 4)
@@ -178,17 +188,57 @@ class Choosing(unittest.TestCase):
             self.assertEqual((new.pattern, new.turn), (crew[gone].pattern, crew[gone].turn))
             self.assertEqual(gain, 42)  # hours a week
 
+    def test_hours_go_to_the_services_in_their_rank(self):
+        """The desk before the patrol, and emergencies before consultations. The first physician gets
+        the long weekdays, which cover more hours than any other pattern, so it takes five."""
+        for occupation, kinds, expected in (
+                (POLICE, ["Police desk", "Police patrol"], [126, 84, 42, 0, 0, 0, 0, 0]),
+                (PHYSICIAN, ["Emergency doctor", "Consultations"], [123, 81, 39, 19.5, 0, 0, 0, 0])):
+            found = [shifts.missing_each(RULES, occupation, kinds, self.crew(occupation, kinds, number))
+                     for number in range(1, 9)]
+            self.assertEqual([one[0] for one in found], expected, kinds)
+            self.assertEqual(found[-1], [0, 0], kinds)
+
+    def test_a_desk_first_leaves_no_more_open_than_before(self):
+        kinds, before = ["Police desk", "Police patrol"], as_second_built()["schedules"]
+        then = []
+        for number in range(1, 9):
+            then.append(shifts.choose(before, POLICE, "main", kinds, then)[0])
+            now = self.crew(POLICE, kinds, number)
+            self.assertLessEqual(shifts.missing(RULES, POLICE, kinds, now),
+                                 shifts.missing(before, POLICE, kinds, then), number)
+            if number == 4:  # what the first version left open
+                self.assertEqual(shifts.missing_each(before, POLICE, kinds, then)[0], 56)
+
+    def test_a_cut_from_five_to_four_leaves_the_desk_covered_whenever_five_cover_it(self):
+        """Whatever hours the five have, and however they came to have them."""
+        kinds = ["Police desk", "Police patrol"]
+        every = [shifts.Shift(name, turn) for name in shifts.options(RULES, POLICE, "main")
+                 for turn in RULES["patterns"][name]["turns"]]
+        seen = 0
+        for crew in itertools.combinations_with_replacement(every, 5):
+            if shifts.missing_each(RULES, POLICE, kinds, list(crew))[0]:
+                continue
+            seen += 1
+            lost = shifts.losses(RULES, POLICE, kinds, list(crew))
+            for number, one in enumerate(lost):
+                if one == min(lost):  # any of them may go
+                    left = list(crew[:number] + crew[number + 1:])
+                    self.assertEqual(shifts.missing_each(RULES, POLICE, kinds, left)[0], 0, crew)
+        self.assertGreater(seen, 20)
+
     def test_flexible_hours_never_count(self):
         self.assertEqual(shifts.mask(RULES, "flexible", 0), 0)
 
     def test_people_on_call_take_different_weeks(self):
         crew = self.crew(FIRE, ["Fire call-out"], 5, "small")
         self.assertEqual([one.call for one in crew], [0, 1, 0, 1, 0])
-        self.assertEqual(shifts.losses(RULES, FIRE, ["Fire call-out"], crew[:2]), [84, 84])
-        self.assertEqual(shifts.losses(RULES, FIRE, ["Fire call-out"], crew[:3]), [0, 84, 0])
+        self.assertEqual(shifts.losses(RULES, FIRE, ["Fire call-out"], crew[:2]), [(0, 84), (0, 84)])
+        self.assertEqual(shifts.losses(RULES, FIRE, ["Fire call-out"], crew[:3]), [(0, 0), (0, 84), (0, 0)])
         crew = self.crew(ELECTRICIAN, ["Emergency repairs"], 5)
         self.assertEqual([one.call for one in crew], [0, 1, 2, 3, 0])
-        self.assertEqual(shifts.losses(RULES, ELECTRICIAN, ["Emergency repairs"], crew), [0, 42, 42, 42, 0])
+        self.assertEqual(shifts.losses(RULES, ELECTRICIAN, ["Emergency repairs"], crew),
+                         [(0, 0), (0, 42), (0, 42), (0, 42), (0, 0)])
 
 
 class NewWorlds(unittest.TestCase):
@@ -341,16 +391,17 @@ class PublicSafety(StoreCase):
         with contextlib.closing(sqlite3.connect(path)) as conn:
             return conn.execute("SELECT MAX(id) FROM post").fetchone()[0]
 
-    def test_it_never_closes_in_the_yearly_draw_and_everything_else_may(self):
+    def test_stations_schools_and_clinics_never_close_in_the_yearly_draw_and_everything_else_may(self):
         path = self.directory / "w.save"
         work = json.loads(json.dumps(default_config().work))
         work["demand"]["closing"] = 2  # every review of every workplace
         create_world(path, seed=32, social=False, config=dataclasses.replace(default_config(), work=work))
         store = self.track(open_save(path))
         advance(store, default_config(), YEAR)
-        self.assertEqual(store.conn.execute("SELECT COUNT(closing_at) FROM workplace WHERE sector = 'Public safety'")
-                         .fetchone(), (0,))
-        self.assertGreater(store.conn.execute("SELECT COUNT(closing_at) FROM workplace").fetchone()[0], 20)
+        closed = dict(store.conn.execute("SELECT sector, COUNT(closing_at) FROM workplace GROUP BY 1"))
+        self.assertEqual({sector for sector, number in closed.items() if not number},
+                         {"Public safety", "Education", "Healthcare"})
+        self.assertGreater(sum(closed.values()), 20)
 
     def test_a_station_can_still_lose_posts(self):
         """No post is protected, not even one of the starting minimum."""
@@ -383,6 +434,25 @@ class OlderWorlds(StoreCase):
             self.assertEqual(store.conn.execute(  # as the reviewer found: this station does close
                 "SELECT COUNT(closing_at) FROM workplace WHERE sector = 'Public safety'").fetchone(), (1,))
         self.assertEqual(found, dict.fromkeys(VERSIONS, FIRST_BUILT))
+
+    def test_a_world_with_the_first_six_changes_goes_on_exactly_as_it_did(self):
+        """The mark was made with the code of b9baa91. A clinic closes in it."""
+        path = self.directory / "second.save"
+        create_world(path, seed=106, config=dataclasses.replace(default_config(), work=as_second_built()))
+        with contextlib.closing(sqlite3.connect(path)) as conn:
+            conn.execute("UPDATE world_policy SET rules_version = 15, preset_version = 16")
+            conn.commit()
+        found = {}
+        for version in VERSIONS:
+            copy = self.directory / f"{version}.save"
+            shutil.copyfile(path, copy)
+            with engine(version):
+                store = self.track(open_save(copy))
+                advance(store, default_config(), 3 * YEAR)
+            found[version] = mark(store.conn)
+            self.assertEqual(store.conn.execute(
+                "SELECT COUNT(closing_at) FROM workplace WHERE sector = 'Healthcare'").fetchone(), (1,))
+        self.assertEqual(found, dict.fromkeys(VERSIONS, SECOND_BUILT))
 
     def test_the_recipe_before_gives_a_world_without_saved_hours(self):
         path = self.directory / "old.save"

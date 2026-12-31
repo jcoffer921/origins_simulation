@@ -7,9 +7,13 @@ example   One week in a clinic, a station and a shop, arranged by hand to show e
 worlds    Three ordinary worlds over ten years, each made twice: with saved hours, and by the recipe
           from before. Work, job seekers, quiet lives, cuts, and what was not covered. Side by side;
           not for timing. Seeds 31, 32 and 33, those of the report on daily places.
-stations  Seeds 101 to 120 over 20 years: police and fire posts by town, whether a station closed, and
-          every service a town lost because its workplace closed. Side by side; not for timing. Ends
-          with an error if a station closed or a world began with too few police posts.
+stations  Seeds 101 to 120 over 20 years: police and fire posts by town, whether a station, school or
+          clinic closed, and every service a town lost because its workplace closed. Each world is made
+          a second time with schools and clinics that may close: lost jobs, job seekers and quiet lives
+          beside each other. Side by side; not for timing. Ends with an error if one of the three kinds
+          closed or a world began with too few police posts.
+hours     Hours a week that 1 to 8 police officers and physicians leave open, all posts filled, by the rule
+          before and the rule now.
 timed     Seconds and megabytes a year at 2,000 people, one at a time.
 
 The example shows what the rule does with such a week. It says nothing about how often one happens.
@@ -17,6 +21,7 @@ The example shows what the rule does with such a week. It says nothing about how
 import collections
 import concurrent.futures
 import contextlib
+import dataclasses
 import html
 import json
 import pathlib
@@ -43,6 +48,7 @@ from origin.world.region import BEFORE_HOURS, PRESET_VERSION, create_world  # no
 SEEDS, YEARS, EVERY = (31, 32, 33), 10, 10
 STATIONS = range(101, 121)
 STARTING = {"Millbrook": 4, "Oakridge": 3}  # police posts (CONFIRMED, 2026-12-31)
+NEVER = ("Station", "School", "Clinic")  # these never close (CONFIRMED, 2026-12-31)
 CLOSED = "its workplace has closed"
 NUMBER = {o.name: o.id for o in OCCUPATIONS.values()}
 MONDAY = 32  # February 2, 2026
@@ -403,30 +409,97 @@ def worlds(folder: pathlib.Path) -> None:
         print(f"  {name:32}", *shares, {key: f"{100 * number / sum(why.values()):.0f}%" for key, number in why.items()})
 
 
+def may_close():
+    """Today's settings, but schools and clinics may close, as before 2026-12-31's last decision."""
+    work = json.loads(json.dumps(default_config().work))
+    work["demand"]["never_close"] = ["Public safety"]
+    return dataclasses.replace(default_config(), work=work)
+
+
+def desk(conn) -> list[dict]:
+    """Every change of Millbrook's police posts: how many are to stay, and the hours a week that the
+    desk and the patrol would be open were all of them held. No holder is read."""
+    rules = shifts.read_rules(conn)
+    place, = conn.execute("SELECT w.id FROM workplace w JOIN region r ON r.id = w.region_id WHERE w.sector ="
+                          " 'Public safety' AND r.name = 'Millbrook' ORDER BY w.id LIMIT 1").fetchone()
+    posts = conn.execute(
+        "SELECT s.from_at, COALESCE(c.at, p.cut_at), p.cut_why, s.pattern, s.turn, s.call_week FROM post p JOIN"
+        " post_shift s ON s.post_id = p.id LEFT JOIN staffing_choice c ON c.post_id = p.id AND c.what = ? WHERE"
+        " p.workplace_id = ? AND p.occupation = ? ORDER BY p.id", (shifts.CUT, place, NUMBER["Police officer"])).fetchall()
+    found = []
+    for at in sorted({*(row[0] for row in posts), *(row[1] for row in posts if row[1] is not None)}):
+        crew = [shifts.Shift(*row[3:6]) for row in posts
+                if row[0] <= at and (row[1] is None or row[1] > at)]
+        gone = [row[2] for row in posts if row[1] == at]
+        found.append({"at": at, "posts": len(crew), "cut": gone,
+                      "open": shifts.missing_each(rules, NUMBER["Police officer"], ["Police desk", "Police patrol"], crew)})
+    return found
+
+
 def station(job: tuple) -> dict:
-    out, seed = job
-    path = pathlib.Path(out) / f"stations-{seed}.save"
+    out, seed, closing = job
+    path = pathlib.Path(out) / f"stations-{seed}{'-may-close' if closing else ''}.save"
     discard(path)
-    create_world(path, seed=seed)
-    store, found = open_save(path), {"seed": seed, "posts": {}}
-    for year in (0, 10, 20):
+    create_world(path, seed=seed, config=may_close() if closing else None)
+    store = open_save(path)
+    found = {"seed": seed, "posts": {}, "years": [step_a.standing(store)]}
+    worked, before = collections.Counter(), step_a.in_work(store)
+    for year in range(21):
         advance(store, default_config(), year * YEAR)
+        if year:
+            after = step_a.in_work(store)
+            for name in before | after:
+                worked[name] += (before[name] + after[name]) / 2
+            before = after
+            found["years"].append(step_a.standing(store))
+        if year % 10:
+            continue
         found["posts"][year] = {f"{town}, {work}": store.conn.execute(
             "SELECT COUNT(*), COUNT(p.holder_id) FROM post p JOIN workplace w ON w.id = p.workplace_id JOIN region r"
             " ON r.id = w.region_id WHERE r.name = ? AND p.occupation = ? AND p.cut_at IS NULL",
             (town, NUMBER[name])).fetchone() for town in STARTING
             for work, name in (("police", "Police officer"), ("fire", "Firefighter"))}
     names = store.conn.execute("SELECT name, closing_at FROM workplace WHERE closing_at IS NOT NULL").fetchall()
-    found |= {"stations closed": [name for name, _ in names if " Station " in name], "closed": len(names),
-              "lost": Kept(store.conn, days.Days(store.conn)).gaps(), "failed": check_invariants(store)}
+    found |= {"never": [name for name, _ in names if any(f" {kind} " in name for kind in NEVER)], "closed": len(names),
+              "lost": Kept(store.conn, days.Days(store.conn)).gaps(), "failed": check_invariants(store),
+              "jobs lost": step_a.losses(store, worked), "quiet": step_a.by_age(store, 0, 20), "desk": desk(store.conn),
+              "smallest": store.conn.execute(
+                  "SELECT w.name, COUNT(p.id), COUNT(p.holder_id) FROM workplace w LEFT JOIN post p ON p.workplace_id ="
+                  " w.id AND p.cut_at IS NULL WHERE w.sector IN ('Public safety', 'Education', 'Healthcare') AND"
+                  " w.closing_at IS NULL GROUP BY w.id ORDER BY 2 LIMIT 3").fetchall()}
     store.close()
     return found
 
 
 def stations(folder: pathlib.Path) -> None:
-    with concurrent.futures.ProcessPoolExecutor(8) as pool:
-        rows = list(pool.map(station, [(str(folder), seed) for seed in STATIONS]))
-    (folder / "stations.json").write_text(json.dumps(rows, indent=1), "utf-8")
+    with concurrent.futures.ProcessPoolExecutor(12) as pool:
+        every = list(pool.map(station, [(str(folder), seed, closing) for closing in (False, True) for seed in STATIONS]))
+    rows, others = every[:len(STATIONS)], every[len(STATIONS):]
+    (folder / "stations.json").write_text(json.dumps({"now": rows, "may close": others}, indent=1), "utf-8")
+    print("All seeds, mean; schools and clinics may close, then never:")
+    for name, read in (
+            ("jobs lost a year for each 100 in work", lambda row: row["jobs lost"]["all"][0]),
+            ("  by a cut", lambda row: row["jobs lost"]["all"][1]),
+            ("  by a closure", lambda row: row["jobs lost"]["all"][2]),
+            ("looking for work %, all years", lambda row: statistics.mean(one["seekers %"] for one in row["years"][1:])),
+            ("looking for work %, year 20", lambda row: row["years"][-1]["seekers %"]),
+            ("in work, year 20", lambda row: row["years"][-1]["in work"]),
+            ("no public change in 20 years %, 18 to 64", lambda row: row["quiet"]["working age 18-64"][1]),
+            ("workplaces closed", lambda row: row["closed"])):
+        then, now = [read(row) for row in others], [read(row) for row in rows]
+        apart = [b - a for a, b in zip(then, now)]
+        print(f"  {name:44} {statistics.mean(then):8.2f} {statistics.mean(now):8.2f}   difference {statistics.mean(apart):+.2f}"
+              f" +- {statistics.stdev(apart) / len(apart) ** .5:.2f}; lower in {sum(one < 0 for one in apart)}, higher in"
+              f" {sum(one > 0 for one in apart)}")
+    print("Smallest schools, clinics and stations after 20 years (posts, held)")
+    for row in rows:
+        print(f"  seed {row['seed']}:", *(f"{name} {posts} ({held})" for name, posts, held in row["smallest"]))
+    print("Millbrook's desk open although there are four police posts or more")
+    for row in rows:
+        for one, after in zip(row["desk"], [*row["desk"][1:], {"at": 20 * YEAR}]):
+            if one["posts"] >= 4 and one["open"][0]:
+                print(f"  seed {row['seed']}: years {one['at'] / YEAR:.1f} to {after['at'] / YEAR:.1f}, {one['posts']} posts,"
+                      f" {one['open'][0]:g} hours; cut then (why): {one['cut']}")
     print("Posts, and in brackets those held, at the start and after 10 and 20 years")
     for name in rows[0]["posts"][0]:
         print(f"  {name}")
@@ -439,13 +512,30 @@ def stations(folder: pathlib.Path) -> None:
             print(f"  seed {row['seed']}: {town}, {kind}, from {begun / YEAR:.1f} to "
                   + ("the end" if ended is None else f"{ended / YEAR:.1f}"))
     faults = [f"seed {row['seed']}: {what}" for row in rows for what in (
-        [f"{name} closed" for name in row["stations closed"]] + row["failed"]
+        [f"{name} closed" for name in row["never"]] + row["failed"]
         + [f"{town} began with too few police posts" for town, least in STARTING.items()
            if row["posts"][0][f"{town}, police"][0] < least])]
     print(sum(row["closed"] for row in rows), "workplaces closed in all;", faults or
-          "no station closed, every world began with enough police posts, all SOUND")
+          "no station, school or clinic closed, every world began with enough police posts, all SOUND")
     if faults:
         raise SystemExit(1)
+
+
+def hours(folder: pathlib.Path) -> None:
+    now = default_config().work["schedules"]
+    before = {name: value for name, value in now.items() if name != "in_rank"}
+    for name, kinds in (("Police officer", ["Police desk", "Police patrol"]),
+                        ("Physician", ["Emergency doctor", "Consultations"])):
+        print(f"{name}: hours open a week, {' / '.join(kinds)} (together)")
+        crews: dict[str, list] = {"before": [], "now": []}
+        for number in range(1, 9):
+            cells = []
+            for when, rules in (("before", before), ("now", now)):
+                crews[when].append(shifts.choose(rules, NUMBER[name], "main", kinds, crews[when])[0])
+                each = shifts.missing_each(rules, NUMBER[name], kinds, crews[when])
+                cells.append(f"{when} {each[0]:g} / {each[1]:g} ({sum(each):g})")
+            print(f"  {number}: ", "   ".join(cells))
+        print("  now, in order:", [(one.pattern, one.turn) for one in crews["now"]])
 
 
 def timed(folder: pathlib.Path) -> None:
@@ -479,4 +569,4 @@ def timed(folder: pathlib.Path) -> None:
 if __name__ == "__main__":
     out = pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    {"example": example, "worlds": worlds, "stations": stations, "timed": timed}[sys.argv[1]](out)
+    {"example": example, "worlds": worlds, "stations": stations, "hours": hours, "timed": timed}[sys.argv[1]](out)
