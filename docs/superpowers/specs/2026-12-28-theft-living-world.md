@@ -4,7 +4,7 @@
 
 **On hold until a second handwritten case has been played (CONFIRMED, Jay, 2026-12-29).** He played the first: following truths and lies to an answer works and was entertaining, but the player only clicks questions and reads. The second, `tools/kitchen_case.py`, tests walking, looking, time, comparing and accusing with evidence. Sections 3 and 4 may change with the result.
 
-**Since then:** Jay accepted the second case as that test (2026-12-29) and authorized a third, `tools/heron_case.py`, which tests whether real graphics make a case more fun. Its look is accepted. This design was to wait until he had played it (CONFIRMED, Jay, 2026-12-29). He has (2026-12-30): he stayed focused, but ran out of time, so the case was given a timeline and a recap. Nothing here is authorized.
+**Since then:** Jay accepted the second case as that test (2026-12-29) and authorized a third, `tools/heron_case.py`, which tests whether real graphics make a case more fun. Its look is accepted. This design was to wait until he had played it (CONFIRMED, Jay, 2026-12-29). He has (2026-12-30): he stayed focused, but ran out of time, so the case was given a timeline and a recap. Nothing here is authorized. **Since 2026-12-31, [jobs](2026-12-31-finish-jobs.md) are finished first (CONFIRMED, Jay).**
 
 ## In short
 

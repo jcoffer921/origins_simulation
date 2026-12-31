@@ -99,6 +99,12 @@ def moments(path) -> dict:
                 rule.places[one.place][1] == "Education" and not days.is_school_day(day))
             if one.out:
                 count["somebody stepped out"] += 1
+                for who in one.out:
+                    for duty in rule._duties(who, day):
+                        if duty.doing == days.WORK and not rule._beside(who, duty, one.start, one.place):
+                            count["  and left their workplace with nobody"] += not any(
+                                npc != who and any(s.start < one.end and s.end > one.start for s in stays)
+                                for npc, stays in rule.at_work(duty.place, day).items())
                 duties = [(who, duty) for who in one.people for duty in rule._duties(who, day)]
                 row = (0, 0, one.place, inside, None, one.people)
                 alone = any(all(rule._beside(who, duty, start, one.place) for who, duty in duties)
@@ -115,12 +121,31 @@ def moments(path) -> dict:
     return {"seed": path.stem, "count": count, "rows": rows}
 
 
+def empty(path) -> dict:
+    """How often a clinic or station that never closes has nobody at work, every tenth day."""
+    conn = opened(path)
+    rule, found = days.Days(conn), {}
+    for day in range(3, last_day(conn), 10):
+        for place in rule.workplaces(day):
+            if rule.places[place][1] in ("Healthcare", "Public safety"):
+                stays = [one for own in rule.at_work(place, day).values() for one in own]
+                here = found.setdefault(place, [0, 0, len(stays)])
+                here[0] += sum(not any(one.start <= quarter < one.end for one in stays) for quarter in range(96))
+                here[1] += 96
+        for kept in (rule._settled, rule._theirs, rule._open):
+            kept.clear()
+    names = dict(conn.execute("SELECT id, name FROM workplace"))
+    return {"seed": path.stem, "found": {names[place]: row[0] / row[1] for place, row in found.items()}}
+
+
 def library_task(folder) -> None:
-    with concurrent.futures.ProcessPoolExecutor(6) as pool:
+    with concurrent.futures.ProcessPoolExecutor(12) as pool:
         paths = list(pool.map(make, [folder] * 3, SEEDS, [YEARS] * 3))
         full = [pool.submit(library, path, rate) for rate in RATES for path in paths]
         settled = [pool.submit(moments, path) for path in paths]
+        alone = [pool.submit(empty, path) for path in paths]
         full, settled = [one.result() for one in full], [one.result() for one in settled]
+        alone = [one.result() for one in alone]
     for one in full:
         times = sum(one["there"].values())
         print(f"{one['seed']}, {one['rate']} visits: really {one['visits a year']:.2f} a year for each adult; "
@@ -137,6 +162,9 @@ def library_task(folder) -> None:
     print("\nSmall moments others could see, three worlds over", YEARS, "years")
     for what, number in sorted(total.items(), key=lambda pair: -pair[1]):
         print(f"  {number:6} {what}")
+    print("\nClinics and stations with nobody at work, share of all hours")
+    for one in alone:
+        print(" ", one["seed"], ", ".join(f"{name} {share:.1%}" for name, share in one["found"].items()))
     listed = [{"world": one["seed"]} | row for one in settled for row in one["rows"]]
     with open(folder / "stepped-out.csv", "w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, list(listed[0]) if listed else ["world"])

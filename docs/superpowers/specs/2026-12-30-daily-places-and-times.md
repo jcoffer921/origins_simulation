@@ -18,7 +18,9 @@ All CONFIRMED by Jay on 2026-12-31.
 
 | | Decision |
 |---|---|
-| **Order** | Step 1, then [theft in the living world](2026-12-28-theft-living-world.md), then step 2. Each needs its own go-ahead |
+| **Order** | Step 1, then [finish jobs](2026-12-31-finish-jobs.md), then [theft in the living world](2026-12-28-theft-living-world.md), then step 2. Each needs its own go-ahead |
+| **Shifts** | Workers are there until their shift ends. The next shift comes in first and relieves them |
+| **Order of small moments** | Saved order counts only between moments that share a person or follow from each other |
 | **Going out** | Takes a day, when step 2 is built |
 | **Existing worlds** | The rule covers them too. It only reads what a save already holds |
 | **Library visits** | 4 a year for each adult to start with, to be tuned |
@@ -26,7 +28,7 @@ All CONFIRMED by Jay on 2026-12-31.
 | **Whereabouts** | No page ever shows them. In the library you see who is where you are, and nothing else |
 | **Everybody present is shown** | Nobody real is ever turned away to fit the room (section 5) |
 
-**OPEN, a contradiction for Jay:** theft now comes before step 2, but version 1 of the rule is not frozen until step 2 is accepted. A theft that relied on a draft would become false when the draft changes. Either theft stays in test worlds until then, or the part about work is frozen earlier, on its own. **Suggested: freeze the part about work before theft is built in ordinary worlds.**
+**OPEN, a contradiction for Jay:** theft comes before step 2, but version 1 of the rule is not frozen until step 2 is accepted. A theft that relied on a draft would become false when the draft changes. Either theft stays in test worlds until then, or the part about work is frozen earlier, on its own. **Suggested: freeze the part about work when jobs are finished.**
 
 ## 1. What a day looks like
 
@@ -43,7 +45,7 @@ A day has 96 quarter hours. Each person has a short list: from when, until when,
 
 - **Work has regular hours,** which belong to the person and the job: office days, shop and kitchen shifts with days off, and some nights in healthcare and public safety.
 - **People have habits.** How often somebody goes to the library is drawn once for each person, so there are regulars and people who never come.
-- **Shifts and days off belong to the post,** spread so that a workplace is covered. A colleague who leaves changes nobody else's hours. A shop or restaurant is open only while somebody is at work there.
+- **Shifts and days off belong to the post,** spread so that a workplace is covered. A colleague who leaves changes nobody else's hours. Shifts overlap by at least 15 minutes, so the next one is there before the last one leaves. A shop or restaurant is open only while somebody is at work there.
 - **A day off, a retired person or a late shift frees the daytime.** Nobody is sent anywhere to fill a room.
 - **Never used:** sex, ancestry, faith, orientation, feelings, bookmarks, what the player does, or whether there is something to ask. Age counts only for school and for who goes out alone.
 - **Left out:** illness, holidays, working from home, visits to friends, and night life. In the simulation nobody is ill and no friendships exist yet.
@@ -85,11 +87,12 @@ The saved second stays as it is, and nothing about how people act changes. **Lat
 
 1. **Work and school first.** They follow from the save alone, never from a moment or another person's plans.
 2. **Then the moments, in the order they were saved:**
-   - No moment starts before one saved earlier that day.
+   - Two that share a person keep their saved order. Moments of different people do not wait for each other.
    - Whatever follows from another moment starts after that one has ended.
    - Somebody who is in two of them gets the time to go from one to the other.
    - Each moment aims for its saved second, squeezed from 24 hours into 7:00 to 22:00. It takes the nearest time that suits everybody and still leaves room for the later ones.
-   - If no such time exists, it takes the one for which the fewest people must step out. Each such case is in the [report of step 1](../../benchmarks/stage1a-daily-places-step-1.md#2-public-moments): 389 of 31,266 moments.
+   - Grown people may meet until 23:30 rather than leave a shift.
+   - If no such time exists, it takes the one for which the fewest people must step out. Each such case is in the [report of step 1](../../benchmarks/stage1a-daily-places-step-1.md#2-public-moments): 217 of 31,266 moments.
 3. **Only then errands:** a shop, a meal, the library. They go into the time that is left, and depend on nobody else's errands.
 
 ### The version
@@ -174,7 +177,7 @@ These numbers go in the [list of rates](2026-12-27-liveliness-rates.md) once Jay
 | Everybody's day, all three towns | 24 ms | 100 ms |
 | Opening the library, more than today | Not measured: about 12 ms for Millbrook, by arithmetic | 0.2 s |
 
-- **The real rule of step 1:** 0.028 ms for one person, 64 ms for everybody, 8 ms for everybody in the library, all on one day.
+- **The real rule of step 1:** 0.028 ms for one person, 62 ms for everybody, 8 ms for everybody in the library, all on one day.
 - **100,000 people:** everybody's day would take over a second. A list of who has the habit of coming would avoid that. Not needed now.
 - **No Rust.** Python is fast enough, and it can then not differ between the versions.
 - The theft design says a clock for everyone every day would be expensive and that nothing needs it. **Simulating it would be. Working it out when asked is not.**
@@ -186,7 +189,7 @@ Each ends with something to look at and stops for Jay. Each needs his go-ahead.
 | Step | What is built | What Jay can judge |
 |---|---|---|
 | **1. The rule** (built, awaits Jay's review) | The day, the public moments, a report. Python only, no change to any page a player sees | The weeks of ten people, a week in the library and the staff of three workplaces, on a developer page: are they believable? |
-| **Then** | [Theft in the living world](2026-12-28-theft-living-world.md). **Why after step 1:** it must know who was at work that day, and when. It does not need the library | |
+| **Then** | [Finish jobs](2026-12-31-finish-jobs.md), then [theft in the living world](2026-12-28-theft-living-world.md). **Why after step 1:** it must know who was at work that day, and when. It does not need the library | |
 | **2. The library** | Going out takes a day, parts of the day, the clock, real visitors. It replaces the lot. Version 1 is frozen when Jay accepts it | Play it: visit three times, advance a month, visit again. Does the town feel alive? |
 
 An apartment to start from ([idea](#8-what-this-touches), not designed) fits beside step 2.
@@ -198,7 +201,7 @@ An apartment to start from ([idea](#8-what-this-touches), not designed) fits bes
 - The same day however the world was stepped, reopened or copied, in both versions, and asked in any order.
 - Nobody is in two places, and nobody travels faster than the way takes.
 - Every public moment of whole worlds has everybody in it there.
-- Moments of one day keep their saved order, and the day is the same whoever is asked about first.
+- Moments that share a person keep their saved order, and the day is the same whoever is asked about first.
 - A past day is the same after ten more years.
 - Every shop and restaurant has somebody at work while it is open. In the rough model shops had nobody for 3% of the time.
 - Swapping sex, ancestry or faith in a copy changes nobody's day.

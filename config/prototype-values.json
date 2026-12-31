@@ -144,7 +144,10 @@
         "office": [32, 66], "early": [28, 62], "school": [30, 62],
         "shop": { "shifts": [[34, 66], [48, 80]] },
         "kitchen": { "shifts": [[28, 60], [56, 88]] },
-        "clock": { "shifts": [[28, 60], [28, 60], [60, 92], [28, 60], [88, 120]] },
+        "clock": {
+          "shifts": { "D": [27, 60], "E": [59, 92], "N": [91, 124] },
+          "weeks": ["DDDDD--", "--EEEEE", "NN--NNN", "EENN-D-", "D--DDDD", "DDD--DD", "EEE--EE", "--DDDDD", "NNNNN--", "DD--DDD"]
+        },
         "farm": { "shifts": [[24, 56]] }
       },
       "open": { "Business": [36, 80], "Hospitality": [28, 88] },

@@ -74,7 +74,7 @@ Residents already have a look, which their portrait shows ([N-014](../../npc-sys
 | Bring a book back | The returns cart |
 
 - **They stay out of the way:** they walk around the player and each other. If the way is blocked they wait, then choose another. The door is never blocked.
-- **The four painted people are gone (CONFIRMED, Jay, 2026-12-30).** What they covered is filled from the painting itself (`src/origin/web/assets/library/empty.toml`); Jay's picture is unchanged. The desk is empty, so nobody asks anything there.
+- **The four painted people are gone (CONFIRMED, Jay, 2026-12-30).** What they covered is filled from the painting itself (`src/origin/web/assets/library/empty.toml`); Jay's picture is unchanged. The desk is empty, so nobody asks anything there. It needs real librarians (CONFIRMED, Jay, 2026-12-31), which the [jobs plan](2026-12-31-finish-jobs.md) brings.
 - **With "reduced motion"** people stand at their places and do not walk.
 
 **Never a fact.** The simulation has no buildings, positions or schedules ([W-001](../../worldbuilding.md#w-001--core-vision-confirmed)), so the screen makes the visits up. A visit is never saved, never shown on a page and never a clue. Real places and times have to exist before anybody's whereabouts can matter in a crime.
@@ -111,7 +111,7 @@ Nobody speaks unprompted. More lines would be needed for that, and Jay approves 
 | **2. Walking and talking** | The library with visitors | Built (2026-12-30) and played |
 | **3. In the game** | The library from the menu, other people after time has passed, and questions that are kept | Built (2026-12-30): `py -3.14 -m origin.web`. Played; his verdict is OPEN |
 
-After it, in this order (CONFIRMED, Jay, 2026-12-31): step 1 of [daily places and times](2026-12-30-daily-places-and-times.md), theft in the living world, then step 2 of that plan. Each needs its own go-ahead.
+After it, in this order (CONFIRMED, Jay, 2026-12-31): step 1 of [daily places and times](2026-12-30-daily-places-and-times.md), [finishing jobs](2026-12-31-finish-jobs.md), theft in the living world, then step 2 of that plan. Each needs its own go-ahead.
 
 ## 7. Questions for Jay
 

@@ -93,8 +93,6 @@ class WholeWorlds(DaysCase):
         for day, moments in self.moments().items():
             settled = {one.number: one for one in self.rule.moments(day)}
             self.assertEqual(list(settled), [number for number, *_ in moments])  # the order they were saved in
-            starts = [one.start for one in settled.values()]
-            self.assertEqual(starts, sorted(starts))
             ends = {}
             for number, place, people, follows in moments:
                 start, end = settled[number].start, settled[number].end
@@ -149,20 +147,37 @@ class WholeWorlds(DaysCase):
         self.assertGreater(opened, 300)
 
     def test_somebody_keeps_their_hours_when_a_colleague_leaves(self):
-        """Whole shifts only: those a small moment has cut are left out."""
-        begins, off = {}, {}
-        for day in range(self.last - 400, self.last + 1):
+        """The same week, week after week, whoever else comes or goes. Two days off in each."""
+        weeks = {}
+        first = self.last - 400
+        for day in range(first, self.last + 1):
             for jobs in self.rule.jobs.values():
                 for job in jobs:
-                    if job.started <= (self.last - 400) * DAY and job.ended is None:
-                        shift = self.rule._shift(job, day)  # noqa: SLF001
-                        if shift:
-                            begins.setdefault(job, set()).add(shift)
-                        elif days.KIND[job.occupation] in ("shop", "kitchen", "clock", "farm"):
-                            off.setdefault(job, set()).add(day % 7)
-        self.assertGreater(len(begins), 300)
-        self.assertEqual({len(found) for found in begins.values()}, {1})
-        self.assertEqual({len(found) for found in off.values()}, {2})
+                    if job.started <= first * DAY and job.ended is None and days.KIND[job.occupation] in days.SHIFTS:
+                        weeks.setdefault(job, {}).setdefault(day % 7, set()).add(self.rule._shift(job, day))  # noqa: SLF001
+        self.assertGreater(len(weeks), 150)
+        for week in weeks.values():
+            self.assertEqual({len(found) for found in week.values()}, {1})
+            self.assertEqual(sum(found == {None} for found in week.values()), 2)
+
+    def test_whoever_comes_next_is_there_before_the_others_leave(self):
+        """CONFIRMED by Jay, 2026-12-31: a clinic or station is never left alone between two shifts."""
+        hours = self.rule.rules["work"]["clock"]["shifts"]
+        for one, two in (("D", "E"), ("E", "N")):
+            self.assertLess(hours[two][0], hours[one][1])
+        self.assertLess(hours["D"][0], hours["N"][1] - 96)
+        for kind in ("shop", "kitchen"):
+            early, late = self.rule.rules["work"][kind]["shifts"]
+            self.assertLess(late[0], early[1])
+
+    def test_four_people_can_keep_evenings_and_nights_all_week(self):
+        """Whoever has the fourth post works when the second and the third are off."""
+        weeks = self.rule.rules["work"]["clock"]["weeks"]
+        for shift in "EN":
+            self.assertTrue(all(any(week[day] == shift for week in weeks[:4]) for day in range(7)), shift)
+        self.assertTrue(all(any(week[day] == "D" for week in weeks[:5]) for day in range(7)))
+        for week in weeks:  # nobody works on the day after a night, unless at night
+            self.assertFalse(any(week[day] == "N" and week[(day + 1) % 7] in "DE" for day in range(7)), week)
 
     def test_customers_only_come_while_it_is_open(self):
         for day in self.some_days(6):
@@ -318,11 +333,28 @@ class Settled(DaysCase):
         one, two = rule.moments(self.DAY)
         self.assertGreaterEqual(two.start, one.end)
 
-    def test_unrelated_moments_keep_their_order_too(self):
-        a, b, c, d = self.old[:4]
-        rule = self.world((9, self.shops[0], 0, (a, b), None), (9.1, self.shops[1], 0, (c, d), None))
+    def test_moments_of_different_people_do_not_wait_for_each_other(self):
+        """CONFIRMED by Jay, 2026-12-31. The first can only be after work, the second is not held back by it."""
+        clerk, other, c, d = self.office[0], *self.old[:3]
+        rule = self.world((14, self.shops[-1], 0, (clerk, other), None), (14.1, self.shops[1], 0, (c, d), None))
         one, two = rule.moments(self.DAY)
-        self.assertLessEqual(one.start, two.start)
+        self.assertGreater(one.start, two.start)
+        self.assertEqual((one.number, two.number), (1, 2))
+        alone, = self.world((14.1, self.shops[1], 0, (c, d), None)).moments(self.DAY)
+        self.assertEqual(two.start, alone.start)
+
+    def test_rather_late_in_the_evening_than_leave_a_post(self):
+        """One works early and the other late, so they only meet after 22:00. Never with a child."""
+        early, late = [next(job.npc for jobs in self.rule.jobs.values() for job in jobs
+                            if self.rule._shift(job, self.DAY) == shift) for shift in ((28, 62), (56, 88))]  # noqa: SLF001
+        rule = self.world((12, self.shops[0], 0, (early, late), None))
+        moment, = rule.moments(self.DAY)
+        self.assertEqual(moment.out, ())
+        self.assertGreater(moment.start, 88)
+        rule = self.world((12, self.shops[0], 0, (early, late), None))
+        rule.age = lambda *_: 17
+        moment, = rule.moments(self.DAY)
+        self.assertLessEqual(moment.end, 88)
 
     def test_somebody_at_work_elsewhere_is_met_outside_working_hours(self):
         worker, other = self.office[0], self.old[0]
@@ -336,7 +368,7 @@ class Settled(DaysCase):
         """More moments than fit before and after work. The moment always wins."""
         worker = self.office[0]
         places = [self.shops[-1], self.shops[-2]]
-        rule = self.world(*((8 + n / 10, places[n % 2], 0, (worker, self.old[n % 8]), None) for n in range(9)))
+        rule = self.world(*((8 + n / 10, places[n % 2], 0, (worker, self.old[n % 8]), None) for n in range(12)))
         settled = rule.moments(self.DAY)
         self.assertTrue(any(worker in moment.out for moment in settled))
         stays = rule.day(worker, self.DAY)

@@ -5,7 +5,8 @@ holds for that date, so it is the same whenever and however it is asked. It is s
 none reads a later one:
 
 1. work and school, from the save alone;
-2. the small moments others could see, all of a day together and in the order they were saved;
+2. the small moments others could see, all of a day together. Those that share a person, or follow from
+   each other, keep the order they were saved in;
 3. errands (a shop, a meal, the library), each from the person's own draws, in the time left.
 
 DRAFT: version 1 may change until the owner accepts step 2 of the plan, and its numbers are PROTOTYPE
@@ -30,8 +31,9 @@ QUARTER = DAY // 96
 HOME, WORK, SCHOOL, STUDY = "home", "work", "school", "study"
 SHOP, MEAL, LIBRARY, MOMENT, WAY = "shop", "meal", "library", "moment", "way"
 AWAY = ("away",)  # further study, somewhere outside the region
-# A small moment takes half an hour, begins from 7:00 on and is over by 22:00 (24:00 if a day is so full).
-LONG, EARLIEST, LATEST, LAST = 2, 28, 86, 94
+# A small moment takes half an hour, begins from 7:00 on and is over by 22:00. Grown people may meet
+# until 23:30 if one of them would otherwise have to leave a shift.
+LONG, EARLIEST, LATEST, LATE, LAST = 2, 28, 86, 92, 94
 
 
 class NotYet(Exception):
@@ -96,7 +98,7 @@ _KINDS = {"Teacher": "school", "School administrator": "school", "Vocational ins
           "Cleaner": "early"}
 KIND = {number: "kitchen" if one.sector == "Hospitality" else _KINDS.get(one.name, "office")
         for number, one in OCCUPATIONS.items()}
-_SHIFTS = ("shop", "kitchen", "clock", "farm")
+SHIFTS = ("shop", "kitchen", "clock", "farm")
 
 
 def is_school_day(day: int) -> bool:
@@ -255,15 +257,19 @@ class Days:
         hours = self.rules["work"][kind]
         if kind == "school":
             return tuple(hours) if self._school_day(day) else None
-        if kind not in _SHIFTS:
+        if kind not in SHIFTS:
             if weekday > 4:
                 return None
             if kind == "office":  # some begin a little earlier than others
                 early = int(draw_many(self.seed, job.npc, "office hours", job.started, 1)[0] * 3)
                 return hours[0] + 2 * early, hours[1] + 2 * early
             return tuple(hours)
-        shifts = hours["shifts"]
-        team, turn = divmod(self.ranks.get(job.post, 0), len(shifts))
+        shifts, rank = hours["shifts"], self.ranks.get(job.post, 0)
+        if kind == "clock":  # day, evening and night. The next shift comes before the last one leaves
+            team, own = divmod(rank, len(hours["weeks"]))
+            shift = hours["weeks"][own][(weekday - 3 * (job.place + team)) % 7]
+            return tuple(shifts[shift]) if shift in shifts else None
+        team, turn = divmod(rank, len(shifts))
         first = (job.place * 3 + turn + 2 * team) % 7  # of two days off
         if weekday in (first, (first + 1) % 7):
             return None
@@ -367,8 +373,6 @@ class Days:
         for j, (_, _, place, _, follows, people) in enumerate(rows):
             before.append([(i, LONG + (self.way(rows[i][2], place) if set(people) & set(rows[i][5]) else 0))
                            for i in range(j) if rows[i][0] == follows or set(people) & set(rows[i][5])])
-            if j:
-                before[j].append((j - 1, 0))  # never before one saved earlier
 
         def leaving(j: int, start: int) -> tuple[int, ...]:
             """Who would have to step out of work or school for it."""
@@ -382,20 +386,20 @@ class Days:
         first = [EARLIEST] * len(rows)
         for j, needs in enumerate(before):
             first[j] = max([EARLIEST, *(first[i] + after for i, after in needs)])
-        end = LATEST if first[-1] <= LATEST else LAST
-        if first[-1] > LAST:
+        if max(first) > LAST:
             raise ValueError(f"the small moments of day {day} do not fit into it")
-        last = [end] * len(rows)
+        last = [max(earliest, LATE if all(self.age(npc_id, day) >= 18 for npc_id in row[5]) else LATEST)
+                for earliest, row in zip(first, rows)]
         for j in reversed(range(len(rows))):  # the latest that suits and leaves room for the others
             last[j] = next((start for start in range(last[j], first[j] - 1, -1) if suits(j, start)), last[j])
-            for i, after in before[j]:
+            for i, after in before[j]:  # never below first[i], which has room for the same
                 last[i] = min(last[i], last[j] - after)
         starts, found = [], []
         for j, (number, at, place, inside, _, people) in enumerate(rows):
             aim = EARLIEST + (at - day * DAY) * (LATEST - EARLIEST) // DAY
             low = max([EARLIEST, *(starts[i] + after for i, after in before[j])])
             start = min(range(low, last[j] + 1), key=lambda q: (
-                not self._is_open(rows[j], day, q), len(leaving(j, q)), abs(q - aim), q))
+                not self._is_open(rows[j], day, q), len(leaving(j, q)), q > LATEST, abs(q - aim), q))
             starts.append(start)
             staff = self._employed(place, day)
             found.append(Settled(
