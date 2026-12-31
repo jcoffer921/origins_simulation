@@ -37,6 +37,7 @@ Provisional: nothing in the game uses it. The rule for walking is in [N-014](../
 | Piece | Status |
 |---|---|
 | The shared walk as confirmed on 2026-12-29: one plain body in the style and size of the pottery room, front, back and side ([N-014](../../npc-system.md#walking-animation)) | not made, not authorized to build |
+| A walking sheet in the [taller style](../characters/taller-style/README.md), without a bright edge light | Jay makes it (2026-12-30). Do not draw a replacement or upload anything to an outside service for it |
 | The four people of the pottery at their tasks, three small pictures each, only if a trial without new art is not good enough ([plan](../../superpowers/specs/2026-12-28-theft-living-world.md#residents-who-act-on-their-own)) | not made, not authorized to build |
 | The same walk on a second adult with a different build | not made |
 | The same walk on a child and on an older person | not made |

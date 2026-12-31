@@ -68,6 +68,7 @@ The notes list these as the owner's choices. They have not been added to a domai
 - Wardrobe expansion is paused while the current concepts are evaluated.
 - A separate accessory collection is deferred until further testing. Some outfits already show accessories.
 - Weather and seasonal clothing is held for a possible later update.
+- Both stay on hold (Jay, 2026-12-30). The [taller-style sheets](taller-style/README.md) show some of each, and do not lift that.
 
 **Approach taken in the art, still open to change**
 

@@ -101,10 +101,10 @@ Now a theory has WHO, HOW and WHY, with five places for notes. **New:** choose a
 **Authorized, one thing only:** the Millbrook Library as a room to walk around in, without a mystery and without talking. **Built (2026-12-30): `py -3.14 tools/library_room.py`. It awaits Jay's play test,** and nothing more is built until then.
 
 - **A separate, throwaway tool,** marked EXAMPLE. It changes nothing in `src/`, in saved worlds or in The Heron Vase, and works offline.
-- **The room is Jay's picture.** The painted player, the marker above and the label are covered by code. The other people stay painted and still.
+- **The room is Jay's picture.** The painted player, the marker above, the label and the sign for a notebook that does not exist are covered by code. The other people stay painted and still.
 - **Maya's walk from The Heron Vase stands in** for new art. It faces the wrong way for this angle.
 - **Every large object has an outline on the floor.** It blocks her, and its slanted lower edge decides whether she is in front or behind.
-- **What hides her from the waist up fades,** then returns.
+- **What stands in front of her stays solid.** When she is hidden from the waist up, a thin, light outline of the hidden parts shows where she is. Fading was tried first and dropped (Jay, 2026-12-30): no floor is painted behind things, so she looked like a ghost in front of them.
 
 **Not authorized:** the town scene, residents who walk, The Heron Vase in this view, combat, powers, or changes to the simulation.
 

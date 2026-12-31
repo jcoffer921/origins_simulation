@@ -334,7 +334,7 @@ Appearance evolves through aging, puberty, nutrition and exercise, living condit
 
 **CONFIRMED again by the owner (2026-12-29), with how to make it. Recorded, not authorized to build:**
 
-- **One plain body,** in the style and size of the [pottery room](design/interiors/README.md), drawn from the front, back and side. The other side is mirrored.
+- **One plain body,** in the style and size of the [pottery room](design/interiors/README.md), drawn from the front, back and side. The other side is mirrored, so walking art must have no bright edge light (CONFIRMED again, 2026-12-30).
 - **Skin and clothing colors** are changed by code.
 - **Head and hair are separate:** three drawings a person, which follow the body.
 - **Aprons and bags** are separate layers.
@@ -348,9 +348,11 @@ Appearance evolves through aging, puberty, nutrition and exercise, living condit
 
 **CONFIRMED FOR TESTING (owner, 2026-12-30):** the player and new walking figures use a [taller, more detailed style](design/characters/taller-style/README.md). The 2,000 residents' [generated portraits](#portraits) stay as they are.
 
-**PROPOSED:** portraits offer every choice. Walking figures use 3 builds and 3 heights.
+**CONFIRMED (owner, 2026-12-30):** one plain body and one shared walk for now, as [above](#walking-animation).
 
-**OPEN:** which 3 of the 7 builds and 5 heights, and how this fits the "one plain body" [above](#walking-animation). The new sheets also [differ](design/characters/taller-style/README.md#differences-from-the-approved-sheets-and-the-code) from the approved ones and from the code.
+**PROPOSED, until one walking figure is accepted:** walking figures use 3 builds and 3 heights. Also PROPOSED: portraits offer every choice.
+
+**OPEN:** the new sheets [differ](design/characters/taller-style/README.md#differences-from-the-approved-sheets-and-the-code) from the approved ones and from the code.
 
 ### Life stages and lifespan
 

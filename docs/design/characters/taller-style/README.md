@@ -6,6 +6,8 @@ Seven sheets Jay supplied on 2026-12-30. The [character creator screen](../../ui
 - **Who the player is:** [W-001](../../../worldbuilding.md#w-001--core-vision-confirmed).
 - **The [older sheets](../README.md#contents)** stay, and the residents' portraits keep following them.
 
+**Accepted by Jay as references (2026-12-30).** Accessories and weather clothing [stay on hold](../README.md#design-decisions): the sheets that show them do not lift that.
+
 ## The sheets
 
 All are 1672 × 941, saved at WebP quality 90. The originals are not in the repository.
@@ -29,7 +31,7 @@ The numbers printed in the top right corners (04 to 10) are not the numbers of t
 | The Active outfit resembles a real sports brand | Outfits, 03: the stripes and the chest mark | **It must be redrawn before use** |
 | Both people have a cane at 75 | Ages | Canes must be optional, never automatic with age |
 | Faces look up instead of ahead | Every sheet, and the creator screen | New art should look ahead, or where the person walks |
-| A gold light runs along one edge of each figure | Every sheet, and the creator screen | Mirroring a figure puts the light on the wrong side. [N-014](../../../npc-system.md#walking-animation) mirrors one side of the walk |
+| A gold light runs along one edge of each figure | Every sheet, and the creator screen | Mirroring a figure puts the light on the wrong side. One side of the walk is mirrored, so walking art must have no bright edge light ([N-014](../../../npc-system.md#walking-animation)) |
 
 ## Differences from the approved sheets and the code
 

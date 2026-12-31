@@ -7,7 +7,6 @@ maya = 3        # how many times the walking figure is enlarged. A whole number 
 speed = 250     # pixels in a second, from left to right. The floor is seen at a slant, so up and down is half of it
 foot = 14       # how far her feet keep from things, from left to right; up and down it is half of it
 start = [740, 780]
-fade = 0.22      # how much is left of something that hides her
 
 # The edge of the floor: along the front, up the right wall, along the back and down the left wall
 floor = [
@@ -175,3 +174,9 @@ move = [50, 16]
 [[cover.fill]]     # the last of its lower edge
 in = [[708, 623], [748, 634], [748, 647], [708, 636]]
 tile = [748, 10, 0.3]
+[[cover]]     # there is no notebook
+name = "notebook sign"
+mask = [[1418, 872], [1664, 872], [1664, 933], [1418, 933]]
+[[cover.fill]]
+in = [[1418, 872], [1664, 872], [1664, 933], [1418, 933]]
+move = [0, -66]
