@@ -1,6 +1,6 @@
 # Real residents in the library
 
-2026-12-30. Asked for by Jay the same day. **Step 1, the still picture, was authorized and built that day and awaits Jay's review. Step 2, walking and talking, and step 3, joining it to the game, were authorized and built the same day and await his play test.** What is not marked CONFIRMED is PROPOSED. Counts come from a copy of one saved world (Millbrook, January 1, 2033: 942 adults).
+2026-12-30. Asked for by Jay the same day. **Step 1, the still picture, was authorized and built that day and awaits Jay's review. Step 2, walking and talking, and step 3, joining it to the game, were authorized and built the same day. Jay has played it (told on 2026-12-31). OPEN: his verdict, which he has not given yet.** What is not marked CONFIRMED is PROPOSED. Counts come from a copy of one saved world (Millbrook, January 1, 2033: 942 adults).
 
 ## In short
 
@@ -37,7 +37,7 @@ Residents already have a look, which their portrait shows ([N-014](../../npc-sys
 | Skin, hair color, gray hair, color of the top | The portrait | Yes, by code |
 | Hairstyle | The portrait | Yes, all 15 |
 | Body and height | One plain body for now (CONFIRMED) | The same for everybody |
-| Beard | The portrait | Five kinds are drawn, the portraits have 12. About 24% of adults have one |
+| Beard | The portrait | Five kinds are drawn, the portraits have 12. About 24% of adults have one. A chin strap is drawn as stubble, and a beard goes gray below the mouth when the hair is gray at the temples, as on the portrait (CONFIRMED, Jay, 2026-12-31) |
 | Kind of top, face shape | The portrait | Not yet: everybody wears the open jacket |
 | Trousers and shoes | Not in the portrait | A few plain colors, drawn by lot |
 
@@ -84,9 +84,10 @@ Residents already have a look, which their portrait shows ([N-014](../../npc-sys
 1. Beside a resident, their name and "[E] Talk" appear. Clicking them does the same.
 2. They stop and turn to the player.
 3. A panel shows their large portrait, name, age and work or school, exactly as on their page.
-4. If they were part of a public argument or apology that can still be asked about, the questions are there, under the [rules for asking](2026-12-28-asking-people.md), including six a year.
-5. If not, the panel says so. The line, accepted by Jay on 2026-12-30: "There is nothing to ask them about right now."
-6. Esc closes it, and they go on with what they were doing.
+4. Under that is always the newest item from their public page, with its date and in the page's own words (CONFIRMED, Jay, 2026-12-31).
+5. If they were part of a public argument or apology that can still be asked about, the questions are there, under the [rules for asking](2026-12-28-asking-people.md), including six a year.
+6. If not, the panel says so. The line, accepted by Jay on 2026-12-30: "There is nothing to ask them about right now."
+7. Esc closes it, and they go on with what they were doing.
 
 Nobody speaks unprompted. More lines would be needed for that, and Jay approves every line.
 
@@ -107,10 +108,10 @@ Nobody speaks unprompted. More lines would be needed for that, and Jay approves 
 | Step | What Jay sees | Needs |
 |---|---|---|
 | **1. A still picture** | Four real residents and the player in the library, and the residents beside their portraits | Built (2026-12-30): `py -3.14 tools/library_residents.py SAVE <empty folder>` |
-| **2. Walking and talking** | The library with visitors | Built (2026-12-30). Awaits his play test |
-| **3. In the game** | The library from the menu, other people after time has passed, and questions that are kept | Built (2026-12-30): `py -3.14 -m origin.web`. Awaits his play test |
+| **2. Walking and talking** | The library with visitors | Built (2026-12-30) and played |
+| **3. In the game** | The library from the menu, other people after time has passed, and questions that are kept | Built (2026-12-30): `py -3.14 -m origin.web`. Played; his verdict is OPEN |
 
-After it, in this order (PROPOSED, a change to the current order): real daily places and times in the simulation, theft in the living world, and then a first unscripted mystery.
+After it, in this order (CONFIRMED, Jay, 2026-12-31): step 1 of [daily places and times](2026-12-30-daily-places-and-times.md), theft in the living world, then step 2 of that plan. Each needs its own go-ahead.
 
 ## 7. Questions for Jay
 
@@ -120,4 +121,4 @@ After it, in this order (PROPOSED, a change to the current order): real daily pl
 | 2 | May the screen make visits up, for this trial only? | **Yes,** never as a fact or a clue |
 | 3 | ~~May only people whose hairstyle is drawn visit?~~ | Not needed any more: all 15 are drawn |
 | 4 | Everybody in the open jacket for now? | **Yes, for step 1.** Then decide from the picture |
-| 5 | Real places and times before theft? | **Yes,** because an alibi has to be true |
+| 5 | Real places and times before theft? | Answered (CONFIRMED, 2026-12-31): the rule (step 1) before theft, the library (step 2) after it |

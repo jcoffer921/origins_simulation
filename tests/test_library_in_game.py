@@ -1,5 +1,6 @@
 """The Millbrook Library as part of the game (origin.web.library): from the menu and a world's page, on the real save."""
 import contextlib
+import html
 import http.client
 import json
 import pathlib
@@ -126,6 +127,31 @@ class TheWorld(LibraryCase):
         self.assertEqual(self.data(f"person/{who}"), after)
         self.assertEqual([one["said"] for one in Saves(self.directory).asked("home").answers], [said])
         self.assertIn(said, self.get(f"/w/home/p/{given['person']}/moment/{given['moment']}")[1].replace("&#x27;", "'"))
+
+    def test_the_panel_has_the_newest_item_of_their_page(self):
+        """The first line of "Life so far", with its date and in the page's words, whoever it is."""
+        self.serve()
+        kinds = set()
+        for one in self.data("world")["people"]:
+            newest = self.data(f"person/{one['id']}")["newest"]
+            page = self.get(f"/w/home/p/{one['id']}")[1]
+            line = re.search(r"<li[^>]*><time>([^<]*)</time> <span>(.*?)</span></li>", page, re.S)
+            text = re.sub(r'<a href="(#event-|[^"]*/moment/)[^>]*>[^<]*</a>', "", line[2])  # links that only lead on
+            self.assertEqual((newest["date"], newest["text"]),
+                             (line[1], " ".join(html.unescape(re.sub("<[^>]*>", "", text)).split())))
+            kinds.add("small" if "small" in line[0] else "event")
+        self.assertEqual(kinds, {"small", "event"})
+
+    def test_a_newest_item_that_can_be_asked_about_is_marked(self):
+        self.serve()
+        marked = 0
+        for one in self.data("world")["people"]:
+            talk = self.data(f"person/{one['id']}")
+            for moment in talk["moments"]:
+                self.assertEqual(moment["newest"], moment["person"] == talk["newest"].get("person")
+                                 and moment["key"] == talk["newest"].get("key"))
+                marked += moment["newest"]
+        self.assertGreater(marked, 0)
 
     def test_asking_is_refused_as_everywhere_else(self):
         self.serve()

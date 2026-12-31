@@ -3,6 +3,8 @@
 import { sheet } from "./picture.js";
 export const WIDE = 80, HIGH = 136, UP = 16;  // a cell of the walking sheet with 16 more rows above it for tall hair
 const ROW = [0, 1, 2, 2], NOD = [0, 1, -1, 1, -1];  // the head's rise and fall in each step; the right side mirrors the left
+const CHIN = 27;  // below the mouth. From here down a beard turns gray with the temples, as in web/portrait.py
+const STUBBLE = 1;  // drawn as a shade of the skin, so gray stubble brings its own color: above the mouth and below
 export const SHEETS = ["body", "head", "skin", "hair", "beard", "own"];
 const hex = (d, i) => ((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]).toString(16).padStart(6, "0");
 
@@ -22,7 +24,8 @@ export class Figures {
     else {
       const dyed = c => put.colors[c] ?? c, hair = put.own ? this.part("own", put.hair, row, nod, 64) : this.part("hair", put.hair, row, UP + nod);
       all.forEach((c, i) => { if (c) all[i] = dyed(c); }); over(this.part("skin", put.skin, row, UP + nod));
-      if (put.beard) { const plain = this.part("beard", 0, row, UP + nod); over(this.part("beard", put.beard, row, UP + nod).map((c, i) => c !== plain[i] ? c : null), dyed); }
+      const under = i => Math.floor(i / WIDE) - UP - nod >= CHIN;
+      if (put.beard) { const plain = this.part("beard", 0, row, UP + nod); over(this.part("beard", put.beard, row, UP + nod).map((c, i) => c !== plain[i] ? c : null), (c, i) => put.beard === STUBBLE && put.stubble?.[+under(i)] || put.temples && under(i) && put.temples[c] || dyed(c)); }
       const beside = i => { const x = i % WIDE, y = Math.floor(i / WIDE) - UP - nod; return row === 2 ? x >= 36 && x <= 47 && y >= 11 && y <= 22 : Math.abs(x - 40) >= 7 && y >= 9 && y <= 19; };
       over(hair, (c, i) => put.temples && beside(i) && put.temples[c] || dyed(c));
       const fresh = new Set([...Object.values(put.colors), ...Object.values(put.temples ?? {})]); this.left += all.filter(c => c && put.colors[c] && !fresh.has(c)).length;

@@ -133,5 +133,27 @@
       "mishap": { "accepted": [[0, 1, 0], [1, 1, 0]], "refused": [[0, 1, 0], [0, -1, 2]] }
     }
   },
-  "asking": { "tell": 65, "hold": 25, "refuse": 10, "questions_a_year": 6, "months": 12, "youngest": 13, "resentful_from": 10 }
+  "asking": { "tell": 65, "hold": 25, "refuse": 10, "questions_a_year": 6, "months": 12, "youngest": 13, "resentful_from": 10 },
+  "days": {
+    "1": {
+      "draft": true,
+      "way": { "in town": 1, "between towns": 2 },
+      "alone_from": 12,
+      "school": { "pupils": [32, 60], "study": [36, 60] },
+      "work": {
+        "office": [32, 66], "early": [28, 62], "school": [30, 62],
+        "shop": { "shifts": [[34, 66], [48, 80]] },
+        "kitchen": { "shifts": [[28, 60], [56, 88]] },
+        "clock": { "shifts": [[28, 60], [28, 60], [60, 92], [28, 60], [88, 120]] },
+        "farm": { "shifts": [[24, 56]] }
+      },
+      "open": { "Business": [36, 80], "Hospitality": [28, 88] },
+      "shop": { "a_day": 0.30, "stay": [2, 4] },
+      "meal": { "a_day": 0.12, "stay": [3, 5] },
+      "library": {
+        "town": "Millbrook", "from_age": 18, "open": [36, 76], "stay": [2, 5], "visits_a_year": 4,
+        "habits": [[0.50, 0], [0.25, 0.4], [0.15, 1.4], [0.10, 6.9]]
+      }
+    }
+  }
 }

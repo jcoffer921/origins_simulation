@@ -1,7 +1,9 @@
 """HTML from view data. Every value is escaped here; nothing reads the world."""
 import base64
+import datetime
 import json
-from html import escape
+import re
+from html import escape, unescape
 from urllib.parse import urlencode
 
 from origin.engine import versions
@@ -53,6 +55,7 @@ _WORDS = {
     "carer_change": "Change of carer", "closure": "Workplace announced that it will close",
     "workplace_opened": "New workplace"}
 _CHANGES_SHOWN = 5
+_NOTHING_PUBLIC = "Nothing public is recorded"
 _SMALL_SHOWN = 3
 # Town -> its scenes by day and by night. Millbrook's night scene shows rain, and the game has no
 # weather, so its day scene is darkened instead.
@@ -516,10 +519,30 @@ def _example(shown: bool) -> str:
     return f'<p class="developer">{e(EXAMPLE)}</p>' if shown else ""
 
 
+def _by_date(timeline: list[dict], small: list[dict]) -> list[dict]:
+    return sorted(timeline + small, key=lambda item: item["date"])
+
+
+def newest(timeline: list[dict], small: list[dict], person: int) -> dict:
+    """The first line of "Life so far" as plain text, without the links that only lead on. Of a
+    moment that can be asked about, also its address."""
+    if not (timeline or small):
+        return {"date": "", "text": _NOTHING_PUBLIC}
+    item = _by_date(timeline, small)[-1]
+    ask = item.get("ask")
+    if "pieces" in item:
+        words = small_moment("", item | {"ask": None}, viewer=person)
+    else:
+        words = happened("", item, viewer=person) + (
+            f" {e(item['reason'])}" if item["reason"] and not item["cause"] else "")
+    return {"date": item["date"], "text": " ".join(unescape(re.sub("<[^>]*>", "", words)).split())} | (
+        {"person": ask["person"], "key": ask["key"]} if ask else {})
+
+
 def _life(slot: str, timeline: list[dict], small: list[dict], person: int, as_of: str) -> str:
     """The newest stage first, and the newest event first within it. Small moments stand among the
     events by date, in plain type where those are bold."""
-    timeline = sorted(timeline + small, key=lambda item: item["date"])
+    timeline = _by_date(timeline, small)
     parts = []
     above = None
     for start, name in STAGES:
@@ -542,7 +565,7 @@ def _life(slot: str, timeline: list[dict], small: list[dict], person: int, as_of
                          + (f' <span class="why">{why}</span>' if why else "") + "</span></li>")
         parts.append(f"<h3>{e(name)} <small>{e(ages)}</small></h3>"
                      f'<ul class="events">{"".join(lines)}</ul>')
-    return "<h2>Life so far</h2>" + ("".join(parts) or "<p>Nothing public is recorded</p>")
+    return "<h2>Life so far</h2>" + ("".join(parts) or f"<p>{_NOTHING_PUBLIC}</p>")
 
 
 def profile(slot: str, data: dict, timeline: list[dict], small: list[dict], marked: bool,
@@ -583,10 +606,55 @@ def profile(slot: str, data: dict, timeline: list[dict], small: list[dict], mark
                   top=_example(example) + _town(data["settlement"]))
 
 
-def developer(slot: str, title: str, data: dict) -> str:
+def developer(slot: str, title: str, data: dict, *, days: bool = False) -> str:
     text = e(json.dumps(data, indent=2, default=str, ensure_ascii=False))
-    return layout(title, f'<p><a href="/w/{e(slot)}">Overview</a></p><pre>{text}</pre>',
+    more = f' · <a href="/w/{e(slot)}/dev/days">Where people were</a>' if days else ""
+    return layout(title, f'<p><a href="/w/{e(slot)}">Overview</a>{more}</p><pre>{text}</pre>',
                   developer=True)
+
+
+_DOING = {"home": "Home", "work": "Work", "school": "School", "study": "Studying", "shop": "Shopping",
+          "meal": "Eating out", "library": "Library", "moment": "Small moment"}
+
+
+def developer_days(slot: str, data: dict) -> str:
+    """Where people were through one week. Draft, and never for a player."""
+    def date(day: str) -> str:
+        return e(f"{datetime.date.fromisoformat(day):%A}, {day}")
+
+    def who(person: dict) -> str:
+        return f'<a href="/w/{e(slot)}/dev/p/{int(person["id"])}">{e(person["name"])}</a>, {int(person["age"])}'
+
+    def doing(stay: dict) -> str:
+        what = f"<strong>{_DOING[stay['doing']]}</strong>" if stay["doing"] != "home" else "Home"
+        return f"{stay['from']}–{stay['to']} {what}" + (f" ({e(stay['place'])})" if stay["place"] else "")
+
+    def hours(spans: list) -> str:
+        return ", ".join(f"{a}–{b}" for a, b in spans)
+
+    monday = datetime.date.fromisoformat(data["monday"])
+    links = [(f"lot={data['lot'] + 1}&week={monday}", "Ten others"),
+             (f"lot={data['lot']}&week={monday - datetime.timedelta(7)}", "The week before"),
+             (f"lot={data['lot']}&week={monday + datetime.timedelta(7)}", "The week after")]
+    body = (f'<p><a href="/w/{e(slot)}/dev">Diagnostics</a> · ' + " · ".join(
+        f'<a href="/w/{e(slot)}/dev/days?{e(query)}">{text}</a>' for query, text in links) + "</p>"
+        f"<p>{'DRAFT. ' if data['draft'] else ''}Version {int(data['version'])} of the rule. These days are worked "
+        "out from the save and are not kept anywhere. The ways between places are left out.</p>"
+        "<h2>Ten people drawn by lot</h2>")
+    for person in data["people"]:
+        body += f'<section class="week"><h3>{who(person)}</h3>' + table(
+            "; ".join(person["jobs"]) or "No job that week", ["Day", "Where"],
+            [[date(day["date"]), "<br>".join(map(doing, day["stays"]))] for day in person["week"]]) + "</section>"
+    body += "<h2>A week in the library</h2>"
+    for day in data["library"]:
+        body += table(f"{date(day['date'])}: {len(day['visits'])} came, at most {day['most']} at once",
+                      ["From", "Until", "Who"], [[v["from"], v["to"], who(v)] for v in day["visits"]], "Nobody")
+    body += f"<h2>At work on {date(data['wednesday'])}</h2>"
+    for place in data["workplaces"]:
+        opened = f", open to customers {hours(place['open'])}" if place["open"] else ""
+        body += '<section class="staff">' + table(f"{place['name']}{opened}", ["Who", "Hours"], [
+            [who(person), hours(person["hours"]) or "Off"] for person in place["staff"]]) + "</section>"
+    return layout("Where people were", body, developer=True)
 
 
 def _line_row(line, number: int) -> list[str]:

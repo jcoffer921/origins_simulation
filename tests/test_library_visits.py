@@ -185,6 +185,38 @@ class Visits(WithAWorld):
         self.assertEqual(wrong, 0)
         self.assertGreater(seen, 5000)
 
+    def test_a_beard_is_gray_below_the_mouth_when_the_temples_are(self):
+        """As on the portrait: the chin turns gray, a mustache and sideburns keep the hair's own color."""
+        self.page.js("""(async () => { const { Figures, SHEETS } = await import("/library/figures.js"), f = new Figures(await Promise.all(SHEETS.map(n => fetch(`/library/art/${n}.webp`).then(r => r.blob()).then(createImageBitmap)))), out = [];
+            const own = { "201627": "010101", "322035": "020202", "493146": "030303", "644551": "040404" }, gray = { "201627": "a1a1a1", "322035": "a2a2a2", "493146": "a3a3a3", "644551": "a4a4a4" };
+            for (const beard of [1, 2, 3, 4]) for (const way of [0, 2, 3]) for (let pose = 0; pose < 5; pose++) { const put = { skin: 9, own: false, hair: 0, beard, colors: own, temples: gray, stubble: [null, "a3a3a3"] }, nod = [0, 1, -1, 1, -1][pose];
+                const dots = f.dots(put, way, pose), bare = f.dots({ ...put, beard: 0 }, way, pose), rows = { gray: [], own: [] };
+                dots.forEach((c, i) => { if (c === bare[i]) return; const y = Math.floor(i / 80) - 16 - nod; if (Object.values(gray).includes(c)) rows.gray.push(y); if (Object.values(own).includes(c)) rows.own.push(y); });
+                out.push([beard, way, rows.gray.length, rows.own.length, Math.min(...rows.gray, 99), Math.max(...rows.own, 0)]); }
+            window.beards = out; })(); 0""")
+        self.until("!!window.beards")
+        found = self.page.js("window.beards")
+        self.assertEqual(len(found), 4 * 3 * 5)
+        for beard, way, gray, own, first_gray, last_own in found:
+            with self.subTest(beard=beard, way=way):
+                self.assertEqual(own > 0, beard != 1)  # natural stubble is a shade of the skin
+                self.assertGreaterEqual(first_gray, 27)
+                self.assertLess(last_own, 27)
+                self.assertEqual(gray > 0, beard != 2)  # a mustache alone never turns
+
+    def test_the_newest_item_is_always_in_the_panel(self):
+        for moments in (False, True):
+            who = self.nobody_else(moments)
+            self.press("KeyE")
+            self.until("document.querySelectorAll('#talk time').length > 0")
+            talk, text = self.ask(f"/person/{who}")[1], self.page.js("document.getElementById('talk').innerText")
+            self.assertEqual(self.page.js("document.querySelector('#talk time').innerText"), talk["newest"]["date"])
+            self.assertIn(talk["newest"]["text"], " ".join(text.split()))
+            if not moments:
+                self.assertLess(text.index(talk["newest"]["date"]), text.index(NOTHING))
+            self.press("Escape")
+            self.until("document.getElementById('talk').hidden")
+
     def nobody_else(self, moments):
         """The player beside one resident who has something to ask, or has not."""
         some = [one["id"] for one in self.ask("/world")[1]["people"] if bool(self.ask(f"/person/{one['id']}")[1]["moments"]) == moments][0]

@@ -7,7 +7,7 @@ Origin is a 2D single-player simulation of society from 2026 through 3026. Focus
 
 **CONFIRMED (Jay, 2026-12-30), for First Century, the prototype, only:** the player is a visitor with no powers and not a simulated resident. Their name and looks change nothing in the world. In the full Origin game the player controls the Guardian, as above and in [G-001](guardian.md#g-001--role-confirmed).
 
-**OPEN:** the living world has no buildings, positions or daily schedules, so people on screen cannot yet follow their simulated lives. Nothing is designed or built for this now.
+**OPEN:** the living world has no buildings, positions or daily schedules, so people on screen cannot yet follow their simulated lives. The first step of a [plan](superpowers/specs/2026-12-30-daily-places-and-times.md), a rule that works out where somebody was on a past day, was built on 2026-12-31. It is a draft that only a developer page shows.
 
 The game is fictional worldbuilding, not a real-world political action plan. Starting conditions and events are scenario data rather than purported measurements or predictions of real populations.
 

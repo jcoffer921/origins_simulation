@@ -258,7 +258,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self.developer_mode:
             raise _NotFound
         if rest == "/dev":
-            return self._send(200, pages.developer(slot, "Diagnostics", developer.overview(conn)))
+            return self._send(200, pages.developer(
+                slot, "Diagnostics", developer.overview(conn), days=True))
+        if rest == "/dev/days":
+            week = query.get("week")
+            return self._send(200, pages.developer_days(slot, developer.days(
+                view, int(query.get("lot", 1)), datetime.date.fromisoformat(week) if week else None)))
         if person := re.fullmatch(r"/dev/p/(\d{1,12})", rest):
             npc_id = view.numbers.whose(int(person[1]))
             data = None if npc_id is None else developer.profile(conn, npc_id, at=view.as_of)

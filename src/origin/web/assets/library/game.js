@@ -96,10 +96,12 @@ class Library extends Phaser.Scene {
     if (this.with?.id !== data.id) return; const tag = (name, text = "", ...inside) => { const one = document.createElement(name); one.append(text, ...inside); return one; };
     const shut = tag("button", "Close (Esc)"); shut.onclick = () => this.hush(); if (data.broken) { panel.replaceChildren(tag("h1", data.name), tag("p", data.broken), shut); return; }
     const face = new Image(); face.alt = ""; face.src = `data:image/png;base64,${data.portrait}`; const parts = [tag("header", face, tag("div", tag("h1", data.name), tag("p", `${data.age} years old`), tag("p", data.does)))];
-    for (const moment of data.moments) {
-      const part = tag("article", tag("time", moment.date), tag("p", moment.text)); for (const { question, said } of moment.answers) part.append(tag("p", tag("b", question)), tag("p", `${data.name} said: “${said}”`));
+    // The newest item of their page always comes first. If it can be asked about, its questions follow it.
+    parts.push(tag("article", ...(data.newest.date ? [tag("time", data.newest.date)] : []), tag("p", data.newest.text)));
+    for (const moment of [...data.moments].sort((a, b) => b.newest - a.newest)) {
+      const part = moment.newest ? parts.at(-1) : tag("article", tag("time", moment.date), tag("p", moment.text)); for (const { question, said } of moment.answers) part.append(tag("p", tag("b", question)), tag("p", `${data.name} said: “${said}”`));
       if (data.left) for (const { id, text } of moment.questions) { const button = tag("button", text); button.dataset.question = id; button.onclick = () => this.question(data, moment, id); part.append(button); }
-      parts.push(part);
+      if (!moment.newest) parts.push(part);
     }
     if (data.nothing) parts.push(tag("p", data.nothing)); else parts.push(tag("p", tag("small", `${data.left || "No"} question${data.left === 1 ? "" : "s"} left in ${data.year}`)));
     if (data.problem) parts.push(tag("p", data.problem)); parts.push(tag("footer", shut)); panel.replaceChildren(...parts); panel.focus();

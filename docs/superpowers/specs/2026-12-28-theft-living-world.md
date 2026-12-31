@@ -71,7 +71,7 @@
 - **Who can say someone was not there:** anyone who really was in the place that is claimed.
 - **When it was taken:** the last time someone saw it, and the first time someone saw it gone.
 
-**This is the first time the world has a clock within the day.** It exists for that one hour only. Building it for everyone every day would be expensive, and nothing needs it.
+**This is the first time the world has a clock within the day.** It exists for that one hour only. Simulating it for everyone every day would be expensive, and nothing needs it. **Who was at work that day, and when,** comes from [daily places and times](2026-12-30-daily-places-and-times.md), step 1, which works it out when asked. This hour is still saved by the theft itself.
 
 **An event is made public only when someone really notices,** usually the next working day: "Money missing at Oakridge Services 1". Some thefts are never noticed. Those stay in the developer view.
 

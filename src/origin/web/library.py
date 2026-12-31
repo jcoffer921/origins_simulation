@@ -13,7 +13,7 @@ from origin.engine.rng import draw
 from origin.knowledge import asking
 from origin.knowledge.looks import Look
 from origin.knowledge.player import PlayerView
-from origin.web import portrait
+from origin.web import pages, portrait
 
 HERE = pathlib.Path(__file__).with_name("assets") / "library"
 # Everything a browser may load from /library/, with its kind. The rest of the folder is read here.
@@ -29,9 +29,10 @@ SKIN_COLORS = HERE / "skin-colors.csv"
 FIRST = ("buzz cut", "low fade", "high top", "twists", "afro", "cornrows", "locs", "box braids", "high puff", "twin puffs",
          "curls", "side part", "bob", "waves", "high pony")  # the columns of the first set of heads
 SECOND = {"bob": 12, "waves": 13, "high pony": 14}  # taken from the second set, and their columns there
-# The twelve of the portraits, by the nearest of the four that are drawn: stubble, mustache, goatee, full beard
+# The twelve of the portraits, by the nearest of the four that are drawn: stubble, mustache, goatee, full beard. A chin
+# strap is a thin line, so it is stubble (CONFIRMED, Jay, 2026-12-31)
 BEARDS = {"light stubble": 1, "heavy stubble": 1, "mustache": 2, "handlebar": 2, "chin puff": 3, "goatee": 3, "circle beard": 3,
-          "van dyke": 3, "chin strap": 4, "short boxed": 4, "full beard": 4, "long beard": 4}
+          "van dyke": 3, "chin strap": 1, "short boxed": 4, "full beard": 4, "long beard": 4}
 HAIR = ("201627", "322035", "493146", "644551")
 JACKET = ("542b22", "823919", "b35413", "dc7210", "f09611", "f7ae1c", "ffc537", "ffdf6c")
 TROUSERS = ("1d1930", "29243f", "353256", "434474", "585886", "7373a0", "9389af", "b9a7bb")
@@ -90,8 +91,9 @@ def talk(view: PlayerView, number: int, kept) -> dict:
     page = None if npc_id is None else view.profile(npc_id)
     if page is None:
         raise asking.NotThere
-    moments = []
-    for item in reversed(view.small_moments(npc_id, answered=kept.moments)):
+    small, moments = view.small_moments(npc_id, answered=kept.moments), []
+    newest = pages.newest(view.timeline(npc_id), small, number)
+    for item in reversed(small):
         where = item.get("ask")
         if not where or not (where["open"] or where["answered"]):
             continue
@@ -100,10 +102,11 @@ def talk(view: PlayerView, number: int, kept) -> dict:
         if own["questions"] or own["answers"]:
             told = ["".join(piece if isinstance(piece, str) else piece["name"] for piece in item[part]) for part in ("pieces", "where")]
             moments.append({"date": item["date"], "text": " ".join(filter(None, told)), "person": where["person"], "key": where["key"],
-                            "questions": own["questions"], "answers": own["answers"]})
+                            "questions": own["questions"], "answers": own["answers"],
+                            "newest": (where["person"], where["key"]) == (newest.get("person"), newest.get("key"))})
     year = calendar.to_date(view.now).year
     return {"id": number, "name": page["name"], "age": page["age"], "does": does(page),
-            "portrait": base64.b64encode(portrait.draw(Look(**page["look"]))).decode(), "moments": moments, "year": year,
+            "portrait": base64.b64encode(portrait.draw(Look(**page["look"]))).decode(), "newest": newest, "moments": moments, "year": year,
             "left": max(0, asking.rules().questions_a_year - kept.spent(year)),
             "nothing": "" if any(one["questions"] for one in moments) else NOTHING}
 
@@ -133,4 +136,6 @@ def outfit(look: dict, trousers: float) -> dict:
             "beard": BEARDS[look["beard"]] if look["beard"] else 0,
             "colors": dict(zip(top[1:], presets[look["skin"]][1:])) | dict(zip(HAIR, map(_hex, whole)))
             | _shades(JACKET, "f7ae1c", portrait._CLOTH[look["cloth"]][0]) | _shades(TROUSERS, "434474", PLAIN[int(trousers * len(PLAIN))]),
+            "stubble": [None if shades is natural else _hex(shades[2]) for shades in (
+                whole, portrait._GREY if look["grey"] == 1 else whole)],
             "temples": dict(zip(HAIR, map(_hex, portrait._GREY))) if look["grey"] == 1 else None}

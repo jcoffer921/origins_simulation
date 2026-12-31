@@ -71,6 +71,7 @@ class HowTheyLook(unittest.TestCase):
                 self.assertIn(put["hair"], range(15))
         self.assertEqual(set(tool.BEARDS), set(looks.BEARDS))
         self.assertEqual(tool.outfit(look(), 0.5)["beard"], 0)
+        self.assertEqual(tool.outfit(look(beard="chin strap"), 0.5)["beard"], tool.outfit(look(beard="light stubble"), 0.5)["beard"])
         self.assertTrue(all(tool.outfit(look(beard=beard), 0.5)["beard"] in (1, 2, 3, 4) for beard in looks.BEARDS))
 
     def test_the_skin_is_the_preset_of_the_first_set(self):
@@ -85,6 +86,10 @@ class HowTheyLook(unittest.TestCase):
         self.assertEqual(shades[0]["colors"], shades[1]["colors"])
         self.assertTrue(shades[1]["temples"] and not shades[0]["temples"] and not shades[2]["temples"])
         self.assertEqual(len({s["colors"]["322035"] for s in shades}), 3)
+        natural, temples, gray, white = (s["stubble"] for s in shades)  # above and below the mouth
+        self.assertEqual((natural, temples[0]), ([None, None], None))
+        self.assertEqual(gray, [temples[1]] * 2)
+        self.assertTrue(white[0] == white[1] != gray[0])
 
 
 class ThePicture(unittest.TestCase):

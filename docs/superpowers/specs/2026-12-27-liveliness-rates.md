@@ -42,6 +42,7 @@ Each tuned rate gets one row here: realistic value, game value, reason, date.
 
 | Rate | Realistic value | Game value | Reason | Set by Jay on |
 |---|---|---|---|---|
+| Library visits, each adult of Millbrook, each year (draft rule, never saved with a world) | 10.5, US, 2019 ([source](2026-12-30-daily-places-and-times.md#sources)) | **4**, to be tuned | Jay's decision. At the real figure a rough model had up to 22 people in a room with 12 places | 2026-12-31 |
 | Leaving school before 12 years | About 13% did not graduate within four years of starting high school, US, 2021-22 [10]. The game had about 40% | **About 10%**, 6.25% after 10 years and 3.75% after 11, in generated histories too | Jay's decision. 40% was far above the real figure | 2026-12-27 |
 | Turning to other people (M3 part 1, built) | None that compares. 30% of people socialize on an average day [6] | **Three quarters** of free moments, from age 6 | Jay's decision | 2026-12-27 |
 | What arguments are about (M3 part 1, built) | None that I have | [The weights](../../benchmarks/stage1a-argument-subjects.md#1-the-weights) by age and for coworkers | Coworkers lean towards the job, and children towards games. Being out of work has a high weight because it is so seldom possible. Jay may still tune them | 2026-12-28 |

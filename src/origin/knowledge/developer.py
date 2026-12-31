@@ -1,11 +1,15 @@
 """Engine truth, for diagnosis. Read-only: nothing here is knowledge anyone gains."""
+import datetime
 import json
 import sqlite3
 
 from origin.engine import aspirations, calendar
+from origin.engine import days as whereabouts
+from origin.engine.clock import DAY
 from origin.engine.job_rules import first_working_time
 from origin.engine.occupations import GRADES, OCCUPATIONS
 from origin.engine.population import failed_checks
+from origin.engine.rng import draw
 from origin.store import encounters
 from origin.store import work as codes
 from origin.world.lines import ACTS, ANSWERS, SUBJECTS
@@ -194,3 +198,55 @@ def profile(conn: sqlite3.Connection, npc_id: int, *, events: int = 100,
         "small_moments": small_moments(conn, npc_id),
         "events": history,
     }
+
+
+def _clock(quarter: int) -> str:
+    return f"{quarter // 4}:{quarter % 4 * 15:02}"
+
+
+def days(view, lot: int = 1, week: datetime.date | None = None) -> dict:
+    """The weeks of ten people, a week in the library, and who was at work in three workplaces on
+    its Wednesday. `lot` picks the people and the workplaces, the same ones each time. Without a
+    week, the last whole one. ValueError if that week is not over or not recorded."""
+    conn, rule = view.conn, whereabouts.Days(view.conn)
+    if week is None:
+        last = rule.now // DAY
+        monday = last - (last + 3) % 7 - 7  # day 0 was a Thursday
+    else:
+        monday = calendar.to_time(week) // DAY - week.weekday()
+    if monday < 0 or (monday + 7) * DAY > rule.now:
+        raise ValueError("no such whole week")
+    names = dict(conn.execute("SELECT id, name FROM workplace"))
+
+    def person(npc_id: int) -> dict:
+        return {"id": view.numbers.person(npc_id), "name": view._name(npc_id), "age": rule.age(npc_id, monday)}
+
+    def drawn(those, what: str, number: int) -> list[int]:
+        return sorted(those, key=lambda each: draw(rule.seed, each, f"developer: {what}", lot))[:number]
+
+    def told(stay) -> dict:
+        return {"from": _clock(stay.start), "to": _clock(stay.end), "doing": stay.doing,
+                "place": names.get(stay.place)}
+
+    people = []
+    for npc_id in drawn((i for i in rule.people if rule.day(i, monday)), "ten people", 10):
+        jobs = [f"{OCCUPATIONS[job.occupation].name}, {names[job.place]}" for job in rule.jobs.get(npc_id, ())
+                if job.started < (monday + 7) * DAY and (job.ended is None or job.ended > monday * DAY)]
+        people.append(person(npc_id) | {"jobs": jobs, "week": [
+            {"date": _date(day * DAY), "stays": [told(one) for one in rule.day(npc_id, day) or ()
+                                                 if one.doing != whereabouts.WAY]}
+            for day in range(monday, monday + 7)]})
+    library = []
+    for day in range(monday, monday + 7):
+        visits = rule.library(day)
+        library.append({"date": _date(day * DAY), "most": max(
+            (sum(one.start <= quarter < one.end for _, one in visits) for quarter in range(96)), default=0),
+            "visits": [person(npc_id) | told(one) for npc_id, one in visits]})
+    wednesday = monday + 2
+    staff = [{"name": names[place], "open": [(_clock(a), _clock(b)) for a, b in rule.hours(place, wednesday)],
+              "staff": [person(npc_id) | {"hours": [(_clock(one.start), _clock(one.end)) for one in stays]}
+                        for npc_id, stays in rule.at_work(place, wednesday).items()]}
+             for place in drawn(rule.workplaces(wednesday), "three workplaces", 3)]
+    return {"monday": _date(monday * DAY), "wednesday": _date(wednesday * DAY), "lot": lot,
+            "version": rule.version, "draft": rule.rules["draft"], "people": people,
+            "library": library, "workplaces": staff}
