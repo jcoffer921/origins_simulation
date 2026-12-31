@@ -85,14 +85,9 @@ class Economy:
 
     def _open(self, spots: list[tuple[int, towns.Spot]], reach: dict[int, tuple[int, str]]) -> None:
         """The real places, with their names."""
-        rules, public, used = self.rules["places"], {spot.name for _, spot in spots}, {}
-        self.workplaces = []
-        for place, (region, spot) in enumerate(spots, 1):
-            county, town = reach[region]
-            taken = used.setdefault(county, set(public))
-            name = spot.name or places.name(rules, self.seed, place, spot.kind, town, taken)
-            taken.add(name)
-            self.workplaces.append((place, region, rules["kinds"][spot.kind]["sector"], name, None))
+        rules = self.rules["places"]
+        self.workplaces = [(place, region, rules["kinds"][spot.kind]["sector"], name, None) for place, ((region, spot), name)
+                           in enumerate(zip(spots, towns.named(rules, self.seed, spots, reach)), 1)]
         self.placing = towns.Placing(self.seed, dict(enumerate(spots, 1)), reach, towns.read())
 
     def settle(self, people: list[tuple[int, int, int]]) -> None:

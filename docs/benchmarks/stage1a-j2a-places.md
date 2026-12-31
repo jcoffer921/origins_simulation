@@ -1,13 +1,13 @@
 # Stage 1A: real places (J2a)
 
-2026-12-31. For new worlds only. The [design](../superpowers/specs/2026-12-31-j2-real-places.md) is Jay's, version 1.1. **J2a is built and awaits his review. Nothing is committed.** Everything is compared with J1 as accepted (7a164a4).
+2026-12-31. For new worlds only. The [design](../superpowers/specs/2026-12-31-j2-real-places.md) is Jay's, version 1.1. **Jay accepted J2a on 2026-12-31, as of 8721a41. One last fix, [J2a.1](#11-j2a1-the-last-fix), awaits his review.** Everything is compared with J1 as accepted (7a164a4).
 
 - **The county now has 59 places, each with a name, a kind, a staff and hours.** The library employs all the county's librarians. An office no longer sells anything.
 - **Nobody's life changed to make this fit.** For the same seed, everybody has the same jobs, dates, training and pay as in J1. Only the workplace differs.
 - **No public place closed** in 20 worlds over 20 years. A private one that closes is replaced by one of its kind after 180 days, almost always.
 - **Work, job seekers and lost jobs stay about the same.** Fewer people work evenings and nights: 12.5% instead of 15.1%.
 - **Speed passes:** 8.47 s a year at 100,000 people, limit 12.0 s.
-- **Four things need Jay's decision** ([section 9](#9-for-jay-to-decide)). The first is a real fault: pharmacy and farm supply staff work weekends while the shop is closed.
+- **Four questions were put to Jay, and he answered them all** ([section 9](#9-what-jay-decided)).
 
 ## 1. Who works where
 
@@ -44,7 +44,7 @@ It is open while a librarian is there, Monday to Saturday, 9 AM to 7 PM. A clean
 |---|---|---|---|---|---|
 | Hours open, of 60 | 0 | 40 | 56 | **58** | 60 |
 
-**The design says three cover all 60. They cannot,** with five days in a row between Monday and Saturday. The schedules were built as written. Over ten years in three worlds the desk was not covered for 2.7% of its hours.
+**The design said three cover all 60, and is corrected. They cannot,** with five days in a row between Monday and Saturday. The schedules were built as written. Over ten years in three worlds the desk was not covered for 2.7% of its hours.
 
 The library on screen looks and works as before.
 
@@ -176,19 +176,86 @@ A player sees only a place's name, in lives, notices and small moments. Kind, si
 
 New worlds have recipe 18, rules 17 and save format 13.
 
-## 9. For Jay to decide
+## 9. What Jay decided
 
-| # | Question | Suggested |
+CONFIRMED, 2026-12-31.
+
+| # | Question | Decision |
 |---|---|---|
-| 1 | **Should staff work only when their place is open?** Section 5 of the design gives no hours for these, so they kept J1's: pharmacy and farm supply sales staff on weekends although the shop is closed, about 13 of 40 hours each; bakery sales staff until 5 PM although it closes at 3; two of the three café managers seen work only while it is closed | **Yes:** weekdays 9 to 5 for the first, 7 AM to 3 PM for the others |
-| 2 | Are the [names for private places](../../config/place-names.toml) right? 242 in 29 lists | |
+| 1 | Should staff work only when their place is open? In 8721a41, pharmacy and farm supply sales staff worked weekends, bakery sales staff until 5 PM, and most café managers only while the café was closed | **Yes, for these four.** Not a general rule. Built in section 11 |
+| 2 | Are the names for private places right? | **Approved, with changes.** Built in section 11 |
 | 3 | Is the split of schools right? Years 1 to 5 in elementary school, 6 to 12 in middle and high school | **Yes** |
-| 4 | Should visitors to the library wait less when they meet in a narrow spot? | **Later,** with the next work on the library |
+| 4 | Should visitors to the library wait less when they meet in a narrow spot? | **Not for now** |
 
 ## 10. What is still wrong
 
-- **Older Fairmont pupils attend school in Millbrook, but do not count as schoolmates of Millbrook's pupils.** The social rule goes by home town, also in Rust. Not changed.
+- **Older Fairmont pupils attend school in Millbrook, but do not count as schoolmates of Millbrook's pupils.** The social rule goes by home town, also in Rust. To be fixed with the next work on friendships or families.
 - **A line about groceries or a toy counter can appear in a clothing store.** The approved lines only know "a shop".
 - **A move within the same work can lead to the same workplace,** where only one place in the county has that work. J1 has this too: 86 of 268 moves in 20 years, now 90 of 256.
 - **Four physicians do not fully cover emergencies.** Known, left for later.
 - **Giving up a post after two empty years does not look at its hours.** An open point for J4.
+
+## 11. J2a.1: the last fix
+
+2026-12-31, after Jay accepted J2a. For new worlds only. **Built and awaits his review. Nothing is committed.** The figures in sections 1 to 8 are for 8721a41 and were not all measured again.
+
+**Hours.** These staff now work only while their place is open:
+
+| Who | Hours |
+|---|---|
+| Retail workers at pharmacies and farm supply | Monday to Friday, 9 to 5 |
+| Retail workers at bakeries | 7 AM to 3 PM, any five days in a row |
+| Restaurant managers at cafés | 7 AM to 3 PM, any five days in a row |
+
+In seeds 31 to 33 after ten years, only bakers and pharmacists still work while their place is closed. Pharmacists work nine hours a day, one more than the pharmacy is open. They were not on Jay's list, so they were left alone.
+
+**Names.** Every new world starts with Cornerstone Café, Riverside Kitchen, Copper Glass and Yesterday's Treasures in Millbrook. They are no longer on the lists, so no other place can get them, even after one of them closes. A distinctive word now belongs to one kind of place, and a check fails if two kinds use it. The words that may repeat are listed in `ORDINARY` in `src/origin/world/places.py`: the county's name, words such as Main, Street and Market, colors, numbers, and plain adjectives such as Old and Fresh.
+
+29 names were replaced. **Jay has not seen the new ones.** The three marked * did not fit Pennsylvania:
+
+| Kind of place | Before | Now |
+|---|---|---|
+| Pharmacy | Corner Pharmacy | Good Day Pharmacy |
+| Pharmacy | Courthouse Pharmacy | Main Street Pharmacy |
+| Hardware store | Crossroads Hardware | Nuts and Bolts Hardware |
+| Convenience store | Crossroads Convenience | Quick Turn Convenience |
+| General store | Country Shelf General Store | Country Cupboard General Store |
+| General store | Crossroads General Store | Hitching Post General Store |
+| General store | Prairie General Store* | Stagecoach General Store |
+| General store | Red Porch General Store | Red Shutter General Store |
+| Diner | Depot Street Grill | Stone Arch Grill |
+| Diner | Old Mill Kitchen | Early Riser Diner |
+| Evening restaurant | The Blue Lantern | The Blue Heather |
+| Tavern | The Red Lantern Tavern | The Covered Bridge Tavern |
+| Law office | Riverbend Law Office | Hillcrest Law Office |
+| Distribution center | Crossroads Distribution | Turnpike Distribution |
+| Freight sorting | North Star Freight Sorting | Moonlight Freight Sorting |
+| Freight sorting | Rail Street Freight | Red Eye Freight |
+| Depot | Orchard Road Depot | Quarry Road Depot |
+| Construction company | Solid Oak Builders | Solid Beam Builders |
+| Electric and plumbing | Copper Line Electric and Plumbing | Live Wire Electric and Plumbing |
+| Garage | Crossroads Auto Repair | Main Street Auto Repair |
+| Tractor repair | Four Furrow Tractor Repair and Storage | Steel Seat Tractor Repair and Storage |
+| Tractor repair | Machine Shed Tractor Repair and Storage | Tool Shed Tractor Repair and Storage |
+| Tractor repair | Old Mill Tractor Repair and Storage | Hayloft Tractor Repair and Storage |
+| Crop farm | Big Sky Farm* | Laurel Ridge Farm |
+| Crop farm | Prairie Wind Farm* | Hemlock Hollow Farm |
+| Livestock farm | Creek Bend Livestock | Willow Bend Livestock |
+| Livestock farm | Four Gates Livestock | Four Winds Livestock |
+| Livestock farm | Red Barn Livestock | Red Clover Livestock |
+| Livestock farm | Split Rail Livestock | Long Meadow Livestock |
+
+Crossroads stays with the diners, Old Mill with the general stores and Red Barn with the hardware stores.
+
+**Checks**
+
+| Check | Result |
+|---|---|
+| None of these staff has a shift outside opening hours | True at the start, after 900 days with a third of the private places closing each year, and after ten years in seeds 31 to 33 |
+| The four names are in Millbrook, once each | Seeds 31 to 33 and 101 to 120 |
+| Everybody has the same jobs, dates and training as in J1 at the start | The same |
+| Copies of three of Jay's worlds, two J1 worlds and three made by 8721a41, three more years, both versions | The same as with the code of 8721a41, in every table except the save's own checksum. A world made as in 8721a41 is kept as a permanent test |
+| Same seed, with Rust and with Python alone | The same world |
+| All tests, 1,214 in 71 files, none skipped | All passed, with Rust and with Python alone. The library tests ran after the others, a few at a time |
+
+New worlds have recipe 19. The rules (17) and the save format (13) did not change.

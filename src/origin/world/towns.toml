@@ -2,7 +2,8 @@
 # worlds: proportions, not targets. They were read from his table by a script, so change them only with him.
 # How posts are placed: src/origin/world/places.py. To check: py -3.14 -m origin.world.places
 #
-# `name`: the same in every seed, for public places. The others get theirs from place-names.toml.
+# `name`: the same in every seed, for public places. `first`: a private place that every new world starts with; it may
+# close like any other, and its name is not used again. The others get theirs from place-names.toml.
 # An occupation of `county` has its posts anywhere in the county, not in the town the recipe found them in.
 
 county = ["Physician", "Nurse", "Pharmacist", "Vocational instructor", "Librarian"]
@@ -117,10 +118,12 @@ staff = { "Retail worker" = 3.2 }
 
 [[Millbrook]]
 kind = "antique shop"
+first = "Yesterday's Treasures"
 staff = { "Retail worker" = 3 }
 
 [[Millbrook]]
 kind = "cafe"
+first = "Cornerstone Café"
 staff = { "Food service worker" = 13, "Baker" = 3.1, "Restaurant manager" = 1.7 }
 
 [[Millbrook]]
@@ -129,10 +132,12 @@ staff = { "Food service worker" = 15.3, "Chef" = 2.2, "Restaurant manager" = 1.5
 
 [[Millbrook]]
 kind = "diner"
+first = "Riverside Kitchen"
 staff = { "Food service worker" = 15, "Chef" = 3.3, "Restaurant manager" = 1.3, "Cleaner" = 0.8 }
 
 [[Millbrook]]
 kind = "evening restaurant"
+first = "Copper Glass"
 staff = { "Food service worker" = 10.7, "Bartender" = 4.8, "Chef" = 1.8, "Restaurant manager" = 0.9 }
 
 [[Millbrook]]

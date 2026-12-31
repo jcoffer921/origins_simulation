@@ -38,11 +38,28 @@ RULES = default_config().work["schedules"]
 WHERE = ("SELECT w.id, r.name, k.kind, w.name FROM workplace w JOIN region r ON r.id = w.region_id"
          " JOIN workplace_kind k ON k.workplace_id = w.id ORDER BY w.id")
 
+FIRST = {"Cornerstone Café": "cafe", "Riverside Kitchen": "diner", "Copper Glass": "evening restaurant", "Yesterday's Treasures": "antique shop"}
+OPEN_ONLY = {("pharmacy", "Retail worker"), ("farm supply", "Retail worker"), ("bakery", "Retail worker"), ("cafe", "Restaurant manager")}
 PLACE_OF = {line.code: line.place for line in lines.read().lines}
 
 
 def as_j1():
     return dataclasses.replace(default_config(), work=J1)
+
+
+def at_work_while_closed(test, conn) -> int:
+    """Checks the posts of OPEN_ONLY, and says how many there are."""
+    kinds, rules, seen = places.read(conn), shifts.read_rules(conn), 0
+    for place, occupation, pattern, turn in conn.execute(
+            "SELECT p.workplace_id, p.occupation, s.pattern, s.turn FROM post p JOIN post_shift s ON s.post_id = p.id"):
+        if (kinds.kinds[place], OCCUPATIONS[occupation].name) not in OPEN_ONLY:
+            continue
+        seen += 1
+        for day in range(7):
+            if hours := shifts.slot(rules, pattern, turn, day):
+                public = kinds.week(place)[(day + 3) % 7]
+                test.assertTrue(public and public[0] <= hours[0] < hours[1] <= public[1], (kinds.kinds[place], pattern, turn, day))
+    return seen
 
 
 class Data(unittest.TestCase):
@@ -67,6 +84,22 @@ class Data(unittest.TestCase):
                     {"cafe": [" Bluebird"]}, {"cafe": []}, {"cafe": ["Millbrook Pottery"]}, {"cafe": ["{city} Café"]}):
             with self.assertRaises(towns.PlacesError, msg=bad):
                 towns.check_names(bad)
+
+    def test_a_distinctive_name_belongs_to_one_kind_of_place(self):
+        for good in ({"cafe": ["Main Street Café"], "diner": ["Main Street Diner"]}, {"bank": ["Crestwood Bank"], "depot": ["Crestwood Depot"]},
+                     {"diner": ["Old Mill Diner", "Old Mill Kitchen"]}, {"cafe": ["Red Door Café"], "garage": ["Red Wrench Garage"]}):
+            towns.check_names(good)
+        for bad in ({"diner": ["Crossroads Diner"], "garage": ["Crossroads Garage"]}, {"diner": ["Old Mill Kitchen"], "bakery": ["The Mill Bakery"]},
+                    {"hardware store": ["Red Barn Hardware"], "livestock farm": ["Red Barn Livestock"]}):
+            with self.assertRaisesRegex(towns.PlacesError, "belongs to one kind", msg=bad):
+                towns.check_names(bad)
+
+    def test_the_first_names_are_in_no_list(self):
+        plan = towns.read()
+        first = {spot.first: spot.kind for spot in plan.towns["Millbrook"] if spot.first}
+        self.assertEqual(first, FIRST)
+        self.assertFalse(any(spot.first for town in ("Oakridge", "Fairmont") for spot in plan.towns[town]))
+        self.assertFalse(set(first) & {name for names in plan.names.values() for name in names})
 
     def test_smallest_crews_come_first_and_the_rest_follows_the_proportions(self):
         """Five of one occupation for three places that share it 6 : 3 : 1, with crews of 1, 2 and 1."""
@@ -183,6 +216,18 @@ class Placed(unittest.TestCase):
                 for table in ("post", "job", "post_shift", "service", "workplace_need", "workplace_kind", "queue"):
                     sql = f"SELECT * FROM {table} ORDER BY 1, 2, 3"
                     self.assertEqual(other.execute(sql).fetchall(), self.now[31].execute(sql).fetchall(), table)
+
+    def test_the_four_first_names_are_in_every_millbrook(self):
+        for seed in (31, 32, 33, *range(101, 121)):
+            county = towns.names(seed)
+            self.assertEqual({name: kind for town, kind, name in county if name in FIRST}, FIRST)
+            self.assertEqual({town for town, _, name in county if name in FIRST}, {"Millbrook"})
+            self.assertEqual(len({name for *_, name in county}), 59)
+        for seed, now in self.now.items():
+            self.assertEqual([row[1:] for row in now.execute(WHERE)], towns.names(seed))
+
+    def test_staff_who_serve_have_no_shift_outside_opening_hours(self):
+        self.assertGreater(at_work_while_closed(self, self.now[31]), 10)
 
     def test_services_follow_the_place(self):
         for now in self.now.values():
@@ -376,6 +421,9 @@ class ManyClosures(Kept):
         kinds = default_config().work["places"]["kinds"]
         rows = one.conn.execute(WHERE).fetchall()
         self.assertGreater(len(rows), 62)
+        at_work_while_closed(self, one.conn)
+        for name in FIRST:  # also where one of them closed
+            self.assertEqual(sum(row[3].startswith(name) for row in rows), 1)
         self.assertEqual(len(rows), one.conn.execute("SELECT COUNT(*) FROM workplace").fetchone()[0])
         self.assertEqual(len({row[3] for row in rows}), len(rows))
         for sector, kind, region, place in one.conn.execute(

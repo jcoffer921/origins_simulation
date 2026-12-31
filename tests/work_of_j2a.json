@@ -1,0 +1,2368 @@
+{
+ "aspiration_mix": [
+  [
+   10,
+   [
+    0.75,
+    0.2,
+    0.05,
+    0,
+    0,
+    0
+   ]
+  ],
+  [
+   13,
+   [
+    0.5,
+    0.3,
+    0.14,
+    0.05,
+    0.01,
+    0
+   ]
+  ],
+  [
+   16,
+   [
+    0.25,
+    0.25,
+    0.2,
+    0.15,
+    0.1,
+    0.05
+   ]
+  ]
+ ],
+ "courses_tried": 3,
+ "demand": {
+  "ages": [
+   0,
+   6,
+   18,
+   25,
+   45,
+   65,
+   80
+  ],
+  "closing": 0.01,
+  "drift": 0.16,
+  "give_up_years": 2,
+  "keep": 0.93,
+  "most": 0.05,
+  "needs": {
+   "Attorney": [
+    0,
+    0,
+    0.5,
+    1,
+    1,
+    1,
+    1
+   ],
+   "Baker": [
+    0.5,
+    0.5,
+    0.67,
+    1,
+    1.08,
+    1.09,
+    0.89
+   ],
+   "Bartender": [
+    0,
+    0,
+    0.62,
+    1,
+    0.85,
+    0.95,
+    0.56
+   ],
+   "Chef": [
+    0.5,
+    0.5,
+    0.8,
+    1,
+    1.13,
+    1.0,
+    0.7
+   ],
+   "Civil servant": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "Cleaner": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "Farmer": [
+    0.5,
+    0.5,
+    0.67,
+    1,
+    1.08,
+    1.09,
+    0.89
+   ],
+   "Firefighter": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "Food service worker": [
+    0.5,
+    0.5,
+    0.8,
+    1,
+    1.13,
+    1.0,
+    0.7
+   ],
+   "Librarian": [
+    0.3,
+    1,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3
+   ],
+   "Livestock specialist": [
+    0.5,
+    0.5,
+    0.67,
+    1,
+    1.08,
+    1.09,
+    0.89
+   ],
+   "Mechanic": [
+    0.6,
+    0.65,
+    0.9,
+    1,
+    1,
+    0.7,
+    0.7
+   ],
+   "Nurse": [
+    0.6,
+    0.6,
+    0.8,
+    1,
+    1.7,
+    2.8,
+    4
+   ],
+   "Paramedic": [
+    0.5,
+    0.5,
+    1,
+    1,
+    1,
+    3,
+    6
+   ],
+   "Pharmacist": [
+    0.4,
+    0.65,
+    0.9,
+    1,
+    2.2,
+    3.5,
+    3.5
+   ],
+   "Physician": [
+    0.6,
+    0.6,
+    0.8,
+    1,
+    1.7,
+    2.8,
+    4
+   ],
+   "Police officer": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "Restaurant manager": [
+    0.5,
+    0.5,
+    0.8,
+    1,
+    1.13,
+    1.0,
+    0.7
+   ],
+   "Retail worker": [
+    0.5,
+    0.5,
+    0.67,
+    1,
+    1.08,
+    1.09,
+    0.89
+   ],
+   "School administrator": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "Social worker": [
+    3.7,
+    3.7,
+    1,
+    1,
+    1,
+    4,
+    10
+   ],
+   "Teacher": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "Transit operator": [
+    0.8,
+    0.8,
+    0.9,
+    1,
+    1,
+    0.8,
+    0.8
+   ],
+   "Vocational instructor": [
+    0,
+    0.3,
+    1,
+    0.05,
+    0,
+    0,
+    0
+   ],
+   "other": [
+    0.5,
+    0.5,
+    0.75,
+    1,
+    1.15,
+    1.1,
+    1.05
+   ]
+  },
+  "never_close": [
+   "hospital",
+   "clinic",
+   "library",
+   "police headquarters",
+   "police station",
+   "fire station",
+   "small fire station",
+   "county hall",
+   "community services",
+   "community hall",
+   "college",
+   "elementary school",
+   "middle and high school",
+   "transit center"
+  ],
+  "not_again_years": 2,
+  "note": "Step A, part 2. The needs of one person of each age, beside 1 for someone of 25 to 44; first guesses approved on 2026-12-26 (docs/superpowers/specs/2026-12-26-m2b-demand-by-age.md).",
+  "notice_days": 60,
+  "unserved_days": 180
+ },
+ "drop_lower_applications": true,
+ "empty_posts": 0.03,
+ "hired": 1.75,
+ "leave": [
+  [
+   0,
+   0.13
+  ],
+  [
+   25,
+   0.06
+  ],
+  [
+   35,
+   0.045
+  ],
+  [
+   45,
+   0.04
+  ],
+  [
+   55,
+   0.06
+  ],
+  [
+   60,
+   0.04
+  ]
+ ],
+ "leave_usual": 22,
+ "look": [
+  [
+   0,
+   0.9
+  ],
+  [
+   30,
+   0.63
+  ],
+  [
+   45,
+   0.28
+  ]
+ ],
+ "look_days": 28,
+ "lose": 0.03,
+ "lost_no_gap": 0.23,
+ "move": [
+  [
+   0,
+   0.08
+  ],
+  [
+   30,
+   0.056
+  ],
+  [
+   45,
+   0.025
+  ]
+ ],
+ "never_looks": 0.04,
+ "note": "M2B step A, part 1. Approved by the owner on 2026-12-25 and 2026-12-26 as prototype values. Weakly supported: return, older, hired, stop_looking (gap lengths) and never_looks (the share who never worked).",
+ "offer_ease": 6,
+ "older": [
+  [
+   0,
+   1.0
+  ],
+  [
+   45,
+   0.75
+  ],
+  [
+   55,
+   0.5
+  ]
+ ],
+ "open_days": 30,
+ "places": {
+  "kinds": {
+   "antique shop": {
+    "days": 5,
+    "errand": "shop",
+    "from": 1,
+    "hours": [
+     36,
+     68
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership"
+    ],
+    "scene": "Business",
+    "sector": "Business"
+   },
+   "bakery": {
+    "errand": "meal",
+    "hours": [
+     28,
+     60
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership"
+    ],
+    "scene": "Hospitality",
+    "sector": "Hospitality"
+   },
+   "bank": {
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "owners": [
+     "corporate"
+    ],
+    "sector": "Business"
+   },
+   "business office": {
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "owners": [
+     "partnership",
+     "corporate",
+     "family"
+    ],
+    "sector": "Business"
+   },
+   "cafe": {
+    "errand": "meal",
+    "hours": [
+     28,
+     60
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership"
+    ],
+    "scene": "Hospitality",
+    "sector": "Hospitality"
+   },
+   "cleaning company": {
+    "owners": [
+     "partnership",
+     "corporate",
+     "family"
+    ],
+    "sector": "Facilities"
+   },
+   "clinic": {
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "owners": [
+     "government"
+    ],
+    "sector": "Healthcare"
+   },
+   "clothing store": {
+    "errand": "shop",
+    "hours": [
+     36,
+     80
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership",
+     "corporate"
+    ],
+    "scene": "Business",
+    "sector": "Business"
+   },
+   "college": {
+    "days": 5,
+    "hours": [
+     30,
+     62
+    ],
+    "owners": [
+     "government"
+    ],
+    "school": true,
+    "sector": "Education"
+   },
+   "community hall": {
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "owners": [
+     "government"
+    ],
+    "sector": "Government"
+   },
+   "community services": {
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "owners": [
+     "government"
+    ],
+    "sector": "Social services"
+   },
+   "construction company": {
+    "days": 5,
+    "hours": [
+     28,
+     60
+    ],
+    "owners": [
+     "partnership",
+     "corporate",
+     "family"
+    ],
+    "scene": "Skilled trades",
+    "sector": "Skilled trades"
+   },
+   "convenience store": {
+    "errand": "shop",
+    "hours": [
+     36,
+     80
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership",
+     "corporate"
+    ],
+    "scene": "Business",
+    "sector": "Business"
+   },
+   "county hall": {
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "owners": [
+     "government"
+    ],
+    "sector": "Government"
+   },
+   "crop farm": {
+    "owners": [
+     "family",
+     "partnership",
+     "corporate"
+    ],
+    "sector": "Agriculture"
+   },
+   "depot": {
+    "hours": [
+     28,
+     60
+    ],
+    "owners": [
+     "corporate"
+    ],
+    "scene": "Transportation",
+    "sector": "Transportation"
+   },
+   "diner": {
+    "errand": "meal",
+    "hours": [
+     28,
+     92
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership"
+    ],
+    "scene": "Hospitality",
+    "sector": "Hospitality"
+   },
+   "distribution center": {
+    "owners": [
+     "corporate"
+    ],
+    "scene": "Transportation",
+    "sector": "Transportation"
+   },
+   "electric and plumbing": {
+    "days": 5,
+    "hours": [
+     28,
+     60
+    ],
+    "owners": [
+     "partnership",
+     "corporate",
+     "family"
+    ],
+    "scene": "Skilled trades",
+    "sector": "Skilled trades"
+   },
+   "elementary school": {
+    "days": 5,
+    "grades": [
+     1,
+     5
+    ],
+    "hours": [
+     30,
+     62
+    ],
+    "owners": [
+     "government"
+    ],
+    "scene": "Education",
+    "school": true,
+    "sector": "Education"
+   },
+   "evening restaurant": {
+    "errand": "meal",
+    "hours": [
+     60,
+     92
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership"
+    ],
+    "scene": "Hospitality",
+    "sector": "Hospitality"
+   },
+   "farm supply": {
+    "days": 5,
+    "errand": "shop",
+    "hours": [
+     36,
+     68
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership",
+     "corporate"
+    ],
+    "scene": "Business",
+    "sector": "Business"
+   },
+   "fire station": {
+    "owners": [
+     "government"
+    ],
+    "sector": "Public safety"
+   },
+   "freight sorting": {
+    "owners": [
+     "corporate"
+    ],
+    "scene": "Transportation",
+    "sector": "Transportation"
+   },
+   "garage": {
+    "days": 5,
+    "hours": [
+     28,
+     60
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership"
+    ],
+    "sector": "Skilled trades"
+   },
+   "general store": {
+    "errand": "shop",
+    "hours": [
+     36,
+     80
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership",
+     "corporate"
+    ],
+    "scene": "Business",
+    "sector": "Business"
+   },
+   "grocery": {
+    "errand": "shop",
+    "hours": [
+     36,
+     80
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership",
+     "corporate"
+    ],
+    "scene": "Business",
+    "sector": "Business"
+   },
+   "hardware store": {
+    "errand": "shop",
+    "hours": [
+     36,
+     80
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership",
+     "corporate"
+    ],
+    "scene": "Business",
+    "sector": "Business"
+   },
+   "home services": {
+    "days": 5,
+    "hours": [
+     28,
+     60
+    ],
+    "owners": [
+     "partnership",
+     "corporate",
+     "family"
+    ],
+    "scene": "Skilled trades",
+    "sector": "Skilled trades"
+   },
+   "hospital": {
+    "hours": [
+     0,
+     96
+    ],
+    "owners": [
+     "government"
+    ],
+    "sector": "Healthcare"
+   },
+   "law office": {
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "owners": [
+     "partnership",
+     "corporate",
+     "family"
+    ],
+    "sector": "Law"
+   },
+   "library": {
+    "days": 6,
+    "hours": [
+     36,
+     76
+    ],
+    "opened_by": "Librarian",
+    "owners": [
+     "government"
+    ],
+    "sector": "Government"
+   },
+   "livestock farm": {
+    "owners": [
+     "family",
+     "partnership",
+     "corporate"
+    ],
+    "sector": "Agriculture"
+   },
+   "middle and high school": {
+    "days": 5,
+    "grades": [
+     6,
+     12
+    ],
+    "hours": [
+     30,
+     62
+    ],
+    "owners": [
+     "government"
+    ],
+    "scene": "Education",
+    "school": true,
+    "sector": "Education"
+   },
+   "pharmacy": {
+    "days": 5,
+    "errand": "shop",
+    "hours": [
+     36,
+     68
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership",
+     "corporate"
+    ],
+    "scene": "Business",
+    "sector": "Business"
+   },
+   "police headquarters": {
+    "hours": [
+     0,
+     96
+    ],
+    "owners": [
+     "government"
+    ],
+    "sector": "Public safety"
+   },
+   "police station": {
+    "hours": [
+     28,
+     92
+    ],
+    "owners": [
+     "government"
+    ],
+    "sector": "Public safety"
+   },
+   "pottery shop": {
+    "days": 5,
+    "errand": "shop",
+    "from": 1,
+    "hours": [
+     36,
+     68
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership"
+    ],
+    "scene": "Business",
+    "sector": "Business"
+   },
+   "small fire station": {
+    "owners": [
+     "government"
+    ],
+    "sector": "Public safety"
+   },
+   "software company": {
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "owners": [
+     "partnership",
+     "corporate",
+     "family"
+    ],
+    "sector": "Technology"
+   },
+   "tavern": {
+    "errand": "meal",
+    "hours": [
+     60,
+     92
+    ],
+    "owners": [
+     "individual",
+     "family",
+     "partnership"
+    ],
+    "scene": "Hospitality",
+    "sector": "Hospitality"
+   },
+   "tractor repair": {
+    "days": 5,
+    "hours": [
+     28,
+     60
+    ],
+    "owners": [
+     "partnership",
+     "corporate",
+     "family"
+    ],
+    "sector": "Skilled trades"
+   },
+   "transit center": {
+    "hours": [
+     28,
+     60
+    ],
+    "owners": [
+     "government"
+    ],
+    "sector": "Transportation"
+   }
+  },
+  "names": {
+   "antique shop": [
+    "Yesterday's Treasures",
+    "Attic Finds",
+    "Brass Lantern Antiques",
+    "Grandfather Clock Antiques",
+    "Once Upon a Time Antiques",
+    "Second Story Antiques",
+    "The Old Trunk",
+    "Timeworn Antiques"
+   ],
+   "bakery": [
+    "{town} Bakery",
+    "Butter & Crumb Bakery",
+    "Flour Child Bakery",
+    "Golden Crust Bakery",
+    "Rise and Shine Bakery",
+    "Rolling Pin Bakery",
+    "Sweet Morning Bakery",
+    "Warm Loaf Bakery"
+   ],
+   "bank": [
+    "{town} Bank",
+    "Crestwood County Bank",
+    "Crestwood Savings Bank",
+    "Farmers and Merchants Bank",
+    "First Crestwood Bank",
+    "Keystone Community Bank",
+    "Riverbend Bank",
+    "Town and Country Bank"
+   ],
+   "business office": [
+    "{town} Business Office",
+    "{town} Offices",
+    "Beacon Business Services",
+    "Bridgeway Business Services",
+    "Crestwood Business Services",
+    "Ledger House",
+    "Milestone Business Services",
+    "Northside Offices",
+    "Summit Business Services",
+    "Westgate Offices"
+   ],
+   "cafe": [
+    "Cornerstone Café",
+    "Bluebird Café",
+    "Morning Cup Café",
+    "Red Door Café",
+    "Sunny Side Café",
+    "The Daily Grind",
+    "The Windowsill Café",
+    "Village Bean Café"
+   ],
+   "cleaning company": [
+    "{town} Cleaning Company",
+    "Bright and Early Cleaning",
+    "Clean Sweep Company",
+    "Clear Pane Cleaning",
+    "Crestwood Cleaning",
+    "Fresh Start Cleaning",
+    "Spotless Cleaning Company",
+    "Tidy Bucket Cleaning",
+    "White Glove Cleaning",
+    "Wide Broom Cleaning"
+   ],
+   "clothing store": [
+    "{town} Clothing",
+    "Blue Thread Clothing",
+    "Cotton & Denim",
+    "Main Street Outfitters",
+    "Sunday Best Clothing",
+    "The Coat Rack",
+    "The Dressing Room",
+    "Threadneedle Clothing"
+   ],
+   "construction company": [
+    "{town} Construction",
+    "Bedrock Construction",
+    "Crestwood Builders",
+    "Firm Foundation Construction",
+    "Four Square Builders",
+    "Plumb Line Construction",
+    "Ridgeline Construction",
+    "Solid Oak Builders"
+   ],
+   "convenience store": [
+    "{town} Convenience",
+    "Corner Stop",
+    "Crossroads Convenience",
+    "Early Bird Convenience",
+    "Quick Stop Market",
+    "Route 9 Convenience",
+    "Sunrise Mini Mart",
+    "The Corner Shelf"
+   ],
+   "crop farm": [
+    "{town} Crop Farm",
+    "Big Sky Farm",
+    "Cornflower Farm",
+    "Golden Row Farm",
+    "Long Furrow Farm",
+    "Prairie Wind Farm",
+    "Sunflower Acres",
+    "Wheatland Farm"
+   ],
+   "depot": [
+    "{town} Depot",
+    "Crestwood Depot",
+    "Eastside Depot",
+    "Junction Depot",
+    "North End Depot",
+    "Orchard Road Depot",
+    "Rail Street Depot",
+    "Switchyard Depot"
+   ],
+   "diner": [
+    "{town} Diner",
+    "Main Street Diner",
+    "Riverside Kitchen",
+    "Blue Plate Diner",
+    "County Line Diner",
+    "Crossroads Diner",
+    "Depot Street Grill",
+    "Old Mill Kitchen",
+    "Red Stool Diner",
+    "Silver Spoon Diner",
+    "Sunset Grill",
+    "The Hungry Fork"
+   ],
+   "distribution center": [
+    "{town} Distribution Center",
+    "Crestwood Distribution",
+    "Crossroads Distribution",
+    "Gateway Distribution Center",
+    "Highway 9 Distribution",
+    "Interstate Distribution Center",
+    "Long Haul Distribution",
+    "Tri-County Distribution"
+   ],
+   "electric and plumbing": [
+    "{town} Electric and Plumbing",
+    "Bright Spark Electric and Plumbing",
+    "Copper Line Electric and Plumbing",
+    "Crestwood Electric and Plumbing",
+    "Pipes & Wires",
+    "Reliable Electric and Plumbing",
+    "Steady Current Electric and Plumbing",
+    "Wire and Water"
+   ],
+   "evening restaurant": [
+    "Copper Glass",
+    "Candle & Oak",
+    "Evening Star Grill",
+    "Lamplight Supper Club",
+    "Silver Birch",
+    "The Blue Lantern",
+    "The Copper Kettle",
+    "Twilight Table"
+   ],
+   "farm supply": [
+    "{town} Farm Supply",
+    "Barnyard Supply",
+    "Country Feed and Seed",
+    "County Farm Supply",
+    "Four Seasons Farm Supply",
+    "Open Gate Feed and Supply",
+    "Seedtime Farm Supply",
+    "Silo Feed and Supply"
+   ],
+   "freight sorting": [
+    "{town} Freight Sorting",
+    "All Night Freight",
+    "Crestwood Freight Sorting",
+    "Midnight Freight",
+    "Night Owl Freight",
+    "North Star Freight Sorting",
+    "Overnight Freight Sorting",
+    "Rail Street Freight"
+   ],
+   "garage": [
+    "{town} Garage",
+    "{town} Auto Shop",
+    "Crossroads Auto Repair",
+    "Full Circle Auto",
+    "Open Road Garage",
+    "Red Wrench Garage",
+    "Smooth Ride Auto Repair",
+    "Spare Tire Garage",
+    "Third Gear Garage",
+    "Two Bay Garage"
+   ],
+   "general store": [
+    "{town} General Store",
+    "Country Shelf General Store",
+    "Crossroads General Store",
+    "Old Mill General Store",
+    "Prairie General Store",
+    "Red Porch General Store",
+    "Weathervane General Store",
+    "Wheatfield General Store"
+   ],
+   "grocery": [
+    "{town} Market",
+    "{town} Fresh Foods",
+    "Crestwood Grocery",
+    "Family Basket Market",
+    "Golden Acre Grocery",
+    "Harvest Lane Market",
+    "Orchard Fresh Market",
+    "Valley Foods"
+   ],
+   "hardware store": [
+    "{town} Hardware",
+    "Crossroads Hardware",
+    "Hammer & Nail Hardware",
+    "Main Street Hardware",
+    "Red Barn Hardware",
+    "Toolbox Hardware",
+    "True Level Hardware",
+    "Workbench Supply"
+   ],
+   "home services": [
+    "{town} Home Services",
+    "Crestwood Home Services",
+    "Front Porch Home Services",
+    "Handy House Services",
+    "House and Hearth Services",
+    "Neighborly Home Services",
+    "Roof to Cellar Services",
+    "Safe Harbor Home Services"
+   ],
+   "law office": [
+    "{town} Law Office",
+    "Courthouse Square Law",
+    "Crestwood Legal",
+    "Main Street Law Office",
+    "Old Courthouse Law Office",
+    "Riverbend Law Office",
+    "Town Square Legal",
+    "Two Rivers Law"
+   ],
+   "livestock farm": [
+    "{town} Livestock Farm",
+    "Clover Hill Livestock",
+    "Creek Bend Livestock",
+    "Four Gates Livestock",
+    "Green Pasture Livestock",
+    "Hilltop Livestock Farm",
+    "Red Barn Livestock",
+    "Split Rail Livestock"
+   ],
+   "pharmacy": [
+    "{town} Pharmacy",
+    "{town} Drugstore",
+    "Corner Pharmacy",
+    "Courthouse Pharmacy",
+    "Green Cross Pharmacy",
+    "Lakeview Drugs",
+    "Medicine Chest Pharmacy",
+    "Wellspring Pharmacy"
+   ],
+   "pottery shop": [
+    "Kiln Street Pottery",
+    "Blue Glaze Pottery",
+    "Clay & Fire",
+    "Creekside Clay",
+    "Earth and Ember Pottery",
+    "Slow Wheel Pottery",
+    "The Clay Studio",
+    "Turning Wheel Pottery"
+   ],
+   "software company": [
+    "{town} Software",
+    "Blue Heron Software",
+    "Bright Byte Software",
+    "Clear Creek Software",
+    "Open Window Software",
+    "Paper Kite Software",
+    "Quiet Machine Software",
+    "Tin Robot Software"
+   ],
+   "tavern": [
+    "{town} Tavern",
+    "The Acorn Tavern",
+    "The Fiddler's Rest",
+    "The Full Barrel",
+    "The Lucky Horseshoe",
+    "The Old Oar",
+    "The Red Lantern Tavern",
+    "Three Keys Tavern"
+   ],
+   "tractor repair": [
+    "{town} Tractor Repair and Storage",
+    "Back Forty Tractor Repair and Storage",
+    "County Road Tractor Repair and Storage",
+    "Four Furrow Tractor Repair and Storage",
+    "Iron Plow Tractor Repair and Storage",
+    "Machine Shed Tractor Repair and Storage",
+    "Old Mill Tractor Repair and Storage",
+    "Red Tractor Repair and Storage"
+   ]
+  },
+  "note": "J2a, for new worlds. What each kind of place is. hours: when the public may come in, in quarter hours, on `days` days a week from Monday or from day `from`; none: no public. school: on school days only. grades: which years of school its pupils are in. opened_by: closed while nobody of that occupation is there. errand: where people go to shop or to eat. scene: which approved lines for small moments fit it; none: only those that fit anywhere. owners: a label, drawn once, with no meaning yet. The sector is kept for reports. The towns are in src/origin/world/towns.toml and the names in place-names.toml."
+ },
+ "promotion": [
+  [
+   2,
+   0.125
+  ],
+  [
+   3,
+   0.285714
+  ],
+  [
+   4,
+   0.4
+  ],
+  [
+   5,
+   0.666667
+  ],
+  [
+   6,
+   1
+  ]
+ ],
+ "promotion_declined": 0.1,
+ "reconsider": 1.0,
+ "reply_days": 7,
+ "retire": [
+  [
+   0,
+   0.0
+  ],
+  [
+   60,
+   0.07
+  ],
+  [
+   65,
+   0.25
+  ],
+  [
+   70,
+   0.22
+  ]
+ ],
+ "retire_usual": 74,
+ "return": [
+  [
+   0,
+   1.5
+  ],
+  [
+   1,
+   0.7
+  ],
+  [
+   2,
+   0.32
+  ],
+  [
+   5,
+   0.05
+  ]
+ ],
+ "return_retired": 0.015,
+ "schedules": {
+  "by_kind": {
+   "antique shop": {
+    "Retail worker": [
+     "Tuesday to Saturday"
+    ]
+   },
+   "bakery": {
+    "Food service worker": [
+     "early day, any days"
+    ]
+   },
+   "cafe": {
+    "Food service worker": [
+     "early day, any days"
+    ]
+   },
+   "clinic": {
+    "Nurse": [
+     "standard"
+    ],
+    "Physician": [
+     "standard"
+    ]
+   },
+   "elementary school": {
+    "Food service worker": [
+     "school"
+    ]
+   },
+   "evening restaurant": {
+    "Chef": [
+     "evening, any days"
+    ],
+    "Food service worker": [
+     "evening, any days"
+    ],
+    "Restaurant manager": [
+     "evening, any days"
+    ]
+   },
+   "freight sorting": {
+    "Warehouse worker": [
+     "overnight"
+    ]
+   },
+   "middle and high school": {
+    "Food service worker": [
+     "school"
+    ]
+   },
+   "police station": {
+    "Police officer": [
+     "desk"
+    ]
+   },
+   "pottery shop": {
+    "Retail worker": [
+     "Tuesday to Saturday"
+    ]
+   },
+   "small fire station": {
+    "Firefighter": [
+     "early day, any days"
+    ]
+   },
+   "tavern": {
+    "Chef": [
+     "evening, any days"
+    ],
+    "Food service worker": [
+     "evening, any days"
+    ],
+    "Restaurant manager": [
+     "evening, any days"
+    ]
+   }
+  },
+  "call_weeks": 4,
+  "in_rank": true,
+  "note": "J1. Test inputs, not staffing standards. Hours in quarter hours since midnight; a cycle has one entry a day, a week begins on Monday. relief: they come a quarter of an hour early. rank: which service gets the people who are there first. kinds: which kinds of place have it (J2a; before, a sector). days: how many days a week, from Monday or from `from`. by_kind: other patterns at one kind of place. call_weeks: on call one week in so many; a service may have its own. in_rank: hours of an occupation go to its services in the order of their rank (CONFIRMED, 2026-12-31). starting_posts: a new world has at least so many posts for it, which may be empty and may be cut later (CONFIRMED, 2026-12-31).",
+  "occupations": {
+   "Attorney": [
+    "standard",
+    "flexible"
+   ],
+   "Baker": [
+    "early morning"
+   ],
+   "Bartender": [
+    "evening, any days"
+   ],
+   "Carpenter": [
+    "early day"
+   ],
+   "Chef": [
+    "early day, any days",
+    "evening, any days"
+   ],
+   "Cleaner": [
+    "early day"
+   ],
+   "Construction worker": [
+    "early day"
+   ],
+   "Electrician": [
+    "early day"
+   ],
+   "Farmer": [
+    "early morning"
+   ],
+   "Firefighter": {
+    "main": [
+     "three on, days",
+     "three on, nights",
+     "every other day",
+     "every other night"
+    ],
+    "small": [
+     "early day, any days"
+    ]
+   },
+   "Food service worker": [
+    "early day, any days",
+    "evening, any days"
+   ],
+   "Librarian": [
+    "library, early",
+    "library, late"
+   ],
+   "Livestock specialist": [
+    "early morning"
+   ],
+   "Mechanic": [
+    "early day"
+   ],
+   "Nurse": [
+    "three on, days",
+    "three on, nights",
+    "every other day",
+    "every other night"
+   ],
+   "Paramedic": [
+    "three on, days",
+    "three on, nights",
+    "every other day",
+    "every other night"
+   ],
+   "Pharmacist": [
+    "standard, long"
+   ],
+   "Physician": [
+    "three on, days",
+    "three on, nights",
+    "every other day",
+    "every other night",
+    "standard, long"
+   ],
+   "Plumber": [
+    "early day"
+   ],
+   "Police officer": {
+    "main": [
+     "three on, days",
+     "three on, nights",
+     "every other day",
+     "every other night"
+    ],
+    "small": [
+     "desk"
+    ]
+   },
+   "Project manager": [
+    "standard",
+    "flexible"
+   ],
+   "Restaurant manager": [
+    "early day, any days",
+    "evening, any days"
+   ],
+   "Retail worker": [
+    "standard, any days",
+    "afternoon, any days"
+   ],
+   "School administrator": [
+    "school"
+   ],
+   "Software engineer": [
+    "standard",
+    "flexible"
+   ],
+   "Teacher": [
+    "school"
+   ],
+   "Transit operator": [
+    "early day, any days"
+   ],
+   "Truck driver": [
+    "early day"
+   ],
+   "Vocational instructor": [
+    "school"
+   ],
+   "Warehouse worker": [
+    "early day"
+   ],
+   "other": [
+    "standard"
+   ]
+  },
+  "patterns": {
+   "Tuesday to Saturday": {
+    "cycle": [
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     null,
+     null
+    ],
+    "schedule": "Standard day",
+    "turns": [
+     1
+    ]
+   },
+   "afternoon, any days": {
+    "cycle": [
+     [
+      48,
+      80
+     ],
+     [
+      48,
+      80
+     ],
+     [
+      48,
+      80
+     ],
+     [
+      48,
+      80
+     ],
+     [
+      48,
+      80
+     ],
+     null,
+     null
+    ],
+    "schedule": "Afternoon",
+    "turns": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "desk": {
+    "cycle": [
+     [
+      28,
+      64
+     ],
+     [
+      56,
+      92
+     ],
+     null
+    ],
+    "schedule": "Rotating",
+    "turns": [
+     0,
+     1,
+     2
+    ],
+    "words": "Rotating: {0}, then {1}, then a day off"
+   },
+   "early day": {
+    "cycle": [
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     null,
+     null
+    ],
+    "schedule": "Early day"
+   },
+   "early day, any days": {
+    "cycle": [
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     null,
+     null
+    ],
+    "schedule": "Early day",
+    "turns": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "early morning": {
+    "cycle": [
+     [
+      20,
+      52
+     ],
+     [
+      20,
+      52
+     ],
+     [
+      20,
+      52
+     ],
+     [
+      20,
+      52
+     ],
+     [
+      20,
+      52
+     ],
+     null,
+     null
+    ],
+    "schedule": "Early morning",
+    "turns": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "evening, any days": {
+    "cycle": [
+     [
+      60,
+      92
+     ],
+     [
+      60,
+      92
+     ],
+     [
+      60,
+      92
+     ],
+     [
+      60,
+      92
+     ],
+     [
+      60,
+      92
+     ],
+     null,
+     null
+    ],
+    "relief": true,
+    "schedule": "Evening",
+    "turns": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "every other day": {
+    "cycle": [
+     [
+      28,
+      76
+     ],
+     null
+    ],
+    "relief": true,
+    "schedule": "Rotating",
+    "turns": [
+     0,
+     1
+    ],
+    "words": "{0}, every other day"
+   },
+   "every other night": {
+    "cycle": [
+     [
+      76,
+      124
+     ],
+     null
+    ],
+    "relief": true,
+    "schedule": "Rotating",
+    "turns": [
+     0,
+     1
+    ],
+    "words": "{0}, every other night"
+   },
+   "flexible": {
+    "cycle": [
+     [
+      28,
+      76
+     ],
+     [
+      28,
+      76
+     ],
+     [
+      28,
+      76
+     ],
+     [
+      28,
+      76
+     ],
+     [
+      28,
+      76
+     ],
+     null,
+     null
+    ],
+    "length": 32,
+    "schedule": "Flexible",
+    "words": "Flexible: 8 hours between 7 AM and 7 PM, Monday to Friday"
+   },
+   "library, early": {
+    "cycle": [
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     null,
+     null
+    ],
+    "schedule": "Standard day",
+    "turns": [
+     0,
+     1
+    ]
+   },
+   "library, late": {
+    "cycle": [
+     [
+      44,
+      76
+     ],
+     [
+      44,
+      76
+     ],
+     [
+      44,
+      76
+     ],
+     [
+      44,
+      76
+     ],
+     [
+      44,
+      76
+     ],
+     null,
+     null
+    ],
+    "schedule": "Afternoon",
+    "turns": [
+     0,
+     1
+    ]
+   },
+   "overnight": {
+    "cycle": [
+     [
+      92,
+      124
+     ],
+     [
+      92,
+      124
+     ],
+     [
+      92,
+      124
+     ],
+     [
+      92,
+      124
+     ],
+     [
+      92,
+      124
+     ],
+     null,
+     null
+    ],
+    "relief": true,
+    "schedule": "Overnight",
+    "turns": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "school": {
+    "cycle": [
+     [
+      30,
+      62
+     ],
+     [
+      30,
+      62
+     ],
+     [
+      30,
+      62
+     ],
+     [
+      30,
+      62
+     ],
+     [
+      30,
+      62
+     ],
+     null,
+     null
+    ],
+    "schedule": "School day",
+    "school": true
+   },
+   "standard": {
+    "cycle": [
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     null,
+     null
+    ],
+    "schedule": "Standard day"
+   },
+   "standard, any days": {
+    "cycle": [
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     null,
+     null
+    ],
+    "schedule": "Standard day",
+    "turns": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "standard, long": {
+    "cycle": [
+     [
+      32,
+      68
+     ],
+     [
+      32,
+      68
+     ],
+     [
+      32,
+      68
+     ],
+     [
+      32,
+      68
+     ],
+     [
+      32,
+      68
+     ],
+     null,
+     null
+    ],
+    "schedule": "Standard day"
+   },
+   "three on, days": {
+    "cycle": [
+     [
+      28,
+      76
+     ],
+     [
+      28,
+      76
+     ],
+     [
+      28,
+      76
+     ],
+     null,
+     null,
+     null
+    ],
+    "relief": true,
+    "schedule": "Rotating",
+    "turns": [
+     0,
+     3
+    ],
+    "words": "{0}, three days on, three days off"
+   },
+   "three on, nights": {
+    "cycle": [
+     [
+      76,
+      124
+     ],
+     [
+      76,
+      124
+     ],
+     [
+      76,
+      124
+     ],
+     null,
+     null,
+     null
+    ],
+    "relief": true,
+    "schedule": "Rotating",
+    "turns": [
+     0,
+     3
+    ],
+    "words": "{0}, three nights on, three nights off"
+   }
+  },
+  "services": {
+   "Ambulance": {
+    "crew": {
+     "Paramedic": [
+      1,
+      1
+     ]
+    },
+    "kinds": [
+     "hospital"
+    ],
+    "level": 1,
+    "rank": 8
+   },
+   "Clinic nursing": {
+    "crew": {
+     "Nurse": [
+      1,
+      1
+     ]
+    },
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "kinds": [
+     "clinic"
+    ],
+    "level": 2,
+    "rank": 10
+   },
+   "Consultations": {
+    "crew": {
+     "Physician": [
+      1,
+      1
+     ]
+    },
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "kinds": [
+     "hospital",
+     "clinic"
+    ],
+    "level": 2,
+    "rank": 9
+   },
+   "Emergency doctor": {
+    "crew": {
+     "Physician": [
+      1,
+      1
+     ]
+    },
+    "kinds": [
+     "hospital"
+    ],
+    "level": 1,
+    "rank": 7
+   },
+   "Emergency repairs": {
+    "crew": {
+     "Electrician": [
+      1,
+      1
+     ],
+     "Plumber": [
+      1,
+      1
+     ]
+    },
+    "hours": [
+     0,
+     96
+    ],
+    "kinds": [
+     "electric and plumbing",
+     "home services"
+    ],
+    "level": 3,
+    "rank": 17
+   },
+   "Fire call-out": {
+    "call_weeks": 2,
+    "crew": {
+     "Firefighter": [
+      1,
+      1
+     ]
+    },
+    "hours": [
+     0,
+     96
+    ],
+    "kinds": [
+     "small fire station"
+    ],
+    "level": 3,
+    "rank": 5
+   },
+   "Fire crew": {
+    "crew": {
+     "Firefighter": [
+      1,
+      1
+     ]
+    },
+    "kinds": [
+     "fire station"
+    ],
+    "level": 1,
+    "rank": 4
+   },
+   "Library desk": {
+    "crew": {
+     "Librarian": [
+      1,
+      1
+     ]
+    },
+    "days": 6,
+    "hours": [
+     36,
+     76
+    ],
+    "kinds": [
+     "library"
+    ],
+    "level": 2,
+    "rank": 13
+   },
+   "Nursing care": {
+    "crew": {
+     "Nurse": [
+      1,
+      2
+     ]
+    },
+    "kinds": [
+     "hospital"
+    ],
+    "level": 1,
+    "rank": 6
+   },
+   "Pharmacy": {
+    "crew": {
+     "Pharmacist": [
+      1,
+      1
+     ]
+    },
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "kinds": [
+     "hospital",
+     "pharmacy"
+    ],
+    "level": 2,
+    "rank": 12
+   },
+   "Police day desk": {
+    "crew": {
+     "Police officer": [
+      1,
+      1
+     ]
+    },
+    "hours": [
+     28,
+     92
+    ],
+    "kinds": [
+     "police station"
+    ],
+    "level": 2,
+    "rank": 3,
+    "starting_posts": 3
+   },
+   "Police desk": {
+    "crew": {
+     "Police officer": [
+      1,
+      1
+     ]
+    },
+    "kinds": [
+     "police headquarters"
+    ],
+    "level": 1,
+    "rank": 1,
+    "starting_posts": 4
+   },
+   "Police patrol": {
+    "crew": {
+     "Police officer": [
+      1,
+      1
+     ]
+    },
+    "kinds": [
+     "police headquarters"
+    ],
+    "level": 1,
+    "rank": 2
+   },
+   "Reception": {
+    "crew": {
+     "Office clerk": [
+      1,
+      1
+     ]
+    },
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "kinds": [
+     "hospital",
+     "clinic"
+    ],
+    "level": 2,
+    "rank": 11
+   },
+   "Sales": {
+    "crew": {
+     "Retail worker": [
+      1,
+      2
+     ]
+    },
+    "hours": [
+     36,
+     80
+    ],
+    "kinds": [
+     "grocery",
+     "hardware store",
+     "clothing store",
+     "convenience store",
+     "general store"
+    ],
+    "level": 2,
+    "rank": 14
+   },
+   "Sales, Tuesday to Saturday": {
+    "crew": {
+     "Retail worker": [
+      1,
+      2
+     ]
+    },
+    "days": 5,
+    "from": 1,
+    "hours": [
+     36,
+     68
+    ],
+    "kinds": [
+     "pottery shop",
+     "antique shop"
+    ],
+    "level": 2,
+    "rank": 16
+   },
+   "Sales, weekdays": {
+    "crew": {
+     "Retail worker": [
+      1,
+      2
+     ]
+    },
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "kinds": [
+     "pharmacy",
+     "farm supply"
+    ],
+    "level": 2,
+    "rank": 15
+   }
+  }
+ },
+ "school_leave": [
+  [
+   10,
+   0.0625
+  ],
+  [
+   11,
+   0.04
+  ],
+  [
+   12,
+   1
+  ]
+ ],
+ "search_recorded": 0.5,
+ "seek_at_once": {
+  "education": 0.8,
+  "left": 0.35,
+  "lost": 0.8
+ },
+ "seeker_bar": 20,
+ "significant_importance": 70,
+ "significant_training_years": 2,
+ "start_days": 14,
+ "stay_bonus": 12,
+ "stop_looking": 0.35,
+ "train_at_once": 0.8,
+ "trained": 0.62,
+ "training_finished": 0.8,
+ "training_places": 1.2,
+ "vacancies_weighed": 4
+}

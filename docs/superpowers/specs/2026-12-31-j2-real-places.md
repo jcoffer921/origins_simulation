@@ -1,6 +1,6 @@
 # J2: real places and job titles
 
-Version 1.1, by Jay, 2026-12-31. **J2a is authorized and built, and awaits his review ([report](../../benchmarks/stage1a-j2a-places.md)). J2b (section 9) and J3 to J5 are not authorized.** The changes in section 1, the towns in section 3 and the suggested answers in section 13 are CONFIRMED. New worlds only.
+Version 1.1, by Jay, 2026-12-31. **J2a is accepted as of 8721a41 (2026-12-31, [report](../../benchmarks/stage1a-j2a-places.md)). One small fix, J2a.1, is built and awaits his review; then J2a closes. J2b (section 9) and J3 to J5 are not authorized.** The changes in section 1, the towns in section 3 and the suggested answers in section 13 are CONFIRMED. New worlds only.
 
 **What he added when he authorized it (CONFIRMED, 2026-12-31):**
 
@@ -9,7 +9,18 @@ Version 1.1, by Jay, 2026-12-31. **J2a is authorized and built, and awaits his r
 - No children are born yet, so a school may lose all its posts from about year 18. Schools are judged on the first 15 years. A school without posts still exists and shows "No staff".
 - Known, and not changed now: four physicians do not fully cover emergencies, and five do. Giving up a post after two empty years does not look at hours: **an open point for J4.**
 
-**Found while building:** section 4 says three librarians can cover all 60 hours. With five days in a row between Monday and Saturday they cover 58, and four cover all. The schedules were built as written.
+**What he decided when he accepted it (CONFIRMED, 2026-12-31).** The changes are for new worlds only; worlds made by 8721a41 continue exactly as before.
+
+- Years 1 to 5 go to elementary school, years 6 to 12 to middle and high school.
+- The staff in the last three rows of section 5 work only while their place is open. **This is not a general rule:** cleaners, bakers, stock workers and clerks may work before opening or after closing.
+- Every new world starts with Cornerstone Café, Riverside Kitchen, Copper Glass and Yesterday's Treasures in Millbrook. They can close like any private place, and their names are not used again in that world.
+- The other private names are approved, with the two rules added to section 8.
+- Library visitors who meet in a narrow spot stay as they are for now.
+
+**On the list, not now:**
+
+- Fairmont's older pupils do not count as schoolmates of Millbrook's. Fix this with the next work on friendships or families.
+- The picture check in the library that sometimes fails. Keep saving its evidence, and do not loosen it.
 
 **Goal.** Jay can choose a town, see what each place does, and see who works there. The library employs librarians. A grocery and an office are different kinds of place, even though both belong to Business.
 
@@ -160,7 +171,7 @@ Work found in one town today must move with the places. Physicians, nurses, phar
 **Known shortages.** These are normal results, not errors:
 
 - Librarians: the county had only 1 in 4 of 23 worlds.
-- School administrators: in 9 of 23 worlds, at least one school had none.
+- School administrators: in 17 of 23 worlds, at least one school starts without one (corrected 2026-12-31; it said 9).
 - Firefighters: 4 of 23 worlds had fewer than 4 in Millbrook, and 3 had fewer than 2 in Oakridge.
 
 **One thing to solve first.** Residents' past jobs are generated together with their present ones, and each picks a workplace by town and occupation. Show how smallest crews fit into that without changing anyone's qualifications or inventing history.
@@ -169,7 +180,7 @@ Work found in one town today must move with the places. Physicians, nurses, phar
 
 - It is a workplace of its own, with librarian and cleaner posts. **All librarian posts in the county are there.** Schools have none for now.
 - Librarians stop using the school schedule. Add two: 9 AM to 5 PM and 11 AM to 7 PM, five days in a row between Monday and Saturday.
-- It is open 60 hours a week. Two librarians cover 56 of them if one works Monday to Friday, 9 to 5, and the other Tuesday to Saturday, 11 to 7. Three can cover all (58 in fact, see above).
+- It is open 60 hours a week. Two librarians cover 56 of them if one works Monday to Friday, 9 to 5, and the other Tuesday to Saturday, 11 to 7. Three cover 58, and four cover all 60 (corrected 2026-12-31).
 - With no librarian there, the library is closed for those hours, and that counts as a shortage. A cleaner or clerk cannot open it.
 - The daily-places rule for visits must use the hours when a librarian is there.
 - The Phaser library screen keeps working for older worlds. Do not change its look.
@@ -187,6 +198,9 @@ J1 chooses a schedule by occupation. J2a must also look at the kind of place:
 | Retail workers | Small shops open Tuesday to Saturday | Tuesday to Saturday, 9 to 5 |
 | Warehouse workers | Freight Sorting | Nights only, 11 PM to 7 AM |
 | Warehouse workers | Everywhere else | 7 AM to 3 PM |
+| Retail workers | Pharmacies, farm supply | Monday to Friday, 9 to 5 |
+| Retail workers | Bakeries | 7 AM to 3 PM, any five days in a row |
+| Restaurant managers | Cafés | 7 AM to 3 PM, any five days in a row |
 
 Everyone else keeps the accepted J1 schedule. Services follow the place too: only real shops need sales staff, and an office never does. Putting all warehouse nights in one place lowers the number of night workers. Report the new share.
 
@@ -217,7 +231,9 @@ Keep the sector where it describes a career, such as in aspirations.
 - Names come from their own seeded sequence, so adding one never changes other results.
 - No two unrelated places in the county share a name.
 - Public places keep the same name in every seed.
-- Private names vary by seed, drawn from a list for each kind of place. The private names in section 3 are examples. Cornerstone Café, Riverside Kitchen, Copper Glass and Yesterday's Treasures come from Jay and belong on those lists.
+- Private names vary by seed, drawn from a list for each kind of place. The private names in section 3 are examples, except the four that every new world starts with (CONFIRMED, above). Those four are on no list.
+- **A distinctive name such as Crossroads, Old Mill or Red Barn belongs to one kind of place only,** so unrelated places do not look like a chain. Town and county names, Main Street and ordinary words may repeat (CONFIRMED, 2026-12-31).
+- Names must fit Pennsylvania (CONFIRMED, 2026-12-31).
 - Propose the lists for Jay to approve. Check them against the blocked names and the handwritten cases.
 
 ## 9. Job titles (J2b, not authorized)

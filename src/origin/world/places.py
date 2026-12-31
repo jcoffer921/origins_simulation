@@ -21,6 +21,7 @@ import tomllib
 import typing
 
 from origin.config import default_config
+from origin.engine import places
 from origin.engine.occupations import OCCUPATIONS
 from origin.engine.rng import draw
 from origin.text import plain
@@ -29,6 +30,17 @@ from origin.world import names as people_names
 _FILE = pathlib.Path(__file__).with_name("towns.toml")
 _NUMBER = {o.name: o.id for o in OCCUPATIONS.values()}
 _NOT_USED = ("Millbrook Pottery",)  # belongs to a handwritten case
+# Words that places of different kinds may share. Any other word belongs to one kind, so that unrelated places do not
+# look like a chain.
+ORDINARY = frozenset("""
+    & a and of the to
+    crestwood county country town
+    lane line main road square street
+    blue golden green red silver white
+    9 four two
+    bright clear early fresh full long morning old open
+    company farm grill house market office repair services supply
+""".split())
 
 
 class PlacesError(Exception):
@@ -38,7 +50,8 @@ class PlacesError(Exception):
 @dataclasses.dataclass(frozen=True)
 class Spot:
     kind: str
-    name: str | None  # None: drawn from the names for its kind
+    name: str | None  # None: a private place
+    first: str | None  # what this private place is called in every new world. None: drawn from the names for its kind
     staff: dict  # occupation -> its posts here on average
     crew: dict  # occupation -> its smallest crew
     rank: int  # which smallest crews come first
@@ -61,6 +74,7 @@ class Post(typing.NamedTuple):
 
 
 def check_names(lists: dict) -> None:
+    """`lists`: kind -> the names for its places."""
     blocked = {plain(name) for name in people_names.lines(people_names.FOLDER / "blocked-full-names.txt")}
     lasts = {plain(name) for name in people_names.lines(people_names.FOLDER / "blocked-last-names.txt")}
     seen: dict[str, str] = {plain(name): "a handwritten case" for name in _NOT_USED}
@@ -78,6 +92,13 @@ def check_names(lists: dict) -> None:
                     raise PlacesError(f"{whole!r} is there twice: {seen[plain(whole)]} and {kind}")
         if len({plain(name) for name in names}) < len(names):
             raise PlacesError(f"a name is there twice: {kind}")
+    of_word: dict[str, tuple] = {}
+    for kind, names in lists.items():
+        for name in names:
+            for word in set(plain(name.replace("{town}", "")).replace("-", " ").split()) - ORDINARY:
+                other, where = of_word.setdefault(word, (name, kind))
+                if where != kind:
+                    raise PlacesError(f"{word!r} belongs to one kind of place, but is in {other!r} ({where}) and {name!r} ({kind})")
 
 
 @functools.cache
@@ -85,7 +106,9 @@ def read() -> Plan:
     raw = tomllib.loads(_FILE.read_text("utf-8"))
     settings = default_config().work
     kinds, names = settings["places"]["kinds"], settings["places"]["names"]
-    check_names(names)
+    first = [(spot["kind"], spot["first"]) for spots in raw.values() if isinstance(spots, list)
+             for spot in spots if "first" in spot]
+    check_names({kind: these + [name for of, name in first if of == kind] for kind, these in names.items()})
     county, move, crews = raw.pop("county"), raw.pop("move"), raw.pop("crew")
     towns = {}
     for town, spots in raw.items():
@@ -93,6 +116,8 @@ def read() -> Plan:
         for spot in spots:
             if spot["kind"] not in kinds or ("name" in spot) == (spot["kind"] in names):
                 raise PlacesError(f"{spot['kind']}: not in the settings, or named both ways or neither way")
+            if "first" in spot and spot["kind"] not in names:
+                raise PlacesError(f"{spot['kind']}: only a private place has a first name")
             rank = next((n for n, crew in enumerate(crews) if spot["kind"] in crew["kinds"]), len(crews))
             staff = {_NUMBER[name]: posts for name, posts in spot["staff"].items()}
             crew = {_NUMBER[name]: posts for name, posts in crews[rank]["posts"].items()} if rank < len(crews) else {}
@@ -102,9 +127,28 @@ def read() -> Plan:
                 rank = len(crews)
             if not crew.keys() <= staff.keys():
                 raise PlacesError(f"{spot['kind']}: its smallest crew is not among its staff")
-            found.append(Spot(spot["kind"], spot.get("name"), staff, crew, rank))
+            found.append(Spot(spot["kind"], spot.get("name"), spot.get("first"), staff, crew, rank))
         towns[town] = tuple(found)
     return Plan(towns, frozenset(county), tuple(move), names)
+
+
+def named(rules: dict, seed: int, spots: list[tuple[int, Spot]], reach: dict[int, tuple[int, str]]) -> list[str]:
+    """The name of each place, in order. `rules`: the settings of `places`. `reach`: town -> (its county, its name)."""
+    kept, used, found = {name for _, spot in spots for name in (spot.name, spot.first)}, {}, []
+    for place, (region, spot) in enumerate(spots, 1):
+        county, town = reach[region]
+        taken = used.setdefault(county, set(kept))
+        found.append(spot.name or spot.first or places.name(rules, seed, place, spot.kind, town, taken))
+        taken.add(found[-1])
+    return found
+
+
+def names(seed: int) -> list[tuple[str, str, str]]:
+    """(town, kind, name) of every place a new world of three towns starts with."""
+    towns = read().towns
+    spots = [(town, spot) for town in towns for spot in towns[town]]
+    found = named(default_config().work["places"], seed, spots, {town: (1, town) for town in towns})
+    return [(town, spot.kind, name) for (town, spot), name in zip(spots, found)]
 
 
 def share(posts: int, weights: list[float], crews: list[int]) -> list[int]:

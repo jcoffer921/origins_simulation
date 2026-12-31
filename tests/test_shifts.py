@@ -10,6 +10,7 @@ import shutil
 import sqlite3
 import tempfile
 import unittest
+from unittest import mock
 
 from origin.config import default_config
 from origin.engine import days, shifts, workplaces
@@ -20,6 +21,7 @@ from origin.engine.scheduler import advance
 from origin.knowledge import player, roster
 from origin.store.db import open_save
 from origin.store.digest import world_digest
+from origin.world import places as towns
 from origin.world.region import create_world
 from tests.helpers import StoreCase, engine
 from tests.test_social import VERSIONS
@@ -36,6 +38,8 @@ FIRST_BUILT = "5e1d6b74bb058704e2e9545c9d7a7077ce88fb0c5a0ad5089b3e257e555627fd"
 SECOND_BUILT = "2257356f29d0692477f38454708f921712ff89f6e5e7d13df19f5764a77be0eb"
 ACCEPTED = "53e0f29f8a4cbf20558467701f214fde7a282b547f5863a99b15968b23da1155"
 J1 = json.loads(pathlib.Path(__file__).with_name("work_of_j1.json").read_text("utf-8"))  # as accepted, 7a164a4
+
+FIRST_PLACES = "a45f3c3d0839b7ecde5d8b0a7b892d0fe3db7115713688abd6fce5bf0cc71ea9"
 
 
 def mark(conn) -> str:
@@ -480,6 +484,24 @@ class OlderWorlds(StoreCase):
             found[version] = mark(store.conn)
             self.assertEqual(store.conn.execute("SELECT COUNT(*) FROM workplace_kind").fetchone(), (0,))
         self.assertEqual(found, dict.fromkeys(VERSIONS, ACCEPTED))
+
+    def test_a_world_with_the_first_real_places_goes_on_exactly_as_it_did(self):
+        """The mark was made with the code of 8721a41."""
+        path = self.directory / "places.save"
+        work, plan = json.loads(pathlib.Path(__file__).with_name("work_of_j2a.json").read_text("utf-8")), towns.read()
+        plan = plan._replace(towns={town: tuple(dataclasses.replace(spot, first=None) for spot in spots)
+                                    for town, spots in plan.towns.items()})
+        with mock.patch.object(towns, "read", return_value=plan):  # it had no first names yet
+            create_world(path, seed=31, config=dataclasses.replace(default_config(), work=work))
+        found = {}
+        for version in VERSIONS:
+            copy = self.directory / f"{version}.save"
+            shutil.copyfile(path, copy)
+            with engine(version):
+                store = self.track(open_save(copy))
+                advance(store, default_config(), 7 * YEAR)
+            found[version] = mark(store.conn)
+        self.assertEqual(found, dict.fromkeys(VERSIONS, FIRST_PLACES))
 
     def test_the_recipe_before_gives_a_world_without_saved_hours(self):
         path = self.directory / "old.save"

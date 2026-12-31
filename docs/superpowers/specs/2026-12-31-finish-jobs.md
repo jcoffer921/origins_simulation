@@ -1,6 +1,6 @@
 # Finish jobs before theft
 
-2026-12-31. After Jay's order and his employment design of that day. J1 was authorized and built on 2026-12-31. **J1 is closed: Jay accepted it that day as of 7a164a4 ([report](../../benchmarks/stage1a-j1-crews.md)).** J2 has [a design of its own](2026-12-31-j2-real-places.md): its first part, J2a, is built and awaits his review. J2b and J3 to J5 are not authorized for code. Everything is PROPOSED unless marked CONFIRMED. His full list of jobs is in the [occupation catalog](2026-12-31-occupation-catalog.md).
+2026-12-31. After Jay's order and his employment design of that day. J1 was authorized and built on 2026-12-31. **J1 is closed: Jay accepted it that day as of 7a164a4 ([report](../../benchmarks/stage1a-j1-crews.md)).** J2 has [a design of its own](2026-12-31-j2-real-places.md): its first part, J2a, is accepted (2026-12-31, 8721a41), and one small fix, J2a.1, awaits his review. J2b and J3 to J5 are not authorized for code. Everything is PROPOSED unless marked CONFIRMED. His full list of jobs is in the [occupation catalog](2026-12-31-occupation-catalog.md).
 
 ## What Jay decided (CONFIRMED, 2026-12-31)
 
