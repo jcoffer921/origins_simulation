@@ -12,11 +12,11 @@ from origin.store import log_check
 from origin.store.ownership import SUFFIX, Ownership
 
 APPLICATION_ID = 0x4F52474E  # "ORGN"
-SCHEMA_VERSION = 11
-# Opened as they are. A world of schema 9 has no place for small moments, and one of schema 10 none
-# for what an argument is about. Each goes on without.
-_ALSO_OPENED = (9, 10)
-RULES_VERSION = 13
+SCHEMA_VERSION = 12
+# Opened as they are. A world of schema 9 has no place for small moments, one of schema 10 none for
+# what an argument is about, and one of schema 11 none for hours of work. Each goes on without.
+_ALSO_OPENED = (9, 10, 11)
+RULES_VERSION = 14
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
 # Rules 9 added social life, which a world of rules 8 does not have and goes on without.
@@ -28,7 +28,9 @@ CALENDAR = "gregorian-utc-1"
 # settings say so again.
 # Rules 13 choose from lines for a declined game, standing up and a race, and keep plain wording for
 # a declined race. An older world keeps its own lines, which have none of these.
-SUPPORTED_RULES = (8, 9, 10, 11, 12, RULES_VERSION)
+# Rules 14 save hours with each post, and cuts and new posts look at them. An older world's settings
+# have no schedules, so it goes on without.
+SUPPORTED_RULES = (8, 9, 10, 11, 12, 13, RULES_VERSION)
 QUARTERLY_RULES = tuple(range(1, RULES_VERSION + 1))  # M2 changed nothing for quarterly worlds
 SUPPORTED_CALENDARS = (CALENDAR,)
 _LOOKS = 10
@@ -36,7 +38,7 @@ _SCHEMA = pathlib.Path(__file__).with_name("schema.sql")
 # MIGRATIONS[i] upgrades version i + 1 to i + 2. Append only.
 MIGRATIONS: list[str] = [
     pathlib.Path(__file__).with_name(f"schema_v{number}.sql").read_text(encoding="utf-8")
-    for number in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11)]
+    for number in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)]
 
 
 class SaveError(Exception):

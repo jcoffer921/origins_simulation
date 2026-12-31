@@ -34,7 +34,7 @@ from origin.store.db import open_save  # noqa: E402
 from origin.web import pages  # noqa: E402
 from origin.web import server as web  # noqa: E402
 from origin.world import lines  # noqa: E402
-from origin.world.region import create_world  # noqa: E402
+from origin.world.region import BEFORE_HOURS, create_world  # noqa: E402
 
 NAME, SEED, TODAY = "EXAMPLE", 24, datetime.date(2026, 1, 9)
 SHOP = "Fairmont Trading 3"
@@ -334,7 +334,7 @@ def make(folder: pathlib.Path) -> None:
     if folder.exists() and any(folder.iterdir()):
         raise SystemExit(f"{folder} is not empty")
     case, saves = read(), Saves(folder)
-    create_world(saves.path(NAME), seed=SEED, social=False)
+    create_world(saves.path(NAME), seed=SEED, social=False, preset=BEFORE_HOURS)
     store = open_save(saves.path(NAME))
     encounters.begin(store, lines.read(), example=True)  # so that every page says it is an example
     advance(store, default_config(), calendar.to_time(TODAY))

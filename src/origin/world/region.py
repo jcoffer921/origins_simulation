@@ -24,16 +24,20 @@ from origin.store.policy import effective_config
 from origin.world import lines, names
 from origin.world.working import Economy
 
-PRESET, PRESET_VERSION = "three-settlements", 14
+PRESET, PRESET_VERSION = "three-settlements", 15
 REGION = "Crestwood County"
-SETTLEMENTS = (("Millbrook", 1100), ("Fairmont", 600), ("Oakridge", 300))
+SETTLEMENTS = (("Millbrook", 1100), ("Oakridge", 600), ("Fairmont", 300))
 CAP = 2600
 # What work is found where. Entry-level work is found everywhere.
 _RURAL = ("Agriculture", "Education", "Business", "Transportation", "Hospitality", "Facilities")
 _SUBURBAN = ("Skilled trades", "Education", "Public safety", "Business", "Transportation",
              "Hospitality", "Facilities")
 SECTORS_FOUND = {"Millbrook": tuple(s for s in SECTORS if s != "Agriculture"),
-                 "Fairmont": _SUBURBAN, "Oakridge": _RURAL}
+                 "Oakridge": _SUBURBAN, "Fairmont": _RURAL}
+# Preset 14, as before J1: Oakridge and Fairmont the other way round, and no saved hours of work. The
+# first handwritten case needs exactly its people.
+BEFORE_HOURS = 14
+_BEFORE = (("Millbrook", "Millbrook", 1100), ("Fairmont", "Oakridge", 600), ("Oakridge", "Fairmont", 300))
 _AGES = pathlib.Path(__file__).with_name("ages_v1.json")
 _OLDEST = 88
 _WITH_PARENTS = 22  # younger people live with the family they were born into
@@ -305,16 +309,17 @@ def close_births(conn) -> list[tuple[int, int, int]]:
     return found
 
 
-def generate_region(store: Store, config: Config) -> None:
+def generate_region(store: Store, config: Config, preset: int = PRESET_VERSION) -> None:
     if store.conn.execute("SELECT 1 FROM npc LIMIT 1").fetchone():
         raise SaveError("a region can only be generated into an empty world")
     with store.transaction():
         builder = _Builder(store, config)
         top = people.add_region(store, REGION)
         settlements = []
-        for name, size in SETTLEMENTS:
+        towns = _BEFORE if preset == BEFORE_HOURS else [(name, name, size) for name, size in SETTLEMENTS]
+        for name, like, size in towns:
             settlements.append((people.add_region(store, name, top), top, name, size,
-                                SECTORS_FOUND[name]))
+                                SECTORS_FOUND[like]))
             builder.settlement(settlements[-1][0], size)
         # Founders and newcomers have unknown parents; record when they were born.
         for npc_id, birth in store.conn.execute(
@@ -333,23 +338,28 @@ def generate_region(store: Store, config: Config) -> None:
                 "SELECT id, birth_time, region_id FROM npc ORDER BY id").fetchall())
             economy.finish()
         store.conn.execute("UPDATE world_policy SET preset = ?, preset_version = ?",
-                           (PRESET, PRESET_VERSION))
+                           (PRESET, preset))
 
 
 def create_world(path: pathlib.Path, *, seed: int, config: Config | None = None,
-                 social: bool = True) -> None:
+                 social: bool = True, preset: int = PRESET_VERSION) -> None:
     """Built beside the destination, so a half-made world never carries its name. Without `social`
     its people never act towards each other, and all else is the same."""
-    path = pathlib.Path(path)
+    path, config = pathlib.Path(path), config or default_config()
+    if preset not in (BEFORE_HOURS, PRESET_VERSION):
+        raise SaveError(f"there is no preset {preset}")
+    if preset == BEFORE_HOURS:
+        config = dataclasses.replace(config, work={
+            name: value for name, value in config.work.items() if name != "schedules"})
     if path.exists():
         raise SaveError(f"{path.name} already exists")
     partial = path.with_name(path.name + ".partial")
     discard(partial)
     try:
         store = create_save(partial, seed=seed, cap=CAP, scheduling="event",
-                            config=config or default_config())
+                            config=config)
         try:
-            generate_region(store, effective_config(store, config or default_config()))
+            generate_region(store, effective_config(store, config), preset)
             if social:
                 encounters.begin(store, lines.read())
         finally:

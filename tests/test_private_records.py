@@ -22,10 +22,12 @@ PRIVATE = ("search", "application", "refusal", "refusal_mark", "exposure", "trai
            "household_means", "worker", "queue", "process", "course", "workplace_level",
            "workplace_need", "people_served", "relationship", "catastrophe", "pregnancy",
            "restoration_hold", "applied_command", "recent_change", "world_revision", "term",
-           "known", "feeling", "meeting_due")
+           "known", "feeling", "meeting_due", "service", "workplace_size", "staffing_choice")
 # What remains in a public row but is nobody's business: how a job was left, how a round ended,
 # that a post was cut, and why anyone chose what they did.
 HIDDEN = (
+    # Hours of work are public only for a post that was advertised.
+    "DELETE FROM post_shift WHERE post_id NOT IN (SELECT post_id FROM vacancy)",
     "UPDATE job SET why = 3 WHERE why = 1",
     "UPDATE vacancy SET state = 3, ended_at = closes_at, holder_id = NULL, starts_at = NULL,"
     " cause_event_id = NULL",
@@ -115,7 +117,7 @@ class PrivateRecords(StoreCase):
         public = {"world", "world_policy", "npc", "person_name", "region", "household", "family_edge",
                   "event", "event_participant", "event_link", "event_meta", "disclosure",
                   "disclosure_order", "command_record", "education", "job", "retirement",
-                  "workplace", "post", "vacancy", "social_life", "moment_line", "encounter",
+                  "workplace", "post", "post_shift", "vacancy", "social_life", "moment_line", "encounter",
                   "encounter_side", "last_encounter",
                   # Never shown: only the key of the public numbers.
                   "save_identity"}

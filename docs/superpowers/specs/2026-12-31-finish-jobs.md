@@ -1,11 +1,15 @@
 # Finish jobs before theft
 
-2026-12-31. After Jay's order and his employment design of that day. **A plan only: nothing here is authorized for code.** Everything is PROPOSED unless marked CONFIRMED. His full list of jobs is in the [occupation catalog](2026-12-31-occupation-catalog.md).
+2026-12-31. After Jay's order and his employment design of that day. **J1 was authorized and built on 2026-12-31 and awaits Jay's review ([report](../../benchmarks/stage1a-j1-crews.md)). Nothing else here is authorized for code.** Everything is PROPOSED unless marked CONFIRMED. His full list of jobs is in the [occupation catalog](2026-12-31-occupation-catalog.md).
 
 ## What Jay decided (CONFIRMED, 2026-12-31)
 
 - **Jobs are finished before theft.** Work decides who can be where at a given time. It is also the base for the map and for other occupations. Theft and moving around are then tested in a world that works.
-- **Workers are really there until their shift ends.** The next shift comes in first and relieves whoever is on the post.
+- **Workers are really there until their shift ends.** The next shift comes in first and relieves whoever is on the post. It arrives 15 minutes early, and nobody is counted twice.
+- **Fairmont and Oakridge change places in new worlds,** in size and in kinds of work: Oakridge has 600 people and is suburban, Fairmont has 300 and is rural. Millbrook keeps 1,100.
+- **The first police crew to test:** in Millbrook a desk and a patrol at all hours, in Oakridge a desk from 7 AM to 11 PM. A test value, not a target. Shortages can still happen.
+- **Days on and off depend on the person's schedule.** Some work three days in a row and then have days off, others work every other day. So there is no single rest rule for everybody.
+- **Ordinary jobs have 40 hours a week. More essential ones, like healthcare, have more.** Built as 12-hour shifts with three days on and three off, or every other day: 42 hours in an average week. The length and the pattern are PROPOSED.
 
 ## What is wrong today
 
@@ -47,7 +51,7 @@ Nine, from Jay's design. Each post has one, and it is saved with the post. The [
 
 **Autonomous coverage, as Jay's design prefers:** essential posts are filled only by qualified people who choose them. Nobody is forced, and a post can stay empty. So a town can have 20 people out of work and still need a physician.
 
-- **A smallest crew is a number of posts, not of people.** The job market never cuts below it, and advertises until somebody comes.
+- **A smallest crew is a number of posts, not of people.** The job market looks at it: a cut takes the post whose hours are missed least, and a new post gets the hours nobody covers. No post is exempt (changed on 2026-12-31 to follow Jay's J1 handoff).
 - **When somebody is missing:** colleagues are offered the shift and may decline. If nobody takes it, that shift is not covered, and the service is reduced for those hours.
 - **Whoever is at work leaves when their shift is over,** relieved or not.
 - **Later:** a long shortage changes what young people choose to study.
@@ -98,6 +102,6 @@ Each ends with something to look at, stops for Jay and needs his go-ahead. All f
 | # | Question | Suggested |
 |---|---|---|
 | 1 | Can essential services run short of people? | **Yes,** autonomous coverage, as in the design |
-| 2 | Do Fairmont and Oakridge change roles in new worlds? | **Yes** if Fairmont should be the farm and factory town. Their sizes can stay |
+| 2 | Do Fairmont and Oakridge change roles in new worlds? | **Answered: yes,** and their sizes too (CONFIRMED, 2026-12-31) |
 | 3 | May the 101 jobs be added to C-003? | **Yes,** as the list for this county. They are built step by step |
-| 4 | May J1 be built? | **Yes.** Everything else stands on it |
+| 4 | May J1 be built? | **Answered: yes** (2026-12-31). Built, awaits his review |

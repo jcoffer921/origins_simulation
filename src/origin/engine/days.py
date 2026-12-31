@@ -21,7 +21,7 @@ import sqlite3
 import typing
 
 from origin.config import CONFIG_PATH
-from origin.engine import calendar
+from origin.engine import calendar, shifts
 from origin.engine.clock import DAY
 from origin.engine.occupations import OCCUPATIONS
 from origin.engine.rng import draw_many
@@ -88,6 +88,7 @@ def values(version: int = 1) -> dict:
 # Hours of work. In the kinds with shifts, the shift and the two days off belong to the post: to its rank
 # among those of its kind in that workplace. Posts are never deleted, so a colleague who leaves changes
 # nobody else's hours, and the staff are spread over the day and the week.
+# All this is for worlds made before J1. Later ones save the hours of each post (shifts.py).
 
 _KINDS = {"Teacher": "school", "School administrator": "school", "Vocational instructor": "school",
           "Librarian": "school", "Retail worker": "shop", "Nurse": "clock", "Paramedic": "clock",
@@ -140,6 +141,11 @@ class Days:
         for npc_id, *row in conn.execute("SELECT npc_id, started, ended, occupation FROM education"
                                          " WHERE ended IS NULL OR ended > 0 ORDER BY npc_id, started"):
             self.learning.setdefault(npc_id, []).append(tuple(row))
+        self.schedules, self.hours_of = shifts.read_rules(conn), {}
+        if self.schedules:
+            for post, at, *shift in conn.execute(
+                    "SELECT post_id, from_at, pattern, turn, call_week FROM post_shift ORDER BY post_id, from_at"):
+                self.hours_of.setdefault(post, []).append((at, shifts.Shift(*shift)))
         self.social = encounters.has_social_life(conn)[0]
         self._settled: dict[int, list[Settled]] = {}
         self._theirs: dict[int, dict[int, list[Settled]]] = {}
@@ -253,6 +259,8 @@ class Days:
 
     def _pattern(self, job: _Job, day: int) -> tuple[int, int] | None:
         """From when to when they work in a shift that begins that day. May run past midnight."""
+        if self.schedules:
+            return self._saved_hours(job.post, day)
         kind, weekday = KIND[job.occupation], (day + 3) % 7  # day 0 was a Thursday
         hours = self.rules["work"][kind]
         if kind == "school":
@@ -275,6 +283,22 @@ class Days:
             return None
         return tuple(shifts[turn])
 
+    def shift_of(self, post: int, day: int) -> shifts.Shift | None:
+        """The hours that post had on that day."""
+        return next((shift for at, shift in reversed(self.hours_of.get(post, ())) if at <= day * DAY), None)
+
+    def _saved_hours(self, post: int, day: int) -> tuple[int, int] | None:
+        if (shift := self.shift_of(post, day)) is None:
+            return None
+        pattern, slot = self.schedules["patterns"][shift.pattern], shifts.slot(self.schedules, *shift[:2], day)
+        if slot is None or pattern.get("school") and not self._school_day(day):
+            return None
+        start, end = slot
+        if "length" in pattern:  # flexible: which of these hours, for each day anew
+            start += int(draw_many(self.seed, post, "flexible hours", day, 1)[0] * (end - start - pattern["length"] + 1))
+            return start, start + pattern["length"]
+        return start - bool(pattern.get("relief")), end  # they relieve whoever is there
+
     def _shift(self, job: _Job, day: int) -> tuple[int, int] | None:
         """The same, for someone who had the job when it began, until they left it."""
         found = self._pattern(job, day) if job.started < (day + 1) * DAY else None
@@ -294,7 +318,7 @@ class Days:
         for job in self.jobs.get(npc_id, ()):
             if job.started >= (day + 1) * DAY or job.ended is not None and job.ended <= (day - 1) * DAY:
                 continue
-            if KIND[job.occupation] == "clock" and (night := self._shift(job, day - 1)) and night[1] > 96:
+            if (self.schedules or KIND[job.occupation] == "clock") and (night := self._shift(job, day - 1)) and night[1] > 96:
                 found.append(Stay(0, night[1] - 96, WORK, job.place))
             if today := self._shift(job, day):
                 found.append(Stay(today[0], min(today[1], 96), WORK, job.place))

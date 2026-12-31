@@ -29,7 +29,7 @@ from origin.store.db import open_save
 from origin.store.digest import world_digest
 from origin.store.encounters import TIES
 from origin.world import lines
-from origin.world.region import create_world
+from origin.world.region import BEFORE_HOURS, create_world
 from tests.helpers import StoreCase, engine, rust_built
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -561,7 +561,8 @@ class Playing(Lived):
         """The marks were made with the code of that time. Which line was chosen is left out, as Jay
         edits those."""
         path = self.directory / "older.save"
-        create_world(path, seed=SEED, config=dataclasses.replace(default_config(), social=rates))
+        create_world(path, seed=SEED, config=dataclasses.replace(default_config(), social=rates),
+                     preset=BEFORE_HOURS)
         conn = sqlite3.connect(path)
         conn.execute("UPDATE world_policy SET rules_version = ?, preset_version = ?", (rules, rules + 1))
         conn.commit()

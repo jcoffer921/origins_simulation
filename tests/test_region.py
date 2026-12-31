@@ -33,12 +33,12 @@ class Region(StoreCase):
         self.assertEqual(self.rows(
             store, "SELECT r.name, COUNT(*) FROM npc JOIN region r ON r.id = npc.region_id"
                    " GROUP BY r.id ORDER BY r.id"),
-            [("Millbrook", 1100), ("Fairmont", 600), ("Oakridge", 300)])
+            [("Millbrook", 1100), ("Oakridge", 600), ("Fairmont", 300)])
         self.assertEqual(self.rows(store, "SELECT name FROM region WHERE parent_id IS NULL"),
                          [("Crestwood County",)])
         policy = read_policy(store)
         self.assertEqual((policy.scheduling, policy.preset, policy.preset_version),
-                         ("event", "three-settlements", 14))
+                         ("event", "three-settlements", 15))
         self.assertEqual(check_invariants(store), [])
 
     def test_households_stay_inside_one_settlement(self):

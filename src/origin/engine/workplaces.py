@@ -14,7 +14,7 @@ import dataclasses
 import json
 from operator import mul
 
-from origin.engine import scheduler
+from origin.engine import scheduler, shifts
 from origin.engine.clock import DAY, YEAR
 from origin.engine.occupations import OCCUPATIONS
 from origin.engine.rng import draw, draw_int
@@ -123,6 +123,7 @@ class _Step:
     def __init__(self, conn, seed: int, rules: dict, now: int, served: Served):
         self.conn, self.seed, self.rules, self.now, self.served = (
             conn, seed, rules["demand"], now, served)
+        self.schedules = rules.get("schedules")  # none in a world made before J1
         self.out = Outcome()
 
     # The need
@@ -187,7 +188,7 @@ class _Step:
             if towards > 0:
                 self._open(place, place, occupation, 100 * turn + number)
             else:
-                self._shrink(kept[occupation])
+                self._shrink(place, occupation, kept[occupation])
 
     def _open(self, place: int, like: int, occupation: int, occurrence: int) -> None:
         """A new post, of the grade of one that `like` has had in this occupation."""
@@ -198,12 +199,29 @@ class _Step:
         post = self.conn.execute("SELECT MAX(id) + 1 FROM post").fetchone()[0]
         self.conn.execute(PUT["post"], (post, place, occupation, grade, None, 0, None, self.now,
                                         None, None))
+        if self.schedules:
+            shifts.give(self.conn, self.schedules, place, occupation, post, self.now)
         self.out.opened.append(post)
 
-    def _shrink(self, posts: list[tuple]) -> None:
-        """One post of one occupation ends: the one that has been empty for longest, then one
-        whose hire has not begun, and then the post of whoever has been there for the shortest
-        time. A draw settles a tie. Nothing else about anyone counts."""
+    def _least_missed(self, place: int, occupation: int, posts: list[tuple]) -> tuple[list[tuple], float]:
+        """(the posts that take the fewest covered hours of an essential service with them, how many
+        hours a week). Who holds a post is not read."""
+        crew = shifts.crew_of(self.conn, place, occupation)
+        known = [post for post in posts if post[0] in crew]
+        if len(known) < len(posts):
+            return posts, 0.0
+        lost = shifts.losses(self.schedules, occupation, shifts.services_of(self.conn, place),
+                             [crew[post[0]] for post in known])  # without those cut a moment ago
+        least = min(lost)
+        return [post for post, hours in zip(posts, lost) if hours == least], least
+
+    def _shrink(self, place: int, occupation: int, all_posts: list[tuple]) -> None:
+        """One post of one occupation ends: of those whose hours are missed least, the one that has
+        been empty for longest, then one whose hire has not begun, and then the post of whoever has
+        been there for the shortest time. A draw settles a tie. Nothing else about anyone counts."""
+        posts, hours = all_posts, 0.0
+        if self.schedules:
+            posts, hours = self._least_missed(place, occupation, all_posts)
         empty = [post for post in posts if post[2] is None]
         if empty:
             going = min(empty, key=lambda post: (post[4], post[3], post[0]))
@@ -214,7 +232,10 @@ class _Step:
             ends = self.now + self.rules["notice_days"] * DAY
             event = self.out.tell("post_cut", going[2], post=going[0], ends=ends)
             self.out.notices.append((going[0], going[2], ends, SHRANK, event))
-        posts.remove(going)
+        if self.schedules:
+            self.conn.execute("INSERT INTO staffing_choice VALUES (?, ?, ?, ?)",
+                              (going[0], self.now, shifts.CUT, round(hours, 2)))
+        all_posts.remove(going)
 
     # Closing, and who serves its people then
 
@@ -255,6 +276,8 @@ class _Step:
                 " SET share = share + ?3, taken_over = taken_over + ?3",
                 [(other, occupation, part + (number < over))
                  for number, other in enumerate(others)])
+        if others and self.schedules:
+            shifts.pass_on(self.conn, self.schedules, place, others, self.now)
         if others:
             self.conn.execute("DELETE FROM workplace_need WHERE workplace_id = ?", (place,))
         return bool(others)
@@ -278,6 +301,8 @@ class _Step:
         self.conn.execute("INSERT INTO workplace_level VALUES (?, 0, 1.0)", (new,))
         self.conn.execute("UPDATE workplace_need SET workplace_id = ?, taken_over = 0"
                           " WHERE workplace_id = ?", (new, place))
+        if self.schedules:
+            shifts.replace(self.conn, place, new, self.now)
         self.out.tell("workplace_opened", None, workplace=new)
         # As many whole posts as the need holds, the largest remainders first.
         posts = {occupation: int(want) for occupation, want in wants.items()}
@@ -309,6 +334,8 @@ def begin(store, rules: dict) -> None:
                  " SELECT workplace_id, occupation, ? * COUNT(*) FROM post WHERE cut_at IS NULL"
                  " GROUP BY 1, 2", (WHOLE,))
     conn.execute("INSERT INTO workplace_level SELECT id, 0, 1.0 FROM workplace")
+    if rules.get("schedules"):
+        shifts.begin(conn, rules["schedules"])
     scheduler.schedule_many(store, [
         (now + 1 + draw_int(store.seed, place, "first review", 0, HALF), REVIEWING, KINDS[0], place)
         for place, in conn.execute("SELECT id FROM workplace ORDER BY id").fetchall()])

@@ -51,7 +51,7 @@ class Web(WebCase):
             offered = re.findall(r'<option value="([A-Z][^"]*)"', self.get(page)[1])
             self.assertEqual([name for name in offered if name in (
                 "Millbrook", "Harbour", "Fairmont", "Fernhollow", "Oakridge")],
-                ["Millbrook", "Harbour", "Oakridge"], page)
+                ["Millbrook", "Oakridge", "Harbour"], page)
         self.assertIn("/w/home/p/", self.get("/w/home/people?settlement=Harbour")[1])
 
     def test_pages_say_prototype_and_hide_private_fields(self):
@@ -374,7 +374,8 @@ class Web(WebCase):
         person, started, place, name = store.conn.execute(
             "SELECT j.npc_id, j.started, j.workplace_id, w.name FROM job j JOIN workplace w"
             " ON w.id = j.workplace_id WHERE j.ended IS NULL AND j.occupation = 34"
-            " AND j.grade = 0 ORDER BY 1 LIMIT 1").fetchone()
+            " AND j.grade = 0 AND NOT EXISTS (SELECT 1 FROM job o WHERE o.npc_id = j.npc_id"
+            " AND o.workplace_id = j.workplace_id AND o.ended IS NOT NULL) ORDER BY 1 LIMIT 1").fetchone()
         when = 40 * DAY
         store.conn.execute("UPDATE job SET ended = ?, why = 1 WHERE npc_id = ? AND started = ?",
                            (when, person, started))

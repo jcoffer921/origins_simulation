@@ -1,4 +1,6 @@
-"""Where everybody was through a day (origin.engine.days). See docs/superpowers/specs/2026-12-30-daily-places-and-times.md."""
+"""Where everybody was through a day (origin.engine.days). See docs/superpowers/specs/2026-12-30-daily-places-and-times.md.
+
+In a world made before hours were saved with each post. tests/test_days_saved_hours.py has the others."""
 import contextlib
 import datetime
 import hashlib
@@ -17,15 +19,16 @@ from origin.engine.commands import Saves
 from origin.engine.scheduler import advance
 from origin.store.db import open_save
 from origin.store.digest import world_digest
+from origin.world.region import BEFORE_HOURS, create_world
 from tests.web_case import WebCase
 
 MONTHS = 30
 EIGHT_TO_TEN = range(32, 40)
 
 
-def made(folder, months=MONTHS, name="test"):
+def made(folder, months=MONTHS, name="test", preset=BEFORE_HOURS):
     saves = Saves(pathlib.Path(folder))
-    saves.new_world(name, seed=5)
+    create_world(saves.path(name), seed=5, preset=preset)
     for _ in range(months // 12):
         step(saves, name, 12)
     if months % 12:
@@ -38,12 +41,14 @@ def step(saves, name, months):
 
 
 class DaysCase(unittest.TestCase):
+    preset = BEFORE_HOURS
+
     @classmethod
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         cls.addClassCleanup(temp.cleanup)
         cls.folder = pathlib.Path(temp.name)
-        cls.save = made(cls.folder)
+        cls.save = made(cls.folder, preset=cls.preset)
         cls.conn = sqlite3.connect(cls.save)
         cls.addClassCleanup(cls.conn.close)
         cls.rule = days.Days(cls.conn)
@@ -216,7 +221,7 @@ class TheSameAnswer(DaysCase):
         first = self.told(self.conn)
         self.assertEqual(self.told(self.copy()), first)
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-            Saves(pathlib.Path(folder)).new_world("test", seed=5)
+            create_world(pathlib.Path(folder) / "test.save", seed=5, preset=self.preset)
             store = open_save(pathlib.Path(folder) / "test.save")
             try:
                 now, end = 0, (self.last + 1) * DAY
@@ -276,8 +281,8 @@ class TheSameAnswer(DaysCase):
     def test_no_page_of_the_player_reads_it(self):
         source = pathlib.Path(days.__file__).parents[1]
         for file in (*(source / "knowledge").glob("*.py"), *(source / "engine").glob("*.py"), source / "web" / "library.py"):
-            if file.name not in ("days.py", "developer.py"):
-                self.assertNotRegex(file.read_text("utf-8"), r"engine import .*\bdays\b|engine\.days", file)
+            if file.name not in ("days.py", "developer.py", "roster.py"):
+                self.assertNotRegex(file.read_text("utf-8"), r"engine import .*\bdays\b|engine\.days|\broster\b", file)
 
 
 class Settled(DaysCase):

@@ -485,6 +485,8 @@ def notices(slot: str, found: dict, names: list[str], settlement: str, as_of: st
               "<button>Show</button></form>")
     columns = ("number", "occupation", "grade", "workplace", "settlement", "requirements", "pay",
                "opened", "apply_by")
+    if any("hours" in n for n in found["notices"]):  # a world made before J1 has none
+        columns = (*columns[:3], "hours", *columns[3:])
 
     def listed(caption: str, past: bool, empty: str) -> str:
         return table(caption, [c.capitalize().replace("_", " ") for c in columns],

@@ -1,0 +1,302 @@
+"""Hours saved with each post, essential services and their crews (J1). See
+docs/superpowers/specs/2026-12-31-finish-jobs.md."""
+import contextlib
+import dataclasses
+import pathlib
+import sqlite3
+import tempfile
+import unittest
+
+from origin.config import default_config
+from origin.engine import days, shifts, workplaces
+from origin.engine.clock import DAY, YEAR
+from origin.engine.occupations import OCCUPATIONS
+from origin.engine.population import check_invariants
+from origin.engine.scheduler import advance
+from origin.knowledge import player, roster
+from origin.store.db import open_save
+from origin.store.digest import world_digest
+from origin.world.region import create_world
+from tests.helpers import StoreCase, engine
+
+RULES = default_config().work["schedules"]
+POLICE, FIRE, RETAIL, CLERK, PHYSICIAN, CLEANER = 11, 12, 31, 34, 1, 32
+NAMES = ("Early morning", "Early day", "Standard day", "School day", "Afternoon", "Evening", "Overnight",
+         "Rotating", "Flexible")
+
+
+def hours(name, turn=0, span=84):
+    """Worked in an average week."""
+    cycle = RULES["patterns"][name]["cycle"]
+    return 7 / 4 * sum(one[1] - one[0] for one in cycle if one) / len(cycle)
+
+
+class Patterns(unittest.TestCase):
+    def test_the_nine_schedules_are_there(self):
+        self.assertEqual({one["schedule"] for one in RULES["patterns"].values()}, set(NAMES))
+
+    def test_ordinary_jobs_have_forty_hours_and_essential_ones_more(self):
+        essential = {"Physician", "Nurse", "Paramedic", "Pharmacist", "Police officer"}
+        for occupation in OCCUPATIONS.values():
+            for size in ("main", "small"):
+                for name in shifts.options(RULES, occupation.id, size):
+                    if RULES["patterns"][name]["schedule"] == "Flexible":
+                        continue
+                    if occupation.name in essential:
+                        self.assertTrue(40 < hours(name) <= 45, (occupation.name, name))
+                    elif occupation.name != "Firefighter":
+                        self.assertEqual(hours(name), 40, (occupation.name, name))
+        self.assertEqual(hours("three on, days"), 42)
+        self.assertEqual(hours("every other day"), 42)
+
+    def test_nobody_begins_again_within_eleven_hours(self):
+        for name, one in RULES["patterns"].items():
+            cycle, early = one["cycle"], int(one.get("relief", False))
+            begins = [(day * 96 + slot[0] - early, day * 96 + slot[1])
+                      for day, slot in enumerate(cycle * 2) if slot]
+            for (_, end), (start, _) in zip(begins, begins[1:]):
+                self.assertGreaterEqual(start - end, 11 * 4, name)
+
+    def test_every_cycle_fits_the_span_that_is_compared(self):
+        for one in RULES["patterns"].values():
+            self.assertEqual(shifts.SPAN % len(one["cycle"]), 0)
+
+    def test_words(self):
+        for name, turn, words in (
+                ("standard", 0, "9 AM to 5 PM, Monday to Friday"),
+                ("school", 0, "7:30 AM to 3:30 PM, school days"),
+                ("standard, any days", 1, "9 AM to 5 PM, Tuesday to Saturday"),
+                ("standard, any days", 3, "9 AM to 5 PM, Thursday to Monday"),
+                ("three on, nights", 0, "7 PM to 7 AM the next day, three days on, three days off"),
+                ("every other day", 1, "7 AM to 7 PM, every other day"),
+                ("desk", 0, "Rotating: 7 AM to 4 PM, then 2 PM to 11 PM, then a day off"),
+                ("flexible", 0, "Flexible: 8 hours between 7 AM and 7 PM, Monday to Friday")):
+            self.assertEqual(shifts.words(RULES, name, turn, None), words)
+        self.assertEqual(shifts.words(RULES, "early day", 0, 2),
+                         "7 AM to 3 PM, Monday to Friday, and on call one week in four")
+
+
+class Services(StoreCase):
+    def world(self):
+        path = self.directory / "w.save"
+        create_world(path, seed=32)
+        return self.track(open_save(path)).conn
+
+    def test_emergencies_come_before_consultations_and_where_the_doctors_are(self):
+        conn = self.world()
+        kinds = [shifts.services_of(conn, place) for place, in conn.execute(
+            "SELECT id FROM workplace WHERE sector = 'Healthcare' ORDER BY id")]
+        first = next(those for those in kinds if "Emergency doctor" in those)
+        self.assertLess(first.index("Emergency doctor"), first.index("Consultations"))
+        self.assertEqual(sum("Emergency doctor" in those for those in kinds), 1)
+        doctors = dict(conn.execute("SELECT workplace_id, COUNT(*) FROM post WHERE occupation = ? GROUP BY 1", (PHYSICIAN,)))
+        place, = conn.execute("SELECT workplace_id FROM service WHERE kind = 'Emergency doctor'").fetchone()
+        self.assertEqual(doctors[place], max(doctors.values()))
+
+    def test_what_only_one_did_for_the_county_goes_on_when_it_closes(self):
+        conn, rules = self.world(), RULES
+        main, small = [row[0] for row in conn.execute("SELECT id FROM workplace WHERE sector = 'Public safety' ORDER BY id")]
+        shifts.pass_on(conn, rules, main, [small], 5 * DAY)
+        self.assertEqual(shifts.services_of(conn, small)[:2], ["Police desk", "Police patrol"])
+        self.assertIn("Police day desk", shifts.services_of(conn, small))
+        self.assertEqual(shifts.size_of(conn, small), "main")  # so its next posts can have nights
+
+
+class Choosing(unittest.TestCase):
+    """The rule alone: who covers what, by posts."""
+
+    def crew(self, occupation, kinds, number, size="main"):
+        found = []
+        for _ in range(number):
+            found.append(shifts.choose(RULES, occupation, size, kinds, found)[0])
+        return found
+
+    def test_four_posts_cover_one_seat_at_all_hours_and_eight_cover_two(self):
+        for number, kinds in ((4, ["Police desk"]), (8, ["Police desk", "Police patrol"])):
+            crew = self.crew(POLICE, kinds, number)
+            self.assertEqual(shifts.missing(RULES, POLICE, kinds, crew), 0)
+            self.assertGreater(shifts.missing(RULES, POLICE, kinds, crew[:-1]), 0)
+        self.assertEqual({one.pattern.split(",")[0] for one in crew}, {"three on", "every other day", "every other night"})
+
+    def test_three_cover_the_smaller_desk_every_day(self):
+        crew = self.crew(POLICE, ["Police day desk"], 3, "small")
+        self.assertEqual(shifts.missing(RULES, POLICE, ["Police day desk"], crew), 0)
+
+    def test_the_post_whose_hours_others_have_too_costs_nothing(self):
+        crew = self.crew(POLICE, ["Police desk"], 5)
+        lost = shifts.losses(RULES, POLICE, ["Police desk"], crew)
+        self.assertEqual(sorted(lost)[0], 0)
+        self.assertGreater(max(lost), 0)
+        self.assertEqual(shifts.losses(RULES, CLEANER, [], self.crew(CLEANER, [], 3)), [0, 0, 0])
+
+    def test_a_gap_is_filled_by_the_next_post(self):
+        crew = self.crew(POLICE, ["Police desk"], 4)
+        for gone in range(4):
+            left = crew[:gone] + crew[gone + 1:]
+            new, gain = shifts.choose(RULES, POLICE, "main", ["Police desk"], left)
+            self.assertEqual((new.pattern, new.turn), (crew[gone].pattern, crew[gone].turn))
+            self.assertEqual(gain, 42)  # hours a week
+
+    def test_flexible_hours_never_count(self):
+        self.assertEqual(shifts.mask(RULES, "flexible", 0), 0)
+
+    def test_people_on_call_take_different_weeks(self):
+        crew = self.crew(FIRE, ["Fire call-out"], 5, "small")
+        self.assertEqual([one.call for one in crew], [0, 1, 2, 3, 0])
+        self.assertEqual([lost > 0 for lost in shifts.losses(RULES, FIRE, ["Fire call-out"], crew)],
+                         [False, True, True, True, False])
+
+
+class NewWorlds(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        cls.addClassCleanup(temp.cleanup)
+        cls.folder = pathlib.Path(temp.name)
+        cls.fresh = cls.folder / "fresh.save"
+        create_world(cls.fresh, seed=5)
+        cls.path = cls.folder / "w.save"
+        create_world(cls.path, seed=5)
+        store = open_save(cls.path)
+        advance(store, default_config(), 3 * YEAR)
+        cls.problems = check_invariants(store)
+        store.close()
+        cls.conn = sqlite3.connect(cls.path)
+        cls.addClassCleanup(cls.conn.close)
+        cls.rule = days.Days(cls.conn)
+
+    def find(self, sql, *values):
+        return self.conn.execute(sql, values).fetchall()
+
+    def test_every_post_has_hours_and_keeps_them(self):
+        self.assertEqual(self.problems, [])
+        self.assertEqual(self.find("SELECT COUNT(*) FROM post"), self.find("SELECT COUNT(*) FROM post_shift"))
+        self.assertGreater(self.find("SELECT COUNT(*) FROM post WHERE since > 0")[0][0], 10)
+        with contextlib.closing(sqlite3.connect(self.fresh)) as fresh:
+            before = fresh.execute("SELECT * FROM post_shift ORDER BY post_id").fetchall()
+        self.assertEqual(before, self.find("SELECT * FROM post_shift ORDER BY post_id")[:len(before)])
+        for sql in ("UPDATE post_shift SET turn = 1", "DELETE FROM post_shift"):
+            with self.assertRaises(sqlite3.IntegrityError):
+                self.conn.execute(sql)
+
+    def test_the_towns_and_what_is_covered_where(self):
+        self.assertEqual(self.find("SELECT r.name, COUNT(*) FROM npc n JOIN region r ON r.id = n.region_id"
+                                   " GROUP BY r.id ORDER BY 2 DESC"),
+                         [("Millbrook", 1100), ("Oakridge", 600), ("Fairmont", 300)])
+        with contextlib.closing(sqlite3.connect(self.fresh)) as fresh:
+            found = {}
+            for town, sector, kind in fresh.execute(
+                    "SELECT r.name, w.sector, s.kind FROM service s JOIN workplace w ON w.id = s.workplace_id"
+                    " JOIN region r ON r.id = w.region_id"):
+                found.setdefault((town, sector), set()).add(kind)
+            sectors = {town: {row[0] for row in fresh.execute(
+                "SELECT sector FROM workplace w JOIN region r ON r.id = w.region_id WHERE r.name = ?", (town,))}
+                for town in ("Oakridge", "Fairmont")}
+            self.assertTrue(fresh.execute(  # somebody can sit at a clinic's reception
+                "SELECT 1 FROM post p JOIN workplace w ON w.id = p.workplace_id"
+                " WHERE w.sector = 'Healthcare' AND p.occupation = ?", (CLERK,)).fetchone())
+        self.assertEqual(found["Millbrook", "Public safety"], {"Police desk", "Police patrol", "Fire crew"})
+        self.assertEqual(found["Oakridge", "Public safety"], {"Police day desk", "Fire call-out"})
+        self.assertNotIn(("Fairmont", "Public safety"), found)  # served by the others
+        self.assertIn("Agriculture", sectors["Fairmont"])
+        self.assertNotIn("Agriculture", sectors["Oakridge"])
+
+    def test_days_follow_the_saved_hours(self):
+        last = self.find("SELECT sim_time / 86400 FROM world")[0][0] - 1
+        saved = {row[0]: row[1:3] for row in self.find("SELECT post_id, pattern, turn FROM post_shift")}
+        seen = set()
+        for day in range(last - 14, last):
+            for place in self.rule.workplaces(day):
+                for npc_id in self.rule._employed(place, day):
+                    for job in self.rule.jobs[npc_id]:
+                        if job.place != place or job.ended is not None or job.started > (day - 2) * DAY:
+                            continue
+                        name, turn = saved[job.post]
+                        slot = shifts.slot(self.rule.schedules, name, turn, day)
+                        found = self.rule._pattern(job, day)
+                        kind = self.rule.schedules["patterns"][name]
+                        if kind["schedule"] == "Flexible":
+                            self.assertTrue(found is None or 28 <= found[0] and found[1] <= 76
+                                            and found[1] - found[0] == 32)
+                        elif slot is None or kind.get("school") and not days.is_school_day(day):
+                            self.assertIsNone(found)
+                        else:  # the next shift is there a quarter of an hour before
+                            self.assertEqual(found, (slot[0] - bool(kind.get("relief")), slot[1]))
+                        seen.add(kind["schedule"])
+        self.assertGreater(len(seen), 6)
+
+    def test_a_colleague_who_leaves_changes_nobody_elses_hours(self):
+        place, = self.find("SELECT id FROM workplace WHERE sector = 'Healthcare' AND closing_at IS NULL")[0]
+        day = self.rule.now // DAY - 5
+        copy = self.folder / "left.save"
+        with contextlib.closing(sqlite3.connect(copy)) as other:
+            self.conn.backup(other)
+            gone, = other.execute("SELECT npc_id FROM job WHERE workplace_id = ? AND ended IS NULL"
+                                  " ORDER BY started LIMIT 1", (place,)).fetchone()
+            other.execute("UPDATE job SET ended = ?, why = 3 WHERE npc_id = ? AND ended IS NULL",
+                          ((day - 2) * DAY, gone))
+            other.commit()
+            after = days.Days(other)
+            for npc_id in set(self.rule._employed(place, day)) - {gone}:
+                self.assertEqual(after._duties(npc_id, day), self.rule._duties(npc_id, day))
+
+    def test_a_notice_says_the_hours_of_its_post(self):
+        view = player.PlayerView(self.conn)
+        found = view.notices()["notices"]
+        self.assertTrue(found)
+        self.assertTrue(all(one["hours"] for one in found))
+        text = repr(found)
+        for inner in ("three on, days", "turn", "Police desk"):
+            self.assertNotIn(inner, text)
+
+    def test_the_review_finds_who_is_there_and_what_is_missing(self):
+        day = self.rule.now // DAY - 3
+        found = [service for place, in self.find("SELECT DISTINCT workplace_id FROM service s JOIN workplace w"
+                                                " ON w.id = s.workplace_id WHERE w.closing_at IS NULL")
+                 for service in roster.day(self.rule, place, day)]
+        self.assertTrue(found)
+        for service in found:
+            covered = 0
+            for one, two in zip(service["intervals"], service["intervals"][1:]):
+                self.assertLessEqual(one["to"], two["from"])
+            for one in service["intervals"]:
+                covered += one["to"] - one["from"]
+                for occupation, there in one["crew"].items():
+                    self.assertEqual(len(set(there)), len(there))
+                self.assertEqual(bool(one["missing"]), one["reason"] is not None)
+            self.assertEqual(covered, service["required"])
+
+
+class OlderWorlds(StoreCase):
+    def test_the_recipe_before_gives_a_world_without_saved_hours(self):
+        path = self.directory / "old.save"
+        create_world(path, seed=5, preset=14)
+        store = self.track(open_save(path))
+        advance(store, default_config(), YEAR)
+        self.assertEqual(check_invariants(store), [])
+        self.assertEqual(store.conn.execute("SELECT (SELECT COUNT(*) FROM post_shift),"
+                                            " (SELECT COUNT(*) FROM service)").fetchone(), (0, 0))
+        self.assertIsNone(days.Days(store.conn).schedules)
+        self.assertNotIn("hours", player.PlayerView(store.conn).notices()["notices"][0])
+
+
+class SameWorld(StoreCase):
+    def test_in_both_versions_and_however_it_is_stepped(self):
+        found = set()
+        for number, (version, steps) in enumerate((("python", 1), ("python", 7), ("auto", 1), ("auto", 5))):
+            with engine(version):
+                path = self.directory / f"{number}.save"
+                create_world(path, seed=9)
+                store = open_save(path)
+                for step in range(1, steps + 1):
+                    advance(store, default_config(), 2 * YEAR * step // steps)
+                    if step == steps // 2:  # closed and opened again on the way
+                        store.close()
+                        store = open_save(path)
+                found.add(world_digest(store))
+                store.close()
+        self.assertEqual(len(found), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

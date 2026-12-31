@@ -216,7 +216,7 @@ class OtherWorlds(StoreCase):
         del rates["subjects"]
         with mock.patch.object(db, "MIGRATIONS", db.MIGRATIONS[:9]), \
                 mock.patch.object(db, "SCHEMA_VERSION", 10):
-            create_world(path, seed=3, config=dataclasses.replace(default_config(), social=rates))
+            create_world(path, seed=3, config=dataclasses.replace(default_config(), social=rates), preset=14)
         store = self.track(open_save(path))
         advance(store, default_config(), YEAR // 2)
         self.assertEqual(store.conn.execute("PRAGMA user_version").fetchone(), (10,))

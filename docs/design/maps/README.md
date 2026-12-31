@@ -16,7 +16,7 @@ Nothing.
 |---|---|---|
 | Crestwood County | Three towns in one region | not made |
 | Millbrook | Urban, 1,100 people at the start | not made |
-| Fairmont | Suburban, 600 people at the start | not made |
-| Oakridge | Rural, 300 people at the start | not made |
+| Oakridge | Suburban, 600 people at the start | not made |
+| Fairmont | Rural, 300 people at the start | not made |
 
-The game stores which town a person or workplace is in, but no position, street or distance on a map. Where things stand on a map is the artist's choice until a rule says otherwise. Start with a rough county map, because it settles where the towns lie.
+The game stores which town a person or workplace is in, but no position, street or distance on a map. Where things stand on a map is the artist's choice until a rule says otherwise. In worlds made before 2026-12-31, Oakridge and Fairmont are the other way round. Start with a rough county map, because it settles where the towns lie.

@@ -178,8 +178,17 @@ _WORK = {
 }
 
 
+_HOURS = {
+    "a post has no hours in a world that saves them": """
+        SELECT 1 FROM post WHERE EXISTS (SELECT 1 FROM service)
+            AND id NOT IN (SELECT post_id FROM post_shift)""",
+}
+
+
 def failed_checks(conn, scheduling: str) -> list[str]:
     checks = _CHECKS | (_EVENT_DRIVEN | _WORK if scheduling == "event" else _QUARTERLY)
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'post_shift'").fetchone():
+        checks |= _HOURS  # a save from before schema 12 has no place for them
     return [problem for problem, query in checks.items()
             if conn.execute(query + " LIMIT 1").fetchone()]
 

@@ -1,0 +1,290 @@
+"""Hours of work, saved with each post, and the essential services they must cover (J1).
+
+A post has a pattern and a turn in it, chosen once, when the post is made. Both name an entry of the
+world's own saved settings (`work.schedules`), which never change, so a finished day cannot either.
+A service belongs to a workplace: at which hours how many people of which occupation must be there.
+
+The hours of posts are compared as whole numbers with one bit for each half hour of 84 days, in
+which every cycle fits a whole number of times. Nothing here reads who holds a post.
+
+Worlds made before J1 have no such settings and go on without. Rules:
+docs/superpowers/specs/2026-12-31-finish-jobs.md
+"""
+import collections
+import functools
+import json
+import typing
+
+from origin.engine.occupations import OCCUPATIONS
+
+SPAN = 84  # days
+_A_DAY = 48  # half hours
+_ALL = (1 << SPAN * _A_DAY) - 1
+CONTINUOUS, DAILY, ON_CALL = 1, 2, 3
+OPENED, CUT = 1, 2  # staffing_choice.what
+_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+class Shift(typing.NamedTuple):
+    pattern: str
+    turn: int
+    call: int | None = None  # which week of the cycle they are on call
+
+
+def options(rules: dict, occupation: int, size: str) -> list[str]:
+    """The patterns a post of this occupation may get. A name twice in the list is twice as common."""
+    found = rules["occupations"].get(OCCUPATIONS[occupation].name, rules["occupations"]["other"])
+    return found.get(size, found["main"]) if isinstance(found, dict) else found
+
+
+def slot(rules: dict, name: str, turn: int, day: int):
+    """[from, to] in quarter hours for a shift that begins that day, or None. Day 0 is a Thursday, so
+    turn 0 of a week begins on a Monday."""
+    cycle = rules["patterns"][name]["cycle"]
+    return cycle[(day + 3 - turn) % len(cycle)]
+
+
+def _turns(rules: dict, name: str) -> list[int]:
+    return rules["patterns"][name].get("turns", [0])
+
+
+@functools.lru_cache(maxsize=1024)
+def _mask(cycle: tuple, turn: int) -> int:
+    found = 0
+    for day in range(SPAN):
+        if one := cycle[(day - turn) % len(cycle)]:
+            found |= ((1 << (one[1] - one[0]) // 2) - 1) << day * _A_DAY + one[0] // 2
+    return found & _ALL | found >> SPAN * _A_DAY  # a night that ends after the last day
+
+
+def _key(cycle) -> tuple:
+    return tuple(one and tuple(one) for one in cycle)
+
+
+def mask(rules: dict, name: str, turn: int) -> int:
+    """Flexible hours are known only once the day is over, so they never count as cover."""
+    one = rules["patterns"][name]
+    return 0 if one["schedule"] == "Flexible" else _mask(_key(one["cycle"]), turn)
+
+
+def window(service: dict) -> tuple:
+    """The week of a service, Monday first."""
+    if service["level"] == CONTINUOUS:
+        return ((0, 96),) * 7
+    return tuple(tuple(service["hours"]) if day < service.get("days", 7) else None for day in range(7))
+
+
+def seats(service: dict, occupation: int) -> int:
+    return service["crew"].get(OCCUPATIONS[occupation].name, [0])[0]
+
+
+def _add(layers: list[int], bits: int) -> None:
+    """layers[k]: where more than k people are."""
+    for number, layer in enumerate(layers):
+        layers[number], bits = layer | bits, layer & bits
+        if not bits:
+            return
+    layers.append(bits)
+
+
+def _layers(masks) -> list[int]:
+    found: list[int] = []
+    for one in masks:
+        _add(found, one)
+    return found
+
+
+def _needed(rules: dict, occupation: int, kinds) -> list[int]:
+    found = []
+    for kind in kinds:
+        service = rules["services"][kind]
+        if service["level"] != ON_CALL:
+            found += [_mask(window(service), 0)] * seats(service, occupation)
+    return _layers(found)
+
+
+def _called(rules: dict, occupation: int, kinds) -> int:
+    """Quarter hours in a week for which somebody of this occupation is on call here."""
+    return sum(one[1] - one[0] for kind in kinds if rules["services"][kind]["level"] == ON_CALL
+               and seats(rules["services"][kind], occupation) for one in window(rules["services"][kind]) if one)
+
+
+def _covered(needed: list[int], there: list[int]) -> int:
+    return sum((need & have).bit_count() for need, have in zip(needed, there))
+
+
+def _weekly(half_hours: int) -> float:
+    return half_hours * 7 / (2 * SPAN)
+
+
+def missing(rules: dict, occupation: int, kinds, crew: list[Shift]) -> float:
+    """Hours a week that these posts leave open, were all of them held."""
+    needed = _needed(rules, occupation, kinds)
+    there = _layers(mask(rules, one.pattern, one.turn) for one in crew)
+    return _weekly(sum(need.bit_count() for need in needed) - _covered(needed, there))
+
+
+def losses(rules: dict, occupation: int, kinds, crew: list[Shift]) -> list[float]:
+    """For each post, the covered hours a week that would go with it."""
+    needed, called = _needed(rules, occupation, kinds), _called(rules, occupation, kinds)
+    found = [0.0] * len(crew)
+    if needed:
+        masks = [mask(rules, one.pattern, one.turn) for one in crew]
+        whole = _covered(needed, _layers(masks))
+        found = [_weekly(whole - _covered(needed, _layers(masks[:n] + masks[n + 1:])))
+                 for n in range(len(masks))]
+    if called:
+        weeks = collections.Counter(one.call for one in crew)
+        for number, one in enumerate(crew):
+            if one.call is not None and weeks[one.call] == 1:
+                found[number] += called / 4 / rules["call_weeks"]
+    return found
+
+
+def choose(rules: dict, occupation: int, size: str, kinds, crew: list[Shift]) -> tuple[Shift, float]:
+    """(the hours of a new post, the hours a week it covers that nobody did). What is not covered
+    comes first. Then the pattern and the turn that the fewest posts have, in the order of the
+    settings."""
+    names = options(rules, occupation, size)
+    needed = _needed(rules, occupation, kinds)
+    there = _layers(mask(rules, one.pattern, one.turn) for one in crew)
+    before = [_ALL, *there]
+    gaps = [need & before[number] & ~(there[number] if number < len(there) else 0) if number < len(before) else 0
+            for number, need in enumerate(needed)]
+    patterns = collections.Counter(one.pattern for one in crew)
+    turns = collections.Counter((one.pattern, one.turn) for one in crew)
+    best = None
+    for order, name in enumerate(dict.fromkeys(names)):
+        for turn in _turns(rules, name):
+            gain = sum((gap & mask(rules, name, turn)).bit_count() for gap in gaps) if needed else 0
+            key = -gain, patterns[name] / names.count(name), turns[name, turn], order, turn
+            if best is None or key < best[0]:
+                best = key, name, turn
+    key, name, turn = best
+    call = None
+    if _called(rules, occupation, kinds):
+        weeks = collections.Counter(one.call for one in crew)
+        call = min(range(rules["call_weeks"]), key=lambda week: (weeks[week], week))
+    return Shift(name, turn, call), _weekly(-key[0])
+
+
+# What is saved
+
+def read_rules(conn) -> dict | None:
+    """The world's own, or None for a world without saved hours."""
+    row = conn.execute("SELECT settings FROM world_policy").fetchone()
+    return row and json.loads(row[0]).get("work", {}).get("schedules")
+
+
+def crew_of(conn, place: int, occupation: int) -> dict[int, Shift]:
+    """The posts that are to stay: post -> its hours."""
+    return {row[0]: Shift(*row[1:]) for row in conn.execute(
+        "SELECT p.id, s.pattern, s.turn, s.call_week FROM post p JOIN post_shift s ON s.post_id = p.id"
+        " WHERE p.workplace_id = ? AND p.occupation = ? AND p.cut_at IS NULL ORDER BY p.id",
+        (place, occupation))}
+
+
+def services_of(conn, place: int) -> list[str]:
+    """In the order in which they get the people who are there."""
+    return [row[0] for row in conn.execute(
+        "SELECT kind FROM service WHERE workplace_id = ? ORDER BY rank", (place,))]
+
+
+def size_of(conn, place: int) -> str:
+    """"main" in the largest town within reach, else "small"."""
+    return conn.execute("SELECT size FROM workplace_size WHERE workplace_id = ?", (place,)).fetchone()[0]
+
+
+def give(conn, rules: dict, place: int, occupation: int, post: int, now: int) -> None:
+    """Hours for a post that has just been made."""
+    found, gain = choose(rules, occupation, size_of(conn, place), services_of(conn, place),
+                         list(crew_of(conn, place, occupation).values()))
+    conn.execute("INSERT INTO post_shift VALUES (?, ?, ?, ?, ?)", (post, now, *found))
+    conn.execute("INSERT INTO staffing_choice VALUES (?, ?, ?, ?)", (post, now, OPENED, round(gain, 2)))
+
+
+def _best_staffed(conn, service: dict, places: list[int]) -> int:
+    """The workplace with the most posts for this service. The lowest number settles a tie."""
+    wanted = [o.id for o in OCCUPATIONS.values() if o.name in service["crew"]]
+    marks = ", ".join("?" * len(wanted))
+    return min(places, key=lambda place: (-conn.execute(
+        f"SELECT COUNT(*) FROM post WHERE workplace_id = ? AND cut_at IS NULL AND occupation IN ({marks})",
+        (place, *wanted)).fetchone()[0], place))
+
+
+def begin(conn, rules: dict) -> None:
+    """For a new world: which services each workplace has, and hours for every post."""
+    people = dict(conn.execute("SELECT region_id, COUNT(*) FROM npc WHERE death_time IS NULL GROUP BY 1"))
+    places = conn.execute("SELECT w.id, w.sector, w.region_id, COALESCE(r.parent_id, r.id) FROM workplace w"
+                          " JOIN region r ON r.id = w.region_id ORDER BY w.id").fetchall()
+    largest: dict[int, int] = {}
+    for _, _, town, reach in places:
+        if reach not in largest or people.get(town, 0) > people.get(largest[reach], 0):
+            largest[reach] = town
+    sizes = {place: "main" if largest[reach] == town else "small" for place, _, town, reach in places}
+    found: dict[int, list[str]] = {}
+    for kind, service in sorted(rules["services"].items(), key=lambda one: one[1]["rank"]):
+        fit: dict[int, list[int]] = {}
+        for place, sector, _, reach in places:
+            if service["sector"] == sector and service.get("where", sizes[place]) == sizes[place]:
+                fit.setdefault(reach, []).append(place)
+        for those in fit.values():
+            for place in [_best_staffed(conn, service, those)] if service.get("once") else those:
+                found.setdefault(place, []).append(kind)
+    conn.executemany("INSERT INTO workplace_size VALUES (?, ?)", sizes.items())
+    conn.executemany("INSERT INTO service VALUES (?, ?, ?, 0)", [
+        (place, rules["services"][kind]["rank"], kind) for place, kinds in found.items() for kind in kinds])
+    crews: dict[tuple, list[Shift]] = {}
+    rows = []
+    for post, place, occupation in conn.execute(
+            "SELECT id, workplace_id, occupation FROM post ORDER BY id").fetchall():
+        crew = crews.setdefault((place, occupation), [])
+        crew.append(choose(rules, occupation, sizes[place], found.get(place, ()), crew)[0])
+        rows.append((post, 0, *crew[-1]))
+    conn.executemany("INSERT INTO post_shift VALUES (?, ?, ?, ?, ?)", rows)
+
+
+def pass_on(conn, rules: dict, place: int, others: list[int], now: int) -> None:
+    """A workplace is gone. What it alone did for the county goes to whichever of the others
+    has the most people for it."""
+    for rank, kind in conn.execute("SELECT rank, kind FROM service WHERE workplace_id = ?"
+                                   " ORDER BY rank", (place,)).fetchall():
+        if rules["services"][kind].get("once"):
+            to = _best_staffed(conn, rules["services"][kind], others)
+            conn.execute("INSERT OR IGNORE INTO service VALUES (?, ?, ?, ?)", (to, rank, kind, now))
+            conn.execute("UPDATE workplace_size SET size = 'main' WHERE workplace_id = ?"
+                         " AND 'main' = (SELECT size FROM workplace_size WHERE workplace_id = ?)",
+                         (to, place))
+
+
+def replace(conn, place: int, new: int, now: int) -> None:
+    """A new workplace opens where the old one was, and does what it did."""
+    conn.execute("INSERT INTO workplace_size SELECT ?, size FROM workplace_size WHERE workplace_id = ?",
+                 (new, place))
+    conn.execute("INSERT INTO service SELECT ?, rank, kind, ? FROM service WHERE workplace_id = ?",
+                 (new, now, place))
+
+
+# In words, for a public notice
+
+def _clock(quarter: int) -> str:
+    hour, minute = divmod(quarter % 96 * 15, 60)
+    return f"{(hour - 1) % 12 + 1}{f':{minute:02}' if minute else ''} {'AM' if hour < 12 else 'PM'}"
+
+
+def _span(one) -> str:
+    return f"{_clock(one[0])} to {_clock(one[1])}{' the next day' if one[1] > 96 else ''}"
+
+
+def words(rules: dict, name: str, turn: int, call: int | None) -> str:
+    pattern = rules["patterns"][name]
+    cycle = pattern["cycle"]
+    times = [one for one in cycle if one]
+    if pattern.get("school"):
+        text = f"{_span(times[0])}, school days"
+    elif "words" in pattern:
+        text = pattern["words"].format(*map(_span, times))
+    else:
+        first, last = _WEEKDAYS[turn % 7], _WEEKDAYS[(turn + len(times) - 1) % 7]
+        text = f"{_span(times[0])}, {first} to {last}"
+    return text + (", and on call one week in four" if call is not None else "")

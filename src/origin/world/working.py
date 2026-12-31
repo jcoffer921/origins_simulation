@@ -28,6 +28,9 @@ _ENTRY_SHARE = 0.11     # of all jobs, for each occupation that needs no trainin
 _EMPLOYED = 0.38        # of everyone living
 
 
+CLERK = next(o.id for o in OCCUPATIONS.values() if o.name == "Office clerk")
+
+
 class Economy:
     """Workplaces first, then lives, then the posts the living hold, then empty posts."""
 
@@ -46,6 +49,8 @@ class Economy:
             groups.setdefault(group, []).append((region, people))
             reach[region] = groups[group]
             for sector in sectors:
+                # somebody sits at a clinic's reception (J1)
+                desks = [CLERK] if sector == "Healthcare" and self.rules.get("schedules") else []
                 works = [o for o in OCCUPATIONS.values() if o.sector == sector]
                 share = sum(_ENTRY_SHARE if not o.training
                             else (1 - 5 * _ENTRY_SHARE) * o.weight / trained for o in works)
@@ -53,8 +58,8 @@ class Economy:
                 for number in range(1, count + 1):
                     self.workplaces.append((len(self.workplaces) + 1, region, sector,
                                             f"{name} {_KIND[sector]} {number}", None))
-                    for o in works:
-                        by_trade.setdefault((region, o.id), []).append(self.workplaces[-1][0])
+                    for occupation in [o.id for o in works] + desks:
+                        by_trade.setdefault((region, occupation), []).append(self.workplaces[-1][0])
         self.places = lives.Places(reach, by_trade)
         self.posts: list[tuple] = []
         store.conn.executemany("INSERT INTO workplace VALUES (?, ?, ?, ?, ?)", self.workplaces)

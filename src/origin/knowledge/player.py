@@ -13,7 +13,7 @@ import json
 import pathlib
 import sqlite3
 
-from origin.engine import calendar
+from origin.engine import calendar, shifts
 from origin.engine.education import high_school_day
 from origin.engine.occupations import GRADE_YEARS, GRADES, OCCUPATIONS, pay, studied, study
 from origin.knowledge import asking
@@ -503,7 +503,7 @@ class PlayerView:
             " ORDER BY v.closes_at / 86400 DESC, public_post(p.id), v.opening LIMIT ? OFFSET ?",
             (self.as_of, self.as_of, (today - CLOSED_NOTICES_DAYS + 1) * 86_400, settlement,
              settlement, limit + 1, after)).fetchall()
-        found = []
+        found, schedules = [], shifts.read_rules(self.conn)
         for post, opening, place, town, occupation, grade, opened, closes, closing in rows[:limit]:
             work = OCCUPATIONS[occupation]
             needs = [f"qualified as {work.name.lower()}"] if work.training else []
@@ -515,8 +515,16 @@ class PlayerView:
                 "pay": f"band {pay(occupation, grade)} of 5",
                 "opened": _day(opened), "apply_by": _day(closes),
                 "past": closes // 86_400 <= today,
-                "note": "This workplace is closing" if closing else None})
+                "note": "This workplace is closing" if closing else None}
+                | (self._hours(schedules, post, opened) if schedules else {}))
         return {"notices": found, "next": after + limit if len(rows) > limit else None}
+
+    def _hours(self, schedules: dict, post: int, opened: int) -> dict:
+        """As printed on the notice: those the post had when it was advertised."""
+        row = self.conn.execute(
+            "SELECT pattern, turn, call_week FROM post_shift WHERE post_id = ? AND from_at <= ?"
+            " ORDER BY from_at DESC LIMIT 1", (post, max(0, opened))).fetchone()
+        return {"hours": shifts.words(schedules, *row)} if row else {}
 
     # Small moments: what two people did where others could see it. They are kept apart from events,
     # so nothing else here can read them, and they are never news, a count or a reason for anything.
