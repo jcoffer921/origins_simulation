@@ -3,8 +3,10 @@ import dataclasses
 import functools
 import json
 import pathlib
+import tomllib
 
 CONFIG_PATH = pathlib.Path(__file__).resolve().parents[2] / "config" / "prototype-values.json"
+NAMES_PATH = CONFIG_PATH.with_name("place-names.toml")  # of private places, saved with each world
 
 
 @dataclasses.dataclass(frozen=True)
@@ -50,6 +52,8 @@ GENERATION_FIELDS = ("p_same_sex_partnership",)
 
 def load_config(path: pathlib.Path | None = None) -> Config:
     raw = json.loads((path or CONFIG_PATH).read_text(encoding="utf-8"))
+    if "places" in raw["work"]:
+        raw["work"]["places"].setdefault("names", tomllib.loads(NAMES_PATH.read_text(encoding="utf-8")))
     return Config(**{field.name: raw[field.name] for field in dataclasses.fields(Config)})
 
 

@@ -3,13 +3,14 @@ import datetime
 import json
 import sqlite3
 
-from origin.engine import aspirations, calendar
+from origin.engine import aspirations, calendar, places
 from origin.engine import days as whereabouts
 from origin.engine.clock import DAY
 from origin.engine.job_rules import first_working_time
 from origin.engine.occupations import GRADES, OCCUPATIONS
 from origin.engine.population import failed_checks
 from origin.engine.rng import draw
+from origin.knowledge import roster
 from origin.store import encounters
 from origin.store import work as codes
 from origin.world.lines import ACTS, ANSWERS, SUBJECTS
@@ -198,6 +199,60 @@ def profile(conn: sqlite3.Connection, npc_id: int, *, events: int = 100,
         "small_moments": small_moments(conn, npc_id),
         "events": history,
     }
+
+
+def towns(view) -> dict | None:
+    """Every place that is open, town by town: what it is, who works there by occupation, and which hours of its
+    services nobody covered in the last whole week. Places that closed and whose work nobody took over are there as
+    well. None for a world from before J2a. Without a whole week yet, the hours not covered are None."""
+    conn, rule = view.conn, whereabouts.Days(view.conn)
+    if not rule.kinds:
+        return None
+    today = rule.now // DAY
+    monday = today - (today + 3) % 7 - 7  # day 0 was a Thursday
+    names = dict(conn.execute("SELECT id, name FROM workplace"))
+    posts: dict[int, dict] = {}
+    for place, occupation, number, held in conn.execute(
+            "SELECT workplace_id, occupation, COUNT(*), COUNT(holder_id) FROM post WHERE cut_at IS NULL OR"
+            " holder_id IS NOT NULL GROUP BY 1, 2"):
+        posts.setdefault(place, {})[occupation] = number, held
+
+    def services(place: int) -> list[dict]:
+        found = [{"name": kind, "missing": None if monday < 0 else 0.0, "why": {}} for kind, in conn.execute(
+            "SELECT kind FROM service WHERE workplace_id = ? ORDER BY rank", (place,))]
+        for day in range(monday, monday + 7) if monday >= 0 else ():
+            for one in roster.day(rule, place, day):
+                row = next(row for row in found if row["name"] == one["service"])
+                row["missing"] += one["uncovered"] / 4
+                for part in one["intervals"]:
+                    if part["missing"]:
+                        row["why"][part["reason"]] = row["why"].get(part["reason"], 0) + (part["to"] - part["from"]) / 4
+        return found
+
+    found = []
+    for town, name in conn.execute("SELECT id, name FROM region WHERE id IN (SELECT region_id FROM workplace)"
+                                   " ORDER BY id").fetchall():
+        those, waiting = [], []
+        for place, (region, _, closing) in rule.places.items():
+            if region != town:
+                continue
+            if closing is not None and closing <= rule.now:
+                if conn.execute("SELECT 1 FROM workplace_need WHERE workplace_id = ?", (place,)).fetchone():
+                    waiting.append({"name": names[place], "kind": rule.kinds.kinds[place], "closed": _date(closing)})
+                continue
+            used, owner = conn.execute("SELECT property_id, ownership FROM workplace_kind WHERE workplace_id = ?",
+                                       (place,)).fetchone()
+            staff = posts.get(place, {})
+            employees = sum(held for _, held in staff.values())
+            those.append({
+                "name": names[place], "kind": rule.kinds.kinds[place], "property": used, "owner": owner,
+                "employees": employees, "size": places.size(employees), "posts": sum(n for n, _ in staff.values()),
+                "empty": sum(n - held for n, held in staff.values()),
+                "occupations": [{"name": OCCUPATIONS[o].name, "posts": n, "held": held} for o, (n, held) in sorted(staff.items())],
+                "hours": [one and [_clock(one[0]), _clock(one[1])] for one in rule.kinds.week(place)],
+                "services": services(place), "closes": None if closing is None else _date(closing)})
+        found.append({"name": name, "places": those, "waiting": waiting})
+    return {"week": None if monday < 0 else _date(monday * DAY), "towns": found}
 
 
 def _clock(quarter: int) -> str:

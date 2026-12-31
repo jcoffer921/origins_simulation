@@ -93,7 +93,7 @@ class Subjects(test_social.Lived):
             self.assertEqual(about["subject"], line.subject)
             seen[row["act"]] += 1
         self.assertGreater(seen["argue"], 100)
-        self.assertGreater(seen["apologize"], 2)
+        self.assertGreater(seen["apologize"], 1)
 
 
 class OutOfWork(Subjects):

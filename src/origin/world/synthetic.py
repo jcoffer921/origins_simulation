@@ -2,6 +2,7 @@
 import bisect
 import dataclasses
 import hashlib
+import math
 from collections.abc import Callable
 
 from origin.config import default_config
@@ -13,10 +14,12 @@ from origin.engine.scheduler import ROUTINE
 from origin.store import known
 from origin.store.db import Store
 from origin.store.policy import effective_config
+from origin.world import places
 from origin.world.working import Economy
 
 REGIONS = 20
 CHUNK = 10_000
+PEOPLE_EACH = 2_000  # for how many one set of the three towns' places is there
 RELATIONSHIPS = 5
 KNOWLEDGE = 10
 EVENTS = 10
@@ -62,7 +65,10 @@ def generate(store: Store, *, living: int, dead: int = 0,
                                 (f"Region {number + 1}",)).lastrowid for number in range(REGIONS)]
         economy = Economy(store, rules, [
             (region, region, f"Region {number}", living // REGIONS, SECTORS)
-            for number, region in enumerate(regions, 1)]) if work else None
+            for number, region in enumerate(regions, 1)], [
+            (region, spot) for region in regions for _ in range(math.ceil(living / REGIONS / PEOPLE_EACH))
+            for spots in places.read().towns.values() for spot in spots]
+            if "places" in rules.work else None) if work else None
     first = _next_id(store, "npc")
     event_id = _next_id(store, "event")
     household_id = _next_id(store, "household")

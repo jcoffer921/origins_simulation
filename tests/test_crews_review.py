@@ -90,7 +90,7 @@ class Week(unittest.TestCase):
         """For a station, a clinic, a shop and a workshop alike."""
         path = self.folder / "closed.save"
         review.discard(path)
-        review.create_world(path, seed=5, social=False)
+        review.create_world(path, seed=5, social=False, config=review.J1)
         store = review.open_save(path)
         review.advance(store, review.default_config(), 60 * DAY)
         store.close()

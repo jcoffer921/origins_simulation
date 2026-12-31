@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from origin.config import default_config  # noqa: E402
-from origin.engine import calendar  # noqa: E402
+from origin.engine import calendar, places  # noqa: E402
 from origin.engine.clock import YEAR  # noqa: E402
 from origin.engine.commands import Saves  # noqa: E402
 from origin.engine.scheduler import advance  # noqa: E402
@@ -44,17 +44,26 @@ def the_children(conn) -> tuple[int, int, int, int]:
         (YEAR // 4, 8 * YEAR, 10 * YEAR, 7 * YEAR, 11 * YEAR)).fetchone()
 
 
+def where(conn, town: int, scene: str) -> int:
+    """The first place in a town where the lines for such a scene fit."""
+    kinds = places.read(conn)
+    return next(place for place in kinds.kinds if kinds.towns[place] == town and kinds.scene(place) == scene)
+
+
 def the_adults(conn) -> tuple[int, int, int, int, int]:
     """(someone who works in a shop, a coworker, another adult of the town, the shop, a kitchen)."""
-    return conn.execute(
+    kinds = places.read(conn)
+    shops = ", ".join(str(place) for place in kinds.kinds if kinds.scene(place) == "Business")
+    *found, town = conn.execute(
         "SELECT a.npc_id, b.npc_id, (SELECT MIN(n.id) FROM npc n WHERE n.region_id = w.region_id"
         " AND n.birth_time < ? AND n.household_id NOT IN (SELECT household_id FROM npc WHERE id IN"
-        " (a.npc_id, b.npc_id))), w.id, (SELECT MIN(id) FROM workplace WHERE sector = 'Hospitality'"
-        " AND region_id = w.region_id) FROM job a JOIN job b ON b.workplace_id = a.workplace_id"
+        " (a.npc_id, b.npc_id))), w.id, w.region_id FROM job a JOIN job b ON b.workplace_id = a.workplace_id"
         " AND b.npc_id > a.npc_id JOIN workplace w ON w.id = a.workplace_id JOIN npc one"
-        " ON one.id = a.npc_id WHERE a.ended IS NULL AND b.ended IS NULL AND w.sector = 'Business'"
+        " ON one.id = a.npc_id WHERE a.ended IS NULL AND b.ended IS NULL"
+        f" AND w.id IN ({shops})"
         " AND one.birth_time BETWEEN ? AND ? ORDER BY 1, 2 LIMIT 1",
         (-65 * YEAR, -50 * YEAR, -30 * YEAR)).fetchone()
+    return *found, where(conn, town, "Hospitality")
 
 
 def main(folder: pathlib.Path) -> tuple[int, int]:
@@ -67,10 +76,7 @@ def main(folder: pathlib.Path) -> tuple[int, int]:
     encounters.begin(store, kept, example=True)
     child, sibling, mate, town = the_children(store.conn)
     worker, coworker, elder, shop, kitchen = the_adults(store.conn)
-    school, = store.conn.execute("SELECT MIN(id) FROM workplace WHERE sector = 'Education'"
-                                 " AND region_id = ?", (town,)).fetchone()
-    cafe, = store.conn.execute("SELECT MIN(id) FROM workplace WHERE sector = 'Hospitality'"
-                               " AND region_id = ?", (town,)).fetchone()
+    school, cafe = where(store.conn, town, "Education"), where(store.conn, town, "Hospitality")
     advance(store, default_config(), 1)  # what follows then falls within the year lived below
     codes = {line.code: line for line in kept.lines}
 

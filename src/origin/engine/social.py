@@ -25,7 +25,8 @@ from array import array
 
 from origin.config import Config
 from origin.engine import (
-    calendar, social_changes, social_choice, social_memory, social_rules, versions)
+    calendar, places, social_changes, social_choice, social_memory, social_rules,
+    versions)
 from origin.engine.changed import Changed
 from origin.engine.clock import DAY, HOUR, YEAR
 from origin.engine.job_rules import first_working_time
@@ -99,6 +100,7 @@ class Social:
         self.stands_up = "sibling" in self.rules  # not in a world from before step 4
         self.subjects = self.rules.get("subjects")  # nor these in one from before subjects
         self.possible: dict[tuple, list] = {}  # see _possible
+        self.kinds = places.read(self.conn)  # None before J2a
         self.kept = _KEPT[versions.chosen()]
         self._read_people(since)
         self.next_new = social_memory.ALWAYS  # when the first child born since then turns 6
@@ -191,6 +193,11 @@ class Social:
         self.read = until
         self.places = {row[0]: row[1:] for row in find(
             "SELECT id, region_id, sector, closing_at FROM workplace ORDER BY id")}
+        # Since J2a what counts is which lines fit there, by the kind of place, and not the sector.
+        if self.kinds:
+            self.kinds = places.read(self.conn)
+            self.places = {place: (town, self.kinds.scene(place), closing)
+                           for place, (town, _, closing) in self.places.items()}
         self.open: dict[tuple, tuple] = {}  # see _opens
         self.of_town = collections.defaultdict(list)
         for place, (region, sector, _) in self.places.items():
@@ -492,6 +499,7 @@ class Social:
         could = [(memory.person(i)[0], i, child, third) for mine, others, child, third in (
             (ones, twos, one, two), (twos, ones, two, one)) for i in mine if i not in others
             and memory.here(i, at) and memory.classmates(i, child, at)
+            and (not self.kinds or self._belongs(i, place[0], at))
             and memory.share(i, child, at) == "household"]
         for _, me, child, third in sorted(could):  # CONFIRMED: the elder is asked first
             there, what, takes, back, mine_by, theirs_by, third_by, later = self.raw(
@@ -604,7 +612,7 @@ class Social:
         towns = sorted({self.memory.person(one)[1], self.memory.person(two)[1]})
         town, spot = towns[int((town >> 11) * UNIT * len(towns))], (spot >> 11) * UNIT
         if not grown and self.memory.classmates(one, two, at) and spot < self.rules["at_school"]:
-            schools = self._opens(town, "Education", at)
+            schools = self._schools(town, (one, two), at)
             if schools:
                 return schools[0], False
         sector = INDOORS[spot * 1000 % 1 >= 0.5]
@@ -614,11 +622,21 @@ class Social:
         return (spots[int((which_spot >> 11) * UNIT * len(spots))],
                 (outside >> 11) * UNIT >= self.rules["outside"])
 
+    def _schools(self, town: int, pupils: tuple[int, ...], at: int) -> list[int]:
+        """Those that all these pupils of a town go to. Before J2a: every open one there."""
+        if not self.kinds:
+            return self._opens(town, "Education", at)
+        first, *others = (self.kinds.schools(town, self.memory.year(npc_id, at), at // DAY) for npc_id in pupils)
+        return [place for place in first if all(place in those for those in others)]
+
     def _belongs(self, npc_id: int, place: int, at: int) -> bool:
         """Whether this person has an ordinary reason to be at a place on this date."""
         region, sector, _ = self.places[place]
         if not self._open(place, at):
             return False
+        if self.kinds and sector == "Education" and self.memory.year(npc_id, at) is not None:
+            return (self.memory.job(npc_id, at) == place
+                    or place in self._schools(self.memory.person(npc_id)[1], (npc_id,), at))
         return self.memory.job(npc_id, at) == place or self.memory.person(npc_id)[1] == region and (
             sector in INDOORS or sector == "Education" and self.memory.year(npc_id, at) is not None)
 

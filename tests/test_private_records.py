@@ -22,7 +22,8 @@ PRIVATE = ("search", "application", "refusal", "refusal_mark", "exposure", "trai
            "household_means", "worker", "queue", "process", "course", "workplace_level",
            "workplace_need", "people_served", "relationship", "catastrophe", "pregnancy",
            "restoration_hold", "applied_command", "recent_change", "world_revision", "term",
-           "known", "feeling", "meeting_due", "service", "workplace_size", "staffing_choice")
+           "known", "feeling", "meeting_due", "service", "workplace_size", "staffing_choice",
+           "workplace_kind", "property")
 # What remains in a public row but is nobody's business: how a job was left, how a round ended,
 # that a post was cut, and why anyone chose what they did.
 HIDDEN = (

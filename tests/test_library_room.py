@@ -1,4 +1,5 @@
 """The library trial (tools/library_room.py): one painted room at a slanted angle, to walk around in."""
+import base64
 import http.client
 import importlib.util
 import json
@@ -276,7 +277,13 @@ class InTheBrowser(unittest.TestCase):
 
     def test_what_is_in_front_of_her_stays_solid(self):
         """At every open place: whole, but for a line along her edge, and never filled in."""
-        wrong, lines = self.look("(() => { const wrong = []; let lines = 0; for (const at of trial.places(28)) { const o = LOOK(...at); lines += o.line > 0; if (o.spoiled || o.stray) wrong.push([at, o]); } return [wrong, lines]; })()")
+        wrong, lines, picture = self.look("(() => { const wrong = []; let lines = 0, picture = null; for (const at of trial.places(28)) { const o = LOOK(...at); lines += o.line > 0; if (o.spoiled || o.stray) { wrong.push([at, o]); picture ??= trial.scene.toDataURL(); } } return [wrong, lines, picture]; })()")
+        if wrong:  # it failed once, on 2026-12-31, and nobody knows why: keep what it saw
+            kept = ROOT / "bench-results" / "library-solid"
+            kept.mkdir(parents=True, exist_ok=True)
+            kept = pathlib.Path(tempfile.mkdtemp(dir=kept))
+            (kept / "picture.png").write_bytes(base64.b64decode(picture.partition(",")[2]))
+            (kept / "places.json").write_text(json.dumps(wrong), "utf-8")
         self.assertEqual(wrong, [])
         self.assertGreater(lines, 20)
 

@@ -1,0 +1,1253 @@
+{
+ "aspiration_mix": [
+  [
+   10,
+   [
+    0.75,
+    0.2,
+    0.05,
+    0,
+    0,
+    0
+   ]
+  ],
+  [
+   13,
+   [
+    0.5,
+    0.3,
+    0.14,
+    0.05,
+    0.01,
+    0
+   ]
+  ],
+  [
+   16,
+   [
+    0.25,
+    0.25,
+    0.2,
+    0.15,
+    0.1,
+    0.05
+   ]
+  ]
+ ],
+ "courses_tried": 3,
+ "demand": {
+  "ages": [
+   0,
+   6,
+   18,
+   25,
+   45,
+   65,
+   80
+  ],
+  "closing": 0.01,
+  "drift": 0.16,
+  "give_up_years": 2,
+  "keep": 0.93,
+  "most": 0.05,
+  "needs": {
+   "Attorney": [
+    0,
+    0,
+    0.5,
+    1,
+    1,
+    1,
+    1
+   ],
+   "Baker": [
+    0.5,
+    0.5,
+    0.67,
+    1,
+    1.08,
+    1.09,
+    0.89
+   ],
+   "Bartender": [
+    0,
+    0,
+    0.62,
+    1,
+    0.85,
+    0.95,
+    0.56
+   ],
+   "Chef": [
+    0.5,
+    0.5,
+    0.8,
+    1,
+    1.13,
+    1.0,
+    0.7
+   ],
+   "Civil servant": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "Cleaner": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "Farmer": [
+    0.5,
+    0.5,
+    0.67,
+    1,
+    1.08,
+    1.09,
+    0.89
+   ],
+   "Firefighter": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "Food service worker": [
+    0.5,
+    0.5,
+    0.8,
+    1,
+    1.13,
+    1.0,
+    0.7
+   ],
+   "Librarian": [
+    0.3,
+    1,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3
+   ],
+   "Livestock specialist": [
+    0.5,
+    0.5,
+    0.67,
+    1,
+    1.08,
+    1.09,
+    0.89
+   ],
+   "Mechanic": [
+    0.6,
+    0.65,
+    0.9,
+    1,
+    1,
+    0.7,
+    0.7
+   ],
+   "Nurse": [
+    0.6,
+    0.6,
+    0.8,
+    1,
+    1.7,
+    2.8,
+    4
+   ],
+   "Paramedic": [
+    0.5,
+    0.5,
+    1,
+    1,
+    1,
+    3,
+    6
+   ],
+   "Pharmacist": [
+    0.4,
+    0.65,
+    0.9,
+    1,
+    2.2,
+    3.5,
+    3.5
+   ],
+   "Physician": [
+    0.6,
+    0.6,
+    0.8,
+    1,
+    1.7,
+    2.8,
+    4
+   ],
+   "Police officer": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "Restaurant manager": [
+    0.5,
+    0.5,
+    0.8,
+    1,
+    1.13,
+    1.0,
+    0.7
+   ],
+   "Retail worker": [
+    0.5,
+    0.5,
+    0.67,
+    1,
+    1.08,
+    1.09,
+    0.89
+   ],
+   "School administrator": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "Social worker": [
+    3.7,
+    3.7,
+    1,
+    1,
+    1,
+    4,
+    10
+   ],
+   "Teacher": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "Transit operator": [
+    0.8,
+    0.8,
+    0.9,
+    1,
+    1,
+    0.8,
+    0.8
+   ],
+   "Vocational instructor": [
+    0,
+    0.3,
+    1,
+    0.05,
+    0,
+    0,
+    0
+   ],
+   "other": [
+    0.5,
+    0.5,
+    0.75,
+    1,
+    1.15,
+    1.1,
+    1.05
+   ]
+  },
+  "never_close": [
+   "Public safety",
+   "Education",
+   "Healthcare"
+  ],
+  "not_again_years": 2,
+  "note": "Step A, part 2. The needs of one person of each age, beside 1 for someone of 25 to 44; first guesses approved on 2026-12-26 (docs/superpowers/specs/2026-12-26-m2b-demand-by-age.md).",
+  "notice_days": 60,
+  "unserved_days": 180
+ },
+ "drop_lower_applications": true,
+ "empty_posts": 0.03,
+ "hired": 1.75,
+ "leave": [
+  [
+   0,
+   0.13
+  ],
+  [
+   25,
+   0.06
+  ],
+  [
+   35,
+   0.045
+  ],
+  [
+   45,
+   0.04
+  ],
+  [
+   55,
+   0.06
+  ],
+  [
+   60,
+   0.04
+  ]
+ ],
+ "leave_usual": 22,
+ "look": [
+  [
+   0,
+   0.9
+  ],
+  [
+   30,
+   0.63
+  ],
+  [
+   45,
+   0.28
+  ]
+ ],
+ "look_days": 28,
+ "lose": 0.03,
+ "lost_no_gap": 0.23,
+ "move": [
+  [
+   0,
+   0.08
+  ],
+  [
+   30,
+   0.056
+  ],
+  [
+   45,
+   0.025
+  ]
+ ],
+ "never_looks": 0.04,
+ "note": "M2B step A, part 1. Approved by the owner on 2026-12-25 and 2026-12-26 as prototype values. Weakly supported: return, older, hired, stop_looking (gap lengths) and never_looks (the share who never worked).",
+ "offer_ease": 6,
+ "older": [
+  [
+   0,
+   1.0
+  ],
+  [
+   45,
+   0.75
+  ],
+  [
+   55,
+   0.5
+  ]
+ ],
+ "open_days": 30,
+ "promotion": [
+  [
+   2,
+   0.125
+  ],
+  [
+   3,
+   0.285714
+  ],
+  [
+   4,
+   0.4
+  ],
+  [
+   5,
+   0.666667
+  ],
+  [
+   6,
+   1
+  ]
+ ],
+ "promotion_declined": 0.1,
+ "reconsider": 1.0,
+ "reply_days": 7,
+ "retire": [
+  [
+   0,
+   0.0
+  ],
+  [
+   60,
+   0.07
+  ],
+  [
+   65,
+   0.25
+  ],
+  [
+   70,
+   0.22
+  ]
+ ],
+ "retire_usual": 74,
+ "return": [
+  [
+   0,
+   1.5
+  ],
+  [
+   1,
+   0.7
+  ],
+  [
+   2,
+   0.32
+  ],
+  [
+   5,
+   0.05
+  ]
+ ],
+ "return_retired": 0.015,
+ "schedules": {
+  "call_weeks": 4,
+  "in_rank": true,
+  "note": "J1. Test inputs, not staffing standards. Hours in quarter hours since midnight; a cycle has one entry a day, a week begins on Monday. relief: they come a quarter of an hour early. rank: which service gets the people who are there first. once: at one workplace for the whole county. call_weeks: on call one week in so many; a service may have its own. in_rank: hours of an occupation go to its services in the order of their rank (CONFIRMED, 2026-12-31). starting_posts: a new world has at least so many posts for it, which may be empty and may be cut later (CONFIRMED, 2026-12-31).",
+  "occupations": {
+   "Attorney": [
+    "standard",
+    "flexible"
+   ],
+   "Baker": [
+    "early morning"
+   ],
+   "Bartender": [
+    "evening, any days"
+   ],
+   "Carpenter": [
+    "early day"
+   ],
+   "Chef": [
+    "early day, any days",
+    "evening, any days"
+   ],
+   "Cleaner": [
+    "early day"
+   ],
+   "Construction worker": [
+    "early day"
+   ],
+   "Electrician": [
+    "early day"
+   ],
+   "Farmer": [
+    "early morning"
+   ],
+   "Firefighter": {
+    "main": [
+     "three on, days",
+     "three on, nights",
+     "every other day",
+     "every other night"
+    ],
+    "small": [
+     "early day, any days"
+    ]
+   },
+   "Food service worker": [
+    "early day, any days",
+    "evening, any days"
+   ],
+   "Librarian": [
+    "school"
+   ],
+   "Livestock specialist": [
+    "early morning"
+   ],
+   "Mechanic": [
+    "early day"
+   ],
+   "Nurse": [
+    "three on, days",
+    "three on, nights",
+    "every other day",
+    "every other night"
+   ],
+   "Paramedic": [
+    "three on, days",
+    "three on, nights",
+    "every other day",
+    "every other night"
+   ],
+   "Pharmacist": [
+    "standard, long"
+   ],
+   "Physician": [
+    "three on, days",
+    "three on, nights",
+    "every other day",
+    "every other night",
+    "standard, long"
+   ],
+   "Plumber": [
+    "early day"
+   ],
+   "Police officer": {
+    "main": [
+     "three on, days",
+     "three on, nights",
+     "every other day",
+     "every other night"
+    ],
+    "small": [
+     "desk"
+    ]
+   },
+   "Project manager": [
+    "standard",
+    "flexible"
+   ],
+   "Restaurant manager": [
+    "early day, any days",
+    "evening, any days"
+   ],
+   "Retail worker": [
+    "standard, any days",
+    "afternoon, any days"
+   ],
+   "School administrator": [
+    "school"
+   ],
+   "Software engineer": [
+    "standard",
+    "flexible"
+   ],
+   "Teacher": [
+    "school"
+   ],
+   "Transit operator": [
+    "early day, any days"
+   ],
+   "Truck driver": [
+    "early day"
+   ],
+   "Vocational instructor": [
+    "school"
+   ],
+   "Warehouse worker": [
+    "early day",
+    "early day",
+    "overnight"
+   ],
+   "other": [
+    "standard"
+   ]
+  },
+  "patterns": {
+   "afternoon, any days": {
+    "cycle": [
+     [
+      48,
+      80
+     ],
+     [
+      48,
+      80
+     ],
+     [
+      48,
+      80
+     ],
+     [
+      48,
+      80
+     ],
+     [
+      48,
+      80
+     ],
+     null,
+     null
+    ],
+    "schedule": "Afternoon",
+    "turns": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "desk": {
+    "cycle": [
+     [
+      28,
+      64
+     ],
+     [
+      56,
+      92
+     ],
+     null
+    ],
+    "schedule": "Rotating",
+    "turns": [
+     0,
+     1,
+     2
+    ],
+    "words": "Rotating: {0}, then {1}, then a day off"
+   },
+   "early day": {
+    "cycle": [
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     null,
+     null
+    ],
+    "schedule": "Early day"
+   },
+   "early day, any days": {
+    "cycle": [
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      28,
+      60
+     ],
+     null,
+     null
+    ],
+    "schedule": "Early day",
+    "turns": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "early morning": {
+    "cycle": [
+     [
+      20,
+      52
+     ],
+     [
+      20,
+      52
+     ],
+     [
+      20,
+      52
+     ],
+     [
+      20,
+      52
+     ],
+     [
+      20,
+      52
+     ],
+     null,
+     null
+    ],
+    "schedule": "Early morning",
+    "turns": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "evening, any days": {
+    "cycle": [
+     [
+      60,
+      92
+     ],
+     [
+      60,
+      92
+     ],
+     [
+      60,
+      92
+     ],
+     [
+      60,
+      92
+     ],
+     [
+      60,
+      92
+     ],
+     null,
+     null
+    ],
+    "relief": true,
+    "schedule": "Evening",
+    "turns": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "every other day": {
+    "cycle": [
+     [
+      28,
+      76
+     ],
+     null
+    ],
+    "relief": true,
+    "schedule": "Rotating",
+    "turns": [
+     0,
+     1
+    ],
+    "words": "{0}, every other day"
+   },
+   "every other night": {
+    "cycle": [
+     [
+      76,
+      124
+     ],
+     null
+    ],
+    "relief": true,
+    "schedule": "Rotating",
+    "turns": [
+     0,
+     1
+    ],
+    "words": "{0}, every other night"
+   },
+   "flexible": {
+    "cycle": [
+     [
+      28,
+      76
+     ],
+     [
+      28,
+      76
+     ],
+     [
+      28,
+      76
+     ],
+     [
+      28,
+      76
+     ],
+     [
+      28,
+      76
+     ],
+     null,
+     null
+    ],
+    "length": 32,
+    "schedule": "Flexible",
+    "words": "Flexible: 8 hours between 7 AM and 7 PM, Monday to Friday"
+   },
+   "overnight": {
+    "cycle": [
+     [
+      92,
+      124
+     ],
+     [
+      92,
+      124
+     ],
+     [
+      92,
+      124
+     ],
+     [
+      92,
+      124
+     ],
+     [
+      92,
+      124
+     ],
+     null,
+     null
+    ],
+    "relief": true,
+    "schedule": "Overnight",
+    "turns": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "school": {
+    "cycle": [
+     [
+      30,
+      62
+     ],
+     [
+      30,
+      62
+     ],
+     [
+      30,
+      62
+     ],
+     [
+      30,
+      62
+     ],
+     [
+      30,
+      62
+     ],
+     null,
+     null
+    ],
+    "schedule": "School day",
+    "school": true
+   },
+   "standard": {
+    "cycle": [
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     null,
+     null
+    ],
+    "schedule": "Standard day"
+   },
+   "standard, any days": {
+    "cycle": [
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     [
+      36,
+      68
+     ],
+     null,
+     null
+    ],
+    "schedule": "Standard day",
+    "turns": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "standard, long": {
+    "cycle": [
+     [
+      32,
+      68
+     ],
+     [
+      32,
+      68
+     ],
+     [
+      32,
+      68
+     ],
+     [
+      32,
+      68
+     ],
+     [
+      32,
+      68
+     ],
+     null,
+     null
+    ],
+    "schedule": "Standard day"
+   },
+   "three on, days": {
+    "cycle": [
+     [
+      28,
+      76
+     ],
+     [
+      28,
+      76
+     ],
+     [
+      28,
+      76
+     ],
+     null,
+     null,
+     null
+    ],
+    "relief": true,
+    "schedule": "Rotating",
+    "turns": [
+     0,
+     3
+    ],
+    "words": "{0}, three days on, three days off"
+   },
+   "three on, nights": {
+    "cycle": [
+     [
+      76,
+      124
+     ],
+     [
+      76,
+      124
+     ],
+     [
+      76,
+      124
+     ],
+     null,
+     null,
+     null
+    ],
+    "relief": true,
+    "schedule": "Rotating",
+    "turns": [
+     0,
+     3
+    ],
+    "words": "{0}, three nights on, three nights off"
+   }
+  },
+  "services": {
+   "Ambulance": {
+    "crew": {
+     "Paramedic": [
+      1,
+      1
+     ]
+    },
+    "level": 1,
+    "once": true,
+    "rank": 8,
+    "sector": "Healthcare"
+   },
+   "Consultations": {
+    "crew": {
+     "Physician": [
+      1,
+      1
+     ]
+    },
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "level": 2,
+    "rank": 9,
+    "sector": "Healthcare"
+   },
+   "Emergency doctor": {
+    "crew": {
+     "Physician": [
+      1,
+      1
+     ]
+    },
+    "level": 1,
+    "once": true,
+    "rank": 7,
+    "sector": "Healthcare"
+   },
+   "Emergency repairs": {
+    "crew": {
+     "Electrician": [
+      1,
+      1
+     ],
+     "Plumber": [
+      1,
+      1
+     ]
+    },
+    "hours": [
+     0,
+     96
+    ],
+    "level": 3,
+    "rank": 13,
+    "sector": "Skilled trades"
+   },
+   "Fire call-out": {
+    "call_weeks": 2,
+    "crew": {
+     "Firefighter": [
+      1,
+      1
+     ]
+    },
+    "hours": [
+     0,
+     96
+    ],
+    "level": 3,
+    "rank": 5,
+    "sector": "Public safety",
+    "where": "small"
+   },
+   "Fire crew": {
+    "crew": {
+     "Firefighter": [
+      1,
+      1
+     ]
+    },
+    "level": 1,
+    "once": true,
+    "rank": 4,
+    "sector": "Public safety",
+    "where": "main"
+   },
+   "Nursing care": {
+    "crew": {
+     "Nurse": [
+      1,
+      2
+     ]
+    },
+    "level": 1,
+    "rank": 6,
+    "sector": "Healthcare"
+   },
+   "Pharmacy": {
+    "crew": {
+     "Pharmacist": [
+      1,
+      1
+     ]
+    },
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "level": 2,
+    "rank": 11,
+    "sector": "Healthcare"
+   },
+   "Police day desk": {
+    "crew": {
+     "Police officer": [
+      1,
+      1
+     ]
+    },
+    "hours": [
+     28,
+     92
+    ],
+    "level": 2,
+    "rank": 3,
+    "sector": "Public safety",
+    "starting_posts": 3,
+    "where": "small"
+   },
+   "Police desk": {
+    "crew": {
+     "Police officer": [
+      1,
+      1
+     ]
+    },
+    "level": 1,
+    "once": true,
+    "rank": 1,
+    "sector": "Public safety",
+    "starting_posts": 4,
+    "where": "main"
+   },
+   "Police patrol": {
+    "crew": {
+     "Police officer": [
+      1,
+      1
+     ]
+    },
+    "level": 1,
+    "once": true,
+    "rank": 2,
+    "sector": "Public safety",
+    "where": "main"
+   },
+   "Reception": {
+    "crew": {
+     "Office clerk": [
+      1,
+      1
+     ]
+    },
+    "days": 5,
+    "hours": [
+     36,
+     68
+    ],
+    "level": 2,
+    "rank": 10,
+    "sector": "Healthcare"
+   },
+   "Sales": {
+    "crew": {
+     "Retail worker": [
+      1,
+      2
+     ]
+    },
+    "hours": [
+     36,
+     80
+    ],
+    "level": 2,
+    "rank": 12,
+    "sector": "Business"
+   }
+  }
+ },
+ "school_leave": [
+  [
+   10,
+   0.0625
+  ],
+  [
+   11,
+   0.04
+  ],
+  [
+   12,
+   1
+  ]
+ ],
+ "search_recorded": 0.5,
+ "seek_at_once": {
+  "education": 0.8,
+  "left": 0.35,
+  "lost": 0.8
+ },
+ "seeker_bar": 20,
+ "significant_importance": 70,
+ "significant_training_years": 2,
+ "start_days": 14,
+ "stay_bonus": 12,
+ "stop_looking": 0.35,
+ "train_at_once": 0.8,
+ "trained": 0.62,
+ "training_finished": 0.8,
+ "training_places": 1.2,
+ "vacancies_weighed": 4
+}

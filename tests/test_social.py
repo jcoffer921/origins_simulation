@@ -345,7 +345,8 @@ class WhatHappens(Lived):
             homes = {self.people[i][1] for i in row["people"]}
             if work != {row["place"]}:
                 self.assertIn(sector, ("Business", "Hospitality", "Education"))
-                self.assertIn(region, homes)
+                if sector != "Education":  # Fairmont's older pupils go to Millbrook: tests/test_places.py
+                    self.assertIn(region, homes)
             if row["inside"]:
                 self.assertIn(sector, ("Business", "Hospitality"))
             if sector == "Education" and work != {row["place"]}:

@@ -275,7 +275,7 @@ class TheSameAnswer(DaysCase):
 
     def test_the_numbers_are_not_saved_with_a_world_while_it_is_a_draft(self):
         self.assertTrue(days.values()["draft"])
-        self.assertNotIn("library", self.conn.execute("SELECT settings FROM world_policy").fetchone()[0])
+        self.assertNotIn("visits_a_year", self.conn.execute("SELECT settings FROM world_policy").fetchone()[0])
         self.assertEqual(self.rule.version, 1)  # of a world that names none
 
     def test_no_page_of_the_player_reads_it(self):

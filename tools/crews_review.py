@@ -16,6 +16,9 @@ hours     Hours a week that 1 to 8 police officers and physicians leave open, al
           before and the rule now.
 timed     Seconds and megabytes a year at 2,000 people, one at a time.
 
+All worlds here are made with the settings that J1 was accepted with (tests/work_of_j1.json). The real places
+that came after it have a review of their own: tools/places_review.py.
+
 The example shows what the rule does with such a week. It says nothing about how often one happens.
 """
 import collections
@@ -50,6 +53,8 @@ STATIONS = range(101, 121)
 STARTING = {"Millbrook": 4, "Oakridge": 3}  # police posts (CONFIRMED, 2026-12-31)
 NEVER = ("Station", "School", "Clinic")  # these never close (CONFIRMED, 2026-12-31)
 CLOSED = "its workplace has closed"
+J1 = dataclasses.replace(default_config(), work=json.loads(  # the settings J1 was accepted with, not today's
+    (ROOT / "tests" / "work_of_j1.json").read_text("utf-8")))
 NUMBER = {o.name: o.id for o in OCCUPATIONS.values()}
 MONDAY = 32  # February 2, 2026
 LEVELS = {1: "at all hours", 2: "daily", 3: "on call"}
@@ -76,7 +81,7 @@ class Example:
     def __init__(self, folder: pathlib.Path):
         path = folder / "EXAMPLE.save"
         discard(path)
-        create_world(path, seed=5, social=False)
+        create_world(path, seed=5, social=False, config=J1)
         store = open_save(path)
         advance(store, default_config(), 45 * DAY)
         store.close()
@@ -305,7 +310,7 @@ def uncovered(conn) -> dict:
     towns = dict(conn.execute("SELECT w.id, r.name FROM workplace w JOIN region r ON r.id = w.region_id"))
     served = [place for place, in conn.execute("SELECT DISTINCT workplace_id FROM service ORDER BY 1")]
     for day in range(3, rule.now // DAY - 1, EVERY):
-        for town, kind in kept_up.lost(day):
+        for town, kind in () if rule.kinds else kept_up.lost(day):  # since J2a the roster says it
             here = found.setdefault(f"{town}: {kind}", collections.Counter())
             for quarter in range(*(shifts.window(rule.schedules["services"][kind])[(day + 3) % 7] or (0, 0))):
                 when = "day" if 28 <= quarter < 76 else "night"
@@ -346,7 +351,7 @@ def one(job: tuple) -> dict:
     out, seed, preset, years = job
     path = pathlib.Path(out) / f"crews-{preset}-{seed}.save"
     discard(path)
-    create_world(path, seed=seed, preset=preset)
+    create_world(path, seed=seed, preset=preset, config=J1)
     store = open_save(path)
     first = store.conn.execute("SELECT MAX(id) + 1 FROM post").fetchone()[0]
     found = {"seed": seed, "preset": preset, "years": [step_a.standing(store)]}
@@ -411,7 +416,7 @@ def worlds(folder: pathlib.Path) -> None:
 
 def may_close():
     """Today's settings, but schools and clinics may close, as before 2026-12-31's last decision."""
-    work = json.loads(json.dumps(default_config().work))
+    work = json.loads(json.dumps(J1.work))
     work["demand"]["never_close"] = ["Public safety"]
     return dataclasses.replace(default_config(), work=work)
 
@@ -440,7 +445,7 @@ def station(job: tuple) -> dict:
     out, seed, closing = job
     path = pathlib.Path(out) / f"stations-{seed}{'-may-close' if closing else ''}.save"
     discard(path)
-    create_world(path, seed=seed, config=may_close() if closing else None)
+    create_world(path, seed=seed, config=may_close() if closing else J1)
     store = open_save(path)
     found = {"seed": seed, "posts": {}, "years": [step_a.standing(store)]}
     worked, before = collections.Counter(), step_a.in_work(store)
@@ -522,7 +527,7 @@ def stations(folder: pathlib.Path) -> None:
 
 
 def hours(folder: pathlib.Path) -> None:
-    now = default_config().work["schedules"]
+    now = J1.work["schedules"]
     before = {name: value for name, value in now.items() if name != "in_rank"}
     for name, kinds in (("Police officer", ["Police desk", "Police patrol"]),
                         ("Physician", ["Emergency doctor", "Consultations"])):
@@ -545,7 +550,7 @@ def timed(folder: pathlib.Path) -> None:
         for seed in SEEDS:
             path = folder / f"timed-{preset}-{seed}.save"
             discard(path)
-            create_world(path, seed=seed, preset=preset)
+            create_world(path, seed=seed, preset=preset, config=J1)
             store, size = open_save(path), path.stat().st_size
             start = time.perf_counter()
             advance(store, default_config(), YEARS * YEAR)

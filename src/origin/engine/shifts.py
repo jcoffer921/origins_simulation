@@ -15,6 +15,7 @@ import functools
 import json
 import typing
 
+from origin.engine import places
 from origin.engine.occupations import OCCUPATIONS
 
 SPAN = 84  # days
@@ -31,10 +32,14 @@ class Shift(typing.NamedTuple):
     call: int | None = None  # which week of the cycle they are on call
 
 
-def options(rules: dict, occupation: int, size: str) -> list[str]:
-    """The patterns a post of this occupation may get. A name twice in the list is twice as common."""
-    found = rules["occupations"].get(OCCUPATIONS[occupation].name, rules["occupations"]["other"])
-    return found.get(size, found["main"]) if isinstance(found, dict) else found
+def options(rules: dict, occupation: int, like: str) -> list[str]:
+    """The patterns a post of this occupation may get. A name twice in the list is twice as common. `like`: the
+    kind of place, or in a world made before J2a its size."""
+    name = OCCUPATIONS[occupation].name
+    if own := rules.get("by_kind", {}).get(like, {}).get(name):
+        return own
+    found = rules["occupations"].get(name, rules["occupations"]["other"])
+    return found.get(like, found["main"]) if isinstance(found, dict) else found
 
 
 def slot(rules: dict, name: str, turn: int, day: int):
@@ -71,7 +76,8 @@ def window(service: dict) -> tuple:
     """The week of a service, Monday first."""
     if service["level"] == CONTINUOUS:
         return ((0, 96),) * 7
-    return tuple(tuple(service["hours"]) if day < service.get("days", 7) else None for day in range(7))
+    first = service.get("from", 0)
+    return tuple(tuple(service["hours"]) if first <= day < first + service.get("days", 7) else None for day in range(7))
 
 
 def seats(service: dict, occupation: int) -> int:
@@ -166,11 +172,11 @@ def losses(rules: dict, occupation: int, kinds, crew: list[Shift]) -> list[tuple
     return found
 
 
-def choose(rules: dict, occupation: int, size: str, kinds, crew: list[Shift]) -> tuple[Shift, float]:
+def choose(rules: dict, occupation: int, like: str, kinds, crew: list[Shift]) -> tuple[Shift, float]:
     """(the hours of a new post, the hours a week it covers that nobody did). What is not covered
     comes first, in the order of the services. Then the pattern and the turn that the fewest posts
     have, in the order of the settings."""
-    names, masks = options(rules, occupation, size), _masks(rules, crew)
+    names, masks = options(rules, occupation, like), _masks(rules, crew)
     needed = any(seats(rules["services"][kind], occupation) and rules["services"][kind]["level"] != ON_CALL
                  for kind in kinds)
     before = _covered(rules, occupation, kinds, masks)
@@ -220,9 +226,14 @@ def size_of(conn, place: int) -> str:
     return conn.execute("SELECT size FROM workplace_size WHERE workplace_id = ?", (place,)).fetchone()[0]
 
 
+def like_of(conn, rules: dict, place: int) -> str:
+    """What decides the patterns of its posts: the kind of place, or before J2a its size."""
+    return "by_kind" in rules and places.kind_of(conn, place) or size_of(conn, place)
+
+
 def give(conn, rules: dict, place: int, occupation: int, post: int, now: int) -> None:
     """Hours for a post that has just been made."""
-    found, gain = choose(rules, occupation, size_of(conn, place), services_of(conn, place),
+    found, gain = choose(rules, occupation, like_of(conn, rules, place), services_of(conn, place),
                          list(crew_of(conn, place, occupation).values()))
     conn.execute("INSERT INTO post_shift VALUES (?, ?, ?, ?, ?)", (post, now, *found))
     conn.execute("INSERT INTO staffing_choice VALUES (?, ?, ?, ?)", (post, now, OPENED, round(gain, 2)))
@@ -240,18 +251,21 @@ def _best_staffed(conn, service: dict, places: list[int]) -> int:
 def assign(conn, rules: dict) -> None:
     """For a new world whose posts are made: which services each workplace has."""
     people = dict(conn.execute("SELECT region_id, COUNT(*) FROM npc WHERE death_time IS NULL GROUP BY 1"))
-    places = conn.execute("SELECT w.id, w.sector, w.region_id, COALESCE(r.parent_id, r.id) FROM workplace w"
+    workplaces = conn.execute("SELECT w.id, w.sector, w.region_id, COALESCE(r.parent_id, r.id) FROM workplace w"
                           " JOIN region r ON r.id = w.region_id ORDER BY w.id").fetchall()
     largest: dict[int, int] = {}
-    for _, _, town, reach in places:
+    for _, _, town, reach in workplaces:
         if reach not in largest or people.get(town, 0) > people.get(largest[reach], 0):
             largest[reach] = town
-    sizes = {place: "main" if largest[reach] == town else "small" for place, _, town, reach in places}
-    found: dict[int, list[str]] = {}
+    sizes = {place: "main" if largest[reach] == town else "small" for place, _, town, reach in workplaces}
+    found, what = {}, places.read_kinds(conn) if "by_kind" in rules else {}
     for kind, service in sorted(rules["services"].items(), key=lambda one: one[1]["rank"]):
         fit: dict[int, list[int]] = {}
-        for place, sector, _, reach in places:
-            if service["sector"] == sector and service.get("where", sizes[place]) == sizes[place]:
+        for place, sector, _, reach in workplaces:
+            if "kinds" in service:
+                if what.get(place) in service["kinds"]:
+                    fit.setdefault(place, []).append(place)
+            elif service["sector"] == sector and service.get("where", sizes[place]) == sizes[place]:
                 fit.setdefault(reach, []).append(place)
         for those in fit.values():
             for place in [_best_staffed(conn, service, those)] if service.get("once") else those:
@@ -278,7 +292,8 @@ def begin(conn, rules: dict) -> None:
     """For a new world: hours for every post."""
     if not conn.execute("SELECT 1 FROM workplace_size LIMIT 1").fetchone():
         assign(conn, rules)
-    sizes = dict(conn.execute("SELECT workplace_id, size FROM workplace_size"))
+    likes = dict(conn.execute("SELECT workplace_id, size FROM workplace_size"))
+    likes |= places.read_kinds(conn) if "by_kind" in rules else {}
     found: dict[int, list[str]] = {}
     for place, kind in conn.execute("SELECT workplace_id, kind FROM service ORDER BY workplace_id, rank"):
         found.setdefault(place, []).append(kind)
@@ -287,7 +302,7 @@ def begin(conn, rules: dict) -> None:
     for post, place, occupation in conn.execute(
             "SELECT id, workplace_id, occupation FROM post ORDER BY id").fetchall():
         crew = crews.setdefault((place, occupation), [])
-        crew.append(choose(rules, occupation, sizes[place], found.get(place, ()), crew)[0])
+        crew.append(choose(rules, occupation, likes[place], found.get(place, ()), crew)[0])
         rows.append((post, 0, *crew[-1]))
     conn.executemany("INSERT INTO post_shift VALUES (?, ?, ?, ?, ?)", rows)
 

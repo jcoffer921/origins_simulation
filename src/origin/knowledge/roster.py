@@ -59,6 +59,17 @@ def _planned(rule: Days, post: int, day: int, quarter: int) -> bool:
     return False
 
 
+def _waiting(rule: Days, place: int, number: int) -> bool:
+    """Whether nobody has done its work yet since it closed: no place of its kind has been open in its town."""
+    if not rule.kinds:
+        return False
+    town, _, closed = rule.places[place]
+    return not any(
+        other != place and row[0] == town and rule.kinds.kinds[other] == rule.kinds.kinds[place]
+        and rule.opened.get(other, -1) < (number + 1) * DAY and (row[2] is None or row[2] > closed)
+        for other, row in rule.places.items())
+
+
 def day(rule: Days, place: int, number: int) -> list[dict]:
     """One entry for each service: what it needed, and in intervals who was there."""
     schedules = rule.schedules
@@ -66,7 +77,8 @@ def day(rule: Days, place: int, number: int) -> list[dict]:
         "SELECT kind FROM service WHERE workplace_id = ? AND from_at < ? ORDER BY rank",
         (place, (number + 1) * DAY))]
     opened, closing = rule.opened.get(place, -1), rule.places[place][2]
-    if not services or opened >= (number + 1) * DAY or closing is not None and closing <= number * DAY:
+    gone = closing is not None and closing <= number * DAY
+    if not services or opened >= (number + 1) * DAY or gone and not _waiting(rule, place, number):
         return []
     jobs = _jobs(rule, place, number)
     there, posts = _there(rule, place, number, jobs), _posts(rule, place, number)
@@ -105,7 +117,7 @@ def day(rule: Days, place: int, number: int) -> list[dict]:
                 used.update(crew[name] if service["level"] != shifts.ON_CALL else ())
                 if len(crew[name]) < seats:
                     missing[name] = seats - len(crew[name])
-                    reasons.append(_why(rule, service, occupation, jobs, posts, there, crew[name], used, number, start, week))
+                    reasons.append("its workplace has closed" if gone else _why(rule, service, occupation, jobs, posts, there, crew[name], used, number, start, week))
             entry["required"] += end - start
             entry["uncovered"] += (end - start) * bool(missing)
             last = entry["intervals"][-1] if entry["intervals"] else None

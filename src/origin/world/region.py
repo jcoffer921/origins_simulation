@@ -21,10 +21,10 @@ from origin.store import encounters, people
 from origin.store.db import SaveError, Store, create_save, discard, set_aside
 from origin.store.events import record_event
 from origin.store.policy import effective_config
-from origin.world import lines, names
+from origin.world import lines, names, places
 from origin.world.working import Economy
 
-PRESET, PRESET_VERSION = "three-settlements", 17
+PRESET, PRESET_VERSION = "three-settlements", 18
 REGION = "Crestwood County"
 SETTLEMENTS = (("Millbrook", 1100), ("Oakridge", 600), ("Fairmont", 300))
 CAP = 2600
@@ -333,7 +333,10 @@ def generate_region(store: Store, config: Config, preset: int = PRESET_VERSION) 
         for npc_id in builder.births:
             processes.start(store, config, npc_id)
         if config.work:
-            economy = Economy(store, config, settlements)
+            towns = {name: region for region, _, name, *_ in settlements}
+            economy = Economy(store, config, settlements, [
+                (towns[town], spot) for town, spots in places.read().towns.items() for spot in spots]
+                if "places" in config.work else None)  # none in the recipes from before J2a
             economy.settle(store.conn.execute(
                 "SELECT id, birth_time, region_id FROM npc ORDER BY id").fetchall())
             economy.finish()
@@ -351,7 +354,7 @@ def create_world(path: pathlib.Path, *, seed: int, config: Config | None = None,
     if preset == BEFORE_HOURS:
         demand = {name: value for name, value in config.work["demand"].items() if name != "never_close"}
         config = dataclasses.replace(config, work={
-            name: value for name, value in config.work.items() if name != "schedules"} | {"demand": demand})
+            name: value for name, value in config.work.items() if name not in ("schedules", "places")} | {"demand": demand})
     if path.exists():
         raise SaveError(f"{path.name} already exists")
     partial = path.with_name(path.name + ".partial")

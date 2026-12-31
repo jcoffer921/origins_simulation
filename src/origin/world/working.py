@@ -6,7 +6,7 @@ simpler lives than a real world has. Everything is keyed to the person or the pl
 import math
 
 from origin.config import Config
-from origin.engine import aspirations, beliefs, calendar, education, scheduler, shifts, workplaces
+from origin.engine import aspirations, beliefs, calendar, education, places, scheduler, shifts, workplaces
 from origin.engine.clock import DAY, YEAR
 from origin.engine.hiring import CLOSING, LEAVING, SEEKING, STARTING
 from origin.engine.job_rules import RETIRES_FROM, held_grade, next_offer
@@ -15,6 +15,7 @@ from origin.engine.rng import draw, draw_int
 from origin.store.db import Store
 from origin.store.work import GAVE_UP, HIRED, LOOKING, OUT, PUT, RETIRED, WHY_CODE, WORKING
 from origin.world import lives
+from origin.world import places as towns
 
 _STATE = {"working": WORKING, "looking": LOOKING, "out": OUT, "retired": RETIRED}
 _RESULT = {"hired": HIRED, "stopped": GAVE_UP}
@@ -31,12 +32,19 @@ _EMPLOYED = 0.38        # of everyone living
 CLERK = next(o.id for o in OCCUPATIONS.values() if o.name == "Office clerk")
 
 
+_AT_ONCE = 10_000  # people whose records are written in one go
+
+
 class Economy:
-    """Workplaces first, then lives, then the posts the living hold, then empty posts."""
+    """Workplaces first, then lives, then the posts the living hold, then empty posts.
+
+    With `spots` (J2a) those first workplaces only say in which town somebody worked, and are not saved. Everybody
+    gets a real place once all lives are known: see places.py."""
 
     def __init__(self, store: Store, config: Config,
-                 settlements: list[tuple[int, int, str, int, tuple]]):
-        """settlements: (region id, reach, name, people, sectors found there)."""
+                 settlements: list[tuple[int, int, str, int, tuple]],
+                 spots: list[tuple[int, towns.Spot]] | None = None):
+        """settlements: (region id, reach, name, people, sectors found there). spots: (region id, what is there)."""
         self.store, self.seed, self.rules = store, store.seed, config.work
         self.group_of: dict[int, int] = {}
         self.workplaces: list[tuple] = []
@@ -62,16 +70,82 @@ class Economy:
                         by_trade.setdefault((region, occupation), []).append(self.workplaces[-1][0])
         self.places = lives.Places(reach, by_trade)
         self.posts: list[tuple] = []
+        self.placing = None
+        if spots is not None:
+            self.town_of = {row[0]: row[1] for row in self.workplaces}
+            self.known: list[tuple] = []  # (id, birth time, settlement, life) of everybody so far
+            self.empty: list[tuple] = []  # (workplace, occupation, grade, since when it is advertised)
+            self._open(spots, {region: (group, name) for region, group, name, *_ in settlements})
         store.conn.executemany("INSERT INTO workplace VALUES (?, ?, ?, ?, ?)", self.workplaces)
+        if spots is not None:
+            for place, (region, spot) in enumerate(spots, 1):
+                store.conn.execute("INSERT INTO property VALUES (?, ?)", (place, region))
+                places.put(store.conn, place, spot.kind, place,
+                           places.owner(self.rules["places"], self.seed, place, spot.kind))
+
+    def _open(self, spots: list[tuple[int, towns.Spot]], reach: dict[int, tuple[int, str]]) -> None:
+        """The real places, with their names."""
+        rules, public, used = self.rules["places"], {spot.name for _, spot in spots}, {}
+        self.workplaces = []
+        for place, (region, spot) in enumerate(spots, 1):
+            county, town = reach[region]
+            taken = used.setdefault(county, set(public))
+            name = spot.name or places.name(rules, self.seed, place, spot.kind, town, taken)
+            taken.add(name)
+            self.workplaces.append((place, region, rules["kinds"][spot.kind]["sector"], name, None))
+        self.placing = towns.Placing(self.seed, dict(enumerate(spots, 1)), reach, towns.read())
 
     def settle(self, people: list[tuple[int, int, int]]) -> None:
         """people: (id, birth time, settlement). Their whole past, in one go."""
+        lived = [(npc_id, birth, home, lives.live(self.seed, npc_id, birth // DAY, home, self.places, self.rules))
+                 for npc_id, birth, home in people]
+        if self.placing:
+            self.known += lived
+        else:
+            self._write(lived)
+
+    def _place(self) -> None:
+        """A real place for every post, held or empty, and for every job from before."""
+        present, posts, by_town = [], [], {}
+        for npc_id, _, home, life in self.known:
+            if life.jobs and (job := life.jobs[-1]).end is None:
+                town = self.town_of[job.workplace]
+                present.append(job)
+                posts.append(towns.Post(town, job.occupation, npc_id, home, npc_id))
+                by_town.setdefault(town, []).append((job.occupation, self._asks(job)))
+        empty = []
+        for town in sorted(by_town):
+            for (occupation, grade), opened in self._stand_empty(town, by_town[town]):
+                empty.append((occupation, grade, opened))
+                posts.append(towns.Post(town, occupation, None, None, -len(empty)))
+        found = self.placing.posts(posts)
+        self.empty = [(place, *row) for place, row in zip(found[len(present):], empty, strict=True)]
+        for job, place in zip(present, found):
+            job.workplace = place
+        for npc_id, _, _, life in self.known:
+            following = None
+            for number, job in reversed(list(enumerate(life.jobs))):
+                if job.end is not None:
+                    job.workplace = self.placing.earlier(npc_id, number, self.town_of[job.workplace], job.occupation, following)
+                following = job.workplace
+
+    @staticmethod
+    def _asks(job: lives.Job) -> int:
+        """A post asks for what its holder was hired at, or for the senior grade."""
+        return 2 if job.senior is not None else job.grade
+
+    def _stand_empty(self, town: int, here: list) -> list[tuple]:
+        """(one of the held posts in this town that an empty one is like, since when it is advertised)"""
+        return [(here[draw_int(self.seed, town, "empty post", number, len(here))],
+                 -draw_int(self.seed, town, "empty since", number, self.rules["open_days"] * DAY))
+                for number in range(round(self.rules["empty_posts"] * len(here)))]
+
+    def _write(self, lived: list[tuple]) -> None:
         rows: dict[str, list] = {name: [] for name in (
             "job", "education", "retirement", "search", "worker", "proficiency", "belief",
             "aspiration", "post", "applicant")}
         queued = []
-        for npc_id, birth, home in people:
-            life = lives.live(self.seed, npc_id, birth // DAY, home, self.places, self.rules)
+        for npc_id, birth, home, life in lived:
             self._record(npc_id, life, rows, queued)
             self._next(npc_id, birth, home, life, rows, queued)
             age = -birth / YEAR
@@ -159,9 +233,7 @@ class Economy:
             post = None
             if job.end is None:
                 post = len(self.posts) + 1
-                # A post asks for what its holder was hired at, or for the senior grade.
-                grade = 2 if job.senior is not None else job.grade
-                present = (post, job.workplace, job.occupation, grade, npc_id, 0, None,
+                present = (post, job.workplace, job.occupation, self._asks(job), npc_id, 0, None,
                            at(job.start), None, None)
                 self.posts.append(present)
                 rows["post"].append(present)
@@ -256,6 +328,11 @@ class Economy:
 
     def finish(self) -> None:
         """Household means, and posts that stand empty with their notices already out."""
+        if self.placing:
+            self._place()
+            for first in range(0, len(self.known), _AT_ONCE):
+                self._write(self.known[first:first + _AT_ONCE])
+            self.known = []
         conn, rules = self.store.conn, self.rules
         wages: dict[int, int] = {}
         for household, *job in conn.execute(
@@ -286,12 +363,12 @@ class Economy:
         place_of = {row[0]: row[1] for row in self.workplaces}
         for post in held:
             by_place.setdefault(place_of[post[1]], []).append(post)
+        if self.placing:
+            for place, occupation, grade, opened in self.empty:
+                advertise((None, place, occupation, grade), opened)
+            by_place = {}  # by town, so it says nothing about the starting posts of a place
         for place in sorted(by_place):
-            here = by_place[place]
-            for number in range(round(rules["empty_posts"] * len(here))):
-                like = here[draw_int(self.seed, place, "empty post", number, len(here))]
-                opened = -draw_int(self.seed, place, "empty since", number,
-                                   rules["open_days"] * DAY)
+            for like, opened in self._stand_empty(place, by_place[place]):
                 advertise(like, opened)
         conn.executemany(PUT["post"], self.posts[len(held):])
         if rules.get("schedules"):

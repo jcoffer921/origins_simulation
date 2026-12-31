@@ -175,8 +175,9 @@ def taken_up(store, first: int) -> dict:
     gained since it told its staff, beside how many it had. Their own ups and downs are in it."""
     find = store.conn.execute
     kind = {row[0]: row[1:] for row in find(
-        "SELECT w.id, COALESCE(r.parent_id, r.id), w.sector, w.closing_at FROM workplace w"
-        " JOIN region r ON r.id = w.region_id")}
+        "SELECT w.id, CASE WHEN k.kind IS NULL THEN COALESCE(r.parent_id, r.id) ELSE r.id END,"
+        " COALESCE(k.kind, w.sector), w.closing_at FROM workplace w JOIN region r ON r.id = w.region_id"
+        " LEFT JOIN workplace_kind k ON k.workplace_id = w.id")}
     posts = find("SELECT p.id, p.workplace_id, p.cut_at, p.cut_why, (SELECT MIN(v.opened_at)"
                  " FROM vacancy v WHERE v.post_id = p.id) FROM post p").fetchall()
     shut, gained, closed = 0, 0, 0

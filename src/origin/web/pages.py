@@ -621,7 +621,8 @@ def profile(slot: str, data: dict, timeline: list[dict], small: list[dict], mark
 
 def developer(slot: str, title: str, data: dict, *, days: bool = False) -> str:
     text = e(json.dumps(data, indent=2, default=str, ensure_ascii=False))
-    more = f' · <a href="/w/{e(slot)}/dev/days">Where people were</a>' if days else ""
+    more = (f' · <a href="/w/{e(slot)}/dev/days">Where people were</a>'
+            f' · <a href="/w/{e(slot)}/dev/towns">Places by town</a>') if days else ""
     return layout(title, f'<p><a href="/w/{e(slot)}">Overview</a>{more}</p><pre>{text}</pre>',
                   developer=True)
 
@@ -668,6 +669,45 @@ def developer_days(slot: str, data: dict) -> str:
         body += '<section class="staff">' + table(f"{place['name']}{opened}", ["Who", "Hours"], [
             [who(person), hours(person["hours"]) or "Off"] for person in place["staff"]]) + "</section>"
     return layout("Where people were", body, developer=True)
+
+
+def _open_hours(week: list) -> str:
+    """"Mon–Sat 9:00–19:00", from the hours of each weekday, Monday first."""
+    names, parts, first = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), [], 0
+    for day in range(1, 8):
+        if day == 7 or week[day] != week[first]:
+            if week[first]:
+                parts.append(f"{names[first]}{f'–{names[day - 1]}' if day - 1 > first else ''} {'–'.join(week[first])}")
+            first = day
+    return ", ".join(parts).replace("0:00–24:00", "at all hours") or "Not open to the public"
+
+
+def developer_towns(slot: str, data: dict | None) -> str:
+    """What stands in each town, and who is missing there. Never for a player."""
+    body = f'<p><a href="/w/{e(slot)}/dev">Diagnostics</a></p>'
+    if data is None:
+        return layout("Places by town", body + "<p>This world was made before places had a kind.</p>", developer=True)
+    body += ("<p>Size counts everybody who works there now, on all shifts. Empty posts are not in it. Ownership is a label: "
+             "nobody owns anything yet. " + (f"Hours not covered are those of the week from {e(data['week'])}." if data["week"]
+             else "This world has not had a whole week yet, so nothing is said about hours not covered.") + "</p>")
+    for town in data["towns"]:
+        rows = []
+        for place in town["places"]:
+            services = [f"{e(one['name'])}: " + (
+                "" if one["missing"] is None else "covered" if not one["missing"] else f"<strong>{one['missing']:g} h not covered</strong> ("
+                + e("; ".join(f"{hours:g} h {why}" for why, hours in one["why"].items())) + ")") for one in place["services"]]
+            rows.append([
+                f'<span class="place">{e(place["name"])}</span>' + (f"<br>Closes on {e(place['closes'])}" if place["closes"] else ""),
+                f"{e(place['kind'])}<br>property {int(place['property'])}, {e(place['owner'])}",
+                f"{e(place['size'])}<br>{int(place['employees'])} of {int(place['posts'])} posts, {int(place['empty'])} empty",
+                "<br>".join(f"{e(one['name'])} {int(one['held'])}" + (
+                    f" + {int(one['posts'] - one['held'])} empty" if one["posts"] > one["held"] else "") for one in place["occupations"]),
+                e(_open_hours(place["hours"])), "<br>".join(services) or "None of its own"])
+        body += table(f"{town['name']}: {len(town['places'])} places", [
+            "Place", "Kind, property, ownership", "Size", "Occupations", "Open to the public", "Services"], rows)
+        for one in town["waiting"]:
+            body += f"<p>Closed on {e(one['closed'])}, and nobody does its work yet: {e(one['name'])} ({e(one['kind'])}).</p>"
+    return layout("Places by town", body, developer=True)
 
 
 def _line_row(line, number: int) -> list[str]:

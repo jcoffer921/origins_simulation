@@ -1,0 +1,36 @@
+# Names for the private places of a new world (J2a). PROPOSED: Jay approves these lists.
+#
+# One list for each kind of place. {town} becomes the town it is in. No two places of a county share a name, and
+# a place that closed keeps its own. A world keeps the lists it was made with. When a list is used up, a number is
+# added. Public places have their names in towns.toml. Nobody's last name is used: a name that sounds like a
+# family's says nothing about a resident. To check after a change: py -3.14 -m origin.world.places
+
+pharmacy = ["{town} Pharmacy", "{town} Drugstore", "Corner Pharmacy", "Courthouse Pharmacy", "Green Cross Pharmacy", "Lakeview Drugs", "Medicine Chest Pharmacy", "Wellspring Pharmacy"]
+grocery = ["{town} Market", "{town} Fresh Foods", "Crestwood Grocery", "Family Basket Market", "Golden Acre Grocery", "Harvest Lane Market", "Orchard Fresh Market", "Valley Foods"]
+"hardware store" = ["{town} Hardware", "Crossroads Hardware", "Hammer & Nail Hardware", "Main Street Hardware", "Red Barn Hardware", "Toolbox Hardware", "True Level Hardware", "Workbench Supply"]
+"clothing store" = ["{town} Clothing", "Blue Thread Clothing", "Cotton & Denim", "Main Street Outfitters", "Sunday Best Clothing", "The Coat Rack", "The Dressing Room", "Threadneedle Clothing"]
+"convenience store" = ["{town} Convenience", "Corner Stop", "Crossroads Convenience", "Early Bird Convenience", "Quick Stop Market", "Route 9 Convenience", "Sunrise Mini Mart", "The Corner Shelf"]
+"general store" = ["{town} General Store", "Country Shelf General Store", "Crossroads General Store", "Old Mill General Store", "Prairie General Store", "Red Porch General Store", "Weathervane General Store", "Wheatfield General Store"]
+"pottery shop" = ["Kiln Street Pottery", "Blue Glaze Pottery", "Clay & Fire", "Creekside Clay", "Earth and Ember Pottery", "Slow Wheel Pottery", "The Clay Studio", "Turning Wheel Pottery"]
+"antique shop" = ["Yesterday's Treasures", "Attic Finds", "Brass Lantern Antiques", "Grandfather Clock Antiques", "Once Upon a Time Antiques", "Second Story Antiques", "The Old Trunk", "Timeworn Antiques"]
+"farm supply" = ["{town} Farm Supply", "Barnyard Supply", "Country Feed and Seed", "County Farm Supply", "Four Seasons Farm Supply", "Open Gate Feed and Supply", "Seedtime Farm Supply", "Silo Feed and Supply"]
+cafe = ["Cornerstone Café", "Bluebird Café", "Morning Cup Café", "Red Door Café", "Sunny Side Café", "The Daily Grind", "The Windowsill Café", "Village Bean Café"]
+bakery = ["{town} Bakery", "Butter & Crumb Bakery", "Flour Child Bakery", "Golden Crust Bakery", "Rise and Shine Bakery", "Rolling Pin Bakery", "Sweet Morning Bakery", "Warm Loaf Bakery"]
+diner = ["{town} Diner", "Main Street Diner", "Riverside Kitchen", "Blue Plate Diner", "County Line Diner", "Crossroads Diner", "Depot Street Grill", "Old Mill Kitchen", "Red Stool Diner", "Silver Spoon Diner", "Sunset Grill", "The Hungry Fork"]
+"evening restaurant" = ["Copper Glass", "Candle & Oak", "Evening Star Grill", "Lamplight Supper Club", "Silver Birch", "The Blue Lantern", "The Copper Kettle", "Twilight Table"]
+tavern = ["{town} Tavern", "The Acorn Tavern", "The Fiddler's Rest", "The Full Barrel", "The Lucky Horseshoe", "The Old Oar", "The Red Lantern Tavern", "Three Keys Tavern"]
+bank = ["{town} Bank", "Crestwood County Bank", "Crestwood Savings Bank", "Farmers and Merchants Bank", "First Crestwood Bank", "Keystone Community Bank", "Riverbend Bank", "Town and Country Bank"]
+"business office" = ["{town} Business Office", "{town} Offices", "Beacon Business Services", "Bridgeway Business Services", "Crestwood Business Services", "Ledger House", "Milestone Business Services", "Northside Offices", "Summit Business Services", "Westgate Offices"]
+"software company" = ["{town} Software", "Blue Heron Software", "Bright Byte Software", "Clear Creek Software", "Open Window Software", "Paper Kite Software", "Quiet Machine Software", "Tin Robot Software"]
+"law office" = ["{town} Law Office", "Courthouse Square Law", "Crestwood Legal", "Main Street Law Office", "Old Courthouse Law Office", "Riverbend Law Office", "Town Square Legal", "Two Rivers Law"]
+"distribution center" = ["{town} Distribution Center", "Crestwood Distribution", "Crossroads Distribution", "Gateway Distribution Center", "Highway 9 Distribution", "Interstate Distribution Center", "Long Haul Distribution", "Tri-County Distribution"]
+"freight sorting" = ["{town} Freight Sorting", "All Night Freight", "Crestwood Freight Sorting", "Midnight Freight", "Night Owl Freight", "North Star Freight Sorting", "Overnight Freight Sorting", "Rail Street Freight"]
+depot = ["{town} Depot", "Crestwood Depot", "Eastside Depot", "Junction Depot", "North End Depot", "Orchard Road Depot", "Rail Street Depot", "Switchyard Depot"]
+"construction company" = ["{town} Construction", "Bedrock Construction", "Crestwood Builders", "Firm Foundation Construction", "Four Square Builders", "Plumb Line Construction", "Ridgeline Construction", "Solid Oak Builders"]
+"electric and plumbing" = ["{town} Electric and Plumbing", "Bright Spark Electric and Plumbing", "Copper Line Electric and Plumbing", "Crestwood Electric and Plumbing", "Pipes & Wires", "Reliable Electric and Plumbing", "Steady Current Electric and Plumbing", "Wire and Water"]
+"home services" = ["{town} Home Services", "Crestwood Home Services", "Front Porch Home Services", "Handy House Services", "House and Hearth Services", "Neighborly Home Services", "Roof to Cellar Services", "Safe Harbor Home Services"]
+garage = ["{town} Garage", "{town} Auto Shop", "Crossroads Auto Repair", "Full Circle Auto", "Open Road Garage", "Red Wrench Garage", "Smooth Ride Auto Repair", "Spare Tire Garage", "Third Gear Garage", "Two Bay Garage"]
+"tractor repair" = ["{town} Tractor Repair and Storage", "Back Forty Tractor Repair and Storage", "County Road Tractor Repair and Storage", "Four Furrow Tractor Repair and Storage", "Iron Plow Tractor Repair and Storage", "Machine Shed Tractor Repair and Storage", "Old Mill Tractor Repair and Storage", "Red Tractor Repair and Storage"]
+"cleaning company" = ["{town} Cleaning Company", "Bright and Early Cleaning", "Clean Sweep Company", "Clear Pane Cleaning", "Crestwood Cleaning", "Fresh Start Cleaning", "Spotless Cleaning Company", "Tidy Bucket Cleaning", "White Glove Cleaning", "Wide Broom Cleaning"]
+"crop farm" = ["{town} Crop Farm", "Big Sky Farm", "Cornflower Farm", "Golden Row Farm", "Long Furrow Farm", "Prairie Wind Farm", "Sunflower Acres", "Wheatland Farm"]
+"livestock farm" = ["{town} Livestock Farm", "Clover Hill Livestock", "Creek Bend Livestock", "Four Gates Livestock", "Green Pasture Livestock", "Hilltop Livestock Farm", "Red Barn Livestock", "Split Rail Livestock"]

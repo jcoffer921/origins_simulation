@@ -14,7 +14,7 @@ import dataclasses
 import json
 from operator import mul
 
-from origin.engine import scheduler, shifts
+from origin.engine import places, scheduler, shifts
 from origin.engine.clock import DAY, YEAR
 from origin.engine.occupations import OCCUPATIONS
 from origin.engine.rng import draw, draw_int
@@ -124,6 +124,7 @@ class _Step:
         self.conn, self.seed, self.rules, self.now, self.served = (
             conn, seed, rules["demand"], now, served)
         self.schedules = rules.get("schedules")  # none in a world made before J1
+        self.places = rules.get("places")  # none in one from before J2a
         self.out = Outcome()
 
     # The need
@@ -147,6 +148,14 @@ class _Step:
             "SELECT w.region_id, COALESCE(r.parent_id, r.id), w.sector, w.name FROM workplace w"
             " JOIN region r ON r.id = w.region_id WHERE w.id = ?", (place,)).fetchone()
 
+    def _kind(self, place: int) -> str | None:
+        """None in a world without kinds of places, which goes by sector."""
+        return places.kind_of(self.conn, place) if self.places else None
+
+    def _never_closes(self, place: int) -> bool:
+        never = self.rules.get("never_close", ())
+        return bool(never) and (self._kind(place) or self._about(place)[2]) in never
+
     # Twice a year
 
     def workplace_review(self, place: int) -> None:
@@ -162,7 +171,7 @@ class _Step:
         given_up = {post[1] for post in posts if not post[5]}
         posts = [post for post in posts if post[5]]
         if posts and draw(self.seed, place, "closure", turn) < self.rules["closing"] / 2 and (
-                self._about(place)[2] not in self.rules.get("never_close", ())):
+                not self._never_closes(place)):
             return self._close(place, posts)
         level = (1 + self.rules["keep"] * (level - 1)
                  + self.rules["drift"] * (2 * draw(self.seed, place, "drift", turn) - 1))
@@ -255,7 +264,8 @@ class _Step:
         self.out.later.append((ends, REVIEWING, KINDS[1], place))
 
     def workplace_closed(self, place: int) -> None:
-        """The day it closes: its need passes to the others of its kind within reach."""
+        """The day it closes: its need passes to the others of its kind in town, or before J2a to those of
+        its sector within reach."""
         if not self._pass_on(place):
             self._wait(place)
 
@@ -263,12 +273,22 @@ class _Step:
         self.out.later.append((self.now + self.rules["unserved_days"] * DAY, REVIEWING, KINDS[2],
                                place))
 
+    def _others(self, place: int) -> list[int]:
+        """Who could serve its people instead."""
+        town, reach, sector, _ = self._about(place)
+        if kind := self._kind(place):
+            rows = self.conn.execute(
+                "SELECT w.id FROM workplace w JOIN workplace_kind k ON k.workplace_id = w.id"
+                " WHERE w.region_id = ? AND k.kind = ? AND w.closing_at IS NULL ORDER BY w.id", (town, kind))
+        else:
+            rows = self.conn.execute(
+                "SELECT w.id FROM workplace w JOIN region r ON r.id = w.region_id"
+                " WHERE COALESCE(r.parent_id, r.id) = ? AND w.sector = ? AND w.closing_at IS NULL"
+                " ORDER BY w.id", (reach, sector))
+        return [row[0] for row in rows]
+
     def _pass_on(self, place: int) -> bool:
-        _, reach, sector, _ = self._about(place)
-        others = [row[0] for row in self.conn.execute(
-            "SELECT w.id FROM workplace w JOIN region r ON r.id = w.region_id"
-            " WHERE COALESCE(r.parent_id, r.id) = ? AND w.sector = ? AND w.closing_at IS NULL"
-            " ORDER BY w.id", (reach, sector))]
+        others = self._others(place)
         for occupation, share, _ in self._shares(place) if others else ():
             part, over = divmod(share, len(others))
             self.conn.executemany(
@@ -292,13 +312,13 @@ class _Step:
         wants, _ = self._wants(place, reach, 1.0)
         if sum(wants.values()) < 1:
             return self._wait(place)
-        kind = name.rpartition(" ")[0]
-        number = 1 + max(int(row[0].rpartition(" ")[2]) for row in self.conn.execute(
-            "SELECT name FROM workplace WHERE substr(name, 1, ?) = ?",
-            (len(kind) + 1, kind + " ")))
         new = self.conn.execute("SELECT MAX(id) + 1 FROM workplace").fetchone()[0]
         self.conn.execute("INSERT INTO workplace VALUES (?, ?, ?, ?, NULL)",
-                          (new, region, sector, f"{kind} {number}"))
+                          (new, region, sector, self._new_name(place, new, region, reach, name)))
+        if kind := self._kind(place):  # another business at the same property
+            used, = self.conn.execute("SELECT property_id FROM workplace_kind WHERE workplace_id = ?",
+                                      (place,)).fetchone()
+            places.put(self.conn, new, kind, used, places.owner(self.places, self.seed, new, kind))
         self.conn.execute("INSERT INTO workplace_level VALUES (?, 0, 1.0)", (new,))
         self.conn.execute("UPDATE workplace_need SET workplace_id = ?, taken_over = 0"
                           " WHERE workplace_id = ?", (new, place))
@@ -314,6 +334,19 @@ class _Step:
             for turn in range(count):
                 self._open(new, place, occupation, turn)
         self.out.later.append((self.now + HALF, REVIEWING, KINDS[0], new))
+
+
+    def _new_name(self, place: int, new: int, region: int, reach: int, name: str) -> str:
+        if kind := self._kind(place):
+            used = {row[0] for row in self.conn.execute(
+                "SELECT w.name FROM workplace w JOIN region r ON r.id = w.region_id"
+                " WHERE COALESCE(r.parent_id, r.id) = ?", (reach,))}
+            town, = self.conn.execute("SELECT name FROM region WHERE id = ?", (region,)).fetchone()
+            return places.name(self.places, self.seed, new, kind, town, used)
+        like = name.rpartition(" ")[0]
+        number = 1 + max(int(row[0].rpartition(" ")[2]) for row in self.conn.execute(
+            "SELECT name FROM workplace WHERE substr(name, 1, ?) = ?", (len(like) + 1, like + " ")))
+        return f"{like} {number}"
 
 
 def step(conn, seed: int, rules: dict, now: int, served: Served, kind: str, place: int) -> Outcome:

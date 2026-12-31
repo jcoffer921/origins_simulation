@@ -34,6 +34,8 @@ NAMES = ("Early morning", "Early day", "Standard day", "School day", "Afternoon"
 
 FIRST_BUILT = "5e1d6b74bb058704e2e9545c9d7a7077ce88fb0c5a0ad5089b3e257e555627fd"
 SECOND_BUILT = "2257356f29d0692477f38454708f921712ff89f6e5e7d13df19f5764a77be0eb"
+ACCEPTED = "53e0f29f8a4cbf20558467701f214fde7a282b547f5863a99b15968b23da1155"
+J1 = json.loads(pathlib.Path(__file__).with_name("work_of_j1.json").read_text("utf-8"))  # as accepted, 7a164a4
 
 
 def mark(conn) -> str:
@@ -52,9 +54,14 @@ def hours(name, turn=0, span=84):
     return 7 / 4 * sum(one[1] - one[0] for one in cycle if one) / len(cycle)
 
 
+def as_accepted():
+    """What makes a world as J1 did."""
+    return dataclasses.replace(default_config(), work=J1)
+
+
 def as_second_built() -> dict:
     """The rules of work of a world made with the owner's first six changes (preset 16)."""
-    work = json.loads(json.dumps(default_config().work))
+    work = json.loads(json.dumps(J1))
     work["demand"]["never_close"] = ["Public safety"]
     work["schedules"].pop("in_rank", None)
     return work
@@ -128,9 +135,11 @@ class Patterns(unittest.TestCase):
 
 
 class Services(StoreCase):
+    """By sector, in a world of J1. tests/test_places.py has those by the kind of place."""
+
     def world(self):
         path = self.directory / "w.save"
-        create_world(path, seed=32)
+        create_world(path, seed=32, config=as_accepted())
         return self.track(open_save(path)).conn
 
     def test_emergencies_come_before_consultations_and_where_the_doctors_are(self):
@@ -145,7 +154,7 @@ class Services(StoreCase):
         self.assertEqual(doctors[place], max(doctors.values()))
 
     def test_what_only_one_did_for_the_county_goes_on_when_it_closes(self):
-        conn, rules = self.world(), RULES
+        conn, rules = self.world(), J1["schedules"]
         main, small = [row[0] for row in conn.execute("SELECT id FROM workplace WHERE sector = 'Public safety' ORDER BY id")]
         shifts.pass_on(conn, rules, main, [small], 5 * DAY)
         self.assertEqual(shifts.services_of(conn, small)[:2], ["Police desk", "Police patrol"])
@@ -400,7 +409,7 @@ class PublicSafety(StoreCase):
         advance(store, default_config(), YEAR)
         closed = dict(store.conn.execute("SELECT sector, COUNT(closing_at) FROM workplace GROUP BY 1"))
         self.assertEqual({sector for sector, number in closed.items() if not number},
-                         {"Public safety", "Education", "Healthcare"})
+                         {"Public safety", "Education", "Healthcare", "Government", "Social services"})
         self.assertGreater(sum(closed.values()), 20)
 
     def test_a_station_can_still_lose_posts(self):
@@ -453,6 +462,24 @@ class OlderWorlds(StoreCase):
             self.assertEqual(store.conn.execute(
                 "SELECT COUNT(closing_at) FROM workplace WHERE sector = 'Healthcare'").fetchone(), (1,))
         self.assertEqual(found, dict.fromkeys(VERSIONS, SECOND_BUILT))
+
+    def test_a_world_of_j1_as_accepted_goes_on_exactly_as_it_did(self):
+        """The mark was made with the code of 7a164a4. Nothing in it has a kind of place."""
+        path = self.directory / "accepted.save"
+        create_world(path, seed=31, config=as_accepted())
+        with contextlib.closing(sqlite3.connect(path)) as conn:
+            conn.execute("UPDATE world_policy SET rules_version = 16, preset_version = 17")
+            conn.commit()
+        found = {}
+        for version in VERSIONS:
+            copy = self.directory / f"{version}.save"
+            shutil.copyfile(path, copy)
+            with engine(version):
+                store = self.track(open_save(copy))
+                advance(store, default_config(), 7 * YEAR)
+            found[version] = mark(store.conn)
+            self.assertEqual(store.conn.execute("SELECT COUNT(*) FROM workplace_kind").fetchone(), (0,))
+        self.assertEqual(found, dict.fromkeys(VERSIONS, ACCEPTED))
 
     def test_the_recipe_before_gives_a_world_without_saved_hours(self):
         path = self.directory / "old.save"

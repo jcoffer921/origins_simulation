@@ -1,6 +1,6 @@
 # Stage 1A: schedules and crews (J1)
 
-2026-12-31. For new worlds only. Jay accepted the hours and the six changes of b9baa91. **This report covers his last decisions for J1. They are built and await his review.** Nothing is committed. The report on the six changes is this file in b9baa91.
+2026-12-31. For new worlds only. **J1 is closed: Jay accepted it as of 7a164a4 (2026-12-31).** This report covers his last decisions for it. The report on the six changes is this file in b9baa91.
 
 - **Four police posts now cover Millbrook's desk at all hours.** Before, four left it open 56 hours a week.
 - **No station, school or clinic closed** in 20 worlds over 20 years.
@@ -177,6 +177,6 @@ New worlds have recipe 17 and rules 16. No rule moved to Rust.
 
 | # | Question | Suggested |
 |---|---|---|
-| 1 | Is J1 closed? | |
-| 2 | Should the first four physicians get long shifts, so that four cover emergencies around the clock? | **Later.** With five it already works |
-| 3 | Should giving up a post that stayed empty for two years look at hours too? | **Not now.** It opens the desk rarely, and J4 (extra shifts) touches the same problem |
+| 1 | Is J1 closed? | **Yes** (CONFIRMED, 2026-12-31) |
+| 2 | Should the first four physicians get long shifts, so that four cover emergencies around the clock? | **Later.** With five it already works. CONFIRMED: not now |
+| 3 | Should giving up a post that stayed empty for two years look at hours too? | **Not now.** It opens the desk rarely, and J4 (extra shifts) touches the same problem. CONFIRMED: an open point for J4 |

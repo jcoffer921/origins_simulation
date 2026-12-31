@@ -1,0 +1,297 @@
+# The towns of a new world and who works where (J2a). The numbers under `staff` are Jay's averages over 23
+# worlds: proportions, not targets. They were read from his table by a script, so change them only with him.
+# How posts are placed: src/origin/world/places.py. To check: py -3.14 -m origin.world.places
+#
+# `name`: the same in every seed, for public places. The others get theirs from place-names.toml.
+# An occupation of `county` has its posts anywhere in the county, not in the town the recipe found them in.
+
+county = ["Physician", "Nurse", "Pharmacist", "Vocational instructor", "Librarian"]
+move = [{ occupation = "Mechanic", from = "Millbrook", to = "Fairmont", posts = 1 }]
+
+# The smallest crews, in this order. Every other kind of place comes last, with one post in each occupation of
+# which it has one or more on average; shops open every day get three retail workers.
+[[crew]]
+kinds = ["hospital"]
+posts = { Physician = 5, Nurse = 4, Paramedic = 4, Pharmacist = 1, "Office clerk" = 1 }
+[[crew]]
+kinds = ["police headquarters"]
+posts = { "Police officer" = 4 }
+[[crew]]
+kinds = ["police station"]
+posts = { "Police officer" = 3 }
+[[crew]]
+kinds = ["fire station"]
+posts = { Firefighter = 4 }
+[[crew]]
+kinds = ["small fire station"]
+posts = { Firefighter = 2 }
+[[crew]]
+kinds = ["clinic"]
+posts = { Physician = 1, Nurse = 1, "Office clerk" = 1 }
+[[crew]]
+kinds = ["pharmacy"]
+posts = { Pharmacist = 1 }
+[[crew]]
+kinds = ["library"]
+posts = { Librarian = 2 }
+[[crew]]
+kinds = ["elementary school", "middle and high school"]
+posts = { Teacher = 1, "School administrator" = 1 }
+[[crew]]
+kinds = ["grocery", "hardware store", "clothing store", "convenience store", "general store"]
+posts = { "Retail worker" = 3 }
+
+[[Millbrook]]
+kind = "hospital"
+name = "Crestwood County Hospital"
+staff = { "Nurse" = 29, "Cleaner" = 10.5, "Office clerk" = 8.8, "Physician" = 8.6, "Paramedic" = 8.5, "Pharmacist" = 2.5 }
+
+[[Millbrook]]
+kind = "library"
+name = "Millbrook Public Library"
+staff = { "Librarian" = 3.8, "Cleaner" = 1 }
+
+[[Millbrook]]
+kind = "police headquarters"
+name = "Millbrook Police Headquarters"
+staff = { "Police officer" = 8.8, "Office clerk" = 1.9 }
+
+[[Millbrook]]
+kind = "fire station"
+name = "Millbrook Fire Station"
+staff = { "Firefighter" = 5.3 }
+
+[[Millbrook]]
+kind = "county hall"
+name = "County Hall"
+staff = { "Civil servant" = 12.9, "Office clerk" = 7.9, "Cleaner" = 3.2 }
+
+[[Millbrook]]
+kind = "community services"
+name = "Community Services"
+staff = { "Social worker" = 12.5, "Office clerk" = 1.8 }
+
+[[Millbrook]]
+kind = "college"
+name = "Millbrook Community College"
+staff = { "Vocational instructor" = 7.4, "Cleaner" = 3.2, "Office clerk" = 1.8, "School administrator" = 1.4 }
+
+[[Millbrook]]
+kind = "elementary school"
+name = "Millbrook Elementary School"
+staff = { "Teacher" = 9.3, "Cleaner" = 3.1, "Food service worker" = 1.9, "School administrator" = 1 }
+
+[[Millbrook]]
+kind = "middle and high school"
+name = "Millbrook Middle and High School"
+staff = { "Teacher" = 11.3, "Cleaner" = 4.5, "Food service worker" = 3, "School administrator" = 1.9 }
+
+[[Millbrook]]
+kind = "transit center"
+name = "Millbrook Transit Center"
+staff = { "Transit operator" = 7, "Cleaner" = 2, "Mechanic" = 1.9, "Office clerk" = 1.7 }
+
+[[Millbrook]]
+kind = "pharmacy"
+staff = { "Retail worker" = 4.4, "Pharmacist" = 2.3 }
+
+[[Millbrook]]
+kind = "grocery"
+staff = { "Retail worker" = 20.1, "Warehouse worker" = 4.6, "Cleaner" = 3.1, "Baker" = 1.6 }
+
+[[Millbrook]]
+kind = "hardware store"
+staff = { "Retail worker" = 9.2 }
+
+[[Millbrook]]
+kind = "clothing store"
+staff = { "Retail worker" = 9 }
+
+[[Millbrook]]
+kind = "convenience store"
+staff = { "Retail worker" = 7.8 }
+
+[[Millbrook]]
+kind = "pottery shop"
+staff = { "Retail worker" = 3.2 }
+
+[[Millbrook]]
+kind = "antique shop"
+staff = { "Retail worker" = 3 }
+
+[[Millbrook]]
+kind = "cafe"
+staff = { "Food service worker" = 13, "Baker" = 3.1, "Restaurant manager" = 1.7 }
+
+[[Millbrook]]
+kind = "diner"
+staff = { "Food service worker" = 15.3, "Chef" = 2.2, "Restaurant manager" = 1.5, "Cleaner" = 1 }
+
+[[Millbrook]]
+kind = "diner"
+staff = { "Food service worker" = 15, "Chef" = 3.3, "Restaurant manager" = 1.3, "Cleaner" = 0.8 }
+
+[[Millbrook]]
+kind = "evening restaurant"
+staff = { "Food service worker" = 10.7, "Bartender" = 4.8, "Chef" = 1.8, "Restaurant manager" = 0.9 }
+
+[[Millbrook]]
+kind = "bank"
+staff = { "Office clerk" = 7.7, "Accountant" = 3.2, "Project manager" = 1, "Cleaner" = 0.7 }
+
+[[Millbrook]]
+kind = "business office"
+staff = { "Office clerk" = 13.6, "Accountant" = 6.2, "Project manager" = 2.1, "Cleaner" = 1.7 }
+
+[[Millbrook]]
+kind = "software company"
+staff = { "Software engineer" = 13.8, "Project manager" = 2, "Office clerk" = 1.6 }
+
+[[Millbrook]]
+kind = "law office"
+staff = { "Attorney" = 6.8, "Office clerk" = 2.5 }
+
+[[Millbrook]]
+kind = "distribution center"
+staff = { "Warehouse worker" = 36.1, "Truck driver" = 15.8, "Logistics coordinator" = 6.5, "Cleaner" = 4.2, "Office clerk" = 3.4 }
+
+[[Millbrook]]
+kind = "freight sorting"
+staff = { "Warehouse worker" = 17.5 }
+
+[[Millbrook]]
+kind = "construction company"
+staff = { "Construction worker" = 16.5, "Carpenter" = 13.1, "Project manager" = 3.1, "Office clerk" = 1.4 }
+
+[[Millbrook]]
+kind = "electric and plumbing"
+staff = { "Electrician" = 13.9, "Plumber" = 9.5, "Office clerk" = 1.2 }
+
+[[Millbrook]]
+kind = "garage"
+staff = { "Mechanic" = 12.8, "Office clerk" = 0.2 }
+
+[[Millbrook]]
+kind = "cleaning company"
+staff = { "Cleaner" = 18.4, "Office clerk" = 0.2 }
+
+[[Oakridge]]
+kind = "clinic"
+name = "Oakridge Medical Center"
+staff = { "Nurse" = 5, "Office clerk" = 3, "Cleaner" = 2.1, "Physician" = 1 }
+
+[[Oakridge]]
+kind = "police station"
+name = "Oakridge Police Station"
+staff = { "Police officer" = 4.7, "Office clerk" = 0.9 }
+
+[[Oakridge]]
+kind = "small fire station"
+name = "Oakridge Fire Station"
+staff = { "Firefighter" = 3.3 }
+
+[[Oakridge]]
+kind = "elementary school"
+name = "Oakridge Elementary School"
+staff = { "Teacher" = 4.4, "Cleaner" = 2, "School administrator" = 1.3, "Food service worker" = 1 }
+
+[[Oakridge]]
+kind = "middle and high school"
+name = "Oakridge Middle and High School"
+staff = { "Teacher" = 3.8, "Cleaner" = 3.3, "Food service worker" = 1.9, "Vocational instructor" = 1.3, "School administrator" = 0.8 }
+
+[[Oakridge]]
+kind = "community hall"
+name = "Oakridge Community Center"
+staff = { "Office clerk" = 2.9, "Cleaner" = 2 }
+
+[[Oakridge]]
+kind = "pharmacy"
+staff = { "Retail worker" = 3, "Pharmacist" = 2 }
+
+[[Oakridge]]
+kind = "grocery"
+staff = { "Retail worker" = 12, "Warehouse worker" = 2.8, "Cleaner" = 2 }
+
+[[Oakridge]]
+kind = "hardware store"
+staff = { "Retail worker" = 6.3 }
+
+[[Oakridge]]
+kind = "convenience store"
+staff = { "Retail worker" = 6.1 }
+
+[[Oakridge]]
+kind = "bakery"
+staff = { "Food service worker" = 4.9, "Baker" = 2.4, "Retail worker" = 1.6 }
+
+[[Oakridge]]
+kind = "diner"
+staff = { "Food service worker" = 12.4, "Chef" = 3, "Restaurant manager" = 2.3, "Cleaner" = 0.8 }
+
+[[Oakridge]]
+kind = "tavern"
+staff = { "Food service worker" = 7.8, "Bartender" = 2.8, "Chef" = 1.2, "Restaurant manager" = 0.6 }
+
+[[Oakridge]]
+kind = "home services"
+staff = { "Construction worker" = 8.1, "Electrician" = 5.8, "Carpenter" = 5.1, "Plumber" = 3.3, "Office clerk" = 1.9, "Project manager" = 0.9 }
+
+[[Oakridge]]
+kind = "garage"
+staff = { "Mechanic" = 6.4, "Office clerk" = 0.8 }
+
+[[Oakridge]]
+kind = "business office"
+staff = { "Office clerk" = 17.3, "Accountant" = 5.1, "Project manager" = 3, "Cleaner" = 3 }
+
+[[Oakridge]]
+kind = "distribution center"
+staff = { "Warehouse worker" = 18.2, "Truck driver" = 6, "Logistics coordinator" = 3.3, "Office clerk" = 2.8, "Cleaner" = 1.5 }
+
+[[Oakridge]]
+kind = "depot"
+staff = { "Warehouse worker" = 9.8, "Transit operator" = 4, "Truck driver" = 2.4, "Office clerk" = 1.7, "Logistics coordinator" = 0.7, "Cleaner" = 0.5 }
+
+[[Oakridge]]
+kind = "cleaning company"
+staff = { "Cleaner" = 15.7 }
+
+[[Fairmont]]
+kind = "clinic"
+name = "Fairmont Clinic"
+staff = { "Office clerk" = 2.3, "Nurse" = 1.2, "Cleaner" = 1, "Physician" = 0.9 }
+
+[[Fairmont]]
+kind = "elementary school"
+name = "Fairmont Primary School"
+staff = { "Teacher" = 4.7, "Cleaner" = 2.3, "School administrator" = 1, "Food service worker" = 0.7 }
+
+[[Fairmont]]
+kind = "community hall"
+name = "Fairmont Community Hall"
+staff = { "Office clerk" = 3.2, "Cleaner" = 2 }
+
+[[Fairmont]]
+kind = "general store"
+staff = { "Retail worker" = 9.3, "Cleaner" = 0.9, "Office clerk" = 0.7 }
+
+[[Fairmont]]
+kind = "diner"
+staff = { "Food service worker" = 12.3, "Cleaner" = 1.9, "Chef" = 1.7, "Baker" = 1.3, "Restaurant manager" = 1, "Bartender" = 0.7 }
+
+[[Fairmont]]
+kind = "crop farm"
+staff = { "Farmer" = 13.3, "Office clerk" = 0.7, "Cleaner" = 0.7 }
+
+[[Fairmont]]
+kind = "livestock farm"
+staff = { "Livestock specialist" = 8.2, "Farmer" = 3.9, "Cleaner" = 1.5 }
+
+[[Fairmont]]
+kind = "farm supply"
+staff = { "Retail worker" = 5.9, "Office clerk" = 4.3, "Accountant" = 3, "Project manager" = 1.7, "Cleaner" = 0.5 }
+
+[[Fairmont]]
+kind = "tractor repair"
+staff = { "Warehouse worker" = 13, "Office clerk" = 4, "Truck driver" = 3.4, "Cleaner" = 2.7, "Logistics coordinator" = 1.5, "Transit operator" = 1.3, "Mechanic" = 1 }

@@ -21,7 +21,7 @@ import sqlite3
 import typing
 
 from origin.config import CONFIG_PATH
-from origin.engine import calendar, shifts
+from origin.engine import calendar, places, shifts
 from origin.engine.clock import DAY
 from origin.engine.occupations import OCCUPATIONS
 from origin.engine.rng import draw_many
@@ -123,8 +123,12 @@ class Days:
             "SELECT id, region_id, sector, closing_at FROM workplace ORDER BY id")}
         self.opened = dict(conn.execute("SELECT json_extract(payload, '$.workplace'), sim_time FROM event"
                                         " WHERE kind = 'workplace_opened'"))
+        self.kinds = places.read(conn)  # None before J2a: then the sector says what a place is
         town = conn.execute("SELECT id FROM region WHERE name = ?", (self.rules["library"]["town"],)).fetchone()
         self.library_town = town and town[0]
+        # The library is a workplace of its own since J2a, and open only while a librarian is there.
+        self.library_place = next((place for place in (self.kinds.kinds if self.kinds else ())
+                                   if self.kinds.kinds[place] == LIBRARY and self.places[place][0] == self.library_town), None)
         self.jobs: dict[int, list[_Job]] = {}
         self.staff: dict[int, list[_Job]] = {}
         for row in conn.execute("SELECT npc_id, started, ended, workplace_id, post_id, occupation FROM job"
@@ -327,7 +331,7 @@ class Days:
                 if started <= day * DAY and (ended is None or ended > day * DAY):
                     if what:
                         found.append(Stay(*self.rules["school"]["study"], STUDY))
-                    elif school := self._school(self.people[npc_id][2], day):
+                    elif school := self._school(self.people[npc_id][2], started, day):
                         found.append(Stay(*self.rules["school"]["pupils"], SCHOOL, school))
                     else:  # no school in town
                         found.append(Stay(*self.rules["school"]["pupils"], STUDY))
@@ -338,21 +342,35 @@ class Days:
                 kept.append(one)
         return kept
 
-    def _school(self, town: int, day: int) -> int | None:
-        """The first one open there, as in engine/social.py. No save says who goes to which."""
+    def _school(self, town: int, began: int, day: int) -> int | None:
+        """The school for their year, or before J2a the first one open in town, as in engine/social.py. No save
+        says who goes to which."""
+        if self.kinds:
+            return next(iter(self.kinds.schools(town, calendar.to_date(began).year, day)), None)
         at = day * DAY
         return next((place for place, (region, sector, closing) in self.places.items()
                      if region == town and sector == "Education" and self.opened.get(place, at - 1) < at
                      and (closing is None or closing >= at)), None)
 
+    def _public_hours(self, place: int, day: int) -> tuple[int, int]:
+        """When the public may come in, if anybody is there."""
+        if not self.kinds:
+            return self.rules["open"].get(self.places[place][1], (0, 0))
+        kind = self.kinds.of(place)
+        if kind.get("school") and not self._school_day(day):
+            return 0, 0
+        return self.kinds.week(place)[(day + 3) % 7] or (0, 0)
+
     def _hours(self, place: int, day: int, stepped_out: bool) -> list[tuple[int, int]]:
         """`stepped_out`: whether those who left for a small moment count as gone."""
         if (place, day, stepped_out) not in self._open:
-            sector = self.places[place][1]
-            first, last = self.rules["open"].get(sector, (0, 0))
+            first, last = self._public_hours(place, day)
+            opens = self.kinds and self.kinds.of(place).get("opened_by")  # nobody else can open it
             shifts = sorted(
                 (max(one.start, first), min(one.end, last)) for npc_id in self._employed(place, day)
-                if self._alive(npc_id, day)
+                if self._alive(npc_id, day) and (not opens or any(
+                    OCCUPATIONS[job.occupation].name == opens for job in self.jobs[npc_id] if job.place == place
+                    and job.started < (day + 1) * DAY and (job.ended is None or job.ended > day * DAY)))
                 for one in (self._busy if stepped_out else self._duties)(npc_id, day)
                 if one.doing == WORK and one.place == place)
             found = []
@@ -504,14 +522,17 @@ class Days:
                 and goes < library["visits_a_year"] / self._weeks_open() * self._habit(npc_id) * self._share(npc_id, day)):
             shortest, longest = library["stay"]
             length = shortest + int(long * (longest - shortest + 1))
-            if free := self._starts(npc_id, busy, LIBRARY, length, *library["open"]):
+            place = self.library_place
+            free = [start for hours in ([library["open"]] if place is None else self._hours(place, day, True))
+                    for start in self._starts(npc_id, busy, place or LIBRARY, length, *hours)]
+            if free:
                 start = free[int(when * len(free))]
-                bisect.insort(busy, Stay(start, start + length, LIBRARY))
+                bisect.insort(busy, Stay(start, start + length, LIBRARY, place))
         if eats < rules["meal"]["a_day"]:
-            self._visit(npc_id, day, busy, MEAL, "Hospitality",
+            self._visit(npc_id, day, busy, MEAL,
                         *draw_many(self.seed, npc_id, "day: meal", day, 3))
         if shops < rules["shop"]["a_day"]:
-            self._visit(npc_id, day, busy, SHOP, "Business", which_shop, when_shop, long_shop)
+            self._visit(npc_id, day, busy, SHOP, which_shop, when_shop, long_shop)
 
     def _share(self, npc_id: int, day: int) -> float:
         """How much of this week's free library time is today. So people go when they have time, not
@@ -537,17 +558,23 @@ class Days:
                     found.append(Stay(*self.rules["school"]["study"], STUDY))
         return sorted(found)[:1]
 
-    def _visit(self, npc_id: int, day: int, busy: list[Stay], doing: str, sector: str,
+    def _serves(self, place: int, doing: str) -> bool:
+        """Whether people shop there, or have a meal."""
+        if self.kinds:
+            return self.kinds.of(place).get("errand") == doing
+        return self.places[place][1] == {SHOP: "Business", MEAL: "Hospitality"}[doing]
+
+    def _visit(self, npc_id: int, day: int, busy: list[Stay], doing: str,
                which: float, when: float, long: float) -> None:
         """To one of the open places in their own town, if any and if there is time."""
         town = self.people[npc_id][2]
         if (town, doing, day) not in self._open:
-            self._open[town, doing, day] = [place for place, row in self.places.items() if row[:2] == (town, sector)
-                                            and self._hours(place, day, True)]
-        places = self._open[town, doing, day]
-        if not places:
+            self._open[town, doing, day] = [place for place, row in self.places.items() if row[0] == town
+                                            and self._serves(place, doing) and self._hours(place, day, True)]
+        those = self._open[town, doing, day]
+        if not those:
             return
-        place = places[int(which * len(places))]
+        place = those[int(which * len(those))]
         shortest, longest = self.rules[doing]["stay"]
         length = shortest + int(long * (longest - shortest + 1))
         free = [start for begin, end in self._hours(place, day, True)
