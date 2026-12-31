@@ -3,7 +3,7 @@
 ## W-001 — Core vision (CONFIRMED)
 Origin is a 2D single-player simulation of society from 2026 through 3026. Focus on clear controls and observation, not spectacular graphics. The player controls the current Guardian. NPCs, governments, institutions, economies, scientific development and cultural change are independent actors. Humanity may improve, regress or take surprising paths. Player intervention shapes the world but does not guarantee desired outcomes. No scripted rivals, guaranteed utopia or forced loyalty.
 
-**CONFIRMED FOR TESTING, not final (Jay, 2026-12-30):** painted, fixed-angle isometric 2D as the look of places, in a [separate trial](superpowers/specs/2026-12-30-pottery-more-game.md#4-the-visual-direction-a-painted-isometric-room). The game stays 2D, so every rule that says 2D stands.
+**CONFIRMED (Jay, 2026-12-30):** painted, fixed-angle isometric 2D is the preferred look of places, after a [separate trial](superpowers/specs/2026-12-30-pottery-more-game.md#4-the-visual-direction-a-painted-isometric-room). The game stays 2D, so every rule that says 2D stands.
 
 **CONFIRMED (Jay, 2026-12-30), for First Century, the prototype, only:** the player is a visitor with no powers and not a simulated resident. Their name and looks change nothing in the world. In the full Origin game the player controls the Guardian, as above and in [G-001](guardian.md#g-001--role-confirmed).
 

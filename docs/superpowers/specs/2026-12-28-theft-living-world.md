@@ -224,7 +224,7 @@ Asked for by Jay on 2026-12-29. **Order changed (CONFIRMED, Jay, 2026-12-30).** 
 - **Recap and music:** he likes both. He did not mention the timeline or the notice.
 - **Look:** the scenery, or perhaps the characters, could be more like a game.
 
-**OPEN after it:** when step 2 is built, what replaces HOW and WHY, and what changes in the look.
+**OPEN after it:** when step 2 is built, and what changes in the look. HOW and WHY are replaced by [a person and up to four notes](2026-12-30-pottery-more-game.md#2-a-simpler-theory) (built 2026-12-30, awaits his play test).
 
 | Step | What | When (CONFIRMED, Jay, 2026-12-30) |
 |---|---|---|

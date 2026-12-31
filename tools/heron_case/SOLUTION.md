@@ -16,13 +16,13 @@
 
 ## Evidence that is enough
 
-Two of these three, on any of the lines WHO, HOW and WHY:
+Two of these three. A theory is a person and up to four notes, in any order, and four are always enough:
 
 - **She was not where she said:** her own admission (doorway, "put my head in", or "clean out of my head"); "on the step" or "looking out for the courier" with the rug or with Imani or Nora; "never in the kiln room" or "which night" with Imani or Nora.
 - **She had the vase out at 6:18:** the photo with "taped shut in front of me"; "that camera must be wrong"; the newsletter with the photo or with "I can't work that camera"; "it doesn't say which day" with Theo about the film; "then it was today".
 - **She had a hand in hiding it:** the glove; or Imani or Nora about the tray, with the white vase, the red pot, the slip or how fast it dries; or Theo about "excuse me, dear" with the plant.
 
-One thing can count for two. Having seen the crack gives the best ending, and it need not be shown. Only a WHY that has nothing to do with the damage or the money loses it.
+One thing can count for two. Having seen the crack gives the best ending, and it need not be shown. A note too many takes nothing away. (Evenings finished when a theory still had the lines WHO, HOW and WHY keep the ending they had.)
 
 ## Two routes, both played in a real browser
 
@@ -35,7 +35,7 @@ One thing can count for two. Having seen the crack gives the best ending, and it
 | 5 | The shelf under the packing table | The little red pot, and Nora about the plant |
 | 6 | The plant on the counter, twice | The plant on the counter, twice |
 | **A wrong accusation on the way** | Nora, then stepping back | Imani, then stepping back |
-| **Theory** | WHO Edith and the photo. HOW "taped shut" and the glove. WHY empty | WHO Edith and Imani's tray. HOW "on the step" and the white vase. WHY empty |
+| **Theory** | Edith: the photo, "taped shut" and the glove | Edith: Imani's tray, "on the step" and the white vase |
 | **Done at** | 7:20 PM, or 7:12 without the wrong turn | 7:23 PM, or 7:15 |
 
 A look takes 5 minutes, a question 4, a comparison 5 and stepping back 8. In 90 minutes that is about 20 things out of 90. The routes use half of the evening.
@@ -100,7 +100,7 @@ None of their tricks is used again. Two things are still related: people's place
 
 ## Can it be guessed?
 
-In 5,000 random evenings, a random person with five random notes won 13 times. With the right person and random notes it was 57.
+In 5,000 random evenings, a random person with four random notes won 3 times. With the right person and random notes it was 16. With the five notes that a theory held before, it was 13 and 57.
 
 ## Not certain
 

@@ -1,13 +1,13 @@
 # Making the pottery feel more like a game
 
-2026-12-30. Asked for by Jay after his play test that day ([what he said](2026-12-28-theft-living-world.md#residents-who-act-on-their-own)). **Accepted by Jay that day (b4491fb). Later that day he paused parts 1 and 3. Part 2 awaits its own approval.** He then chose another [visual direction](#4-the-visual-direction-a-painted-isometric-room) to test. What is not marked CONFIRMED is PROPOSED. It says nothing about who took the heron vase.
+2026-12-30. Asked for by Jay after his play test that day ([what he said](2026-12-28-theft-living-world.md#residents-who-act-on-their-own)). **Accepted by Jay that day (b4491fb). Later that day he paused parts 1 and 3, and approved part 2, which is built and awaits his play test.** He then chose another [visual direction](#4-the-visual-direction-a-painted-isometric-room) to test. What is not marked CONFIRMED is PROPOSED. It says nothing about who took the heron vase.
 
 ## In short
 
 | Part | What changes | Smallest thing to play |
 |---|---|---|
 | **1. People who walk** | The four people become separate figures, like the player, and walk for a reason | The room without a mystery, with four people going about their work. **Paused** (Jay, 2026-12-30) |
-| **2. A simpler theory** | A person and up to four notes. HOW and WHY go | The Heron Vase with the new theory panel. Awaits its own approval |
+| **2. A simpler theory** | A person and up to four notes. HOW and WHY go | The Heron Vase with the new theory panel. **Built (2026-12-30), awaits his play test** |
 | **3. Better close-ups** | What is drawn over the close-ups becomes finer and matches the painting | Four of them, old and new side by side. **Paused** (Jay, 2026-12-30) |
 
 Each part is built, played and judged alone, in this order, so that Jay can tell which one helped. Each needs its own authorization.
@@ -67,14 +67,17 @@ All CONFIRMED (Jay, 2026-12-30).
 
 ## 2. A simpler theory
 
-Now a theory has WHO, HOW and WHY, with five places for notes. **New:** choose a person, then up to four notes that show it was them. Say it, hear one answer, then accuse or step back, as now.
+**Approved by Jay and built (2026-12-30): `py -3.14 tools/heron_case.py <empty folder>`. It awaits his play test.**
+
+Before, a theory had WHO, HOW and WHY, with five places for notes. **New:** choose a person, then up to four notes that show it was them. Say it, hear one answer, then accuse or step back, as now.
 
 - **Little changes underneath.** The game already looks at all notes together, whichever line they are on, and the best ending needs no WHY.
 - **The endings stay.** The lines that mention WHY are rewritten or dropped, and Help and the half-hour notice change with them. The notice says only whether a person and any notes are chosen.
 - **Recap, timeline and music** stay as they are. The recap shows the person and the notes.
-- **To check first:** every way to win today must still win with four notes.
-- **Guessing** must not become easier: the existing test for guessing is run again with the new panel.
-- **Games already begun** still open. Notes from the old lines are kept as far as they fit, and finished games keep their ending.
+- **Checked first:** every way to win with five notes also wins with four of them.
+- **A wrong reason no longer costs the best ending.** There is no place left to give one.
+- **Guessing** did not become easier: 3 of 5,000 random evenings are won, and it was 13.
+- **Games already begun** still open. The first four notes from the old lines are kept, and finished games keep their ending and all their notes.
 
 ## 3. Better close-ups
 
@@ -96,17 +99,19 @@ Now a theory has WHO, HOW and WHY, with five places for notes. **New:** choose a
 
 ## 4. The visual direction: a painted isometric room
 
-**CONFIRMED FOR TESTING, not final (Jay, 2026-12-30):** painted, fixed-angle isometric 2D. What it means for the "2D" rules: [W-001](../../worldbuilding.md#w-001--core-vision-confirmed).
+**CONFIRMED (Jay, 2026-12-30, after the library trial):** he prefers painted, fixed-angle isometric 2D, and the work moves to this view. What is built next in it is OPEN, and needs its own authorization. What it means for the "2D" rules: [W-001](../../worldbuilding.md#w-001--core-vision-confirmed).
 
-**Authorized, one thing only:** the Millbrook Library as a room to walk around in, without a mystery and without talking. **Built (2026-12-30): `py -3.14 tools/library_room.py`. It awaits Jay's play test,** and nothing more is built until then.
+**Authorized, one thing only:** the Millbrook Library as a room to walk around in, without a mystery and without talking. **Built (2026-12-30): `py -3.14 tools/library_room.py`. Accepted by Jay as a trial that day.** Nothing more of it is authorized.
 
 - **A separate, throwaway tool,** marked EXAMPLE. It changes nothing in `src/`, in saved worlds or in The Heron Vase, and works offline.
 - **The room is Jay's picture.** The painted player, the marker above, the label and the sign for a notebook that does not exist are covered by code. The other people stay painted and still.
-- **Maya's walk from The Heron Vase stands in** for new art. It faces the wrong way for this angle.
+- **The player is Jay's [taller walk](../../design/animations/README.md#taller-walk)** (2026-12-30), 1.5 times its size: as tall as the painted people. It replaced Maya's walk, which stood in until then. It awaits his play test. Like the old walk it has four directions, and none of them is the slant of this room.
 - **Every large object has an outline on the floor.** It blocks her, and its slanted lower edge decides whether she is in front or behind.
-- **What stands in front of her stays solid.** When she is hidden from the waist up, a thin, light outline of the hidden parts shows where she is. Fading was tried first and dropped (Jay, 2026-12-30): no floor is painted behind things, so she looked like a ghost in front of them.
+- **What stands in front of her stays solid.** When the player is hidden from the waist up, a thin, light outline of the hidden parts shows where they are. Fading was tried first and dropped (Jay, 2026-12-30): no floor is painted behind things, so the player looked like a ghost in front of them.
 
 **Not authorized:** the town scene, residents who walk, The Heron Vase in this view, combat, powers, or changes to the simulation.
+
+**No handwritten mystery in the library (CONFIRMED, Jay, 2026-12-30).** The premise of a mystery is settled by the three handwritten cases. The next small one comes when unscripted mysteries and crime are tested.
 
 **OPEN:** what people on screen do in the living world, see [W-001](../../worldbuilding.md#w-001--core-vision-confirmed).
 

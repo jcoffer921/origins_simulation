@@ -37,9 +37,10 @@ FILES = {"/" if file.name == "page.html" else "/" + file.relative_to(HERE).as_po
 FILES["/conversation.css"] = base.FILES["/conversation.css"]
 
 
-LINES = (2, 2, 1)  # how many notes fit on the lines WHO, HOW and WHY
+MOST = 4  # notes in a theory
+LINES = (2, 2, 1)  # an older evening has the lines WHO, HOW and WHY instead, with so many
 NOTICE = 30  # minutes before the end
-WHY = {"crack", "dent", "letter", "i8", "e8", "e9", "e13"}  # what speaks of the damage, or of what it would cost
+WHY = {"crack", "dent", "letter", "i8", "e8", "e9", "e13"}  # and what was a good reason on the last of them
 
 
 class Evening(base.Evening):
@@ -51,13 +52,17 @@ class Evening(base.Evening):
     moving = False  # small movements in place, for everybody alike
 
     def __init__(self, case: dict, done=()):
-        self.theory: list = [None, [], [], []]  # the person, and the notes for WHO, HOW and WHY
+        self.theory: list = [None, []]  # the person, and the notes that show it was them
+        self.why: list | None = None  # the line WHY of an older evening, until it goes on under these rules
         self.facing: dict | None = None  # who has just answered, and waits to hear what comes next
         self.cool: dict[str, int] = {}  # who has been stepped back from, and how often they answered since
         self.tones: dict[str, str] = {}
         self.spent = {what: [0, 0] for what in case["minutes"]}  # how often, and how many minutes
         self.replies = {reply["id"]: reply for reply in case["reply"]}
+        self.replaying = True
         super().__init__(case, done)
+        self.replaying = False
+        self._renew()
 
     def do(self, what: str, *which) -> dict:
         """Do one thing. What came of it, for the page."""
@@ -77,6 +82,8 @@ class Evening(base.Evening):
         if what == "theory" and self.done and self.done[-1][0] == "theory":  # only the last one counts
             self.done.pop()
         self.done.append([what, *which])
+        if not self.replaying:
+            self._renew()
         gone = [person["gone"] for person in self.case["people"].values()
                 if before < person["leaves"] <= self.minute and person["leaves"] < self.case["ends"]]
         if before < self.case["ends"] - NOTICE <= self.minute:
@@ -90,12 +97,12 @@ class Evening(base.Evening):
         self.spent[what][1] += self.minute - before
 
     def _notice(self) -> str:
-        """Once, with half an hour left. Which lines are empty, and not whether the others are any good."""
-        who, *lines = self.theory
-        empty = [name for name, filled in (("WHO", who), ("HOW", lines[1]), ("WHY", lines[2])) if not filled]
-        listed = " and ".join(filter(None, (", ".join(empty[:-1]), *empty[-1:])))
+        """Once, with half an hour left. Whether a person and any notes are chosen, and not whether they are any good."""
+        who, notes = self.theory
+        has = (("a person and notes" if notes else "a person, but no notes yet") if who else
+               "notes, but no person yet" if notes else "no person and no notes yet")
         return (f"It is {clock(self.minute)}, and {self.case['ends'] - self.minute} minutes are left. "
-                + (f"Still empty in your theory: {listed}." if empty else "Your theory has something on every line."))
+                f"Your theory has {has}.")
 
     def _ask(self, question: str) -> dict:
         result = super()._ask(question)
@@ -107,17 +114,31 @@ class Evening(base.Evening):
         return result
 
     def _theory(self, who: str | None, *lines: list[str]) -> dict:
+        """One list of notes. An older evening that is read again has three, and is judged as it was then."""
         if who is not None and who not in self.case["people"]:
             raise NotPossible("There is nobody by that name here.")
+        old = self.replaying and len(lines) == len(LINES)
+        most = LINES if old else (MOST,)
+        if len(lines) != len(most) or any(type(line) is not list or len(line) > n for line, n in zip(lines, most)):
+            raise NotPossible(f"A theory is a person and up to {MOST} notes.")
         notes = [note for line in lines for note in line]
-        if (len(lines) != len(LINES) or any(type(line) is not list or len(line) > most for line, most in zip(lines, LINES))
-                or len(set(notes)) != len(notes) or not set(notes) <= set(self.notes)):
+        if len(set(notes)) != len(notes) or not set(notes) <= set(self.notes):
             raise NotPossible("Fill in different things from the notebook.")
-        self.theory = [who, *(list(line) for line in lines)]
+        self.theory, self.why = [who, notes], list(lines[-1]) if old else None
         return {}
 
+    def _renew(self) -> None:
+        """An older evening goes on with as many of its notes as fit. One that is over stays as it was,
+        and so does an accusation until it is decided."""
+        if self.why is None or self.facing or self.ending:
+            return
+        self.theory, self.why = [self.theory[0], self.theory[1][:MOST]], None
+        if self.done[-1][0] == "theory":
+            self.done.pop()
+        self.done.append(["theory", self.theory[0], list(self.theory[1])])
+
     def _shown(self) -> set:
-        return {note for line in self.theory[1:] for note in line}
+        return set(self.theory[1])
 
     def _say(self) -> dict:
         who = self.theory[0]
@@ -150,19 +171,13 @@ class Evening(base.Evening):
         elif len(self._holds()) < 2:
             self.ending = "weak"
         else:
-            self.ending = "home" if self._why() in ("why", "found") else "found"
+            astray = self.why and not set(self.why) & WHY  # only in an older evening
+            self.ending = "home" if "crack" in self.notes and not astray else "found"
         return {}
 
     def _let_go(self) -> dict:
         self.facing = None
         return super()._let_go()
-
-    def _why(self) -> str:
-        """How the line WHY stands. It is known by whoever has seen the crack, unless they say something else."""
-        why, crack = set(self.theory[3]), "crack" in self.notes
-        if not why:
-            return "found" if crack else "empty"
-        return "wrong" if not why & WHY else "why" if crack else "near"
 
     def proves(self, shown: set) -> bool:
         return len(self.kinds(shown)) >= 2
@@ -197,7 +212,8 @@ class Evening(base.Evening):
             return held[holds[0]] if holds else held["nothing"]
         because = [held["because_" + name] for name in holds]
         text = (", ".join(because[:-1]) + " and " + because[-1]).removeprefix("she")
-        return held["won"] + self._first(who) + text + ". " + held[self._why()]
+        reason = held["seen"] if self.ending == "home" else "" if "crack" in self.notes else held["unseen"]
+        return f"{held['won']}{self._first(who)}{text}. {reason}".strip()
 
     # What the page may know
 
@@ -247,7 +263,7 @@ class Evening(base.Evening):
                  "left": case["ends"] - self.minute, "people": people, "things": things,
                  "notes": [self.note(i) for i in self.notes],
                  "timeline": [one for i in self.notes for one in case["when"] if one["note"] == i], "began": bool(self.done),
-                 "theory": {"who": self.theory[0], "lines": self.theory[1:]}, "facing": self.facing}
+                 "theory": {"who": self.theory[0], "notes": self.theory[1]}, "facing": self.facing}
         if self.moving:
             shown["moving"] = True
         if self.ending:

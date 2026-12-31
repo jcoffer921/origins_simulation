@@ -1,11 +1,11 @@
-/* The library on the screen: the picture, Maya in front of and behind things, keys and mouse. */
+/* The library on the screen: the picture, the player in front of and behind things, keys and mouse. */
 import { Floor, Walker, apart, front } from "./floor.js";
 const KEYS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const NEAR = 46, NIGHT = "#02061a";
 const canvas = document.getElementById("room"), g = canvas.getContext("2d"), photos = document.getElementById("photos"), quiet = matchMedia("(prefers-reduced-motion: reduce)"), held = new Set();
 const sheet = (w, h, often = false) => { const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d", { willReadFrequently: often }); return c; };
 const load = src => new Promise((done, fail) => { const one = new Image(); one.onload = () => done(one); one.onerror = fail; one.src = src; });
-const [room, painted, walk] = await Promise.all([fetch("/library").then(r => r.json()), load("/art/library.png"), load("/art/maya.png")]);
+const [room, painted, drawn] = await Promise.all([fetch("/library").then(r => r.json()), load("/art/library.png"), load("/art/player.webp")]);
 const line = (q, points) => { q.beginPath(); points.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath(); };
 
 /* --- The picture without the painted player, the marker and the label --- */
@@ -38,36 +38,51 @@ const things = room.thing.map(({ name, base, shape, photos }) => {
   q.globalCompositeOperation = "source-in"; q.drawImage(picture, -x, -y); return { name, base, photos, c, x, y, w, h, solid: own.data };
 });
 
-/* --- Maya --- */
+/* --- The player ---
+   The sheet has four rows (front, back, left, right) of one pose at rest and four steps. A cell is 80 by 120,
+   with the feet at 40, 116. It is enlarged once: each new pixel is the middle of four samples, with a hard edge. */
 
-const floor = new Floor(room), me = { x: room.start[0], y: room.start[1], way: 1, walked: 0, moving: false }, walker = new Walker(floor, me, room.speed), BIG = room.maya; let outlined = false;
+const BIG = room.figure, WIDE = 80 * BIG, HIGH = 120 * BIG, FOOT = [40 * BIG, 116 * BIG];
+function enlarged() {
+  const w = drawn.width, small = sheet(w, drawn.height, true), q = small.getContext("2d"); q.drawImage(drawn, 0, 0);
+  const from = q.getImageData(0, 0, w, drawn.height).data, c = sheet(w * BIG, drawn.height * BIG, true), to = c.getContext("2d").createImageData(c.width, c.height);
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+    const sum = [0, 0, 0]; let n = 0;
+    for (const u of [0.25, 0.75]) for (const v of [0.25, 0.75]) { const i = (Math.floor((y + v) / BIG) * w + Math.floor((x + u) / BIG)) * 4; if (from[i + 3] > 127) { n++; for (let k = 0; k < 3; k++) sum[k] += from[i + k]; } }
+    if (n >= 2) { const i = (y * c.width + x) * 4; for (let k = 0; k < 3; k++) to.data[i + k] = Math.round(sum[k] / n); to.data[i + 3] = 255; }
+  }
+  c.getContext("2d").putImageData(to, 0, 0); return c;
+}
+const walk = enlarged();
+
+const floor = new Floor(room), me = { x: room.start[0], y: room.start[1], way: 1, walked: 0, moving: false }, walker = new Walker(floor, me, room.speed); let outlined = false;
 const behind = (one, x, y) => y < front(one.base, x);
-const body = []; for (let y = 14; y < 44; y += 3) for (let x = -5; x <= 5; x += 2) body.push([x * BIG, -y * BIG]);  // points spread over her from the waist up: hidden legs need no outline
+const body = []; for (let y = 54; y < 110; y += 5) for (let x = -14; x <= 14; x += 4) body.push([x * BIG, -y * BIG]);  // points spread over her from the waist up: hidden legs need no outline
 
 const fronts = () => things.filter(one => behind(one, me.x, me.y));
 const covers = (all, x, y) => all.some(one => { const a = x - one.x, b = y - one.y; return a >= 0 && b >= 0 && a < one.w && b < one.h && one.solid[(b * one.w + a) * 4 + 3]; });
 function notice() {  // the outline comes when enough of her is hidden, and goes a little later, so that it does not flicker
   const all = fronts(), x = Math.round(me.x), y = Math.round(me.y);
-  outlined = body.filter(([a, b]) => covers(all, x + a, y + b)).length / body.length > (outlined ? 0.18 : 0.25);
+  outlined = body.filter(([a, b]) => covers(all, x + Math.round(a), y + Math.round(b))).length / body.length > (outlined ? 0.18 : 0.25);
 }
 
 /* Her edge in one pose: a light line just inside it, and a dark one just outside so that it can be read on pale things too */
 const LIGHT = "#fffbe8", DARK = "#0a0814", edges = new Map();
 function edge(pose, way) {
   const key = pose + 5 * way; if (edges.has(key)) return edges.get(key);
-  const c = sheet(32, 48, true), q = c.getContext("2d"); q.drawImage(walk, -pose * 32, -way * 48); const drawn = q.getImageData(0, 0, 32, 48).data, w = 32 * BIG, h = 48 * BIG, lines = { light: [], dark: [] };
-  const own = (a, b) => a >= 0 && b >= 0 && a < w && b < h && drawn[(Math.floor(b / BIG) * 32 + Math.floor(a / BIG)) * 4 + 3] > 127;
+  const w = WIDE, h = HIGH, pixels = walk.getContext("2d").getImageData(pose * w, way * h, w, h).data, lines = { light: [], dark: [] };
+  const own = (a, b) => a >= 0 && b >= 0 && a < w && b < h && pixels[(b * w + a) * 4 + 3] > 127;
   const meets = (a, b, n, what) => { for (let d = -n; d <= n; d++) for (let e = -n; e <= n; e++) if (own(a + e, b + d) === what) return true; return false; };
-  for (let b = -1; b <= h; b++) for (let a = -1; a <= w; a++) if (own(a, b) ? meets(a, b, 2, false) : meets(a, b, 1, true)) lines[own(a, b) ? "light" : "dark"].push([a - 16 * BIG, b - 46 * BIG]);
+  for (let b = -1; b <= h; b++) for (let a = -1; a <= w; a++) if (own(a, b) ? meets(a, b, 2, false) : meets(a, b, 1, true)) lines[own(a, b) ? "light" : "dark"].push([a - FOOT[0], b - FOOT[1]]);
   edges.set(key, lines); return lines;
 }
 
-/* The whole room at its own size: the picture, then Maya, then what stands in front of her. */
+/* The whole room at its own size: the picture, then the player, then what stands in front of her. */
 function compose(her = true, front = true) {
   s.imageSmoothingEnabled = false; s.drawImage(picture, 0, 0); if (!her) return;
-  const x = Math.round(me.x), y = Math.round(me.y), pose = me.moving ? 1 + Math.floor(me.walked / (10 * BIG)) % 4 : 0;
-  s.fillStyle = "#00000055"; s.beginPath(); s.ellipse(x, y - 3, 8 * BIG, 2.6 * BIG, 0, 0, 7); s.fill();
-  s.drawImage(walk, pose * 32, me.way * 48, 32, 48, x - 16 * BIG, y - 46 * BIG, 32 * BIG, 48 * BIG);
+  const x = Math.round(me.x), y = Math.round(me.y), pose = me.moving ? 1 + Math.floor(me.walked / room.stride) % 4 : 0;
+  s.fillStyle = "#00000055"; s.beginPath(); s.ellipse(x, y - 4, 20 * BIG, 6 * BIG, 0, 0, 7); s.fill();
+  s.drawImage(walk, pose * WIDE, me.way * HIGH, WIDE, HIGH, x - FOOT[0], y - FOOT[1], WIDE, HIGH);
   if (!front) return; const all = fronts(); for (const one of all) s.drawImage(one.c, one.x, one.y);
   if (outlined) for (const [color, line] of [[DARK, edge(pose, me.way).dark], [LIGHT, edge(pose, me.way).light]]) { s.fillStyle = color; for (const [a, b] of line) if (covers(all, x + a, y + b)) s.fillRect(x + a, y + b, 1, 1); }
 }
@@ -110,7 +125,7 @@ function tick(seconds) {
   else walker.follow(seconds);
   const calm = quiet.matches; notice();
   close = calm ? wanted : wanted > close ? Math.min(wanted, close + seconds * 5) : Math.max(wanted, close - seconds * 5);
-  const part = calm ? 1 : 1 - Math.exp(-10 * seconds); eye = [me.x, me.y - 60].map((to, i) => Math.abs(to - eye[i]) < 0.5 ? to : eye[i] + (to - eye[i]) * part);
+  const part = calm ? 1 : 1 - Math.exp(-10 * seconds); eye = [me.x, me.y - 80].map((to, i) => Math.abs(to - eye[i]) < 0.5 ? to : eye[i] + (to - eye[i]) * part);
 }
 let last = 0;
 function frame(now) { requestAnimationFrame(frame); const seconds = Math.min(0.05, (now - last) / 1000); last = now; if (!trial.paused) { tick(seconds); draw(); } }

@@ -32,10 +32,9 @@ RAIN = [["ask", "e2"], ["look", "rug"], ["compare", "rug", "e2"], ["ask", "e5"],
         ["look", "pot"], ["ask", "n8"], ["look", "plant"], ["look", "plant"]]
 
 
-def accuse(game, who, *lines) -> "tool.Evening":
+def accuse(game, who, shown) -> "tool.Evening":
     """Fill in the theory, say it, hear the answer and hold to it."""
-    lines = [list(line) for line in lines] + [[], [], []]
-    for what in (["theory", who, *lines[:3]], ["say"], ["accuse"]):
+    for what in (["theory", who, list(shown)], ["say"], ["accuse"]):
         game.do(*what)
     return game
 
@@ -169,13 +168,13 @@ class Playing(unittest.TestCase):
         for route, shown in ((PHOTO, ["photo", "e10", "glove"]), (RAIN, ["rug", "e2", "glove"]), (RAIN, ["i4", "e2", "crack"])):
             game = played(route, [["look", "glove"]] if route is RAIN and "glove" in shown else [])
             self.assertGreaterEqual(CASE["ends"] - game.minute, 35)  # room for mistakes
-            self.assertEqual(accuse(game, CASE["thief"], shown[:1], shown[1:]).ending, "home")
+            self.assertEqual(accuse(game, CASE["thief"], shown).ending, "home")
             self.assertLessEqual(game.minute, CASE["ends"])
         self.assertLessEqual({tuple(x) for x in PHOTO} & {tuple(x) for x in RAIN}, {("look", "plant")})
 
     @staticmethod
     def ends(route, who, shown):
-        return accuse(played(route), who, shown[:2], shown[2:])
+        return accuse(played(route), who, shown)
 
     def test_every_ending(self):
         self.assertEqual(self.ends(PHOTO[:7], CASE["thief"], ["photo", "e10", "glove"]).ending, "found")
@@ -188,7 +187,7 @@ class Playing(unittest.TestCase):
         for ending in CASE["end"]:
             for route in (PHOTO, PHOTO[:3]):
                 game = played(route)
-                game.ending, game.theory = ending, ["theo", [], [], []]
+                game.ending, game.theory = ending, ["theo", []]
                 end = game.view()["ending"]
                 self.assertTrue(end["happened"] and len(end["clues"]) == len(CASE["clue"]))
                 self.assertNotIn("{", json.dumps(end["text"]))
@@ -236,7 +235,7 @@ class Playing(unittest.TestCase):
             with self.assertRaises(tool.NotPossible):
                 game.do(*what)
         self.assertTrue(all(p["here"] == (p["id"] == "edith") for p in game.view()["people"]))
-        game.do("theory", "nora", [], [], [])
+        game.do("theory", "nora", [])
         game.do("say")  # one answer, even now, and no way back to the room
         self.assertIn("rain", game.view()["facing"]["called"])
         with self.assertRaises(tool.NotPossible):
@@ -247,7 +246,7 @@ class Playing(unittest.TestCase):
 
     def test_a_theory_can_be_tested_first(self):
         game = played(PHOTO[:3])
-        game.do("theory", "imani", ["photo"], [], [])
+        game.do("theory", "imani", ["photo"])
         with self.assertRaises(tool.NotPossible):
             game.do("accuse")  # nobody is accused before they have answered
         minute = game.minute
@@ -255,14 +254,14 @@ class Playing(unittest.TestCase):
         facing = game.view()["facing"]
         self.assertEqual((facing["who"], game.minute), ("imani", minute))
         self.assertEqual(facing["text"], next(r["answer"] for r in CASE["reply"] if r["who"] == "imani"))
-        for what in (["look", "rug"], ["ask", "i2"], ["say"], ["theory", "theo", [], [], []], ["let go"],
+        for what in (["look", "rug"], ["ask", "i2"], ["say"], ["theory", "theo", []], ["let go"],
                      ["compare", "photo", "i1"]):
             with self.assertRaises(tool.NotPossible):
                 game.do(*what)
         game.do("step back")
         self.assertEqual(game.minute, minute + CASE["minutes"]["step"])
         self.assertIsNone(game.view()["facing"])
-        self.assertEqual(game.view()["theory"], {"who": "imani", "lines": [["photo"], [], []]})
+        self.assertEqual(game.view()["theory"], {"who": "imani", "notes": ["photo"]})
         said = game.do("ask", "i2")["note"]  # they still answer, but more coolly
         self.assertIn(game.note(said)["tone"], CASE["people"]["imani"]["cool"])
         self.assertIsNone(game.note("i1").get("tone"))
@@ -273,7 +272,7 @@ class Playing(unittest.TestCase):
         seen = set()
         for who in CASE["people"]:
             game = played(PHOTO)
-            game.do("theory", who, ["photo"], [], [])
+            game.do("theory", who, ["photo"])
             seen.add((json.dumps(sorted(game.do("say"))), json.dumps(sorted(game.view()["facing"]))))
             self.assertNotIn("ending", game.view())
             game.do("step back")
@@ -285,7 +284,7 @@ class Playing(unittest.TestCase):
         for who in CASE["people"]:
             heard = []
             for _ in range(6):
-                game.do("theory", who, [], [], [])
+                game.do("theory", who, [])
                 game.do("say")
                 heard.append(game.view()["facing"]["text"])
                 game.do("step back")
@@ -299,14 +298,14 @@ class Playing(unittest.TestCase):
             shown = [n for n in reply.get("when", ()) if not any(n in e.get("when", ()) for e in earlier)][:1]
             self.assertTrue(shown or "when" not in reply, reply["id"])
             game.notes = list(shown)
-            game.do("theory", reply["who"], shown, [], [])
+            game.do("theory", reply["who"], shown)
             self.assertEqual(game.do("say")["note"], reply["id"])
 
     def test_the_ending_says_where_it_broke_or_held(self):
-        def point(who, *lines):
+        def point(who, shown):
             game = tool.Evening(CASE)
             game.notes, game.found = [n for n in NOTES if n not in missing], []
-            view = accuse(game, who, *lines).view()["ending"]
+            view = accuse(game, who, shown).view()["ending"]
             self.assertLessEqual(len(re.findall(r"[.?!](?:\s|$)", view["point"])), 2, view["point"])
             return view["point"], view["won"]
         missing: set = set()
@@ -314,12 +313,13 @@ class Playing(unittest.TestCase):
             for shown in ([], ["photo"], ["glove"], ["plant"], ["letter"], ["box"]):
                 text, won = point(who, shown)
                 self.assertTrue(not won and "broke" in text and who.capitalize() in text)
-        good = (["photo", "e10"], ["glove"])
-        self.assertTrue(point("edith", *good, ["crack"])[0].startswith("It held: Edith had the vase out at 6:18 and she"))
-        self.assertIn("WHY", point("edith", *good)[0])
-        self.assertIn("WHY", point("edith", *good, ["mugs"])[0])
+        good = ["photo", "e10", "glove"]
+        seen = point("edith", good)[0]
+        self.assertTrue(seen.startswith("It held: Edith had the vase out at 6:18 and she"))
+        self.assertTrue(seen.endswith(CASE["held"]["seen"]))
+        self.assertEqual(point("edith", [*good, "mugs"])[0], seen)  # a note too many takes nothing away
         missing = {"crack"}
-        self.assertNotEqual(point("edith", *good, ["letter"])[0], point("edith", *good, ["mugs"])[0])
+        self.assertTrue(point("edith", good)[0].endswith(CASE["held"]["unseen"]))
         for shown in ([], ["glove"], ["photo", "e10"], ["e5"]):
             text, won = point("edith", shown)
             self.assertTrue(not won and "broke" in text, shown)
@@ -327,14 +327,76 @@ class Playing(unittest.TestCase):
         game.do("let go")
         self.assertEqual(game.view()["ending"]["point"], CASE["held"]["nobody"])
 
-    def test_the_best_ending_needs_no_why(self):
-        self.assertEqual(accuse(played(PHOTO), "edith", ["photo", "e10"], ["glove"]).ending, "home")
-        self.assertEqual(accuse(played(PHOTO), "edith", ["photo", "e10"], ["glove"], ["crack"]).ending, "home")
-        self.assertEqual(accuse(played(PHOTO), "edith", ["photo", "e10"], ["glove"], ["i1"]).ending, "found")
+    def test_the_best_ending_needs_only_that_the_crack_was_seen(self):
+        self.assertEqual(accuse(played(PHOTO), "edith", ["photo", "e10", "glove"]).ending, "home")
+        self.assertEqual(accuse(played(PHOTO), "edith", ["photo", "e10", "glove", "i1"]).ending, "home")
+        self.assertEqual(accuse(played(PHOTO[:7]), "edith", ["photo", "e10", "glove", "i1"]).ending, "found")
 
-    def test_it_does_not_matter_which_line_a_note_is_in(self):
-        for lines in ((["photo", "e10"], ["glove"]), (["glove"], ["e10", "photo"]), ([], ["photo", "e10"], ["glove"])):
-            self.assertTrue(accuse(played(PHOTO), "edith", *lines).view()["ending"]["won"], lines)
+    def test_a_theory_is_a_person_and_up_to_four_notes(self):
+        for shown in itertools.permutations(["photo", "e10", "glove"]):
+            self.assertTrue(accuse(played(PHOTO), "edith", shown).view()["ending"]["won"], shown)
+        game = played(PHOTO)
+        four = ["photo", "e10", "glove", "i1"]
+        game.do("theory", "edith", four)
+        for wrong in ([[*four, "e11"]], [["photo", "photo"]], [["rug"]], [], [["photo"], ["e10"], []]):
+            with self.assertRaises(tool.NotPossible):
+                game.do("theory", "edith", *wrong)
+        self.assertEqual(game.view()["theory"], {"who": "edith", "notes": four})
+
+    def test_whatever_won_with_five_notes_wins_with_four(self):
+        for found in ([], [c["id"] for c in CASE["conflict"]]):
+            game = tool.Evening(CASE)
+            game.notes, game.found = list(NOTES), found
+            kinds = {frozenset(some): len(game.kinds(set(some))) for n in (1, 2) for some in itertools.combinations(NOTES, n)}
+            matter = sorted({note for pair in itertools.combinations(NOTES, 2) for note, other in (pair, pair[::-1])
+                             if kinds[frozenset(pair)] > kinds[frozenset([other])]})
+            self.assertGreater(len(matter), 15)
+            won = 0
+            for five in itertools.combinations(matter, 5):
+                if game.proves(set(five)):
+                    won += 1
+                    self.assertTrue(any(game.proves(set(four)) for four in itertools.combinations(five, 4)), five)
+            self.assertGreater(won, 1000)
+
+    # Evenings begun when a theory had the lines WHO, HOW and WHY
+
+    def test_a_finished_evening_keeps_its_ending(self):
+        good = [["photo", "e10"], ["glove"]]
+        for route, lines, ending in ((PHOTO, [*good, []], "home"), (PHOTO, [*good, ["crack"]], "home"),
+                                     (PHOTO, [*good, ["i1"]], "found"), (PHOTO[:7], [*good, ["i1"]], "found"),
+                                     (PHOTO, [["i1", "e11"], ["plant", "photo"], ["glove"]], "found"),
+                                     (PHOTO, [["photo"], [], []], "weak")):
+            done = [*route, ["theory", "edith", *lines], ["say"], ["accuse"]]
+            game = tool.Evening(CASE, done)
+            self.assertEqual((game.ending, game.done), (ending, done), lines)
+            end = game.view()
+            self.assertEqual(end["theory"], {"who": "edith", "notes": [note for line in lines for note in line]})
+            self.assertNotRegex(end["ending"]["point"], "HOW|WHY")
+            self.assertNotIn("  ", end["ending"]["point"] + ".")
+        wrong = tool.Evening(CASE, [*PHOTO, ["theory", "edith", *good, ["i1"]], ["say"], ["accuse"]]).view()["ending"]
+        self.assertFalse(wrong["point"].endswith(CASE["held"]["seen"]) or wrong["point"].endswith(CASE["held"]["unseen"]))
+
+    def test_an_evening_that_goes_on_keeps_the_notes_that_fit(self):
+        old = ["theory", "edith", ["photo", "e10"], ["glove", "plant"], ["i1"]]
+        four = {"who": "edith", "notes": ["photo", "e10", "glove", "plant"]}
+        for route, after in ((PHOTO, []), (PHOTO, [["ask", "n1"]])):
+            game = tool.Evening(CASE, [*route, old, *after])
+            self.assertEqual(game.view()["theory"], four)
+            again = tool.Evening(CASE, game.done)  # and it is the same the next time
+            self.assertEqual((again.view(), again.done), (game.view(), game.done))
+        few = tool.Evening(CASE, [*PHOTO, ["theory", "nora", [], ["glove"], ["i1"]]])
+        self.assertEqual(few.view()["theory"], {"who": "nora", "notes": ["glove", "i1"]})
+        # In the middle of an accusation the answer stands, and the rest goes once they step back
+        game = tool.Evening(CASE, [*PHOTO, old, ["say"]])
+        said = game.view()["facing"]
+        self.assertEqual(len(game.view()["theory"]["notes"]), 5)
+        game.do("step back")
+        self.assertEqual(game.view()["theory"], four)
+        again = tool.Evening(CASE, game.done)
+        self.assertEqual(again.view(), game.view())
+        game.do("say")
+        game.do("accuse")
+        self.assertEqual((said["who"], tool.Evening(CASE, game.done).ending), ("edith", game.ending))
 
     def test_a_question_shows_what_it_came_from(self):
         game = played([["look", "photo"], ["ask", "e10"], ["compare", "photo", "e10"]])
@@ -433,24 +495,21 @@ class Playing(unittest.TestCase):
         (before, words, after), = heard()  # once
         self.assertTrue(before < 1170 <= after)
         self.assertEqual(words, f"It is {tool.clock(after)}, and {1200 - after} minutes are left. "
-                                "Still empty in your theory: WHO, HOW and WHY.")
-        self.assertIn("Still empty in your theory: HOW and WHY.", heard("theo", ["i1"], [], [])[0][1])
-        self.assertIn("Still empty in your theory: WHO and WHY.", heard(None, [], ["i1"], [])[0][1])
-        full = [heard(who, [], ["i1"], [])[0][1] for who in CASE["people"]]
+                                "Your theory has no person and no notes yet.")
+        self.assertTrue(heard("theo", [])[0][1].endswith("Your theory has a person, but no notes yet."))
+        self.assertTrue(heard(None, ["i1"])[0][1].endswith("Your theory has notes, but no person yet."))
+        full = [heard(who, ["i1"])[0][1] for who in CASE["people"]]
         self.assertEqual(len(set(full)), 1)  # the same, right or wrong
-        game = tool.Evening(CASE)
-        game.notes, game.minute = ["i1", "i2"], 1168
-        game.do("theory", "theo", [], ["i1"], ["i2"])
-        self.assertTrue(game.do("ask", "t1")["notice"].endswith("Your theory has something on every line."))
+        self.assertTrue(full[0].endswith("Your theory has a person and notes."))
 
     def test_the_recap_counts_the_minutes(self):
         game = played(PHOTO)
         game.do("compare", "photo", "e10")  # noticed before, so it was free
-        game.do("theory", "nora", ["photo"], [], [])
+        game.do("theory", "nora", ["photo"])
         game.do("say")
         game.do("step back")
         self.assertNotIn("spent", game.view())
-        accuse(game, "edith", ["photo", "e10"], ["glove"])
+        accuse(game, "edith", ["photo", "e10", "glove"])
         end = game.view()["ending"]
         self.assertEqual(end["spent"], {"look": [4, 20], "ask": [3, 12], "compare": [2, 10], "step": [1, 8]})
         self.assertEqual(sum(m for _, m in end["spent"].values()), game.minute - CASE["starts"])
@@ -466,8 +525,7 @@ class Playing(unittest.TestCase):
             while game.minute < CASE["ends"] - 5:
                 compare = len(game.notes) > 3 and roll.random() < 0.2
                 game.do(*(("compare", *roll.sample(game.notes, 2)) if compare else roll.choice(game.moves())))
-            five = roll.sample(game.notes, 5)
-            accuse(game, roll.choice(list(CASE["people"])), five[:2], five[2:4], five[4:])
+            accuse(game, roll.choice(list(CASE["people"])), roll.sample(game.notes, 4))
             ends[game.ending] += 1
         self.assertLess((ends["home"] + ends["found"]) / 1500, 0.05, ends)
 
@@ -509,10 +567,10 @@ class TheServer(unittest.TestCase):
 
     def test_it_goes_on_in_the_middle_of_an_accusation(self):
         self.do("look", "photo")
-        self.do("theory", "theo", ["photo"], [], [])
-        self.do("theory", "nora", ["photo"], [], [])
+        self.do("theory", "theo", ["photo"])
+        self.do("theory", "nora", ["photo"])
         self.open()
-        self.assertEqual(self.ask("GET", "/state")[1]["theory"], {"who": "nora", "lines": [["photo"], [], []]})
+        self.assertEqual(self.ask("GET", "/state")[1]["theory"], {"who": "nora", "notes": ["photo"]})
         said = self.do("say")[1]["state"]["facing"]
         self.open()
         state = self.ask("GET", "/state")[1]
@@ -547,9 +605,9 @@ class TheServer(unittest.TestCase):
         kept = file.read_text()
         for what in (("look", "crack"), ("look", "nothing"), ("ask", "e5"), ("ask", "x"), ("fly",), ("look",),
                      ("compare", "photo", "rug"), ("accuse",), ("say",), ("step back",),
-                     ("theory", "edith", ["rug"], [], []), ("theory", "edith", 3, [], []), ("theory", "x", [], [], []),
-                     ("theory", "edith", ["photo"], ["photo"], []), ("theory", "edith", ["photo"]),
-                     ("theory", "edith", [["photo"]], [], []), ([],)):
+                     ("theory", "edith", ["rug"]), ("theory", "edith", 3), ("theory", "x", []),
+                     ("theory", "edith", ["photo", "photo"]), ("theory", "edith", ["photo"], [], []), ("theory", "edith"),
+                     ("theory", "edith", [["photo"]]), ([],)):
             self.assertEqual(self.do(*what)[0], 400, what)
         self.token = "wrong"
         self.assertEqual(self.do("look", "rug")[0], 403)
@@ -718,13 +776,64 @@ class PeopleMoving(InABrowser):
         self.assertTrue(page.js(same))
 
 
+class TheTheory(InABrowser):
+    """The panel, clicked through: a person and four notes, and nothing about how or why."""
+
+    def test_a_person_and_four_notes(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            folder = pathlib.Path(folder)
+            long = sorted(NOTES, key=lambda n: -len(THINGS[n]["text"] if n in THINGS else
+                                                    next(q for q in SAID if q["id"] == n)["answer"]))[:6]
+            game = tool.Evening(CASE)
+            game.notes, game.minute = long, CASE["ends"] - 1  # three have gone home, which their cards say
+            with self.tool.browser(self.program, folder / "profile") as (tools, _), \
+                    unittest.mock.patch.object(tool.base, "load", lambda _: (game, None)):
+                page = self.tool.Page(tools, folder)
+                serving = tool.server(folder / "game", port=0)
+                threading.Thread(target=serving.serve_forever, daemon=True).start()
+                self.addCleanup(serving.server_close)
+                self.addCleanup(serving.shutdown)
+                page.goto(f"http://127.0.0.1:{serving.server_address[1]}/")
+                self.until(page, "!panel.hidden")
+                self.assertNotRegex(page.js("panel.innerText"), r"\b(HOW|WHY)\b")  # the help, before the first step
+                page.js("theory()")
+                self.assertEqual(page.js("panel.querySelectorAll('.slot').length"), 4)
+                self.assertTrue(page.js("[...panel.querySelectorAll('button')].some(b => b.textContent === 'Choose a person' && b.disabled)"))
+                page.js("panel.querySelectorAll('.card')[1].click()")
+                self.until(page, "panel.querySelectorAll('.card')[1].getAttribute('aria-pressed') === 'true'")
+                for n in range(1, 5):  # the last place each time: a note goes into the first that is free
+                    page.js("panel.querySelectorAll('.slot')[3].click()")
+                    self.until(page, "panel.querySelector('.book') !== null")
+                    page.js("panel.querySelector('.item').click()")
+                    self.until(page, f"panel.querySelectorAll('.slot').length === 4 && panel.querySelectorAll('.slot:not(.none-yet)').length === {n}")
+                self.assertNotRegex(page.js("panel.innerText"), r"\b(HOW|WHY)\b")
+                self.fits(page)
+                page.js("panel.querySelectorAll('.slot')[0].click()")
+                page.js("[...panel.querySelectorAll('button')].find(b => b.textContent === 'Take it back').click()")
+                self.until(page, "state.theory.notes.length === 3 && panel.querySelectorAll('.slot').length === 4")
+                self.assertEqual(page.js("panel.querySelectorAll('.slot.none-yet').length"), 1)
+
+    def fits(self, page):
+        """The longest notes there are, and nothing is cut off."""
+        self.assertEqual(page.js("""(() => { const sheet = panel.querySelector('.sheet'), out = [];
+            if (sheet.offsetTop + sheet.offsetHeight > 941) out.push('sheet');
+            for (const slot of panel.querySelectorAll('.slot')) if (slot.scrollHeight > slot.clientHeight + 14 || slot.scrollWidth > slot.clientWidth + 2) out.push(slot.textContent);
+            return out; })()"""), [])
+
+    def until(self, page, what):
+        limit = time.monotonic() + 30
+        while not page.js(what):
+            self.assertLess(time.monotonic(), limit, what)
+            time.sleep(0.05)
+
+
 class TheEndPages(InABrowser):
     """Clicked through in a real browser, because what is shown when is decided there."""
 
     def test_a_lost_evening_warns_before_it_tells_what_came_of_it(self):
-        evenings = {"wrong": (PHOTO, ["theory", "imani", ["photo"], [], []]), "weak": (PHOTO[:3], ["theory", "edith", [], [], []]),
-                    "nobody": (PHOTO[:3], None), "home": (PHOTO, ["theory", "edith", ["photo", "e10"], ["glove"], []]),
-                    "found": (PHOTO[:7], ["theory", "edith", ["photo", "e10"], ["glove"], []])}
+        evenings = {"wrong": (PHOTO, ["theory", "imani", ["photo"]]), "weak": (PHOTO[:3], ["theory", "edith", []]),
+                    "nobody": (PHOTO[:3], None), "home": (PHOTO, ["theory", "edith", ["photo", "e10", "glove"]]),
+                    "found": (PHOTO[:7], ["theory", "edith", ["photo", "e10", "glove"]])}
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             folder = pathlib.Path(folder)
             with self.tool.browser(self.program, folder / "profile") as (tools, _):
@@ -760,14 +869,14 @@ class TheEndPages(InABrowser):
             warnings[ending] = page.js("panel.innerHTML")
             self.assertEqual(theory(), 0)
             page.key("Enter", leads=False)
-            self.assertEqual((verdict(), theory(), told()), (False, 3, []))
+            self.assertEqual((verdict(), theory(), told()), (False, 1, []))
             self.assertLessEqual({"Recap", "Play again"}, set(buttons()))
             page.key("Enter", leads=False)  # and pressing it again gives nothing away either
             self.assertFalse(verdict() or told())
             press("Skip")
-            self.assertEqual((verdict(), theory()), (False, 3))
+            self.assertEqual((verdict(), theory()), (False, 1))
             press("Show where")
-            self.assertEqual((verdict(), theory()), (True, 3))
+            self.assertEqual((verdict(), theory()), (True, 1))
         press("What came of it")
         if not end["won"]:
             self.assertEqual(told(), [])  # only a warning so far, and Enter skips

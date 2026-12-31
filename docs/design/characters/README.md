@@ -14,6 +14,7 @@ The older sheets stay, and the residents' portraits keep following them.
 |---|---|---|
 | [references-v2.0](references-v2.0/Origin-Character-References-v2.0/) | 17 concept sheets: 10 of characters, 7 of clothing (84 outfits) | [Millbrook lineup](references-v2.0/Origin-Character-References-v2.0/Characters/01-Millbrook-Lineup.png), or open `Start-Here.html` locally for the gallery |
 | [taller-style](taller-style/README.md) | Seven sheets in a taller, more detailed style (2026-12-30), for the player and new walking figures. Being tested | [Builds](taller-style/builds.webp) |
+| [walking-heads-v1.0](walking-heads-v1.0/README.md) | Heads, hair, skin tones and hair colors for the taller walk, drawn by code (2026-12-30). A second version, for review | [Overview](walking-heads-v1.0/overview.webp) |
 
 The pack has its own [design notes](references-v2.0/Origin-Character-References-v2.0/Continue-Here.md). The [walk study](../animations/README.md) is the follow-up that they propose as the next step.
 
@@ -117,7 +118,7 @@ The extracted files in this folder are in version control, so a clone needs no e
 | Portraits at 64 × 64, high puff and afro included | [approved](#portraits) |
 | A tall resident with a high puff or afro at walking size, to test headroom | not made |
 | Portraits of Theo, Nora and Edith in the style of Imani's, for the third handwritten case | not received |
-| Head and hair for each person, three drawings each, to go on the shared walk ([N-014](../../npc-system.md#walking-animation)) | not made |
+| Head and hair for each person, three drawings each, to go on the shared walk ([N-014](../../npc-system.md#walking-animation)) | [15 hairstyles and 18 skin tones](../animations/README.md#hair-and-skin) plus [face shapes and facial hair](../animations/README.md#heads-for-the-taller-walk) ready for review |
 | The seven builds side by side at map size | not made |
 
 ## Updating this folder

@@ -3,8 +3,8 @@
 Usage: py -3.14 tools/library_room.py [PORT]
 
 A trial, marked EXAMPLE, and no part of the game: nothing in src/ knows about it, and it keeps nothing. There is no
-mystery and nobody talks. To throw it away, delete tools/library_room.py, tools/library_room/ and
-tests/test_library_room.py.
+mystery and nobody talks. The walking figure is a copy of docs/design/animations/taller-walk-v1.0/walk.webp.
+To throw it away, delete tools/library_room.py, tools/library_room/ and tests/test_library_room.py.
 """
 import json
 import pathlib
@@ -17,7 +17,7 @@ HERE = pathlib.Path(__file__).with_suffix("")
 SCRIPT = "text/javascript; charset=utf-8"
 FILES = {"/": ("page.html", "text/html; charset=utf-8"), "/style.css": ("style.css", "text/css; charset=utf-8"),
          "/floor.js": ("floor.js", SCRIPT), "/room.js": ("room.js", SCRIPT),
-         "/art/library.png": ("art/library.png", "image/png"), "/art/maya.png": ("art/maya.png", "image/png")}
+         "/art/library.png": ("art/library.png", "image/png"), "/art/player.webp": ("art/player.webp", "image/webp")}
 
 
 def read() -> dict:

@@ -81,6 +81,10 @@ class TheTrial(unittest.TestCase):
         room = tool.read()
         self.assertEqual(struct.unpack(">II", (HERE / "art" / "library.png").read_bytes()[16:24]), (room["width"], room["height"]))
 
+    def test_the_figure_is_the_one_jay_made(self):
+        made = ROOT / "docs" / "design" / "animations" / "taller-walk-v1.0" / "walk.webp"
+        self.assertEqual(self.ask("/art/player.webp")[1], made.read_bytes())
+
 
 class InTheBrowser(unittest.TestCase):
     @classmethod
@@ -192,9 +196,33 @@ class InTheBrowser(unittest.TestCase):
         for x, y in ((760, 440), (900, 470), (830, 565), (1290, 490), (455, 465), (310, 490), (1440, 640), (690, 890), (740, 780), (1130, 735), (520, 720)):
             self.assertTrue(self.page.js(f"trial.floor.open({x}, {y})"), (x, y))
 
+    # --- The figure ---
+
+    def drawn(self, js="0"):
+        """The box around everything that differs from the empty room above the shadow, as [left, top, right, bottom] from the feet."""
+        return self.page.js(f"""(() => {{ trial.paused = true; {js}; const {{ scene, me }} = trial, g = scene.getContext("2d"), x = Math.round(me.x), y = Math.round(me.y);
+            const read = her => {{ trial.compose(her, false); return g.getImageData(x - 90, y - 200, 180, 194).data; }}, bare = read(false), now = read(true), box = [99, 99, -99, -999]; let all = "";
+            for (let i = 0; i < now.length; i += 4) if (now[i] !== bare[i] || now[i + 1] !== bare[i + 1] || now[i + 2] !== bare[i + 2]) {{ const a = i / 4 % 180 - 90, b = Math.floor(i / 720) - 200; box[0] = Math.min(box[0], a); box[1] = Math.min(box[1], b); box[2] = Math.max(box[2], a); box[3] = Math.max(box[3], b); all += a + "," + b + "," + now[i] + ";"; }}
+            return [box, all]; }})()""")
+
+    def test_the_figure_is_as_tall_as_the_painted_people(self):
+        """The boy at the desk is 168 pixels tall, from his hair to his shoes."""
+        left, top, right, _ = self.drawn("trial.place(1010, 650)")[0]
+        self.assertAlmostEqual(-top, 168, delta=6)
+        self.assertLess(abs(left + right), 6)  # in the middle over the feet
+
+    def test_the_figure_turns_and_steps(self):
+        shown = set()
+        for way in range(4):
+            shown.add(self.drawn(f"trial.place(1010, 650); trial.me.way = {way}")[1])
+            for step in range(4):
+                shown.add(self.drawn(f"trial.me.moving = true; trial.me.walked = {step * 30 + 1}")[1])
+            self.assertEqual(self.drawn(f"trial.me.walked = {4 * 30 + 1}")[1], self.drawn("trial.me.walked = 1")[1])
+        self.assertGreaterEqual(len(shown), 20)  # a pose at rest and four steps, each way
+
     # --- In front and behind ---
 
-    PIXELS = """((x, y) => { trial.paused = true; trial.place(x, y); trial.settle(); const { scene, picture } = trial, big = trial.room.maya, box = [Math.round(x) - 16 * big, Math.round(y) - 46 * big, 32 * big, 48 * big];
+    PIXELS = """((x, y) => { trial.paused = true; trial.place(x, y); trial.settle(); const { scene, picture } = trial, big = trial.room.figure, box = [Math.round(x) - 40 * big, Math.round(y) - 116 * big, 80 * big, 120 * big];
       const read = draw => { draw(); return scene.getContext("2d").getImageData(...box).data; }, bare = read(() => trial.compose(false)), alone = read(() => trial.compose(true, false)), now = read(() => trial.compose());
       let whole = 0, seen = 0; for (let i = 0; i < now.length; i += 4) { const far = (a, b) => Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
         const own = far(alone, bare); if (own < 24) continue; whole++; const left = far(now, bare) / own; if (left > 0.9) seen++; }
@@ -220,27 +248,29 @@ class InTheBrowser(unittest.TestCase):
 
     # Every pixel around her, compared with her own drawing: what is in front of her must look as if she were not there,
     # apart from a line along her edge. Her shape is read from the file here, not from the page's own code.
-    LOOK = """((x, y) => { trial.place(x, y); trial.settle(); const { scene, things, me } = trial, big = trial.room.maya, w = 32 * big + 8, h = 48 * big + 8, left = Math.round(x) - 16 * big - 4, top = Math.round(y) - 46 * big - 4;
+    LOOK = """((x, y) => { trial.place(x, y); trial.settle(); const { scene, things, me } = trial, big = trial.room.figure, w = 80 * big + 8, h = 120 * big + 8, left = Math.round(x) - 40 * big - 4, top = Math.round(y) - 116 * big - 4;
       const read = draw => { draw(); return scene.getContext("2d").getImageData(left, top, w, h).data; }, bare = read(() => trial.compose(false)), alone = read(() => trial.compose(true, false)), now = read(() => trial.compose());
       const front = things.filter(t => trial.behind(t.name, x, y)), hidden = (a, b) => front.some(t => { const c = a + left - t.x, d = b + top - t.y; return c >= 0 && d >= 0 && c < t.w && d < t.h && t.solid[(d * t.w + c) * 4 + 3]; });
-      const own = (a, b) => { const c = Math.floor((a - 4) / big), d = Math.floor((b - 4) / big); return c >= 0 && d >= 0 && c < 32 && d < 48 && window.sprite[((d + me.way * 48) * window.spriteWide + c) * 4 + 3] > 127; };
+      const dot = (c, d) => c >= 0 && d >= 0 && c < 80 && d < 120 && window.sprite[((d + me.way * 120) * window.spriteWide + c) * 4 + 3] > 127;
+      const own = (a, b) => { let n = 0; for (const u of [0.25, 0.75]) for (const v of [0.25, 0.75]) n += dot(Math.floor((a - 4 + u) / big), Math.floor((b - 4 + v) / big)); return n >= 2; };
       const same = (p, q, i) => p[i] === q[i] && p[i + 1] === q[i + 1] && p[i + 2] === q[i + 2], light = i => now[i] * 0.3 + now[i + 1] * 0.59 + now[i + 2] * 0.11;
       const mixed = (a, b, n) => { const me = own(a, b); for (let d = -n; d <= n; d++) for (let c = -n; c <= n; c++) if (own(a + c, b + d) !== me) return true; return false; };
       const out = { line: 0, spoiled: 0, stray: 0, edge: 0, lit: 0, plain: 0, up: 0, upHidden: 0 };
-      for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { const i = (b * w + a) * 4, me = own(a, b), under = hidden(a, b); if (me && b < 4 + 32 * big) { out.up++; out.upHidden += under; }
+      for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { const i = (b * w + a) * 4, me = own(a, b), under = hidden(a, b); if (me && b < 4 + 62 * big) { out.up++; out.upHidden += under; }
         if (!under) { out.spoiled += !same(now, alone, i); continue; }
         const drawn = !same(now, bare, i); out.line += drawn; if (drawn && !mixed(a, b, 3)) out.stray++;
         if (me && mixed(a, b, 1)) { out.edge++; const bright = light(i) > 200; out.lit += bright; let least = 255; for (let d = -3; d <= 3; d++) for (let c = -3; c <= 3; c++) if (a + c >= 0 && b + d >= 0 && a + c < w && b + d < h) least = Math.min(least, light(((b + d) * w + a + c) * 4)); out.plain += bright && light(i) - least > 110; } }
       return { ...out, up: out.upHidden / out.up }; })"""
 
     def look(self, js):
-        self.page.js("trial.paused = true; fetch('/art/maya.png').then(r => r.blob()).then(createImageBitmap).then(m => { const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d'); g.drawImage(m, 0, 0); window.spriteWide = m.width; window.sprite = g.getImageData(0, 0, m.width, m.height).data; }); 0")
+        self.page.js("trial.paused = true; fetch('/art/player.webp').then(r => r.blob()).then(createImageBitmap).then(m => { const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d'); g.drawImage(m, 0, 0); window.spriteWide = m.width; window.sprite = g.getImageData(0, 0, m.width, m.height).data; }); 0")
         self.until("!!window.sprite")
         return self.page.js(js.replace("LOOK", self.LOOK))
 
-    # Where she stands, and what is in front of her there
-    BEHIND = {"dark wood and green wall": (860, 440), "pictures on the wall": (960, 480), "plant on the wall": (1000, 500), "reading table and people": (372, 478),
-              "books and globe": (1130, 735), "books and pictures": (610, 760), "plant on the bookcase": (500, 715), "desk": (1292, 534)}
+    # Where she stands, and what is in front of her there. Behind the desk, the reading table and the left bookcase the
+    # figure is tall enough to be seen from the waist up, so there is no outline.
+    BEHIND = {"dark wood and green wall": (860, 440), "pictures on the wall": (960, 480), "plant on the right of the wall": (1000, 500), "plant on the left of the wall": (708, 454),
+              "books on the wall": (756, 382), "flowers and globe": (1172, 718), "books on the bookcase": (1092, 750)}
 
     def test_what_is_in_front_of_her_stays_solid(self):
         """At every open place: whole, but for a line along her edge, and never filled in."""

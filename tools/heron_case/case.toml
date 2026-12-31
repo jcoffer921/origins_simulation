@@ -970,7 +970,7 @@ b = ["t14"]
 
 [held]
 nobody = "You named nobody, so there was nothing to hold or break."
-nothing = "You named the right person. It broke at HOW, because nothing you showed tied Edith to the vase."
+nothing = "You named the right person. It broke there, because nothing you showed tied Edith to the vase."
 elsewhere = "It held as far as this: Edith was not where she said. It broke there, because nothing you showed put the vase in her hands."
 had_it = "It held as far as this: Edith had the vase out at 6:18. It broke at what came next, because nothing you showed said where it went."
 hid_it = "It held as far as this: Edith had a hand in what was done in the kiln room. It broke there, because you had not caught her in anything she said."
@@ -978,11 +978,8 @@ won = "It held: "
 because_elsewhere = "she was not where she said"
 because_had_it = "she had the vase out at 6:18"
 because_hid_it = "she had a hand in hiding it"
-why = "Your WHY held too, because it was cracked and the buyer wanted it whole."
-found = "You left WHY empty, but you had seen the crack, and that was the reason."
-wrong = "It broke only at WHY, because that was not her reason."
-near = "Your WHY came close, but you never saw what had happened to the vase."
-empty = "WHY stayed empty."
+seen = "You had seen the crack too, and that was the reason."
+unseen = "But you never saw what had happened to the vase."
 
 [[break]]
 who = "imani"

@@ -544,34 +544,32 @@ function timeline(back = null) {
   { closed: back, title: "Timeline", focus: claims[0], keys: event => { if (event.code === "KeyT") { close(); return true; } if (event.code === "KeyN") { notebook([], () => timeline(back)); return true; } } });
 }
 
-/* The theory: WHO, HOW and WHY, filled in from the notebook. It is kept as it is changed, and nothing
+/* The theory: a person and up to four notes from the notebook. It is kept as it is changed, and nothing
    here says whether it is any good. */
-const LINES = [["WHO", 2], ["HOW", 2], ["WHY", 1]];
+const MOST = 4;
+const noteIn = note => [picture(note), make("span", {}, make("b", {}, note.asked ? `${first(note.from)}: ${note.asked}` : note.from), note.text)];
 async function name(who, back) {
-  if (state.theory.who === who || await act("theory", who, ...state.theory.lines)) theory(back);
+  if (state.theory.who === who || await act("theory", who, state.theory.notes)) theory(back);
 }
 function theory(back = null, focus = null) {
-  const late = !state.left, { who, lines } = state.theory, named = state.people.find(p => p.id === who);
-  const keep = async (next, at, person = who) => { await act("theory", person, ...next); theory(back, at); };
-  const cards = state.people.map(p => button([portrait(p, "face"), make("span", {}, (p.id === who ? "✓ " : "") + first(p.name)), p.here ? null : make("small", {}, "gone home")], () => keep(lines, p.id, p.id), { className: "card", "aria-pressed": p.id === who, "aria-label": `WHO: ${p.name}${p.here ? "" : ", gone home"}` }));
-  const all = lines.flat(), slots = {};
-  const rows = LINES.map(([word, most], n) => {
-    const boxes = Array.from({ length: most }, (_, i) => {
-      const note = state.notes.find(one => one.id === lines[n][i]), at = `${word}${i}`;
-      const put = id => { if (!id) return theory(back, at); const next = lines.map(line => [...line]); next[n][Math.min(i, next[n].length)] = id; keep(next, at); };
-      const drop = () => { const next = lines.map(line => [...line]); next[n].splice(i, 1); keep(next, at); };
-      return slots[at] = button(note ? [picture(note), make("span", {}, make("b", {}, note.asked ? `${first(note.from)}: ${note.asked}` : note.from), note.text)] : ["Empty"],
-        () => choose(put, all.filter(id => !note || id !== note.id), note ? drop : null),
-        { className: note ? "slot" : "slot none-yet", disabled: !state.notes.length, "aria-label": `${word}: ${note ? note.from + ". " + note.text : "empty"}` });
-    });
-    return make("div", { className: "line" }, make("h3", {}, word), n ? null : make("div", { className: "cards" }, ...cards), ...boxes);
+  const late = !state.left, { who, notes } = state.theory, named = state.people.find(p => p.id === who);
+  const keep = async (next, at, person = who) => { await act("theory", person, next); theory(back, at); };
+  const cards = state.people.map(p => button([portrait(p, "face"), make("span", {}, (p.id === who ? "✓ " : "") + first(p.name)), p.here ? null : make("small", {}, "gone home")], () => keep(notes, p.id, p.id), { className: "card", "aria-pressed": p.id === who, "aria-label": `Who took it: ${p.name}${p.here ? "" : ", gone home"}` }));
+  const slots = {}, boxes = Array.from({ length: MOST }, (_, i) => {
+    const note = state.notes.find(one => one.id === notes[i]), at = `note${i}`;
+    const put = id => { if (!id) return theory(back, at); const next = [...notes], place = Math.min(i, next.length); next[place] = id; keep(next, `note${place}`); };
+    const drop = () => keep(notes.filter((_, n) => n !== i), at);
+    return slots[at] = button(note ? noteIn(note) : ["Empty"], () => choose(put, notes.filter(id => !note || id !== note.id), note ? drop : null),
+      { className: note ? "slot" : "slot none-yet", disabled: !state.notes.length, "aria-label": `Note ${i + 1} of ${MOST}: ${note ? note.from + ". " + note.text : "empty"}` });
   });
   const go = green(named ? `Say it to ${first(named.name)}` : "Choose a person", async () => { if (await act("say")) facing(); }, { disabled: !named });
   const give = green(late ? "Let it go" : "Let it go and leave", async () => { if (await act("let go")) theEnd(); });
   show(sheetOf(late ? "Eight o’clock: your theory" : "Your theory",
     make("p", {}, late ? "The courier is at the door. Say it to one person, who answers once. Then accuse them, or let it go."
       : `Say it to one person, and they answer once. That takes no time. Then accuse them, which ends the evening, or step back (${state.minutes.step} min).`),
-    ...rows, make("div", { className: "buttons" }, late ? null : green("Not yet", close), go, give, green("Timeline", () => timeline(() => theory(back, focus))))),
+    make("h3", { className: "part" }, "Who took it?"), make("div", { className: "cards" }, ...cards),
+    make("h3", { className: "part" }, "What shows it? Up to four notes"), make("div", { className: "shown" }, ...boxes),
+    make("div", { className: "buttons" }, late ? null : green("Not yet", close), go, give, green("Timeline", () => timeline(() => theory(back, focus))))),
   { closed: late ? false : back, title: "Your theory" });
   const next = slots[focus] || cards[state.people.findIndex(p => p.id === focus)] || (named ? go : cards[0]);
   (next.disabled ? cards[0] : next).focus();
@@ -597,11 +595,11 @@ function facing() {
 
 function theEnd(part = state.ending.won ? "yours" : "over") {
   const end = state.ending, table = (rows, small) => make("table", { className: small ? "small" : "" }, ...rows.map(row => make("tr", {}, ...row.map(cell => make("td", {}, cell)))));
-  const { who, lines } = state.theory, named = state.people.find(p => p.id === who);
-  const mine = verdict => () => [...LINES.map(([word], n) => make("div", { className: "line said-line" }, make("h3", {}, word),
-    n ? null : make("div", { className: named ? "named" : "slot none-yet" }, ...(named ? [portrait(named, "face"), named.name] : ["Empty"])),
-    ...lines[n].map(id => { const note = state.notes.find(one => one.id === id); return make("div", { className: "slot" }, picture(note), make("span", {}, make("b", {}, note.asked ? `${first(note.from)}: ${note.asked}` : note.from), note.text)); }),
-    n && !lines[n].length ? make("div", { className: "slot none-yet" }, "Empty") : null)),
+  const { who, notes } = state.theory, named = state.people.find(p => p.id === who);
+  const mine = verdict => () => [make("div", { className: "line said-line" },
+    make("div", { className: named ? "named" : "named slot none-yet" }, ...(named ? [portrait(named, "face"), named.name] : ["Nobody"])),
+    make("div", { className: "shown" }, ...(notes.length ? notes.map(id => make("div", { className: "slot" }, ...noteIn(state.notes.find(one => one.id === id))))
+      : [make("div", { className: "slot none-yet" }, "No notes")]))),
     end.said || !named ? null : make("p", { className: "soft" }, "You kept this theory to yourself."), verdict ? make("p", { className: "point" }, end.point) : null];
   const spent = Object.entries({ look: "Looking", ask: "Asking", compare: "Comparing", step: "Stepping back" }).map(([what, name]) => {
     const [times, minutes] = end.spent[what]; return [name, `${minutes} minutes`, times === 1 ? "once" : `${times} times`]; });
@@ -647,7 +645,7 @@ function help(begins = false) {
       line("E, Enter, Space, or click", `Gold corners mark what you can use. Examine it (${m.look} minutes), or talk (${m.ask} minutes a question).`),
       line("N", `Your notebook. Put two notes side by side and say that they don’t match (${m.compare} minutes). Your theory is there too.`),
       line("T", "Your timeline: who was where before you came in, and who says so. Reading it takes no time."),
-      line("Your theory", `Fill in WHO, HOW and WHY, and say it to somebody. They answer you once. Then accuse them, or step back and keep looking (${m.step} minutes).`),
+      line("Your theory", `Choose a person and up to four notes that show it was them. Say it to them, and they answer once. Then accuse them, or step back and keep looking (${m.step} minutes).`),
       line("Arrow keys, Tab, 1 to 9, Esc", "Choose, answer and go back, in every panel."),
       line("M", "Music on or off, at any time."),
       state.moving ? line("P", "People move a little, or keep still. It never means anything.") : null),

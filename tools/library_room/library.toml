@@ -3,7 +3,8 @@
 # 39f541098e17e2c75d8921188747bb29e0d69613a01449fc9bd2bc8c6ea5b472. Places are its pixels.
 width = 1672
 height = 941
-maya = 3        # how many times the walking figure is enlarged. A whole number stays sharp
+figure = 1.5    # how many times the walking figure is enlarged: as tall as the painted people
+stride = 30     # pixels walked in each of its four steps, so that the feet do not slide
 speed = 250     # pixels in a second, from left to right. The floor is seen at a slant, so up and down is half of it
 foot = 14       # how far her feet keep from things, from left to right; up and down it is half of it
 start = [740, 780]
