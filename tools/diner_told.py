@@ -6,11 +6,11 @@ out what that player has learned so far and nothing else. The lines are in diner
 """
 import base64
 import functools
+import json
 import pathlib
 import re
 import tomllib
 
-from origin.config import default_config
 from origin.engine import calendar, theft, theft_proof
 from origin.engine.clock import DAY
 from origin.engine.occupations import OCCUPATIONS
@@ -35,6 +35,12 @@ class NotThere(Exception):
 
 class Done(Exception):
     """The case is over: somebody has been named."""
+
+
+@functools.cache
+def settings() -> dict:
+    """The theft settings of rules 20, with which these cases were made. Later rules change nothing here."""
+    return json.loads((HERE / "theft.json").read_text("utf-8"))
 
 
 @functools.cache
@@ -103,7 +109,7 @@ def where(parts: list[int]) -> str:
 @functools.cache
 def part_of(work: str) -> str:
     """Where this occupation spends most of its time."""
-    parts = default_config().work["theft"]["parts"][work]
+    parts = settings()["parts"][work]
     return max(parts, key=parts.get)
 
 
@@ -111,7 +117,7 @@ def stands(works: list[str]) -> list[dict]:
     """A place for everybody, from their occupation alone. Nobody gets one that is taken."""
     free, found = list(room()["spot"]), []
     for work in works:
-        weights = default_config().work["theft"]["parts"][work]
+        weights = settings()["parts"][work]
         order = [part_of(work), *sorted(weights, key=weights.get, reverse=True), *theft.PARTS]
         spot = next(one for part in order for one in free if one["part"] == part)
         free.remove(spot)

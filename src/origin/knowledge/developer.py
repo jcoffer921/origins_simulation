@@ -303,7 +303,7 @@ def thefts(view, most: int = 10) -> dict | None:
             if who == thief:
                 claimed = theft.PARTS[one["claimed"]]
         verdict = theft_proof.judge(theft_proof.load(conn, number))
-        found.append({
+        found.append(_more_of_it(conn, number, person) | {
             "day": _date(start), "place": row["place"], "kind": row["sort"], "town": row["town"],
             "from": _clock(row["hour"]), "to": _clock(row["hour"] + 4), "taken": _clock(row["hour"] + row["taken"]), "quarter": row["taken"],
             "thief": person(thief), "reason": reason(row["reason"], row["source"], thief), "thing": theft.THINGS[row["thing"]], "money": row["kind"] == theft.MONEY,
@@ -317,6 +317,29 @@ def thefts(view, most: int = 10) -> dict | None:
             "proven": verdict.proven, "breaks": verdict.breaks, "fits": [person(who) for who in verdict.fits],
             "traced": verdict.traced, "questions": verdict.questions})
     return {"number": find("SELECT COUNT(*) FROM theft").fetchone()[0], "thefts": found}
+
+
+def _more_of_it(conn, number: int, person) -> dict:
+    """What a theft may have since rules 21: a harmless lie, the hour in which it came back, and somebody innocent seen putting something
+    away. Worlds from before have none of it."""
+    found = {"harmless": None, "gives_in": None, "stored": None, "returned": None}
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'theft_story'").fetchone():
+        return found
+    hour, = conn.execute("SELECT hour FROM theft WHERE id = ?", (number,)).fetchone()
+    for who, quarter, claimed, hides, other, admits, excuse, named in conn.execute(
+            "SELECT npc_id, quarter, claimed, hides, with_id, admits, excuse, said_with FROM theft_story WHERE theft_id = ?", (number,)):
+        if hides is None:
+            found["gives_in"] = {"admits": bool(admits), "excuse": theft.HARMLESS[excuse], "with": person(named)}
+        else:
+            found["harmless"] = {"who": person(who), "at": _clock(hour + quarter), "claimed": theft.PARTS[claimed], "hides": theft.HARMLESS[hides],
+                                 "with": person(other), "admits": bool(admits)}
+    for who, witness, quarter, part in conn.execute("SELECT npc_id, witness_id, quarter, part FROM theft_stored WHERE theft_id = ?", (number,)):
+        found["stored"] = {"who": person(who), "witness": person(witness), "at": _clock(hour + quarter), "part": theft.PARTS[part]}
+    for day, start, quarter in conn.execute("SELECT day, hour, quarter FROM theft_return WHERE theft_id = ?", (number,)):
+        found["returned"] = {"day": _date(day * DAY), "from": _clock(start), "to": _clock(start + 4), "at": _clock(start + quarter), "people": [
+            person(who) | {"path": [theft.PARTS[part] for part in path], "tells": talks == 0} for who, *path, talks in conn.execute(
+                "SELECT npc_id, first, second, third, fourth, talks FROM theft_return_there WHERE theft_id = ? ORDER BY npc_id", (number,))]}
+    return found
 
 
 def _clock(quarter: int) -> str:

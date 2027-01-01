@@ -1,6 +1,6 @@
 # Kinds of case, and the questions you can ask
 
-2026-12-31. **A proposal for Jay to approve. Nothing here is built or authorized.** It follows his test of the [playable case](../../benchmarks/stage1a-j2a2b-playable-case.md): with one question for each person he can't investigate, and he fears that cases and questions become redundant. It builds on the [theft design](2026-12-31-j2a2-theft-in-real-places.md), which stays in force where this page doesn't say otherwise. Everything is PROPOSED. All names in examples are made up.
+2026-12-31. **Step K1, the rules without a screen, is authorized and built for new worlds (Jay, 2026-12-31), and awaits his review** ([report](../../benchmarks/stage1a-k1-harmless-lies.md)). He accepted the suggestions in [section 9](#9-questions-for-jay), except for the lines, which wait. **After the first count he approved three changes (2027-01-01):** a private talk may go back to a moment of the last 30 days, more things are sold or put back, and Q2 is dropped. **K2, K3 and the 72 lines are not authorized.** Of this page he has confirmed four points (2026-12-31): innocent people may lie for the three harmless reasons, in about one case in three; a buyer's word is enough to prove a case; and the player always has general questions, plus others that follow from what people told ([section 4](#4-the-questions-of-step-1)). The rest is PROPOSED. It follows his test of the [playable case](../../benchmarks/stage1a-j2a2b-playable-case.md): with one question for each person he can't investigate, and he fears that cases and questions become redundant. It builds on the [theft design](2026-12-31-j2a2-theft-in-real-places.md), which stays in force where this page doesn't say otherwise. All names in examples are made up.
 
 ## 1. In short
 
@@ -8,7 +8,8 @@
 - **Questions come from the case. Their wording is written by hand.** No AI while the game runs.
 - **Every question must be able to tell you something new.** Two of the six I first suggested could not, so they are gone ([section 4](#4-the-questions-of-step-1)).
 - **The biggest change: finding a lie no longer means finding the thief.** Somebody innocent may lie too, about something harmless.
-- **62 new draft lines** in section 7, for Jay to change or approve.
+- **What one person tells opens questions for another,** and the other way round.
+- **72 new draft lines** in section 7, for Jay to change or approve.
 
 ## 2. The 14 kinds
 
@@ -39,8 +40,10 @@
 
 Of 392 thefts in 23 worlds, the thing was taken home in 224. That leaves no trail. It was hidden in 72, put back in 59 and sold in 37. Somebody sees it being hidden about one time in three at most, and sees it with a buyer one time in two.
 
-- **Today even a clear trail is not enough:** somebody must also contradict the thief. **Proposed:** a buyer who names the seller is proof by itself. Seeing somebody put "something" away is not, because nobody knows what it was.
-- **You have to follow it.** Today people tell what they saw later without being asked. That becomes a question.
+- **Today even a clear trail is not enough:** somebody must also contradict the thief. **CONFIRMED:** a buyer who names the seller is proof by itself. Seeing somebody put "something" away is not, because nobody knows what it was.
+- **Innocent people must be seen putting things away too** (PROPOSED). Today only the thief ever is, so the sight alone would give the thief away.
+- **You have to follow it.** People still tell what they saw later when you ask where they were. Who sold it is a question for the buyer.
+- **More is sold and put back (CONFIRMED, Jay, 2027-01-01):** sold 45%, put back 30%, taken home 15%, hidden 10%, and a sale is seen 80% of the time. The figures above are from before. Money is still never sold.
 
 ### The returned thing
 
@@ -58,19 +61,20 @@ I said this kind was partly there already. Less is there than I thought: the sav
 | What they hide | Where it comes from |
 |---|---|
 | They were out back for a call about another job | They had really applied for one |
-| They were talking in private with a coworker | A real small moment that day, which nobody else saw |
+| They were talking in private with a coworker | A real small moment between the two in the last 30 days, which nobody else saw (CONFIRMED, 2027-01-01) |
 | They took a longer break than they should have | They really were out back in two quarters in a row |
 
 - **At most one in a case,** and not in every case. How often is for Jay.
 - **Somebody else can place them.** If nobody can, the case isn't given to the player, because two stories would stay open.
 - **People with something private stay silent today.** Some of them would lie instead.
 
-**An example.** The cash box vanished from the office at 7:30.
+**An example.** The cash box vanished from the office at 7:30. (Corrected after building K1: without Ben it would be Ruth's word against Sam's, and the case would stay open.)
 
 | At 7:30 | Says | Was |
 |---|---|---|
 | **Sam** | Kitchen, no coworkers | **Office** |
-| **Ruth** | Kitchen, no coworkers | Kitchen |
+| **Ruth** | Kitchen, with Ben | Kitchen, with Ben |
+| **Ben** | Kitchen, with Ruth | Kitchen, with Ruth |
 | **Nora** | Front, no coworkers | Out back, with Lee |
 | **Omar** | Front, no coworkers | Front |
 | **Lee** | Out back, with Nora | Out back, with Nora |
@@ -79,14 +83,44 @@ Two stories break: Sam's and Nora's. Somebody who stops at the first contradicti
 
 ## 4. The questions of step 1
 
+**CONFIRMED (Jay, 2026-12-31): general questions you can always ask, and follow-ups that depend on what people told you.**
+
+| | General | Follow-ups |
+|---|---|---|
+| **Which** | Q1, and Q5 if the thing came back | Q3, Q4, Q6 to Q9 |
+| **Whom** | Everybody, in every case | The person somebody told you about, or whose statement you question |
+| **When** | From the start | As soon as you have heard something that leads there |
+
 | # | You ask | Whom | When it is offered | What you can learn |
 |---|---|---|---|---|
-| **Q1** | "Where were you that hour?" | Everybody | From the start | Their row in the notebook, as now |
-| **Q2** | "Did you notice anything after that?" | Everybody on duty | After Q1 | Somebody put something away, or has the thing now. Mostly: nothing |
+| **Q1** | "Where were you that hour?" | Everybody | From the start | Their row in the notebook, as now. Whoever saw something put away, or saw the thing later, says so too |
 | **Q3** | "{NAME} says something else." | Everybody on duty | After Q1. You choose the time and whose row you hold against them | They stand by it, or they change their story |
 | **Q4** | "Why didn't you say so?" | Whoever changed their story | After Q3 | Their reason, true or not |
 | **Q5** | "Were you here when it came back?" | Everybody on duty that hour | Only if the thing is back, which you know from the start | Their second row in the notebook |
 | **Q6** | "Who did you get it from?" | The buyer | Once somebody has named them | The seller |
+| **Q7** | "{NAME} says you two were talking {AT} at {TIME}." | Whoever was named in a changed story | After somebody named them | Whether it is true |
+| **Q8** | "{NAME} saw you put something away {AT}." | Whoever was seen | After somebody told you | Their explanation, true or not |
+| **Q9** | "{NAME} says you sold them {THAT THING}." | The seller | After the buyer named them | What they say to that |
+
+### How one answer leads to the next
+
+An example. You hold Omar's row against Sam, and Sam changes his story.
+
+| | You ask | Answer | What it opens |
+|---|---|---|---|
+| 1 | **Sam:** "Omar says something else about 7:30." | "Fine. I was out back." | Q4 for Sam |
+| 2 | **Sam:** "Why didn't you say so?" | "Private talk." The notebook now has: out back, with Dana | **Q7 for Dana** |
+| 3 | **Dana:** "Sam says you two were talking out back at 7:30." | "No. Not with me." | **Dana's answer can be held against Sam** |
+| 4 | **Sam:** "Dana says something else about 7:30." | He stands by it | Now you decide whom you believe |
+
+Had Dana said yes, Sam would be in the clear for 7:30. If you talk to Dana first, you reach the same facts from the other side.
+
+- **Only the questions change, never the facts.** What Dana knows is the same whether or not you talked to Sam. So no order can spoil a case.
+- **You bring it up, not the game.** A follow-up appears because somebody told you something about this person. It looks the same whether it will help you or not.
+- **The game never offers a follow-up because two statements clash.** That would mark the contradiction for you. You find it and use Q3.
+- **A name in a notebook row opens nothing by itself.** Otherwise everybody would have a long list. Only things people tell you do.
+
+**Q2, "Did you notice anything after that?", is dropped (CONFIRMED, Jay, 2027-01-01).** 97% of the answers would have been "nothing". People say it with Q1 instead. The other numbers stay.
 
 **Dropped, because they only repeat what you already know:**
 
@@ -109,7 +143,7 @@ This is the heart of it, and where the game could most easily give itself away.
 
 ### Keeping it short
 
-- **At most three questions at a time for one person,** and only those with something left to tell.
+- **The general questions are always there.** Beside them are at most three follow-ups for one person, the newest first.
 - **Nobody has to be asked everything.** A case must be solvable with 12 questions, follow-ups included. Today's limit is 8, without follow-ups.
 - **No counter on the screen,** as in the test.
 - **The same question gets the same answer,** whatever the order.
@@ -119,6 +153,8 @@ This is the heart of it, and where the game could most easily give itself away.
 | Rule | How it is checked |
 |---|---|
 | The list of questions depends only on what the player has learned | Swap the thief in a copy. The same questions are offered until an answer differs |
+| The order of asking changes no answer | Ask in many orders. Each question gets the same answer |
+| Being seen putting something away is no proof | Innocent people are seen doing it too |
 | No reaction solves a case | Solve each case from the reactions alone. It must work no better than guessing |
 | One answer, also with two liars | Assume for each person that they are the thief, and that one other may have lied about something harmless. Only one may fit |
 | Every harmless lie hides something real | Each points to a saved application, small moment or break |
@@ -139,6 +175,8 @@ Before any new screen is built, make 23 worlds and count:
 | How often the same line returns within three cases in a row | Never for remarks, rarely for the rest |
 | Provable cases a year | About one, as now |
 
+**Measured (2027-01-01), after three changes Jay approved: three aims are met.** The wrong first story is at 8%, not 25% ([report](../../benchmarks/stage1a-k1-harmless-lies.md)).
+
 **If an aim is missed, Jay gets the figures and decides.** Likely answers are other chances for what becomes of the thing, or moving a kind from step 2 forward. Neither is done without him.
 
 **Two honest limits:**
@@ -149,31 +187,20 @@ Before any new screen is built, make 23 worlds and count:
 
 Drafts by the coding agent, in the style of the approved [witness lines](2026-12-31-theft-witness-lines.md). **Jay approves, changes or replaces each one.** The blanks work as they do there. Nothing about a line may depend on guilt.
 
-### What you say (6, no voice)
+### What you say (8, no voice)
 
 | Question | Line |
 |---|---|
 | Q1 | Where were you that hour? |
-| Q2 | Did you notice anything after that? |
 | Q3 | {NAME} says something else about {TIME}. |
 | Q4 | Why didn't you say so? |
 | Q5 | Were you here when it came back? |
 | Q6 | Who did you get it from? |
+| Q7 | {NAME} says you two were talking {AT} at {TIME}. |
+| Q8 | {NAME} saw you put something away {AT}. |
+| Q9 | {NAME} says you sold them {THAT THING}. |
 
-Q6 is answered with the approved BOUGHT IT lines, and Q2 with PUT AWAY or SAW IT LATER if there is something to tell.
-
-### Q2, nothing to tell (8)
-
-| Voice | Line |
-|---|---|
-| Chatty | Nothing, and believe me, I'd have told everybody by now. |
-| Chatty | Not a thing. I'm almost disappointed in myself. |
-| Quiet | No. |
-| Quiet | Nothing I'd swear to. |
-| Careful | Nothing that I could honestly call anything. |
-| Careful | I've thought about it, and no. |
-| Blunt | No. I was working. |
-| Blunt | If I had, you'd know already. |
+Q6 is answered with the approved BOUGHT IT lines. Q1 is followed by the approved PUT AWAY or SAW IT LATER lines if there is something to tell.
 
 ### Q3, the two statements fit (4)
 
@@ -252,6 +279,41 @@ For honest people, innocent liars and the thief alike.
 | Leaves it out | Careful | I'd have to think about that day, and I don't want to guess. |
 | Leaves it out | Blunt | I don't keep a diary. |
 
+### Q7, the talk somebody told you about (8)
+
+| Situation | Voice | Line |
+|---|---|---|
+| It is true | Chatty | We were. If {NAME} told you that much, I won't pretend otherwise. |
+| It is true | Quiet | We were. |
+| It is true | Careful | That's right. What we said should stay between us, though. |
+| It is true | Blunt | Yes. Next question. |
+| It is not | Chatty | With me? I'd remember. I do most of the talking. |
+| It is not | Quiet | No. Not with me. |
+| It is not | Careful | I don't think that was me. I was {AT} then. |
+| It is not | Blunt | No, we weren't. |
+
+### Q8, something put away (4)
+
+For innocent people and the thief alike.
+
+| Voice | Line |
+|---|---|
+| Chatty | Probably something of mine. I leave a trail of my own things wherever I go. |
+| Quiet | My own stuff. |
+| Careful | I put away something of my own. I didn't think anybody would wonder about it. |
+| Blunt | My things. I put them where I want. |
+
+### Q9, the sale (4)
+
+| Voice | Line |
+|---|---|
+| Chatty | Me? {NAME} must be thinking of somebody else. I have one of those faces. |
+| Quiet | Wasn't me. |
+| Careful | I believe {NAME} bought it from somebody. It wasn't from me. |
+| Blunt | Prove it. |
+
+If the person who was really with them stays silent, they answer Q7 with the approved WILL NOT TALK lines, so a silent person proves nothing either way.
+
 ## 8. What building it takes
 
 | Step | What | Ends with |
@@ -268,11 +330,12 @@ For honest people, innocent liars and the thief alike.
 
 | # | Question | Suggested |
 |---|---|---|
-| 1 | May innocent people lie, for the three harmless reasons? | **Yes.** It changes his decision for the first version |
-| 2 | How often? | **One in three cases** to start, then look at the counts |
-| 3 | Is a buyer's word enough to prove a case? | **Yes** |
-| 4 | May people tell in their own words that they applied elsewhere or had a private talk? | **Yes,** as with [asking people](2026-12-28-asking-people.md): their own words, when asked |
-| 5 | Does the thief sometimes change the story too? | **Yes.** Otherwise whoever gives in is always innocent |
-| 6 | 12 questions as the most a case may need? | **Yes** |
-| 7 | The lines in section 7? | His to approve, or Astra's to rewrite |
-| 8 | K1 first, with figures and no screen? | **Yes.** If the cases aren't varied enough, we know before anything is drawn |
+| 1 | May innocent people lie, for the three harmless reasons? | **Yes (CONFIRMED).** It changes his decision for the first version |
+| 2 | How often? | **One in three cases** to start (CONFIRMED), then look at the counts |
+| 3 | Is a buyer's word enough to prove a case? | **Yes (CONFIRMED)** |
+| 4 | May people tell in their own words that they applied elsewhere or had a private talk? | **Yes (accepted),** as with [asking people](2026-12-28-asking-people.md): their own words, when asked |
+| 5 | Does the thief sometimes change the story too? | **Yes (accepted).** Otherwise whoever gives in is always innocent |
+| 6 | 12 questions as the most a case may need? | **Yes (accepted)** |
+| 7 | The lines in section 7? | **Open.** His to approve, or Astra's to rewrite |
+| 8 | K1 first, with figures and no screen? | **Yes (accepted).** If the cases aren't varied enough, we know before anything is drawn |
+| 9 | May innocent people be seen putting something away too? | **Yes (accepted).** Otherwise being seen gives the thief away |

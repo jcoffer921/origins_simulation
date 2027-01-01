@@ -225,7 +225,7 @@
       }
     },
     "theft": {
-      "note": "J2a.2a, for new worlds. First guesses except where the design says so, and every, chance and stays, which Jay set (2026-12-31). every: whoever works at one of the places thinks of it once in so many days, on a day of their own. chance: that this leads to a theft, on a day of work, with a reason and 4 to 9 people on duty, for somebody of average integrity. sells: false if only a grudge points to it. stays: how often somebody is still in the same room a quarter of an hour later. parts: how much of their time each occupation spends where. Resentment counts for its strength, from resentful_from on. money: how often it is money when both that and an item could be taken; the aim is two items for each money theft over all. Nothing is kept at the front, where customers are; the tip jar waits until somebody works after closing. tells: the share who tell what they saw. owner_tells: whoever owned the thing always does, and is never the one who sees it later with its buyer (Jay, 2026-12-31).",
+      "note": "J2a.2a, for new worlds. First guesses except where the design says so, and every, chance and stays, which Jay set (2026-12-31). every: whoever works at one of the places thinks of it once in so many days, on a day of their own. chance: that this leads to a theft, on a day of work, with a reason and 4 to 9 people on duty, for somebody of average integrity. sells: false if only a grudge points to it. stays: how often somebody is still in the same room a quarter of an hour later. parts: how much of their time each occupation spends where. Resentment counts for its strength, from resentful_from on. money: how often it is money when both that and an item could be taken; the aim is two items for each money theft over all. Nothing is kept at the front, where customers are; the tip jar waits until somebody works after closing. tells: the share who tell what they saw. owner_tells: whoever owned the thing always does, and is never the one who sees it later with its buyer (Jay, 2026-12-31). fate, seen_with_buyer and talk within: approved by Jay on 2027-01-01 to make cases more varied. The rest of lies, returns and stores are first guesses for step K1 of the kinds of case. harmless: how likely one of the staff with something harmless to hide (a call about another job, a private talk, a long break) lies about it; at most one in each theft, and Jay wants about one case in three. talk within: a private talk needs a small moment between the two that nobody else saw, in so many days up to that one. gives in: how often the thief and an innocent liar change their story when another statement is held against them. within: a thing comes back within so many days or not at all. leaves out: how often an innocent person doesn't say where they were in the hour it came back. stores: how likely each innocent person is to put something of their own away in that hour; it is saved only if somebody saw it.",
       "places": ["diner", "tavern", "evening restaurant", "bakery", "cafe"],
       "on_duty": [4, 9],
       "every": 30,
@@ -259,10 +259,13 @@
       "owner_tells": true,
       "likes_from": 60,
       "liking_keeps_quiet": 0.5,
-      "fate": { "hidden": 0.3, "taken home": 0.3, "sold": 0.25, "put back": 0.15 },
+      "fate": { "hidden": 0.1, "taken home": 0.15, "sold": 0.45, "put back": 0.3 },
       "seen_hiding": 0.35,
-      "seen_with_buyer": 0.5,
-      "noticed": { "next day": 0.8, "within a week": 0.15 }
+      "seen_with_buyer": 0.8,
+      "noticed": { "next day": 0.8, "within a week": 0.15 },
+      "lies": { "harmless": 1.0, "talk within": 30, "gives in": { "thief": 0.5, "harmless": 0.5 } },
+      "returns": { "within": 14, "leaves out": 0.3 },
+      "stores": 0.05
     },
     "significant_training_years": 2,
     "significant_importance": 70,

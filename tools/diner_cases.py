@@ -9,6 +9,7 @@ Close it with Ctrl+C. Starting it again begins with the first case, and the case
 """
 import concurrent.futures
 import contextlib
+import dataclasses
 import functools
 import itertools
 import json
@@ -51,6 +52,7 @@ def lived(job: tuple[str, int]) -> str | None:
     """A world of ten years in a file of its own, if it has a case."""
     folder, seed = job
     path, config = pathlib.Path(folder) / f"{seed}.save", default_config()
+    config = dataclasses.replace(config, work=config.work | {"theft": told.settings()})
     create_world(path, seed=seed, config=config)
     with contextlib.closing(open_save(path)) as store:
         advance(store, config, YEARS * YEAR)

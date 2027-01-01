@@ -755,6 +755,17 @@ def developer_thefts(slot: str, data: dict | None) -> str:
                 "nobody contradicts the thief" if not one["breaks"] else "it could also be " + ", ".join(
                     who(each) for each in one["fits"] if each["id"] != one["thief"]["id"]))),
         ]
+        if lie := one["harmless"]:
+            facts.append(("Harmless lie", f"{who(lie['who'])} says {e(lie['claimed'])} for {e(lie['at'])}, and was outside: {e(lie['hides'])}"
+                          + (f" with {who(lie['with'])}" if lie["with"] else "") + (", gives in" if lie["admits"] else ", stands by it")))
+        if then := one["gives_in"]:
+            facts.append(("The thief, if contradicted", f"says outside, {e(then['excuse'])}" + (f" with {who(then['with'])}" if then["with"] else "")
+                          if then["admits"] else "stands by it"))
+        if seen := one["stored"]:
+            facts.append(("Also seen", f"{who(seen['who'])} put something of their own away {inside(seen['part'])} at {e(seen['at'])}, seen by {who(seen['witness'])}"))
+        if back := one["returned"]:
+            facts.append(("Came back", f"{e(back['day'])}, {e(back['from'])} to {e(back['to'])}, at {e(back['at'])}<br>" + "<br>".join(
+                f"{who(each)}: {', '.join(e(part) for part in each['path'])}" + ("" if each["tells"] else " (doesn't say)") for each in back["people"])))
         body += (f'<section class="theft"><h2>{e(one["day"])}, {e(one["from"])} to {e(one["to"])}: {e(one["place"])}</h2>'
                  f"<p>{e(one['kind'].capitalize())} in {e(one['town'])}. The thief is {who(one['thief'])}.</p><dl>" + "".join(
                      f"<dt>{name}</dt><dd>{value}</dd>" for name, value in facts) + "</dl>"

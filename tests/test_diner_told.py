@@ -33,7 +33,7 @@ AT = ("out front", "in the kitchen", "in the storeroom", "in the office", "out b
 def lived(job) -> None:
     path, seed = job
     config = default_config()
-    create_world(path, seed=seed, config=dataclasses.replace(config, work=config.work | {"theft": config.work["theft"] | {"chance": 1.0}}))
+    create_world(path, seed=seed, config=dataclasses.replace(config, work=config.work | {"theft": told.settings() | {"chance": 1.0}}))
     with contextlib.closing(open_save(path)) as store:
         advance(store, config, 3 * YEAR)
 

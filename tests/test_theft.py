@@ -27,9 +27,10 @@ from tests.helpers import StoreCase, engine, power_cut, rust_built, same_numbers
 from tests.web_case import WebCase
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
-from theft_report import stretches, tried  # noqa: E402
+from theft_report import stretches, tried, tried_with_two  # noqa: E402
 
-TABLES = ("theft", "theft_there", "theft_fate", "theft_thought", "theft_due")
+OLD_TABLES = ("theft", "theft_there", "theft_fate", "theft_thought", "theft_due")
+TABLES = (*OLD_TABLES, "theft_story", "theft_stored", "theft_return", "theft_return_there")
 VERSIONS = ("python", "rust") if rust_built() else ("python",)
 BEFORE = json.loads((pathlib.Path(__file__).parent / "theft_735c484.json").read_text("utf-8"))  # its settings
 ACCEPTED = json.loads((pathlib.Path(__file__).parent / "theft_aef3137.json").read_text("utf-8"))
@@ -359,7 +360,7 @@ class Truth(Kept):
                         " e.id = m.encounter_id WHERE m.npc_id = ? AND e.at < ?", (thief, (at + 1) * DAY))}
                     self.assertIn(buyer, known)
                 if what == "put back":
-                    self.assertTrue(day < at <= day + 7)
+                    self.assertTrue(day < at <= day + 14)
         self.assertEqual(set(found), set(theft.FATES))
 
     def test_someone_notices_later_unless_it_is_back(self):
@@ -409,8 +410,8 @@ class Truth(Kept):
             case = theft_proof.load(self.conn, number)
             found = theft_proof.judge(case)
             proven += found.proven
-            if found.proven and case.told is None:
-                self.assertEqual([who for who in case.paths if tried(case, who)], [case.thief])
+            if found.proven and not found.traced:
+                self.assertEqual([who for who in case.paths if tried_with_two(case, who)], [case.thief])
         self.assertGreater(proven, 0)
 
     def test_the_world_is_sound_and_nothing_waits_that_is_over(self):
@@ -594,7 +595,7 @@ class Older(StoreCase):
             with engine(version):
                 store = self.track(open_save(path))
                 advance(store, default_config(), 3 * YEAR)
-            rows = [store.conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall() for table in TABLES]
+            rows = [store.conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall() for table in OLD_TABLES]
             self.assertEqual(hashlib.sha256(repr(rows).encode()).hexdigest()[:16], "5912e9c1873a2af1")
 
     def test_a_world_of_aef3137_goes_on_as_it_was(self):
@@ -607,14 +608,14 @@ class Older(StoreCase):
             with engine(version):
                 store = self.track(open_save(path))
                 advance(store, default_config(), 3 * YEAR)
-            rows = [store.conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall() for table in TABLES]
+            rows = [store.conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall() for table in OLD_TABLES]
             self.assertEqual(hashlib.sha256(repr(rows).encode()).hexdigest()[:16], "cbbc0a9a9b9c6a59")
 
     def test_a_world_without_the_setting_goes_on_without(self):
         path = self.directory / "old.save"
         create_world(path, seed=5, config=without())
         with contextlib.closing(sqlite3.connect(path)) as conn:  # as it was saved before there were tables for it
-            conn.executescript("".join(f"DROP TABLE {name};" for name in TABLES) + "DROP INDEX job_workplace; PRAGMA user_version = 13;")
+            conn.executescript("".join(f"DROP TABLE {name};" for name in reversed(TABLES)) + "DROP INDEX job_workplace; DROP INDEX vacancy_holder; PRAGMA user_version = 13;")
         store = self.track(open_save(path))
         advance(store, default_config(), YEAR)
         self.assertEqual(days.Days(store.conn).thefts, {})

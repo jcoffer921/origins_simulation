@@ -23,7 +23,8 @@ PRIVATE = ("search", "application", "refusal", "refusal_mark", "exposure", "trai
            "workplace_need", "people_served", "relationship", "catastrophe", "pregnancy",
            "restoration_hold", "applied_command", "recent_change", "world_revision", "term",
            "known", "feeling", "meeting_due", "service", "workplace_size", "staffing_choice",
-           "workplace_kind", "property", "theft", "theft_there", "theft_fate", "theft_thought", "theft_due")
+           "workplace_kind", "property", "theft", "theft_there", "theft_fate", "theft_thought", "theft_due",
+           "theft_story", "theft_stored", "theft_return", "theft_return_there")
 # What remains in a public row but is nobody's business: how a job was left, how a round ended,
 # that a post was cut, and why anyone chose what they did.
 HIDDEN = (

@@ -252,7 +252,7 @@ The checker uses only what the player could really learn. It never reads the tru
 - **The thief's row shows the false room like any other.** Nothing in the row, its wording or its order tells it apart, and the page is not told.
 - A row appears only after that person has answered.
 
-**In the first version only the thief lies.** The crime note also wants innocent people who lie to hide something of their own. That makes better cases, but only once the simple ones work.
+**In the first version only the thief lies.** Later, innocent people may lie too, for a harmless reason, in about one case in three, and a buyer's word is enough to prove a case (CONFIRMED, Jay, 2026-12-31; built for new worlds as step K1, without a screen, [design](2026-12-31-case-kinds-and-questions.md)). The crime note also wants innocent people who lie to hide something of their own. That makes better cases, but only once the simple ones work.
 
 **The lines.** [64 lines](2026-12-31-theft-witness-lines.md) in four voices, written by Astra. Jay approved every one (CONFIRMED, 2026-12-31). The voice comes from traits, never from identity. No text-to-speech and no AI while the game runs.
 

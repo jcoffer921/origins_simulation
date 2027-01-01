@@ -36,6 +36,9 @@ ROLES = ("staff", "customer", "former employee")  # why somebody was there. For 
 FATES = ("hidden", "taken home", "sold", "put back")
 HIDDEN, HOME, SOLD, BACK = range(4)
 TALKS = ("tells", "likes the thief", "has something private to protect", "keeps to themselves")
+HARMLESS = ("a call about another job", "a private talk", "a long break")  # what an innocent person may lie about
+CALL, TALK, BREAK = range(3)
+LEAVES_OUT, SAYS_NOTHING = 1, 2  # of the hour in which a thing came back
 _BACK, _SELL, _NOTICE = range(3)  # what may be due, in the order of one day
 OUTSIDE = PARTS.index("outside")
 STAFF, MONEY = ROLES.index("staff"), KINDS.index("money")
@@ -192,6 +195,8 @@ class _Step:
         self.store, self.conn, self.seed, self.rules, self.until = store, store.conn, store.seed, rules, until
         self.first, self.over = since // DAY, until // DAY  # the days that ended since: from the first, up to the second
         self.every = rules.get("every")  # None: a world of 735c484, which goes on exactly as it did
+        # None: a world of rules 20 or older, or a save without the tables for it. It goes on without harmless lies.
+        self.lies = rules.get("lies") if self.conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'theft_story'").fetchone() else None
         self.events = {}  # a time -> the first event from then on
         self.known = {}  # (when, who) -> their job, they themselves, integrity and the number drawn
 
@@ -392,27 +397,15 @@ class _Step:
 
     def _take(self, near: Near, day: int, place: int, hour: int, staff: list[int], who: int, which: int, reason: int,
               source: int, against: int | None) -> None:
-        conn, busy = self.conn, set()
-        work = {npc_id: next(OCCUPATIONS[job.occupation].name for job in near.jobs[npc_id] if job.place == place) for npc_id in staff}
-        paths = {npc_id: self._path(npc_id, place, day, work[npc_id]) for npc_id in staff}
-        for one in near.moments(day):  # two who meet are in one part, and outside if it was there
-            if one.place != place:
-                continue
-            inside, = conn.execute("SELECT inside FROM encounter WHERE id = ?", (one.number,)).fetchone()
-            those = [npc_id for npc_id in dict.fromkeys(one.people) if npc_id in paths]
-            for quarter in range(max(hour, one.start), min(hour + 4, one.end)):
-                part = paths[those[0]][max(0, one.start - hour)] if those else OUTSIDE
-                for npc_id in those:
-                    paths[npc_id][quarter - hour] = OUTSIDE if not inside else part if part != OUTSIDE else 0
-                    busy.add((npc_id, quarter - hour))
+        conn, (work, paths, busy) = self.conn, self._where(near, day, place, hour, staff)
+        harmless = self._harmless(place, day, staff, paths, busy, who) if self.lies else None
         rolls = draw_many(self.seed, who, "theft: what", which, 8)
         found = self._thing(place, staff, work, paths, busy, who, REASONS[reason], against, rolls)
         if found is None:
             return  # nothing worth taking was left alone
         thing, kind, owner, kept, taken = found
         paths[who][taken] = kept
-        claimed = _pick([(PARTS.index(part), weight) for part, weight in self.rules["parts"][work[who]].items()
-                         if PARTS.index(part) != kept], rolls[3])
+        claimed = self._claims(work[who], kept, rolls[3])
         others = [npc_id for npc_id in staff if npc_id != who]
         seen = missed = None
         for quarter in range(4):
@@ -430,9 +423,109 @@ class _Step:
                 day, place, hour, taken, who, reason, source, thing, kind, 100 + int(rolls[6] * 900), owner, kept, *seen, *missed)).lastrowid
         conn.executemany("INSERT INTO theft_there VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [
             (theft, npc_id, *paths[npc_id], claimed if npc_id == who else None,
-             0 if npc_id == who or self.rules.get("owner_tells") and npc_id == owner else self._talks(npc_id, who, which, day, staff),
+             0 if npc_id == who or self.rules.get("owner_tells") and npc_id == owner or harmless and npc_id == harmless[0]
+             else self._talks(npc_id, who, which, day, staff, harmless and harmless[4] == npc_id and harmless[0]),
              STAFF) for npc_id in staff])
+        if self.lies:
+            self._stories(theft, who, day, taken, claimed, work, kept, harmless)
+            self._stores(theft, who, day, paths, kept, owner)
         self._hides(theft, day, paths, who, which, taken, kept, kind, owner)
+
+    def _where(self, near: Near, day: int, place: int, hour: int, staff: list[int]) -> tuple[dict, dict, set]:
+        """What everybody works as, where they were in each quarter of that hour, and who was held by a small moment in which."""
+        conn, busy = self.conn, set()
+        work = {npc_id: next(OCCUPATIONS[job.occupation].name for job in near.jobs[npc_id] if job.place == place) for npc_id in staff}
+        paths = {npc_id: self._path(npc_id, place, day, work[npc_id]) for npc_id in staff}
+        for one in near.moments(day):  # two who meet are in one part, and outside if it was there
+            if one.place != place:
+                continue
+            inside, = conn.execute("SELECT inside FROM encounter WHERE id = ?", (one.number,)).fetchone()
+            those = [npc_id for npc_id in dict.fromkeys(one.people) if npc_id in paths]
+            for quarter in range(max(hour, one.start), min(hour + 4, one.end)):
+                part = paths[those[0]][max(0, one.start - hour)] if those else OUTSIDE
+                for npc_id in those:
+                    paths[npc_id][quarter - hour] = OUTSIDE if not inside else part if part != OUTSIDE else 0
+                    busy.add((npc_id, quarter - hour))
+        return work, paths, busy
+
+    def _claims(self, work: str, kept: int, roll: float) -> int:
+        """Where a liar says they were: somewhere their work takes them. Where innocent people may lie too, nobody claims to have been
+        outside, for that is what those hide."""
+        return _pick([(PARTS.index(part), weight) for part, weight in self.rules["parts"][work].items()
+                      if PARTS.index(part) != kept and not (self.lies and part == "outside")], roll)
+
+    # What an innocent person may lie about (step K1)
+
+    def _harmless(self, place: int, day: int, staff: list[int], paths: dict, busy: set, thief: int) -> tuple | None:
+        """(who, the quarter, which of HARMLESS, what is behind it, with whom) for at most one of the others. They were outside in
+        that quarter, and this puts them there. It is settled before anybody knows what will be taken."""
+        found = []
+        for npc_id in staff:
+            if npc_id == thief:
+                continue
+            lies, which, when = draw_many(self.seed, npc_id, "theft: harmless", day, 3)
+            if lies < self.lies["harmless"] and (reasons := self._hidden(npc_id, place, day, staff, paths, busy)):
+                reason, source, other, quarters = reasons[int(which * len(reasons))]
+                found.append((lies, npc_id, quarters[int(when * len(quarters))], reason, source, other))
+        if not found:
+            return None
+        _, npc_id, quarter, reason, source, other = min(found)
+        for one in (npc_id, other):
+            if one is not None:
+                paths[one][quarter] = OUTSIDE
+                busy.add((one, quarter))
+        return npc_id, quarter, reason, source, other
+
+    def _hidden(self, npc_id: int, place: int, day: int, staff: list[int], paths: dict, busy: set) -> list[tuple]:
+        """(which of HARMLESS, what is behind it, with whom, the quarters it could have been in) of all they have that day."""
+        end, found = (day + 1) * DAY, []
+        free = [quarter for quarter in range(4) if (npc_id, quarter) not in busy]
+        # The round is closed and not over yet: that is when somebody calls. Whoever got the job has no row of their own later.
+        call = self.conn.execute(
+            "SELECT v.id FROM vacancy v JOIN post p ON p.id = v.post_id WHERE v.id IN (SELECT vacancy_id FROM application WHERE npc_id = ?1"
+            " AND (refused_at IS NULL OR refused_at >= ?2) UNION SELECT vacancy_id FROM refusal WHERE npc_id = ?1 AND (refused_at IS NULL OR"
+            " refused_at >= ?2) UNION SELECT id FROM vacancy WHERE holder_id = ?1) AND v.closes_at < ?2 AND (v.ended_at IS NULL OR v.ended_at >= ?2)"
+            " AND p.workplace_id <> ?3 ORDER BY v.id DESC LIMIT 1", (npc_id, end, place)).fetchone()
+        if call and free:
+            found.append((CALL, call[0], None, free))
+        for number, at, other, _, seen in self._met(npc_id, day):
+            if other in staff and not seen and end - self.lies["talk within"] * DAY <= at < end:
+                alone = [quarter for quarter in free if (other, quarter) not in busy
+                         and not any(paths[one][quarter] == OUTSIDE for one in staff if one not in (npc_id, other))]
+                if alone:
+                    found.append((TALK, number, other, alone))
+                    break
+        # They tell of the first quarter outside and lie about the one after it.
+        if late := [quarter for quarter in free if quarter and quarter - 1 in free and paths[npc_id][quarter] == paths[npc_id][quarter - 1] == OUTSIDE]:
+            found.append((BREAK, None, None, late))
+        return found
+
+    def _stories(self, theft: int, thief: int, day: int, taken: int, claimed: int, work: dict, kept: int, harmless: tuple | None) -> None:
+        """What the thief and the innocent liar say, at first and if somebody holds another statement against them."""
+        gives, others = self.lies["gives in"], [npc_id for npc_id in work if npc_id != thief]
+        admits, excuse, named = draw_many(self.seed, thief, "theft: story", day, 3)
+        excuse = int(excuse * len(HARMLESS))
+        rows = [(theft, thief, taken, claimed, None, None, None, int(admits < gives["thief"]), excuse,
+                 others[int(named * len(others))] if excuse == TALK else None)]
+        if harmless:
+            npc_id, quarter, reason, source, other = harmless
+            room, admits = draw_many(self.seed, npc_id, "theft: story", day, 2)
+            rows.append((theft, npc_id, quarter, self._claims(work[npc_id], kept, room), reason, source, other, int(admits < gives["harmless"]), reason, other))
+        self.conn.executemany("INSERT INTO theft_story VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
+
+    def _stores(self, theft: int, thief: int, day: int, paths: dict, kept: int, owner: int | None) -> None:
+        """Somebody innocent may be seen putting something of their own away, as a thief may be after taking something."""
+        found = []
+        for npc_id, path in paths.items():
+            does, when, which = draw_many(self.seed, npc_id, "theft: stores", day, 3)
+            if npc_id == thief or does >= self.rules["stores"]:
+                continue
+            quarter = 1 + int(when * 3)
+            there = [other for other, its in paths.items() if other not in (npc_id, owner) and its[quarter] == path[quarter]]
+            if there and path[quarter] not in (kept, OUTSIDE):
+                found.append((does, npc_id, there[int(which * len(there))], quarter, path[quarter]))
+        if found:
+            self.conn.execute("INSERT INTO theft_stored VALUES (?, ?, ?, ?, ?)", (theft, *min(found)[1:]))
 
     def _path(self, npc_id: int, place: int, day: int, work: str) -> list[int]:
         """Where their own work takes them in the four quarters."""
@@ -471,11 +564,12 @@ class _Step:
         thing, owners, kept, alone = _pick(choice[kind], rolls[0])
         return thing, kind, owners[int(rolls[1] * len(owners))], kept, alone[int(rolls[2] * len(alone))]
 
-    def _talks(self, npc_id: int, thief: int, which: int, day: int, staff: list[int]) -> int:
-        """Whether they will tell what they saw, and if not, why (TALKS)."""
+    def _talks(self, npc_id: int, thief: int, which: int, day: int, staff: list[int], liar: int | None = None) -> int:
+        """Whether they will tell what they saw, and if not, why (TALKS). A private talk with the innocent `liar` keeps nobody
+        quiet: that one lies instead, and the other says where they were but not what it was about."""
         end, met = (day + 1) * DAY, self._met(npc_id, day)
         keeps, likes = draw_many(self.seed, npc_id, f"theft: talks:{thief}", which, 2)
-        if any(other in staff and not seen and day * DAY <= at < end for _, at, other, _, seen in met):
+        if any(other in staff and other != liar and not seen and day * DAY <= at < end for _, at, other, _, seen in met):
             return 2
         if (likes < self.rules["liking_keeps_quiet"] and any(other == thief and at < end for _, at, other, _, _ in met)
                 and self._felt(npc_id, thief, end, met)[1] >= self.rules["likes_from"]):
@@ -514,6 +608,41 @@ class _Step:
         """Whoever may see it later with its buyer. Its owner would not just have looked on."""
         return [npc_id for npc_id in there if npc_id != thief and not (self.rules.get("owner_tells") and npc_id == owner)]
 
+    def _returns(self, theft: int, place: int, thief: int, day: int) -> bool:
+        """The thief puts it back in an hour of work in which they are alone for a quarter where it was kept, if the day has one.
+        Everybody on duty in that hour is saved with it."""
+        find = self.conn.execute
+        if find("SELECT 1 FROM theft WHERE day = ? AND workplace_id = ?", (day, place)).fetchone():
+            return False  # where people were on that day is settled already, for another hour
+        near = Near(self.conn, self.seed, (day + 1) * DAY, self.kinds, place, day)
+        hours = self._hours(near, place, day, thief)
+        kept, = find("SELECT kept FROM theft WHERE id = ?", (theft,)).fetchone()
+        which, when = draw_many(self.seed, thief, "theft: returns", day, 2)
+        turn = int(which * len(hours))
+        for hour, staff in hours[turn:] + hours[:turn]:
+            _, paths, busy = self._where(near, day, place, hour, staff)
+            there = [{npc_id for npc_id in staff if npc_id != thief and paths[npc_id][quarter] == kept} for quarter in range(4)]
+            alone = [quarter for quarter in range(4) if not there[quarter] and (thief, quarter) not in busy]
+            if not alone:
+                continue
+            quarter = alone[int(when * len(alone))]
+            paths[thief][quarter] = kept
+            gone = max((hour + at for at in range(quarter) if there[at]), default=hour - 1)
+            back = min((hour + at for at in range(quarter + 1, 4) if there[at]), default=hour + 4)
+            before = dict(find("SELECT npc_id, talks FROM theft_there WHERE theft_id = ?", (theft,)))
+            find("INSERT INTO theft_return VALUES (?, ?, ?, ?, ?, ?)", (theft, day, hour, quarter, gone, back))
+            self.conn.executemany("INSERT INTO theft_return_there VALUES (?, ?, ?, ?, ?, ?, ?)", [
+                (theft, npc_id, *paths[npc_id], LEAVES_OUT if npc_id == thief else self._remembers(npc_id, theft, before.get(npc_id))) for npc_id in staff])
+            return True
+        return False
+
+    def _remembers(self, npc_id: int, theft: int, talks: int | None) -> int:
+        """What an innocent person tells of the hour in which it came back. `talks`: of the hour of the theft, if they were there."""
+        says, leaves = draw_many(self.seed, npc_id, "theft: remembers", theft, 2)
+        if talks or talks is None and says >= self.rules["tells"]:
+            return SAYS_NOTHING
+        return LEAVES_OUT if leaves < self.rules["returns"]["leaves out"] else 0
+
     def _plan(self, day: int, what: int, theft: int) -> None:
         if day < self.over:
             self.due[day].append((what, theft))
@@ -533,7 +662,10 @@ class _Step:
         if gone is not None and gone < end:
             return
         if what == _BACK:
-            find("INSERT INTO theft_fate VALUES (?, 1, ?, ?, NULL, NULL, NULL)", (theft, day, BACK))
+            if not self.lies or self._returns(theft, place, thief, day):
+                find("INSERT INTO theft_fate VALUES (?, 1, ?, ?, NULL, NULL, NULL)", (theft, day, BACK))
+            elif day < then + self.rules["returns"]["within"]:
+                self._plan(day + 1, _BACK, theft)  # no moment for it that day. In the end they keep it
             return
         there = [npc_id for npc_id, in find("SELECT npc_id FROM theft_there WHERE theft_id = ?", (theft,))]
         known = sorted({other for _, at, other, _, _ in self._met(thief, day) if at < end and other not in there})

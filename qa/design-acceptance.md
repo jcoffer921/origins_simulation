@@ -503,6 +503,10 @@ Rules are in [mysteries.md](../docs/mysteries.md) and [singularities.md](../docs
 | MYS-T19 / J2a.2b | Solve every provable diner case of 20 worlds from the notebook alone. Compare every line and cell with the save. | One answer each time. Everything said is true except the thief's one quarter. The notebook says "no coworkers", never "alone". |
 | MYS-T20 / J2a.2b | Open a case without asking anybody, then swap only the thief in a copy. Read everything the browser is sent, errors too. | The same pages. Nothing but the facts known at the start: no thief, true room, reason, buyer or answer. |
 | MYS-T21 / J2a.2b | Play a case to the end: ask, name, read the recap. | The world's file does not change. |
+| MYS-T22 / K1 | Read every theft of new worlds: who lies. | The thief, and at most one innocent person, about one quarter each. The innocent lie hides a saved application, a saved private moment or a long break, and they were outside then. Nobody claims to have been outside. |
+| MYS-T23 / K1 | Solve every provable case by trying every story, with and without one harmless liar beside the thief. | One answer each time. If the buyer's word proves it, that alone is enough. Seeing somebody put something away proves nothing. |
+| MYS-T24 / K1 | Read the hour in which a stolen thing came back. | Everybody there was really on duty, and the thief was alone for a quarter where the thing was kept. |
+| MYS-T25 / K1 | Continue a world of rules 20, and open the three diner cases. | Both are as they were. |
 | MYS-T3 / MYS-002 | Swap demographic identity between people in matched worlds with crime. | PROPOSED: the chance of each choice is unchanged. No crime is added because a world is quiet. |
 | MYS-T4 / MYS-003 | An incident happens while nobody is watching, then again while the player watches. | PROPOSED: the same people are saved as present. The saved list never reaches Origin. |
 | MYS-T5 / S-008 | A Singularity has noticed nothing. Origin examines their soul. | They do not know what they are. PROPOSED: the examination does not reveal the role. |
