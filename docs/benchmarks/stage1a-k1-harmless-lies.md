@@ -1,10 +1,11 @@
 # Stage 1A: innocent liars and returned things, without a screen (K1)
 
-2026-12-31, counted again on 2027-01-01 with the three changes Jay approved. For new worlds only. The [design](../superpowers/specs/2026-12-31-case-kinds-and-questions.md) is accepted except for its lines. Nothing new can be played yet. **Nothing here is about the three diner cases,** which are exactly as they were.
+2026-12-31, counted again on 2027-01-01. **Accepted by Jay (2027-01-01, 394ec60) with one fix, which is in these figures:** in new worlds, half of those asked about the hour of the return leave it out, no longer 30%. For new worlds only. The [design](../superpowers/specs/2026-12-31-case-kinds-and-questions.md) is his. **Nothing here is about any case he plays.**
 
 - **The rules work.** Every provable case still has exactly one answer, also with two liars.
-- **Three of the four aims are now met.** No kind of case is more than half, fewer than one question in three tells nothing new, and there is about one case a year.
-- **One is still missed:** the first broken story is the wrong one in 8% of the cases, not 25%. It probably needs the kinds of step 2.
+- **Three of the four aims are met.** No kind of case is more than half, fewer than one question in three tells nothing new, and there is about one case a year.
+- **One is missed, and Jay accepts it:** the first broken story is the wrong one in 8% of the cases, not 25%. Nothing is tuned to reach it.
+- **One claim in the first version of this report was wrong.** Giving in does point to the thief ([section 4](#4-naming-by-the-reaction-alone)).
 
 ## 1. What is new in a world
 
@@ -21,21 +22,21 @@
 
 The usual 23 worlds, ten years each, 2,000 people.
 
-| Aim | Before K1 | First count | **Now** | |
-|---|---|---|---|---|
-| No kind is more than half | 91% | 74% | **43%** | Met |
-| The first broken story is the wrong one in at least 1 of 4 | 0% | 5% | **8%** | **Missed** |
-| Fewer than 1 in 3 questions tell nothing new | 57% | 55% | **25%** | Met |
-| About one provable case a year | 0.95 | 0.95 | **0.97** | Met |
+| Aim | Before K1 | First count | After three changes | **Now, with the fix** | |
+|---|---|---|---|---|---|
+| No kind is more than half | 91% | 74% | 43% | **44%** | Met |
+| The first broken story is the wrong one in at least 1 of 4 | 0% | 5% | 8% | **8%** | Missed, accepted |
+| Fewer than 1 in 3 questions tell nothing new | 57% | 55% | 25% | **28%** | Met |
+| About one provable case a year | 0.95 | 0.95 | 0.97 | **0.96** | Met |
 
-With a theft whenever somebody has a reason, which gives 767 provable cases and steadier figures, it is 43%, 9% and 24%. How often a line returns can't be measured before there are lines.
+With a theft whenever somebody has a reason, which gives 764 provable cases and steadier figures, it is 43%, 9% and 27%.
 
-**What the cases are now,** 223 provable ones:
+**What the cases are now,** 221 provable ones:
 
 | Kind | First count | **Now** |
 |---|---|---|
-| False story | 74% | **43%** |
-| Returned thing | 13% | **29%** |
+| False story | 74% | **44%** |
+| Returned thing | 13% | **28%** |
 | Innocent liar | 9% | **17%** |
 | Trail | 4% | **11%** |
 
@@ -60,11 +61,28 @@ Approved by Jay (2027-01-01):
 - **Money is still never sold.** And if nobody the thief knows could buy a thing, they keep it. So 20% are really sold, 36% put back, 38% taken home and 6% hidden.
 - **I don't suggest adding witnesses to reach the last aim.** That would be a clue put there for the player. The silent witness and the cover of step 2 mislead in other ways.
 
-## 4. What to know
+## 4. Naming by the reaction alone
 
-1. **A reaction gives nothing away.** 71% of those who give in are the thief, and so are 71% of the liars who stand by their story. That is simply their share of all broken stories. It works because both give in equally often, so those two values should stay equal.
-2. **Being seen putting something away points to the thief in only 7 to 12% of the cases.** Before, it was always the thief.
-3. **The example in the design was wrong.** Ruth was alone, so it was her word against Sam's. I added Ben, who was with her.
+How often somebody is right who names one of those who show a reaction, at random, beside naming anybody on duty at random. Provable cases only.
+
+| They … | Right | Random guess | Cases |
+|---|---|---|---|
+| give in | **90%** | 15% | 141 |
+| leave out the hour it came back | **44%** | 16% | 73 |
+| stand by it | 12% | 15% | 220 |
+| were seen putting something away | 3% | 14% | 37 |
+
+With a theft whenever somebody has a reason: 87, 46, 12 and 7%.
+
+- **The fix works.** Leaving it out was right in 61% of the cases before, and in 64% with more thefts. Counted by person instead of by case, it went from 49 to 36%, as the reviewer found.
+- **Giving in is still a strong hint, and I said the opposite before.** I had compared the thief with innocent liars only. But most cases that can be proven have no innocent liar, so whoever gives in is nearly always the thief.
+- **The thief never tells where they were when it came back.** So whoever does tell is innocent. The design wants it that way.
+- **One way to weaken the first hint, only measured and not set:** the thief gives in 25% of the time and an innocent liar 75%. Then naming whoever gives in is right 65% of the time, and standing by it 20%. It costs few cases: 3.15 instead of 3.32 a year with more thefts. This is for Jay to decide.
+
+## 5. What to know
+
+1. **Being seen putting something away points to the thief in only 7 to 12% of the cases.** Before, it was always the thief.
+2. **The example in the design was wrong.** Ruth was alone, so it was her word against Sam's. I added Ben, who was with her.
 
 **What I decided myself:**
 
@@ -76,7 +94,7 @@ Approved by Jay (2027-01-01):
 
 Apart from those in section 3, all values are first guesses, under `work.theft` in `config/prototype-values.json`.
 
-## 5. Cost
+## 6. Cost
 
 | More than without thefts, a year | Limit | Measured |
 |---|---|---|
@@ -88,7 +106,7 @@ Apart from those in section 3, all values are first guesses, under `work.theft` 
 
 100,000 people: three runs each in turn, year two, the middle one, 11.8 s without and 13.2 s with. The three pairs differ by 1.3, 1.6 and 1.3 s, so one is over the limit. **The limit is met, but with little room.** With the values of the first count it was 1.2 s. More things come back now, and each return means working out another hour. The next step that adds work here should make the step faster first. No rule moved to Rust.
 
-## 6. Checks
+## 7. Checks
 
 | Check | Result |
 |---|---|

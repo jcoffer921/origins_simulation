@@ -79,10 +79,11 @@ def opened(path: pathlib.Path) -> told.Told:
 
 class Game:
     """The player's way through the cases. It lives as long as the tool runs."""
+    session = told.Session
 
     def __init__(self, cases: list[told.Told]):
         self._cases, self._at, self._lock, self.token = cases, 0, threading.Lock(), secrets.token_hex(16)
-        self._session = told.Session(cases[0])
+        self._session = self.session(cases[0])
 
     def state(self) -> dict:
         with self._lock:
@@ -106,7 +107,7 @@ class Game:
             if self._session.view()["recap"] is None or self._at + 1 == len(self._cases):
                 raise told.NotThere
             self._at += 1
-            self._session = told.Session(self._cases[self._at])
+            self._session = self.session(self._cases[self._at])
             return {"state": self._state()}
 
 
@@ -117,6 +118,7 @@ def room() -> bytes:
 
 class Handler(library_room.Handler):
     game: Game = None
+    acts = {"/ask": ("who",), "/name": ("who",)}  # what may be done, and the numbers it needs
     files = FILES
     images = "'self' blob: data:"  # Phaser hands pictures on inside the page
 
@@ -145,6 +147,9 @@ class Handler(library_room.Handler):
             return self._no(404)
         super().do_GET()
 
+    def _act(self, path: str, given: dict) -> dict:
+        return getattr(self.game, path[1:])(*(int(given[what]) for what in self.acts[path]))
+
     def do_POST(self):
         port, path = self.server.server_address[1], urlsplit(self.path).path
         try:
@@ -155,9 +160,9 @@ class Handler(library_room.Handler):
                 return self._no(403)
             if path == "/next":
                 return self._json(self.game.next())
-            if path not in ("/ask", "/name"):
+            if path not in self.acts:
                 return self._no(404)
-            self._json(getattr(self.game, path[1:])(int(given["who"])))
+            self._json(self._act(path, given))
         except told.Done:
             self._no(409)
         except (told.NotThere, ValueError, KeyError):

@@ -242,6 +242,30 @@ def misled(case, number: int, orders: int = 40) -> float:
     return wrong / orders
 
 
+REACTIONS = ("gives in", "stands by it", "leaves it out", "seen putting something away")
+
+
+def clashes(said: dict, one: int, other: int, quarter: int) -> bool:
+    """Whether the two statements about that quarter cannot both be true."""
+    (mine, with_me), (theirs, with_them) = said[one][quarter], said[other][quarter]
+    return (mine == theirs) != (one in with_them) or (mine == theirs) != (other in with_me)
+
+
+def reacts(conn, number: int, case) -> dict[str, set]:
+    """Who shows each reaction to somebody who asks everything. Honest people stand by their word too."""
+    said, found = theft_proof.accounts(case), {what: set() for what in REACTIONS}
+    for one in said:
+        if any(clashes(said, one, other, quarter) for other in said if other != one for quarter in range(4)):
+            found["gives in" if one in case.stories and case.stories[one].admits else "stands by it"].add(one)
+    found["leaves it out"] = {who for who, in conn.execute("SELECT npc_id FROM theft_return_there WHERE theft_id = ? AND talks = ?", (number, theft.LEAVES_OUT))
+                              if who in case.paths}
+    found["seen putting something away"] = {who for who, witness in [
+        *conn.execute("SELECT npc_id, witness_id FROM theft_stored WHERE theft_id = ?", (number,)),
+        *((case.thief, witness) for witness, in conn.execute("SELECT witness_id FROM theft_fate WHERE theft_id = ? AND what = ?", (number, theft.HIDDEN)))]
+        if witness in said}
+    return found
+
+
 def varied(job: tuple) -> dict:
     """One world: what its provable cases are like."""
     out, name, seed, changes = job
@@ -292,6 +316,13 @@ def varied(job: tuple) -> dict:
             found["needs the trail"] += verdict.traced and theft_proof.judge(case._replace(told=None)).proven is False
             found["misled"] += misled(case, number) if other is not None else 0
             found["questions"] += verdict.questions
+            for what, those in (reacts(store.conn, number, case) if case.stories is not None else {}).items():
+                if those:  # somebody who names one of them at random, and somebody who names anybody at all
+                    found[f"{what}: cases"] += 1
+                    found[f"{what}: right"] += (thief in those) / len(those)
+                    found[f"{what}: by chance"] += 1 / len(case.paths)
+                    found[f"{what}: people"] += len(those)
+                    found[f"{what}: thieves"] += thief in those
             found["Q1"] += len(case.paths)
             found["Q1, nothing"] += len(case.silent)
             tells = {who for who, in (*stored, *hidden) if who in talks} | ({case.told[0]} & set(talks) if case.told else set())
@@ -328,7 +359,9 @@ def kinds(folder: pathlib.Path) -> None:
         print("  tells nothing new: " + ", ".join(f"Q{n} {share(f'Q{n}, nothing', found[f'Q{n}'])}" for n in (1, 2, 5)) + f", all {100 * sum(found[f'Q{n}, nothing'] for n in (1, 2, 5)) / max(1, asked):.0f}%, "
               f"without Q2 {100 * (found['Q1, nothing'] + found['Q5, nothing']) / max(1, found['Q1'] + found['Q5']):.0f}%")
         print("  the thief among whoever " + ", ".join(f"{what}: {100 * found[f'{what}: thief'] / max(1, found[f'{what}: thief'] + found[f'{what}: innocent']):.0f}% of {found[f'{what}: thief'] + found[f'{what}: innocent']}"
-                                                         for what in ("gives in", "stands by it", "seen")), flush=True)
+                                                         for what in ("gives in", "stands by it", "seen")))
+        print("  naming by reaction alone: " + ", ".join(f"{what} {share(f'{what}: right', found[f'{what}: cases'])} (by chance {share(f'{what}: by chance', found[f'{what}: cases'])}, in "
+                                                         f"{found[f'{what}: cases']} cases)" for what in REACTIONS), flush=True)
     if any(found["WRONG"] for found in total.values()):
         raise SystemExit("a case has another answer")
 

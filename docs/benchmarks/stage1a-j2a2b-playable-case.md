@@ -1,6 +1,6 @@
 # Stage 1A: theft in real places, the playable case (J2a.2b)
 
-2026-12-31. Three cases the simulation made itself, to play in a painted diner. The [design](../superpowers/specs/2026-12-31-j2a2-theft-in-real-places.md) is Jay's, version 1.3. **Built, not committed, and awaits his play test.** It is a test outside the game: no page of the game shows a theft, and nothing is saved in any world.
+2026-12-31. Three cases the simulation made itself, to play in a painted diner. The [design](../superpowers/specs/2026-12-31-j2a2-theft-in-real-places.md) is Jay's, version 1.3. **His verdict (2027-01-01): not enough to investigate yet.** Step K2 is the answer to that, and the gate now applies to its [three new cases](stage1a-k2-questions.md). These three stay playable as they are. It is a test outside the game: no page of the game shows a theft, and nothing is saved in any world.
 
 **This report gives nothing about the three cases away.** Their answers are in [a separate file](stage1a-j2a2b-playable-case-SPOILER.md). Do not open it before playing.
 
@@ -20,7 +20,7 @@ Then open http://127.0.0.1:8035/ in Edge or Chrome. It first makes the worlds, w
 | See the room closer, or whole | Mouse wheel |
 | Name somebody | The button at the top right. Once for each case |
 
-**The question for Jay:** are at least two of the three about as interesting as the pottery studio? If not, the design says to stop here and go on to J2b.
+**The question was:** are at least two of the three about as interesting as the pottery studio? If not, the design says to stop here and go on to J2b.
 
 ## The two small changes to theft
 

@@ -1,0 +1,226 @@
+# What can be asked and answered in step K2 (diner_follow.py). All 92 approved by Jay, 2027-01-01. Only he approves new ones.
+# The same words as in docs/superpowers/specs/2027-01-01-theft-follow-up-lines.md; a test compares them.
+
+[ask]
+Q1 = "Where were you that hour?"
+Q3 = "{NAME} says something else about {TIME}."
+Q4 = "Why didn't you say so?"
+Q5 = "Were you here when it came back?"
+Q6 = "Who did you get it from?"
+Q7 = "{NAME} says you two were talking {AT} at {TIME}."
+Q8 = "{NAME} saw you put something away {AT}."
+Q9 = "{NAME} says you sold them {THAT THING}."
+
+[fits]
+Chatty = [
+  "Isn't that what I said? I talk a lot, but I do keep track.",
+  "You two agree. You could have opened with the good news.",
+]
+Quiet = [
+  "Same thing I said.",
+  "So we agree.",
+]
+Careful = [
+  "I don't see where we disagree.",
+  "That fits with mine, as far as I can tell.",
+]
+Blunt = [
+  "That's what I told you.",
+  "And? That matches.",
+]
+
+[stands]
+Chatty = [
+  "Then one of us has a better memory, and I've always liked mine.",
+  "Well, I was {AT}. I'd remember being somewhere more exciting.",
+  "I can only tell you my version, and you've had it.",
+]
+Quiet = [
+  "I was {AT}.",
+  "I know where I was.",
+  "Can't help that.",
+]
+Careful = [
+  "I can't speak for {NAME}. I can say I was {AT}.",
+  "We may both mean well. I was still {AT}.",
+  "I've gone over it again, and my answer is the same.",
+]
+Blunt = [
+  "I was {AT}. Ask me again and I still was.",
+  "Then {NAME} is wrong.",
+  "You asked, I answered. That hasn't changed.",
+]
+
+[changes]
+Chatty = [
+  "All right, all right. I was {AT} at {TIME}. I was hoping we'd skip that part.",
+  "Okay, so my story had a small hole in it. I was {AT}.",
+]
+Quiet = [
+  "Fine. I was {AT}.",
+  "{AT_START}, then. Not where I said.",
+]
+Careful = [
+  "I should correct that. At {TIME}, I was {AT}.",
+  "What I told you wasn't accurate. I was {AT}.",
+]
+Blunt = [
+  "Okay. I was {AT}. Happy?",
+  "I wasn't straight with you. I was {AT} at {TIME}.",
+]
+
+[why.call]
+Chatty = [
+  "I had a call about another job. Turns out I can keep quiet when it counts.",
+]
+Quiet = [
+  "Call about another job. Nobody here knows.",
+]
+Careful = [
+  "I was on a call about another job, and I'd rather they heard that from me.",
+]
+Blunt = [
+  "Had a call. I've applied somewhere else, and that's my business.",
+]
+
+[why.talk]
+Chatty = [
+  "I was having a talk with somebody, and for once it wasn't meant for everybody.",
+]
+Quiet = [
+  "Private talk.",
+]
+Careful = [
+  "I was talking something over in private, and it isn't only mine to share.",
+]
+Blunt = [
+  "I was talking to somebody. What about stays there.",
+]
+
+[why.break]
+Chatty = [
+  "My break ran long. It was a very good break.",
+]
+Quiet = [
+  "Long break.",
+]
+Careful = [
+  "My break was longer than it should have been. I didn't want to make a point of it.",
+]
+Blunt = [
+  "I took too long a break. Now you know.",
+]
+
+[back.there]
+Chatty = [
+  "I was, and I've got that one in order, too. {HOUR}",
+  "Yes, and nobody's asked me about it until now, which seems a waste. {HOUR}",
+]
+Quiet = [
+  "I was. {HOUR}",
+  "Yes. {HOUR}",
+]
+Careful = [
+  "Yes, I was working then. {HOUR}",
+  "I was there, and I'm fairly sure of this one. {HOUR}",
+]
+Blunt = [
+  "Yes. {HOUR}",
+  "I was on. {HOUR}",
+]
+
+[back.off]
+Chatty = [
+  "No, I wasn't on right then. I always miss the good parts.",
+  "Not then, no. You'll have to get that story from somebody else.",
+]
+Quiet = [
+  "Wasn't on.",
+  "No.",
+]
+Careful = [
+  "No, I wasn't working then, so I can't help you with it.",
+  "I wasn't on at that hour. I'd rather say so than guess.",
+]
+Blunt = [
+  "No. Not my shift.",
+  "Wasn't there. Ask somebody who was.",
+]
+
+[back.leaves]
+Chatty = [
+  "That day? They blur together, and I'm not going to make one up for you.",
+  "I could tell you what I had for lunch that day. Where I stood, no.",
+  "Ask me where I was and you'll get a story. It just won't be an accurate one.",
+]
+Quiet = [
+  "Couldn't tell you.",
+  "One day's a lot like another.",
+  "Don't remember.",
+]
+Careful = [
+  "I'd have to think about that day, and I don't want to guess.",
+  "I'd only be half sure, and half sure isn't much use to you.",
+  "I don't trust my memory of that one, so you shouldn't either.",
+]
+Blunt = [
+  "I don't keep a diary.",
+  "No idea. I was working.",
+  "I don't remember, and I won't pretend to.",
+]
+
+[talk.true]
+Chatty = [
+  "We were. That's all you'll get from me, which has to be a first.",
+]
+Quiet = [
+  "We were.",
+]
+Careful = [
+  "That's right. What we said should stay between us, though.",
+]
+Blunt = [
+  "Yes. Next question.",
+]
+
+[talk.false]
+Chatty = [
+  "With me? I'd remember. I do most of the talking.",
+]
+Quiet = [
+  "No. Not with me.",
+]
+Careful = [
+  "I don't think that was me. I was {AT} then.",
+]
+Blunt = [
+  "No, we weren't.",
+]
+
+[put]
+Chatty = [
+  "Probably something of mine. I leave a trail of my own things wherever I go.",
+]
+Quiet = [
+  "My own stuff.",
+]
+Careful = [
+  "I put away something of my own. I didn't think anybody would wonder about it.",
+]
+Blunt = [
+  "My things. I put them where I want.",
+]
+
+[sold]
+Chatty = [
+  "Me? {NAME} must be thinking of somebody else. I have one of those faces.",
+]
+Quiet = [
+  "Wasn't me.",
+]
+Careful = [
+  "I believe {NAME} bought it from somebody. It wasn't from me.",
+]
+Blunt = [
+  "Prove it.",
+]

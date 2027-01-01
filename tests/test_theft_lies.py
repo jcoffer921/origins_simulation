@@ -117,6 +117,14 @@ class Checker(unittest.TestCase):
         back = theft_proof.Return((-1, 4), there | {2: (1, 0, 0, 0)}, frozenset({1}))
         self.assertTrue(theft_proof.judge(a_case(paths, {1: (2, FRONT, *STANDS)}, back=back)).proven)
 
+    def test_it_says_which_questions_settle_it(self):
+        paths = {1: [0, 0, 2, 0], 2: [0] * 4, 3: [1] * 4, 4: [1] * 4}
+        self.assertEqual(theft_proof.judge(a_case(EXAMPLE, LIES, kept=OFFICE)).used, ())  # everybody's first answer is enough
+        self.assertEqual(theft_proof.judge(a_case(paths, {1: (2, FRONT, True, (OUTSIDE, frozenset({3})))})).used, (("gives in", 1),))
+        there = {1: (0, 2, 0, 0), 2: (1, 0, 0, 0), 3: (1,) * 4, 4: (0,) * 4}
+        self.assertEqual(theft_proof.judge(a_case(paths, {1: (2, FRONT, *STANDS)}, back=theft_proof.Return((-1, 4), there, frozenset({1})))).used, (("return", 2),))
+        self.assertEqual(theft_proof.judge(a_case(paths, {1: (2, FRONT, *STANDS)}, told=(3, 1))).used, (("buyer", 3),))
+
     def test_no_more_than_twelve_questions(self):
         paths = {n: [0] * 4 for n in range(2, 10)} | {1: [0, 0, 2, 0]}
         self.assertEqual(theft_proof.judge(a_case(paths, {1: (2, FRONT, *STANDS)})).questions, 9)
@@ -352,6 +360,7 @@ class Older(StoreCase):
         self.assertEqual(now["lies"]["talk within"], 30)
         self.assertEqual(now["fate"], {"hidden": 0.1, "taken home": 0.15, "sold": 0.45, "put back": 0.3})
         self.assertEqual(now["seen_with_buyer"], 0.8)
+        self.assertEqual(now["returns"]["leaves out"], 0.5)  # Jay, after K1: the thief always does
         self.assertEqual((RULES_20["fate"]["sold"], RULES_20["seen_with_buyer"]), (0.25, 0.5))
 
     def test_a_save_of_schema_14_goes_on_without_the_new_tables(self):

@@ -147,18 +147,22 @@ class Told:
         self.fates = conn.execute("SELECT day, what, part, buyer_id, witness_id FROM theft_fate WHERE theft_id = ? ORDER BY number", (number,)).fetchall()
         self.buyer = next((buyer for _, _, _, buyer, _ in self.fates if buyer), None)
         self.asked = min(self.at + ASKED, self.view.now // DAY)
-        staff = list(self.case.paths)
-        self.full = {npc_id: self.view._name(npc_id) for npc_id in (*staff, *filter(None, [self.buyer]))}
+        staff, self.others = list(self.case.paths), self._others()
+        self.full = {npc_id: self.view._name(npc_id) for npc_id in (*staff, *self.others, *filter(None, [self.buyer]))}
         staff.sort(key=lambda npc_id: (self.full[npc_id], npc_id))
-        self.number = {npc_id: n for n, npc_id in enumerate((*staff, *filter(None, [self.buyer])), 1)}
+        self.number = {npc_id: n for n, npc_id in enumerate((*staff, *self.others, *filter(None, [self.buyer])), 1)}
         self.short = self._spoken(staff)
         self.people = self._people(staff)
         self._answers = self._all(staff)
 
+    def _others(self) -> list[int]:
+        """Who else can be asked from the start. Nobody, in the first three cases."""
+        return []
+
     def _spoken(self, staff: list[int]) -> dict[int, str]:
         """First names, and the whole name if two who worked that day share the first. The player does not know a buyer, so
         they always get their whole name."""
-        first = {npc_id: self.view._names(npc_id)[0] for npc_id in staff}
+        first = {npc_id: self.view._names(npc_id)[0] for npc_id in (*staff, *self.others)}
         shared = {name for name in first.values() if list(first.values()).count(name) > 1}
         return {npc_id: self.full[npc_id] if npc_id not in first or first[npc_id] in shared else first[npc_id] for npc_id in self.full}
 
@@ -220,12 +224,15 @@ class Told:
         free = [text for text in fits if text not in used] or fits
         return free[int(draw(self.view.seed, npc_id, "case: remark", self.theft) * len(free))]
 
+    def _sights(self) -> list[tuple]:
+        """(who saw it, whom, the part, the quarter) of everybody seen putting something away."""
+        return [(witness, self.thief, part, self.case.taken + 1) for _, what, part, _, witness in self.fates if what == theft.HIDDEN and witness]
+
     def _more(self, npc_id: int) -> list[str]:
         found = []
-        for _, what, part, _, witness in self.fates:
-            if witness == npc_id and what == theft.HIDDEN:
-                found.append(self._line("PUT AWAY", npc_id, name=self.short[self.thief], at=AT[theft.PARTS[part]],
-                                        time=clock(self.hour + self.case.taken + 1)))
+        for witness, who, part, quarter in self._sights():
+            if witness == npc_id:
+                found.append(self._line("PUT AWAY", npc_id, name=self.short[who], at=AT[theft.PARTS[part]], time=clock(self.hour + quarter)))
         if npc_id == self.seen_by:
             found.append(self._line("LAST SEEN", npc_id, at=AT[theft.PARTS[self.kept]], time=clock(self.seen)))
         if npc_id == self.missed_by:
@@ -306,7 +313,7 @@ class Told:
 
 
 def _listed(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+    return "Nobody" if not names else names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
 
 
 class Session:

@@ -62,6 +62,7 @@ class Verdict(typing.NamedTuple):
     traced: bool  # whether the thing itself points to the thief
     questions: int  # that this used
     broken: tuple[int, ...] = ()  # everybody whose story somebody contradicts. Only worlds with harmless lies say who
+    used: tuple[tuple[str, int], ...] = ()  # what settles it beside everybody's first answer: what, and who is asked. The same worlds only
 
 
 def load(conn, theft: int) -> Case:
@@ -218,8 +219,8 @@ def _ways(case: Case, said: dict) -> set[tuple]:
     return found
 
 
-def _givers(case: Case, said: dict, ways: set, broken: tuple) -> list[tuple[int, set]]:
-    """What is ruled out if somebody gives in: (questions, ways) for each."""
+def _givers(case: Case, said: dict, ways: set, broken: tuple) -> list[tuple[int, int, set]]:
+    """What is ruled out if somebody gives in: (questions, who, ways) for each."""
     found = []
     for who in broken:
         story = case.stories[who]
@@ -237,11 +238,11 @@ def _givers(case: Case, said: dict, ways: set, broken: tuple) -> list[tuple[int,
                     continue
             out.add(way)
         if out:
-            found.append((GIVES_IN, out))
+            found.append((GIVES_IN, who, out))
     return found
 
 
-def _returners(case: Case) -> tuple[set, list[tuple[int, set]]]:
+def _returners(case: Case) -> tuple[set, list[tuple[int, int, set]]]:
     """Every (who, when) who could have brought it back, and what each answer about that hour rules out."""
     if case.back is None:
         return {(who, 0) for who in case.paths}, []
@@ -261,8 +262,14 @@ def _returners(case: Case) -> tuple[set, list[tuple[int, set]]]:
                         its[quarter] == case.kept for other, its in back.paths.items() if other != who) or one != who and (beside or sees):
                     out.add((who, quarter))
         if out:
-            found.append((1, out))
+            found.append((1, one, out))
     return every, found
+
+
+def at_first(case: Case) -> tuple[int, ...]:
+    """Who could be the thief once everybody has been asked about the hour of the theft, and nothing else."""
+    could = {way[0] for way in _ways(case, accounts(case))}
+    return tuple(who for who in case.paths if who in could)
 
 
 def _with_two(case: Case, most: int) -> Verdict:
@@ -270,22 +277,23 @@ def _with_two(case: Case, most: int) -> Verdict:
     broken, ways = _broken(case, said), _ways(case, said)
     traced = case.told is not None and case.told[1] > 0 and case.told[0] in said  # only the buyer knows what it was
     times, answers = _returners(case)
-    follows = [(cost, 0, out) for cost, out in _givers(case, said, ways, broken)] + [(cost, 1, out) for cost, out in answers]
+    follows = [(cost, 0, out, ("gives in", who)) for cost, who, out in _givers(case, said, ways, broken)] + [
+        (cost, 1, out, ("return", who)) for cost, who, out in answers]
 
     def left(those) -> tuple[int, ...]:
         """Who could be the thief after those follow-ups."""
-        now = ways.difference(*(out for _, which, out in those if which == 0)), times.difference(*(out for _, which, out in those if which == 1))
+        now = ways.difference(*(out for _, which, out, _ in those if which == 0)), times.difference(*(out for _, which, out, _ in those if which == 1))
         could = [{way[0] for way in one} for one in now]
         return tuple(who for who in case.paths if who in could[0] and who in could[1])
 
     fits, breaks = left(follows), case.thief in broken
     # If nobody can place the innocent liar, not even the truth fits, and the case is none.
     if traced and case.thief in fits and case.told[1] + 1 <= most:
-        return Verdict(True, breaks, fits, True, case.told[1] + 1, broken)
+        return Verdict(True, breaks, fits, True, case.told[1] + 1, broken, (("buyer", case.told[0]),))
     if breaks and fits == (case.thief,):  # everybody is asked first. Only then can nobody be left who could place somebody
         for some in range(len(follows) + 1):
-            costs = [sum(one[0] for one in those) for those in itertools.combinations(follows, some) if left(those) == fits
+            costs = [(sum(one[0] for one in those), tuple(one[3] for one in those)) for those in itertools.combinations(follows, some) if left(those) == fits
                      and len(case.paths) + sum(one[0] for one in those) <= most]
             if costs:
-                return Verdict(True, True, fits, False, len(case.paths) + min(costs), broken)
+                return Verdict(True, True, fits, False, len(case.paths) + min(costs)[0], broken, min(costs)[1])
     return Verdict(False, breaks, fits, traced, 0, broken)

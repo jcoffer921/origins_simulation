@@ -507,6 +507,10 @@ Rules are in [mysteries.md](../docs/mysteries.md) and [singularities.md](../docs
 | MYS-T23 / K1 | Solve every provable case by trying every story, with and without one harmless liar beside the thief. | One answer each time. If the buyer's word proves it, that alone is enough. Seeing somebody put something away proves nothing. |
 | MYS-T24 / K1 | Read the hour in which a stolen thing came back. | Everybody there was really on duty, and the thief was alone for a quarter where the thing was kept. |
 | MYS-T25 / K1 | Continue a world of rules 20, and open the three diner cases. | Both are as they were. |
+| MYS-T26 / K2 | Ask in many random orders, and hold any statement against any other, also one that fits. | Every question gets the same answer. Nothing says which statements don't fit. |
+| MYS-T27 / K2 | Swap only the thief in a copy, and ask the same in both. Read everything the browser is sent, errors too. | The same questions are offered until an answer differs. No answer, name or follow-up arrives before something that was told leads to it. |
+| MYS-T28 / K2 | Compare every answer and notebook row with the save. | All true, except the one quarter of the thief, what the thief says after giving in, and the one quarter of an innocent liar. |
+| MYS-T29 / K2 | Solve each case from the notebook alone. | One answer, with at most 12 questions. |
 | MYS-T3 / MYS-002 | Swap demographic identity between people in matched worlds with crime. | PROPOSED: the chance of each choice is unchanged. No crime is added because a world is quiet. |
 | MYS-T4 / MYS-003 | An incident happens while nobody is watching, then again while the player watches. | PROPOSED: the same people are saved as present. The saved list never reaches Origin. |
 | MYS-T5 / S-008 | A Singularity has noticed nothing. Origin examines their soul. | They do not know what they are. PROPOSED: the examination does not reveal the role. |

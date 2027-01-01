@@ -6,7 +6,7 @@ import { Figures, SHEETS } from "/library/figures.js";
 import { Person } from "/library/person.js";
 const KEYS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const BUMP = 26, NEAR = 62, OUTLINE = 2000, SIGN = 3000;
-const $ = id => document.getElementById(id), canvas = $("room"), panels = ["talk", "book", "name", "recap"].map($), quiet = matchMedia("(prefers-reduced-motion: reduce)");
+const $ = id => document.getElementById(id), canvas = $("room"), panels = ["talk", "intro", "book", "name", "recap"].map($), quiet = matchMedia("(prefers-reduced-motion: reduce)");
 const size = () => [Math.round(innerWidth * devicePixelRatio), Math.round(innerHeight * devicePixelRatio)];
 const apart = (a, b) => Math.hypot(a.x - b.x, 2 * (a.y - b.y)), busy = () => panels.some(one => !one.hidden);
 // Text only, so nothing in a name or a line can become part of the page
@@ -22,7 +22,7 @@ async function send(path, given = {}) {
   if (!reply.ok) throw new Error(await reply.text()); const got = await reply.json(); take(got.state); return got;
 }
 function take(next) {
-  const fresh = !state || state.case !== next.case; state = next; const list = tag("ul", ...state.facts.map(one => tag("li", one)));
+  const fresh = !state || state.case !== next.case; state = next; const list = tag("ul", ...[...state.facts, ...(state.back?.facts ?? []), ...(state.rules ?? []).slice(0, 1)].map(one => tag("li", one)));
   $("case").replaceChildren(tag("h1", "The people who worked that day"), tag("p", state.place), tag("p", `${state.date}, ${state.hours}`), list, tag("p", tag("small", `Case ${state.case} of ${state.of}. Today is ${state.today}.`)));
   $("open-name").textContent = state.recap ? "What happened" : "Name someone"; if (fresh) scene?.people();
 }
@@ -31,13 +31,62 @@ function shut() { shown++; for (const one of panels) one.hidden = true; canvas.f
 const close = () => button("Close (Esc)", shut);
 
 async function ask(person) {
+  if (state.questions) return talk(person);
   const head = tag("header", face(person), tag("div", tag("h1", person.name), tag("p", `${person.age} years old`), tag("p", person.work ?? "Did not work here that day"))), still = open("talk", head);
   if (state.recap) { $("talk").append(tag("p", "This case is over."), tag("footer", close())); return; }
   try { const { answer } = await send("/ask", { who: person.id }); if (still()) $("talk").append(tag("blockquote", `“${answer.said.join(" ")}”`), tag("footer", close(), button("Notebook (N)", book))); }
   catch { if (still()) $("talk").append(tag("p", "This could not be read. Close it and try again."), tag("footer", close())); }
 }
+
+/* --- Questions that follow from what was told (tools/diner_questions.py). The first three cases have none --- */
+
+const cell = one => `${one.room}, ${one.with.length ? `with ${one.with.join(", ")}` : "no coworkers"}`, marked = (one, name) => { one.className = name; return one; };
+function headed(person) {
+  const here = state.people.some(one => one.id === person.id), work = person.work ? here ? person.work : `${person.work}. Worked when it came back, not in the hour it was taken` : "Did not work here that day";
+  return tag("header", face(person), tag("div", tag("h1", person.name), tag("p", `${person.age} years old`), tag("p", work)));
+}
+/* One person: what they just said, and everything that can be asked now. The newest three that follow from something come first. */
+function talk(person, answer, noted) {
+  const parts = [headed(person)], foot = tag("footer", close(), button("Notebook (N)", book)); if (state.recap) { open("talk", ...parts, tag("p", "This case is over."), foot); return; }
+  if (answer) parts.push(marked(tag("p", `“${answer.asked}”`), "asked"), tag("blockquote", `“${answer.said.join(" ")}”`), ...(noted ? [tag("p", noted)] : []));
+  const { general, follow } = state.questions[person.id] ?? { general: [], follow: [] }, pick = one => marked(button(one.asked ? `${one.text} (asked)` : one.text, () => put("/ask", { question: one.key })), one.asked ? "done" : "");
+  const put = async (path, given) => { const still = open("talk", headed(person)); try { const got = await send(path, { who: person.id, ...given }); if (still()) talk(person, got.answer, note(person, given)); } catch { if (still()) $("talk").append(tag("p", "This could not be read. Close it and try again."), tag("footer", close())); } };
+  const list = tag("div", ...general.map(pick)); if (state.notebook.some(row => row.id === person.id && row.cells)) list.append(button("Hold somebody’s statement against them …", () => hold(person, put)));
+  parts.push(marked(list, "ask")); if (follow.length) parts.push(tag("h2", "Because of what you heard"), marked(tag("div", ...follow.slice(0, 3).map(pick)), "ask"));
+  if (follow.length > 3) { const more = tag("details", tag("summary", "Earlier ones"), marked(tag("div", ...follow.slice(3).map(pick)), "ask")); parts.push(more); }
+  open("talk", ...parts, foot);
+}
+function note(person, given) { const row = state.notebook.find(one => one.row === `${given.mine}+`); return row && Number(given.time) === row.changed ? `In your notebook now: ${state.times[row.changed]}, ${cell(row.cells[row.changed])}.` : ""; }
+/* First the time, then whose statement. Every one can be chosen, and nothing says which of them fit. */
+function hold(person, put) {
+  const rows = state.notebook.filter(row => row.cells), mine = rows.filter(row => row.id === person.id), list = marked(tag("div"), "ask"), back = button("Back", () => talk(person));
+  state.times.forEach((time, at) => { const said = mine.filter(row => row.changed === null || row.changed === at); for (const row of said) list.append(button(`${time}${said.length > 1 ? row.changed === null ? ", at first" : ", now" : ""}: ${cell(row.cells[at])}`, () => whose(row, at))); });
+  const whose = (row, at) => {
+    const others = rows.filter(one => one.id !== person.id && (one.changed === null || one.changed === at)), twice = one => others.filter(other => other.id === one.id).length > 1, said = one => `${one.short}${twice(one) ? one.changed === null ? ", at first" : ", now" : ""}: ${cell(one.cells[at])}`;
+    open("talk", headed(person), tag("p", `${person.name} says about ${state.times[at]}: ${cell(row.cells[at])}.`), tag("h2", others.length ? "Whose statement do you hold against that?" : "Nobody else has told you where they were yet."),
+      marked(tag("div", ...others.map(one => button(said(one), () => put("/hold", { mine: row.row, theirs: one.row, time: at })))), "ask"), tag("footer", button("Back", () => hold(person, put)), close()));
+  };
+  open("talk", headed(person), tag("h2", "About which time?"), list, tag("footer", back, close()));
+}
+function intro() {
+  if (!state.rules || state.recap || state.notebook.length || state.again.length) return;
+  open("intro", tag("h1", state.back ? "Something was taken, and it came back" : "Something was taken"), tag("p", `${state.place}. ${state.date}, ${state.hours}.`), tag("ul", ...[...state.facts, ...(state.back?.facts ?? [])].map(one => tag("li", one))),
+    tag("h2", "Good to know"), tag("ul", ...state.rules.map(one => tag("li", one))), tag("footer", button("Start", shut)));
+}
+function grid(times, rows) { const table = tag("table", tag("thead", tag("tr", ...["Who", ...times].map(one => tag("th", one)))), tag("tbody", ...rows)); return table; }
+function pages() {
+  const line = (head, cells, why) => { const said = cells ?? [tag("td", why)]; if (!cells) said[0].colSpan = 4; return tag("tr", tag("th", head), ...said); }, parts = [tag("h1", "Notebook")];
+  const rows = state.notebook.map(row => row.changed === null ? line(row.name, row.cells?.map(one => tag("td", cell(one))), "Did not say") : marked(line(`${row.short}, now`, row.cells.map((one, at) => at === row.changed ? tag("td", cell(one)) : marked(tag("td", "As before"), "same"))), "changed"));
+  parts.push(rows.length ? tag("p", "Where they say they were, and who they say was there.") : tag("p", "Nobody has been asked about that hour yet."), ...(rows.length ? [grid(state.times, rows)] : []));
+  if (state.back) { const then = state.again.map(row => line(row.name, row.cells?.map(one => tag("td", cell(one))), row.why)); parts.push(tag("h2", `When it came back: ${state.back.date}`), then.length ? grid(state.back.times, then) : tag("p", "Nobody has been asked about that hour yet.")); }
+  if (state.told.length) parts.push(tag("h2", "What else they told"), tag("ul", ...state.told.map(one => tag("li", one.asked ? `${one.name}, asked “${one.asked}”: “${one.said.join(" ")}”` : `${one.name}: “${one.said.join(" ")}”`))));
+  if (state.callers.length) parts.push(tag("h2", "Others you can ask"), ...state.callers.map(one => button(`Ask ${one.name}`, () => ask(one))));
+  parts.push(tag("h2", "Good to know"), tag("ul", ...state.rules.map(one => tag("li", one)))); open("book", ...parts, tag("footer", close()));
+}
+
 function book() {
-  const rows = state.notebook.filter(row => state.people.some(one => one.id === row.id)), cell = one => `${one.room}, ${one.with.length ? `with ${one.with.join(", ")}` : "no coworkers"}`, table = tag("table", tag("thead", tag("tr", ...["Who", ...state.times].map(one => tag("th", one))))), body = tag("tbody");
+  if (state.questions) return pages();
+  const rows = state.notebook.filter(row => state.people.some(one => one.id === row.id)), table = tag("table", tag("thead", tag("tr", ...["Who", ...state.times].map(one => tag("th", one))))), body = tag("tbody");
   for (const row of rows) { const said = row.cells ? row.cells.map(one => tag("td", cell(one))) : [tag("td", "Did not say")]; if (!row.cells) said[0].colSpan = 4; body.append(tag("tr", tag("th", row.name), ...said)); } table.append(body);
   const more = state.notebook.flatMap(row => row.more.map(text => tag("li", `${row.name}: “${text}”`))), parts = [tag("h1", "Notebook")];
   parts.push(rows.length ? tag("p", "Where they say they were, and who they say was there.") : tag("p", "Nobody has been asked yet."), ...(rows.length ? [table] : []));
@@ -53,7 +102,7 @@ function name() {
 function recap() {
   const { right, named, thief, facts, timeline } = state.recap, list = tag("dl"); for (const [what, text] of facts) list.append(tag("dt", what), tag("dd", text));
   const times = tag("dl"); for (const [when, text] of timeline) times.append(tag("dt", when), tag("dd", text));
-  const last = state.case === state.of, on = last ? tag("p", "That was the last case. Thank you for playing.") : button("Next case", async () => { on.disabled = true; try { await send("/next"); shut(); } catch { on.disabled = false; } });
+  const last = state.case === state.of, on = last ? tag("p", "That was the last case. Thank you for playing.") : button("Next case", async () => { on.disabled = true; try { await send("/next"); shut(); intro(); } catch { on.disabled = false; } });
   open("recap", tag("h1", right ? `Right. It was ${thief}.` : `No. It was ${thief}, not ${named}.`), list, tag("h2", "Timeline"), times, tag("footer", on, close()));
 }
 $("open-book").onclick = book; $("open-name").onclick = name;
@@ -87,7 +136,7 @@ class Diner extends Phaser.Scene {
     this.box = this.add.rectangle(0, 0, 10, 10, 0x0a1030); this.words = this.add.text(0, 0, "", { fontFamily: "Georgia, serif", color: "#f3e6c8" }).setOrigin(0.5); this.sign = this.add.container(0, 0, [this.box, this.words]).setDepth(SIGN);
     this.body = upper(big); this.held = new Set(); this.outlined = false; this.close = 0; this.wanted = 0; this.eye = [room.width / 2, room.height / 2];
     this.cameras.main.setBackgroundColor(NIGHT); this.listen(); scene = this; take(this.cache.json.get("case")); this.show(); expose(this);
-    if (state.recap) recap();
+    if (state.recap) recap(); else intro();
   }
 
   /* Everybody who worked that day, each at their place. They only stand. */

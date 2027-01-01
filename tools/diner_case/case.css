@@ -24,3 +24,15 @@ button:disabled { opacity: .5; cursor: default; }
 .faces img { width: 96px; height: 96px; image-rendering: pixelated; background: #e9d3ae; }
 .faces small { color: #c8c3da; }
 #talk blockquote { margin: 16px 0 6px; font-size: 20px; line-height: 1.5; }
+/* Questions that follow from what was told */
+#talk .ask { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin: 8px 0; }
+#talk .ask button { text-align: left; font-size: 16px; }
+#talk .done { opacity: .65; }
+#talk h2 { margin: 12px 0 4px; font-size: 17px; font-weight: normal; color: #f0d264; }
+#talk .asked { margin: 12px 0 0; color: #c8c3da; }
+#talk summary { cursor: pointer; margin: 6px 0; }
+#talk { max-height: 92vh; overflow: auto; }
+.wide .changed th, .wide .changed td { background: #1a2450; }
+.wide .same { color: #c8c3da; }
+#intro { width: min(720px, 94vw); font-size: 17px; line-height: 1.45; }
+#book button { margin: 0 8px 6px 0; }

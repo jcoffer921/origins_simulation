@@ -1,6 +1,6 @@
 # Kinds of case, and the questions you can ask
 
-2026-12-31. **Step K1, the rules without a screen, is authorized and built for new worlds (Jay, 2026-12-31), and awaits his review** ([report](../../benchmarks/stage1a-k1-harmless-lies.md)). He accepted the suggestions in [section 9](#9-questions-for-jay), except for the lines, which wait. **After the first count he approved three changes (2027-01-01):** a private talk may go back to a moment of the last 30 days, more things are sold or put back, and Q2 is dropped. **K2, K3 and the 72 lines are not authorized.** Of this page he has confirmed four points (2026-12-31): innocent people may lie for the three harmless reasons, in about one case in three; a buyer's word is enough to prove a case; and the player always has general questions, plus others that follow from what people told ([section 4](#4-the-questions-of-step-1)). The rest is PROPOSED. It follows his test of the [playable case](../../benchmarks/stage1a-j2a2b-playable-case.md): with one question for each person he can't investigate, and he fears that cases and questions become redundant. It builds on the [theft design](2026-12-31-j2a2-theft-in-real-places.md), which stays in force where this page doesn't say otherwise. All names in examples are made up.
+2026-12-31. **Step K1, the rules without a screen, is accepted for new worlds (Jay, 2027-01-01)** ([report](../../benchmarks/stage1a-k1-harmless-lies.md)). He accepted that the wrong first story stays at about 8%, and had one value changed: a person leaves out the hour of the return half the time. **Step K2, the questions in the painted diner, is authorized and built as a test outside the game, and awaits his play test** ([report](../../benchmarks/stage1a-k2-questions.md)). Its lines are approved. K3, cases inside the normal game, customers, shops and other rooms are not authorized. **Before the next step that adds work to the engine, thefts must be made faster (CONFIRMED, 2027-01-01).** He accepted the suggestions in [section 9](#9-questions-for-jay). After the first count of K1 he approved three changes (2027-01-01): a private talk may go back to a moment of the last 30 days, more things are sold or put back, and Q2 is dropped. Of this page he has confirmed four points (2026-12-31): innocent people may lie for the three harmless reasons, in about one case in three; a buyer's word is enough to prove a case; and the player always has general questions, plus others that follow from what people told ([section 4](#4-the-questions-of-step-1)). The rest is PROPOSED. It follows his test of the [playable case](../../benchmarks/stage1a-j2a2b-playable-case.md): with one question for each person he can't investigate, and he fears that cases and questions become redundant. It builds on the [theft design](2026-12-31-j2a2-theft-in-real-places.md), which stays in force where this page doesn't say otherwise. All names in examples are made up.
 
 ## 1. In short
 
@@ -9,7 +9,7 @@
 - **Every question must be able to tell you something new.** Two of the six I first suggested could not, so they are gone ([section 4](#4-the-questions-of-step-1)).
 - **The biggest change: finding a lie no longer means finding the thief.** Somebody innocent may lie too, about something harmless.
 - **What one person tells opens questions for another,** and the other way round.
-- **72 new draft lines** in section 7, for Jay to change or approve.
+- **92 lines,** all approved ([section 7](#7-the-lines)).
 
 ## 2. The 14 kinds
 
@@ -51,7 +51,7 @@ I said this kind was partly there already. Less is there than I thought: the sav
 
 - **New:** the hour in which it came back is saved like the hour of the theft: who was on duty, and where they were. Everybody can be asked about it, and gets a second row in the notebook.
 - **The thief must have been on duty both times,** and alone with the place once more. That alone can rule out half the staff.
-- **Nobody lies about the second hour** in step 1. The thief leaves it out: "I'd have to think about that day." An honest person may say the same.
+- **Nobody lies about the second hour** in step 1. The thief leaves it out: "I'd have to think about that day." An honest person may say the same, half the time (CONFIRMED, 2027-01-01; it was 30%).
 - **It must have been missed first.** If it comes back before anybody notices, there is no case.
 
 ### The innocent liar
@@ -137,9 +137,11 @@ This is the heart of it, and where the game could most easily give itself away.
 2. **If the two rows fit,** they say so, in the same plain way for everybody.
 3. **If they don't fit, somebody honest stands by their story.** So does the thief, about half the time. So does an innocent liar, about half the time.
 4. **Everybody else changes their story.** An innocent liar then tells the truth. **The thief tells a second lie:** another room, and one of the three harmless reasons.
-5. **A changed story is a claim like any other.** It gets its own row, and you can check it against the others.
+5. **A changed story is a claim like any other.** It gets its own row under the first one, which stays, and you can check it against the others.
 
-**So no reaction proves anything.** Standing by it, giving in and having a good reason all happen to guilty and innocent people. Only the rows decide.
+**In the test (CONFIRMED, 2027-01-01):** from a person, you choose a quarter of an hour and then whose statement to hold against them. At the start the player is told: "An innocent person may lie about something harmless. If that lie is about the time the thing could have been taken, somebody else can place them." If the thing came back, the case card says so, with the hour, when its place was last seen empty and when it was found.
+
+**So no reaction is meant to prove anything.** Standing by it, giving in and having a good reason all happen to guilty and innocent people. Only the rows decide.
 
 ### Keeping it short
 
@@ -155,7 +157,7 @@ This is the heart of it, and where the game could most easily give itself away.
 | The list of questions depends only on what the player has learned | Swap the thief in a copy. The same questions are offered until an answer differs |
 | The order of asking changes no answer | Ask in many orders. Each question gets the same answer |
 | Being seen putting something away is no proof | Innocent people are seen doing it too |
-| No reaction solves a case | Solve each case from the reactions alone. It must work no better than guessing |
+| No reaction solves a case | Solve each case from the reactions alone. It must work no better than guessing. **Not met for giving in and for leaving it out** ([figures](../../benchmarks/stage1a-k1-harmless-lies.md#4-naming-by-the-reaction-alone)) |
 | One answer, also with two liars | Assume for each person that they are the thief, and that one other may have lied about something harmless. Only one may fit |
 | Every harmless lie hides something real | Each points to a saved application, small moment or break |
 | Everything else people say is true | Compare each line with the save, as now |
@@ -175,7 +177,7 @@ Before any new screen is built, make 23 worlds and count:
 | How often the same line returns within three cases in a row | Never for remarks, rarely for the rest |
 | Provable cases a year | About one, as now |
 
-**Measured (2027-01-01), after three changes Jay approved: three aims are met.** The wrong first story is at 8%, not 25% ([report](../../benchmarks/stage1a-k1-harmless-lies.md)).
+**Measured (2027-01-01), with every change Jay approved: three aims are met.** The wrong first story is at 8%, not 25%, and Jay accepts that (CONFIRMED). Nothing is tuned to reach it ([report](../../benchmarks/stage1a-k1-harmless-lies.md)).
 
 **If an aim is missed, Jay gets the figures and decides.** Likely answers are other chances for what becomes of the thing, or moving a kind from step 2 forward. Neither is done without him.
 
@@ -183,148 +185,21 @@ Before any new screen is built, make 23 worlds and count:
 - All four kinds are still about who was where. Steps 2 and 3 add more variety than step 1 does.
 - All of it still happens in eight places, with the same nine things.
 
-## 7. Draft lines
+## 7. The lines
 
-Drafts by the coding agent, in the style of the approved [witness lines](2026-12-31-theft-witness-lines.md). **Jay approves, changes or replaces each one.** The blanks work as they do there. Nothing about a line may depend on guilt.
-
-### What you say (8, no voice)
-
-| Question | Line |
-|---|---|
-| Q1 | Where were you that hour? |
-| Q3 | {NAME} says something else about {TIME}. |
-| Q4 | Why didn't you say so? |
-| Q5 | Were you here when it came back? |
-| Q6 | Who did you get it from? |
-| Q7 | {NAME} says you two were talking {AT} at {TIME}. |
-| Q8 | {NAME} saw you put something away {AT}. |
-| Q9 | {NAME} says you sold them {THAT THING}. |
-
-Q6 is answered with the approved BOUGHT IT lines. Q1 is followed by the approved PUT AWAY or SAW IT LATER lines if there is something to tell.
-
-### Q3, the two statements fit (4)
-
-| Voice | Line |
-|---|---|
-| Chatty | Isn't that what I said? I talk a lot, but I do keep track. |
-| Quiet | Same thing I said. |
-| Careful | I don't see where we disagree. |
-| Blunt | That's what I told you. |
-
-### Q3, stands by it (12)
-
-For honest people, innocent liars and the thief alike.
-
-| Voice | Line |
-|---|---|
-| Chatty | Then one of us has a better memory, and I've always liked mine. |
-| Chatty | Well, I was {AT}. I'd remember being somewhere more exciting. |
-| Chatty | I can only tell you my version, and you've had it. |
-| Quiet | I was {AT}. |
-| Quiet | I know where I was. |
-| Quiet | Can't help that. |
-| Careful | I can't speak for {NAME}. I can say I was {AT}. |
-| Careful | We may both mean well. I was still {AT}. |
-| Careful | I've gone over it again, and my answer is the same. |
-| Blunt | I was {AT}. Ask me again and I still was. |
-| Blunt | Then {NAME} is wrong. |
-| Blunt | You asked, I answered. That hasn't changed. |
-
-### Q3, changes their story (8)
-
-| Voice | Line |
-|---|---|
-| Chatty | All right, all right. I was {AT} at {TIME}. I was hoping we'd skip that part. |
-| Chatty | Okay, so my story had a small hole in it. I was {AT}. |
-| Quiet | Fine. I was {AT}. |
-| Quiet | {AT_START}, then. Not where I said. |
-| Careful | I should correct that. At {TIME}, I was {AT}. |
-| Careful | What I told you wasn't accurate. I was {AT}. |
-| Blunt | Okay. I was {AT}. Happy? |
-| Blunt | I wasn't straight with you. I was {AT} at {TIME}. |
-
-`{AT_START}` is `{AT}` at the beginning of a sentence: "Out back, then."
-
-### Q4, the three harmless reasons (12)
-
-| Reason | Voice | Line |
-|---|---|---|
-| A call about another job | Chatty | I had a call about another job. Not something you announce next to your boss. |
-| A call about another job | Quiet | Call about another job. Nobody here knows. |
-| A call about another job | Careful | I was on a call about another job, and I'd rather they heard that from me. |
-| A call about another job | Blunt | I've applied somewhere else. That's my business. |
-| A private talk | Chatty | I was having a talk with somebody, and for once it wasn't meant for everybody. |
-| A private talk | Quiet | Private talk. |
-| A private talk | Careful | I was talking something over in private, and it isn't only mine to share. |
-| A private talk | Blunt | I was talking to somebody. What about stays there. |
-| A long break | Chatty | My break ran long. It was a very good break. |
-| A long break | Quiet | Long break. |
-| A long break | Careful | My break was longer than it should have been. I didn't want to make a point of it. |
-| A long break | Blunt | I took too long a break. Now you know. |
-
-### Q5, the day it came back (12)
-
-| Situation | Voice | Line |
-|---|---|---|
-| Was there | Chatty | I was, and I've got that day in order, too. I was {AT}. |
-| Was there | Quiet | I was. {AT_START}. |
-| Was there | Careful | Yes, I was on that day. I was {AT}, as far as that hour goes. |
-| Was there | Blunt | Yes. I was {AT}. |
-| Was not | Chatty | No, I had that one off. I always miss the good days. |
-| Was not | Quiet | Wasn't on. |
-| Was not | Careful | No, I wasn't working then, so I can't help you with it. |
-| Was not | Blunt | No. Not my shift. |
-| Leaves it out | Chatty | That day? They blur together, and I'm not going to make one up for you. |
-| Leaves it out | Quiet | Couldn't tell you. |
-| Leaves it out | Careful | I'd have to think about that day, and I don't want to guess. |
-| Leaves it out | Blunt | I don't keep a diary. |
-
-### Q7, the talk somebody told you about (8)
-
-| Situation | Voice | Line |
-|---|---|---|
-| It is true | Chatty | We were. If {NAME} told you that much, I won't pretend otherwise. |
-| It is true | Quiet | We were. |
-| It is true | Careful | That's right. What we said should stay between us, though. |
-| It is true | Blunt | Yes. Next question. |
-| It is not | Chatty | With me? I'd remember. I do most of the talking. |
-| It is not | Quiet | No. Not with me. |
-| It is not | Careful | I don't think that was me. I was {AT} then. |
-| It is not | Blunt | No, we weren't. |
-
-### Q8, something put away (4)
-
-For innocent people and the thief alike.
-
-| Voice | Line |
-|---|---|
-| Chatty | Probably something of mine. I leave a trail of my own things wherever I go. |
-| Quiet | My own stuff. |
-| Careful | I put away something of my own. I didn't think anybody would wonder about it. |
-| Blunt | My things. I put them where I want. |
-
-### Q9, the sale (4)
-
-| Voice | Line |
-|---|---|
-| Chatty | Me? {NAME} must be thinking of somebody else. I have one of those faces. |
-| Quiet | Wasn't me. |
-| Careful | I believe {NAME} bought it from somebody. It wasn't from me. |
-| Blunt | Prove it. |
-
-If the person who was really with them stays silent, they answer Q7 with the approved WILL NOT TALK lines, so a silent person proves nothing either way.
+**All 92 are approved (CONFIRMED, Jay, 2027-01-01):** [follow-up lines](2027-01-01-theft-follow-up-lines.md). That file replaces the drafts that were here. In the code they are in `tools/diner_case/follow.toml`.
 
 ## 8. What building it takes
 
 | Step | What | Ends with |
 |---|---|---|
 | **K1** | The second lie, the saved hour of the return and the wider checker, for new worlds only. Then the counts of section 6 | Figures for Jay, and no screen |
-| **K2** | The questions and approved lines in the diner test, with the changed rows in the notebook | New cases to play |
+| **K2** | The questions and approved lines in the diner test, with the changed rows in the notebook. Built | Three new cases to play |
 | **K3** | Step 2 of the kinds | Its own design first |
 
 - **Worlds made before it go on as they are.** The save needs a new format, because today it has room for one lie.
 - **The limits for time and size in the [theft design](2026-12-31-j2a2-theft-in-real-places.md#8-how-often-and-what-it-may-cost) stay.** The step is already close to its limit at 100,000 people, so K1 measures that first.
-- **The gate still counts:** at least two of three cases about as interesting as the pottery studio, or stop.
+- **The gate now counts for the cases of K2 (CONFIRMED, 2027-01-01):** at least two of three about as interesting as the pottery studio, or theft stops there. The first three cases were not enough to investigate yet.
 
 ## 9. Questions for Jay
 
@@ -336,6 +211,6 @@ If the person who was really with them stays silent, they answer Q7 with the app
 | 4 | May people tell in their own words that they applied elsewhere or had a private talk? | **Yes (accepted),** as with [asking people](2026-12-28-asking-people.md): their own words, when asked |
 | 5 | Does the thief sometimes change the story too? | **Yes (accepted).** Otherwise whoever gives in is always innocent |
 | 6 | 12 questions as the most a case may need? | **Yes (accepted)** |
-| 7 | The lines in section 7? | **Open.** His to approve, or Astra's to rewrite |
+| 7 | The lines? | **Approved,** all 92 (CONFIRMED, 2027-01-01) |
 | 8 | K1 first, with figures and no screen? | **Yes (accepted).** If the cases aren't varied enough, we know before anything is drawn |
 | 9 | May innocent people be seen putting something away too? | **Yes (accepted).** Otherwise being seen gives the thief away |
