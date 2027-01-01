@@ -1,0 +1,125 @@
+{
+ "places": [
+  "diner",
+  "tavern",
+  "evening restaurant",
+  "bakery",
+  "cafe"
+ ],
+ "on_duty": [
+  4,
+  9
+ ],
+ "chance": 0.3,
+ "again": 0.25,
+ "reasons": {
+  "post ending": 4,
+  "job lost at home": 3,
+  "not promoted": 2,
+  "resentment": 0.05
+ },
+ "resentful_from": 20,
+ "stays": 0.5,
+ "parts": {
+  "Food service worker": {
+   "front": 6,
+   "kitchen": 2,
+   "storeroom": 1,
+   "outside": 0.5
+  },
+  "Bartender": {
+   "front": 7,
+   "storeroom": 2,
+   "outside": 0.5
+  },
+  "Chef": {
+   "kitchen": 7,
+   "storeroom": 2,
+   "outside": 1,
+   "office": 0.3
+  },
+  "Baker": {
+   "kitchen": 7,
+   "storeroom": 2,
+   "front": 1,
+   "outside": 0.5
+  },
+  "Restaurant manager": {
+   "office": 4,
+   "front": 4,
+   "kitchen": 1,
+   "storeroom": 1
+  },
+  "Retail worker": {
+   "front": 6,
+   "storeroom": 2,
+   "kitchen": 0.5
+  },
+  "Cleaner": {
+   "front": 3,
+   "kitchen": 2,
+   "storeroom": 1,
+   "office": 1,
+   "outside": 1
+  }
+ },
+ "money": 0.4,
+ "things": {
+  "a cash envelope": {
+   "kind": "money",
+   "kept": "office",
+   "whose": "the place",
+   "weight": 1
+  },
+  "a cash box": {
+   "kind": "money",
+   "kept": "office",
+   "whose": "the place",
+   "weight": 1
+  },
+  "a case of bottles": {
+   "kind": "item",
+   "kept": "storeroom",
+   "whose": "the place",
+   "weight": 2,
+   "only": [
+    "tavern",
+    "evening restaurant",
+    "diner"
+   ]
+  },
+  "a set of knives": {
+   "kind": "item",
+   "kept": "kitchen",
+   "whose": "Chef",
+   "weight": 1
+  },
+  "a phone": {
+   "kind": "item",
+   "kept": "storeroom",
+   "whose": "anybody",
+   "weight": 2
+  },
+  "a ring": {
+   "kind": "item",
+   "kept": "kitchen",
+   "whose": "anybody",
+   "weight": 1
+  }
+ },
+ "tells": 0.8,
+ "likes_from": 60,
+ "liking_keeps_quiet": 0.5,
+ "fate": {
+  "hidden": 0.3,
+  "taken home": 0.3,
+  "sold": 0.25,
+  "put back": 0.15
+ },
+ "seen_hiding": 0.35,
+ "seen_with_buyer": 0.5,
+ "noticed": {
+  "next day": 0.8,
+  "within a week": 0.15
+ }
+}

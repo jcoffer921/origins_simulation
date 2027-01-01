@@ -497,6 +497,8 @@ Rules are in [mysteries.md](../docs/mysteries.md) and [singularities.md](../docs
 | MYS-T13 / J2a.2a | Solve every provable case by trying every story. | Exactly one answer, the thief. The checker never adds or changes anything. |
 | MYS-T14 / J2a.2a | Compare a world with thefts and the same world without. Open the player's pages. | All else is the same. No player page says anything about a theft. |
 | MYS-T15 / J2a.2a | Swap only whether somebody has a job, with the same saved events. | The same reasons and odds. |
+| MYS-T16 / J2a.2a | Read who saw a stolen thing being hidden. | Never its owner. |
+| MYS-T17 / J2a.2a | Somebody at home loses a job and later starts another. | From then on the lost job is no reason for a theft. Only the saved events are read. |
 | MYS-T3 / MYS-002 | Swap demographic identity between people in matched worlds with crime. | PROPOSED: the chance of each choice is unchanged. No crime is added because a world is quiet. |
 | MYS-T4 / MYS-003 | An incident happens while nobody is watching, then again while the player watches. | PROPOSED: the same people are saved as present. The saved list never reaches Origin. |
 | MYS-T5 / S-008 | A Singularity has noticed nothing. Origin examines their soul. | They do not know what they are. PROPOSED: the examination does not reveal the role. |

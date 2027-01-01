@@ -11,9 +11,10 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from origin.config import default_config
-from origin.engine import days, theft, theft_proof
+from origin.engine import days, social, theft, theft_proof
 from origin.engine.clock import DAY, YEAR
 from origin.engine.population import check_invariants
 from origin.engine.scheduler import advance
@@ -26,9 +27,11 @@ from tests.helpers import StoreCase, engine, power_cut, rust_built, same_numbers
 from tests.web_case import WebCase
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
-from theft_report import tried  # noqa: E402
+from theft_report import stretches, tried  # noqa: E402
 
 TABLES = ("theft", "theft_there", "theft_fate", "theft_thought", "theft_due")
+VERSIONS = ("python", "rust") if rust_built() else ("python",)
+BEFORE = json.loads((pathlib.Path(__file__).parent / "theft_735c484.json").read_text("utf-8"))  # its settings
 FRONT, KITCHEN, STORE, OFFICE, OUTSIDE = range(5)
 YEARS = 4
 
@@ -136,6 +139,12 @@ class Kept(StoreCase):
         cls.addClassCleanup(cls.conn.close)
         cls.thefts = cls.conn.execute("SELECT id, day, workplace_id, thief_id, hour, taken FROM theft ORDER BY id").fetchall()
         cls.rule = days.Days(cls.conn)
+
+
+    def copied(self, name: str) -> pathlib.Path:
+        path = self.directory / f"{name}.save"
+        shutil.copyfile(self.old, path)
+        return path
 
 
 class Truth(Kept):
@@ -254,6 +263,33 @@ class Truth(Kept):
             staff = developer.thefts(player.PlayerView(conn))["thefts"][0]["people"]
             self.assertEqual([one["occupation"] for one in staff if one["role"] == "customer"], [None])
 
+    def test_a_job_lost_at_home_is_no_reason_once_they_start_another(self):
+        lost, looked = theft.REASONS.index("job lost at home"), 0
+        started = ("SELECT COUNT(*) FROM event e JOIN event_participant p ON p.event_id = e.id JOIN event l ON l.id = ? WHERE e.kind = 'hiring'"
+                   " AND p.npc_id = ? AND e.id > l.id AND e.sim_time < ?")
+        for day, source in self.conn.execute("SELECT day, source FROM theft WHERE reason = ?", (lost,)).fetchall():
+            who, = self.conn.execute("SELECT npc_id FROM event_participant WHERE event_id = ?", (source,)).fetchone()
+            self.assertEqual(self.conn.execute(started, (source, who, (day + 1) * DAY)).fetchone(), (0,))
+            looked += 1
+        self.assertGreater(looked, 2)
+        # And by hand: everybody at home who lost a job within two years, with the reason before they started and without it after.
+        store, seen = self.track(open_save(self.copied("home"))), set()
+        find = store.conn.execute
+        for source, at, who, house in find(
+                "SELECT e.id, e.sim_time, n.id, n.household_id FROM event e JOIN event_participant p ON p.event_id = e.id JOIN npc n"
+                " ON n.id = p.npc_id WHERE e.kind = 'job_loss' AND e.sim_time > 0 AND e.sim_time < ?", (2 * YEAR,)).fetchall():
+            other = find("SELECT id FROM npc WHERE household_id = ? AND id <> ? LIMIT 1", (house, who)).fetchone()
+            again = find("SELECT MIN(e.sim_time) FROM event e JOIN event_participant p ON p.event_id = e.id WHERE e.kind = 'hiring' AND"
+                         " p.npc_id = ? AND e.id > ?", (who, source)).fetchone()[0]
+            if not other or again is None or not at // DAY < again // DAY < at // DAY + 360:
+                continue
+            step = theft._Step(store, rules(), 0, store.sim_time)
+            for day, expected in ((again // DAY - 1, True), (again // DAY, False)):
+                found = step._reasons(day, other[0], 1, 0, house, [])
+                self.assertEqual((lost, source) in {one[1:3] for one in found}, expected)
+                seen.add(expected)
+        self.assertEqual(seen, {True, False})
+
     def test_whether_somebody_has_a_job_changes_no_reason(self):
         """The one at home who lost a job finds another at once, or does not. The saved event is the same, and so are the reasons."""
         looked = 0
@@ -268,7 +304,7 @@ class Truth(Kept):
                 if swapped:
                     find("UPDATE worker SET state = CASE state WHEN 0 THEN 1 ELSE 0 END WHERE npc_id = ?", (who,))
                     find("DELETE FROM job WHERE npc_id = ? AND ended IS NULL", (who,))
-                step = theft._Step(store, rules(), store.sim_time)
+                step = theft._Step(store, rules(), 0, store.sim_time)
                 step.kinds = None
                 house, = find("SELECT household_id FROM npc WHERE id = ?", (thief,)).fetchone()
                 grade = 0
@@ -307,6 +343,8 @@ class Truth(Kept):
                 what = theft.FATES[what]
                 found[what] += 1
                 self.assertNotEqual(witness, thief)
+                owner, = self.conn.execute("SELECT owner_id FROM theft WHERE id = ?", (number,)).fetchone()
+                self.assertFalse(what == "hidden" and witness is not None and witness == owner)
                 self.assertTrue(witness is None or witness in paths)
                 if what == "hidden":
                     self.assertEqual(paths[thief][taken + 1], part)
@@ -382,12 +420,64 @@ class Truth(Kept):
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM theft_due WHERE day < ?", (today,)).fetchone(), (0,))
 
 
+class Stretches(unittest.TestCase):
+    def test_a_new_room_or_new_company_begins_another(self):
+        paths = {1: (FRONT, FRONT, FRONT, KITCHEN), 2: (FRONT, FRONT, KITCHEN, KITCHEN), 3: (OFFICE,) * 4}
+        self.assertEqual(stretches(paths), {1: 3, 2: 3, 3: 1})
+
+
+class Occasions(Kept):
+    """Whoever works at one of the places thinks of it once in 30 days, on a day of their own."""
+
+    def thoughts(self, store, first: int, last: int) -> list:
+        """With a chance so high that nobody's day is left out for a number that could never lead to a theft."""
+        return theft._Step(store, rules(chance=9.0), first * DAY, last * DAY)._own_days()
+
+    def test_once_in_thirty_days_each_on_their_own_day(self):
+        store = self.track(open_save(self.copied("days")))
+        store.social = social.Social(store, default_config(), store.sim_time)
+        found, staff = collections.defaultdict(list), set()
+        for at, who, which in self.thoughts(store, 300, 660):
+            self.assertEqual(at // DAY, which)
+            found[who].append(which)
+        for who, days_ in found.items():
+            self.assertEqual({(b - a) % 30 for a, b in zip(days_, days_[1:])}, {0} if len(days_) > 1 else set())
+        whole = [who for who, in store.conn.execute(
+            "SELECT j.npc_id FROM job j JOIN workplace_kind k USING (workplace_id) WHERE k.kind IN ('diner', 'tavern') AND j.post_id IS NOT"
+            " NULL AND j.started < ? AND (j.ended IS NULL OR j.ended > ?)", (300 * DAY, 660 * DAY))]
+        self.assertGreater(len(whole), 20)
+        self.assertEqual({len(found[who]) for who in whole}, {12})
+        self.assertGreater(len({found[who][0] % 30 for who in found}), 20)  # not all on the same day
+
+    def test_however_the_time_is_cut(self):
+        store = self.track(open_save(self.copied("cut")))
+        store.social = social.Social(store, default_config(), store.sim_time)
+        whole = self.thoughts(store, 100, 200)
+        self.assertEqual(sorted(self.thoughts(store, 100, 131) + self.thoughts(store, 131, 132) + self.thoughts(store, 132, 200)), sorted(whole))
+
+    def test_the_values_that_jay_set(self):
+        self.assertEqual((rules()["every"], rules()["chance"], rules()["stays"]), (30, 0.1, 0.8))
+        self.assertEqual({name: rules()["things"][name]["whose"] for name in ("a watch", "a jacket", "a notebook of recipes")},
+                         {"a watch": "anybody", "a jacket": "anybody", "a notebook of recipes": ["Chef", "Baker"]})
+
+    def test_the_owner_never_sees_it_being_hidden(self):
+        step = theft._Step.__new__(theft._Step)
+        step.seed, step.over, step.due = 1, 0, collections.defaultdict(list)
+        for given, expected in ((rules(), {None, 3}), (BEFORE, {None, 2, 3})):  # worlds from before go on as they were
+            step.rules, step.every, seen = given, given.get("every"), set()
+            for which in range(400):
+                step.conn = mock.Mock()
+                step._hides(1, 5, {1: [2, 0, 0, 0], 2: [1, 0, 0, 0], 3: [0, 0, 0, 0]}, 1, which, 0, 2, 0, 2)
+                seen.add(step.conn.execute.call_args_list[0].args[1][-1])
+            self.assertEqual(seen, expected)
+
+
 class SmallMoments(StoreCase):
     """A theft at a workplace where people of the staff also had something to do with each other that day."""
 
     def test_it_is_worked_out_beside_a_small_moment_there(self):
         path = self.directory / "moment.save"
-        create_world(path, seed=67, config=with_thefts())
+        create_world(path, seed=69, config=with_thefts())
         store = self.track(open_save(path))
         advance(store, default_config(), 4 * YEAR)
         rule, during = days.Days(store.conn), 0
@@ -466,6 +556,19 @@ class Identity(Kept):
 
 
 class Older(StoreCase):
+    def test_a_world_of_735c484_goes_on_as_it_was(self):
+        """With its own settings, every theft is what that revision made of it, in both versions. The number is from its own code."""
+        config = default_config()
+        config = dataclasses.replace(config, work=config.work | {"theft": BEFORE | {"chance": 1.0}})
+        for version in VERSIONS:
+            path = self.directory / f"{version}.save"
+            create_world(path, seed=50, config=config)
+            with engine(version):
+                store = self.track(open_save(path))
+                advance(store, default_config(), 3 * YEAR)
+            rows = [store.conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall() for table in TABLES]
+            self.assertEqual(hashlib.sha256(repr(rows).encode()).hexdigest()[:16], "5912e9c1873a2af1")
+
     def test_a_world_without_the_setting_goes_on_without(self):
         path = self.directory / "old.save"
         create_world(path, seed=5, config=without())
@@ -501,6 +604,11 @@ class Pages(WebCase):
         self.assertEqual((status, page.count('class="theft"')), (200, min(number, 10)))
         self.assertIn("DEVELOPER VIEW", page)
         newest = data["thefts"][0]
+        with contextlib.closing(sqlite3.connect(path)) as conn:
+            saved = [kind for kind, in conn.execute("SELECT kind FROM theft ORDER BY day DESC, id DESC LIMIT 10")]
+        self.assertEqual([one["money"] for one in data["thefts"]], [theft.KINDS[kind] == "money" for kind in saved])
+        self.assertEqual(page.count(" (money), "), sum(theft.KINDS[kind] == "money" for kind in saved))
+        self.assertEqual({one["money"] for one in data["thefts"]}, {True, False})
         self.assertEqual([one["day"] for one in data["thefts"]], sorted((one["day"] for one in data["thefts"]), reverse=True))
         self.assertEqual(sum(one["thief"] for one in newest["people"]), 1)
         self.assertIn(newest["thief"]["name"], page)

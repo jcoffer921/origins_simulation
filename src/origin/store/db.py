@@ -17,7 +17,7 @@ SCHEMA_VERSION = 14
 # what an argument is about, one of schema 11 none for hours of work, one of schema 12 none for what
 # a workplace is, and one of schema 13 none for thefts. Each goes on without.
 _ALSO_OPENED = (9, 10, 11, 12, 13)
-RULES_VERSION = 18
+RULES_VERSION = 19
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
 # Rules 9 added social life, which a world of rules 8 does not have and goes on without.
@@ -39,7 +39,10 @@ CALENDAR = "gregorian-utc-1"
 # and small moments follow that and no longer the sector. An older world's settings have no places.
 # Rules 18 let somebody take something at work (engine/theft.py). The rates are in the world's own settings, so an older
 # world has no thefts.
-SUPPORTED_RULES = (8, 9, 10, 11, 12, 13, 14, 15, 16, 17, RULES_VERSION)
+# Rules 19 let whoever works there think of it once in 30 days, end a reason when somebody at home starts a new job, and
+# never let an owner see their own thing being hidden. The world's own settings say so (`every`), and a world of rules 18
+# has no such setting.
+SUPPORTED_RULES = (8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, RULES_VERSION)
 QUARTERLY_RULES = tuple(range(1, RULES_VERSION + 1))  # M2 changed nothing for quarterly worlds
 SUPPORTED_CALENDARS = (CALENDAR,)
 _LOOKS = 10

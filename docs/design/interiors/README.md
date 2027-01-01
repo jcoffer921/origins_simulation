@@ -6,6 +6,18 @@
 
 ## What exists
 
+### Diner
+
+[Empty room](diner/room-empty.webp) · [Matching storefront](../buildings/diner-01.webp) · [Game copy](../../../src/origin/web/assets/interiors/diner/room-empty.webp)
+
+The 1672 × 941 room includes the dining area, office, storeroom and kitchen. The short counter leaves a clear path to the office. The blue mat marks the front entrance. The solid gray service door has a silver lever and opens onto the step beside the two trash cans.
+
+| Original PNG | SHA-256 |
+|---|---|
+| `diner-room-v3.png` | `70a460ef4fb5669a82e3fd084a32a9a99e04204ea640b69dba44dde1451c453d` |
+
+### Millbrook Pottery
+
 All three belong to the third handwritten case, "The Heron Vase", an example outside the game (`tools/heron_case.py`). The tool loads its own copies in `tools/heron_case/art`.
 
 | File | Shows | Made from | Status |

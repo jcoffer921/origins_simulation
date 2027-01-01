@@ -286,7 +286,7 @@ def thefts(view, most: int = 10) -> dict | None:
         return {"what": name, "date": _date(at), "who": person(lost), "about": "lives with the thief"}
 
     found = []
-    for row in _rows(conn, "SELECT t.*, w.name AS place, k.kind, r.name AS town FROM theft t JOIN workplace w ON w.id = t.workplace_id"
+    for row in _rows(conn, "SELECT t.*, w.name AS place, k.kind AS sort, r.name AS town FROM theft t JOIN workplace w ON w.id = t.workplace_id"
                            " JOIN workplace_kind k ON k.workplace_id = w.id JOIN region r ON r.id = w.region_id"
                            " ORDER BY t.day DESC, t.id DESC LIMIT ?", most):
         number, thief, start, end = row["id"], row["thief_id"], row["day"] * DAY, (row["day"] + 1) * DAY
@@ -304,7 +304,7 @@ def thefts(view, most: int = 10) -> dict | None:
                 claimed = theft.PARTS[one["claimed"]]
         verdict = theft_proof.judge(theft_proof.load(conn, number))
         found.append({
-            "day": _date(start), "place": row["place"], "kind": row["kind"], "town": row["town"],
+            "day": _date(start), "place": row["place"], "kind": row["sort"], "town": row["town"],
             "from": _clock(row["hour"]), "to": _clock(row["hour"] + 4), "taken": _clock(row["hour"] + row["taken"]), "quarter": row["taken"],
             "thief": person(thief), "reason": reason(row["reason"], row["source"], thief), "thing": theft.THINGS[row["thing"]], "money": row["kind"] == theft.MONEY,
             "mark": row["mark"], "owner": person(row["owner_id"]), "kept": theft.PARTS[row["kept"]], "claimed": claimed,

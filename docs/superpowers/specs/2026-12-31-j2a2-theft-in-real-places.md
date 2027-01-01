@@ -1,12 +1,26 @@
 # Origin • J2a.2: Theft in Real Places
 
-Version 1.1 · December 31, 2026 · Owner: Jason Coffer (Jay)
+Version 1.2 · December 31, 2026 · Owner: Jason Coffer (Jay)
 Coding-agent handoff · jcoffer921/origins_simulation · branch phase1/stage1a-m2a
 Checked against commit 8721a41.
 
-**Status (Jay, 2026-12-31).** J2a.1 is accepted. The nine answers in section 13 and the points below them are CONFIRMED, and so is what version 1.1 adds, where it says so. **Step J2a.2a, the truth, was continued at his word that day ("continue with what you were doing"). It is built by version 1.1 and awaits his review ([report](../../benchmarks/stage1a-j2a2a-theft-truth.md)). J2a.2b, J2a.2c and the second version are not authorized.**
+**Status (Jay, 2026-12-31).** J2a.1 is accepted. The nine answers in section 13 and the points below them are CONFIRMED, and so is what version 1.1 adds, where it says so. **Step J2a.2a, the truth, is accepted in principle (735c484). The changes he asked for the same day are built for new worlds and await his review ([report](../../benchmarks/stage1a-j2a2a-theft-truth.md)). J2a.2b, J2a.2c and the second version are not authorized.**
 
 **Version 1.1** adds who can steal, what is taken, and what the first version must leave open for the second. It changes sections 2 to 5, 11 and 12, and the end of section 13.
+
+**Version 1.2** adds his decisions after the first report, all CONFIRMED (2026-12-31) and for new worlds only:
+
+| Decision | Where |
+|---|---|
+| Whoever works at one of the eight places and has a reason thinks of it once every 30 days, on a day of their own. The chance is 10% each time for somebody of average integrity | [Section 3](#3-what-happens) |
+| A reason lasts a year at most. A job lost at home ends as a reason when that person starts a new job | Section 3 |
+| A watch, a jacket and a notebook of recipes can be taken too. No single thing is more than about a quarter of all thefts | Section 3 |
+| The owner of a thing is never the one who sees it being hidden | Section 3 |
+| People change rooms less during the saved hour: `stays` is 0.8, not 0.5 | [Section 4](#4-what-is-saved) |
+| The part of the daily rule about work is frozen | Section 4 |
+| About one provable case a year is accepted for the eight places. The aim of three waits until shops, garages and farms join | [Section 8](#8-how-often-and-what-it-may-cost) |
+| The tip jar stays out. A refused promotion points to something the workplace owns | [Section 13](#13-questions-for-jay) |
+| How an answer fills in the notebook (J2a.2b, design only) | [Section 6](#6-playing-it) |
 
 **Goal.** Someone in a real diner takes something, for a real reason. Jay walks in, talks to the people who were there, finds the lie and names someone. Nobody wrote the case.
 
@@ -27,7 +41,7 @@ Everything is PROPOSED until Jay says otherwise. The new order is his: **theft n
 | **Where** | Any workplace | **Places to eat and drink first** | They have the right number of people on duty (section 2) |
 | **Which cases the player gets** | All that become public, solvable or not | **Only those that can be proven.** The rest stay in town life | The crime note asks for it, and an unfair case feels broken |
 | **How it is played** | A page with questions | **A room to walk around in** | Jay: clicking and reading is not enough, and walking made it more fun |
-| **How often** | Six cases a year | **Three to start with** | Only eight places are used at first |
+| **How often** | Six cases a year | **About one to start with,** three when more places join | Only eight places are used at first |
 | **A trace of the thing itself** | None | **What became of it is saved** | A lie alone proves too little when few people are there |
 
 ## 2. Where it can happen, and who can steal
@@ -76,13 +90,14 @@ Not authorized. It is written down so that the first version does not stand in i
 
 ## 3. What happens
 
-1. **Someone decides alone,** at a free moment during their own shift. In the first version only staff on duty can (section 2). Nearly always they do not think of it. They need a reason, a chance, and to be the kind of person who might.
+1. **Someone decides alone,** on a day they work. In the first version only staff on duty can (section 2). **Once every 30 days, on a day of their own, they think of it. The chance is 10% each time for somebody of average integrity (CONFIRMED).** If that day is a day off, nothing happens that time. They need a reason, a chance, and to be the kind of person who might.
 2. **The reason is a real, saved event:** someone at home lost a job, a promotion was refused, their post is about to be cut, or they resent someone there. No reason, no theft.
+   - **A reason lasts a year at most (CONFIRMED).** A job lost at home ends earlier, when that person starts a new job. This reads the saved event of starting it, never whether somebody has a job now.
    - **Being unemployed is never a reason by itself, and never raises the odds by itself (CONFIRMED).** A reason is a real saved event, such as losing the job, a long search or a grudge. People with jobs have reasons that are just as strong.
    - **Employment status is never evidence (CONFIRMED).** No line, page or hint suggests that somebody did it because they have no job.
 3. **The thing is real too.** It has an owner, a place where it is kept, and a mark or number.
 4. **At the end of that day,** the engine works out who was on duty and saves the last hour (section 4).
-5. **Something becomes of it.** One of these is drawn and saved: hidden there, taken home, sold to a real resident, or put back unseen within a week.
+5. **Something becomes of it.** One of these is drawn and saved: hidden there, taken home, sold to a real resident, or put back unseen within a week. Somebody may see it being hidden, but never its owner (CONFIRMED).
 6. **Someone notices,** usually the next working day. Only then is anything public.
 
 **Never used:** sex, age group, ancestry, faith, orientation, town, or how humble a job is. Also never: bookmarks, what the player does, or how long it has been quiet. Household means are not used, because they never change yet. Whether somebody has a job is not used either.
@@ -100,8 +115,9 @@ Not authorized. It is written down so that the first version does not stand in i
 | Thing | Kind | Kept in |
 |---|---|---|
 | A cash envelope, a cash box | Money | Office |
-| The tip jar | Money | Front during the day, so it cannot be taken there. It can be taken only once it is in the office after closing, while staff are still on duty |
+| The tip jar, **left out of the first version (CONFIRMED)** | Money | Front during the day, so it cannot be taken there. It can be taken only once it is in the office after closing, while staff are still on duty |
 | A set of knives, a case of bottles, a phone, a coworker's ring | Item | Kitchen, storeroom or office |
+| A watch, a jacket, a notebook of recipes (chefs and bakers only). Each belongs to one person (CONFIRMED) | Item | Kitchen or storeroom |
 
 ## 4. What is saved
 
@@ -119,6 +135,8 @@ Only at a theft, and only about people really there then. In the first version t
 
 **The parts of a place:** front, kitchen, storeroom, office, outside. The bakery and café use the same five.
 
+**How much they move (CONFIRMED):** at each new quarter of an hour, somebody simply stays 8 times in 10. Otherwise their work decides the room, which can be the same one. A new room or new company begins another stretch of the hour.
+
 **Nothing else may assume that everyone there works there:** no rule, page, line or check. Whoever needs to know asks for the role.
 
 **Everything else follows from these rows,** so it cannot contradict itself: who saw whom, who had the chance, and who can tell that a story is false.
@@ -128,7 +146,7 @@ Only at a theft, and only about people really there then. In the first version t
 - The theft saves its own hour. It is never worked out again.
 - `days.py` treats that hour as fixed, as it already does with public small moments.
 - It is worked out **after that day has ended,** when every small moment of the day is known. Somebody in a small moment elsewhere cannot be in the storeroom.
-- **The part of the daily rule about work is frozen for new worlds with this step.** Errands and library visits stay a draft.
+- **The part of the daily rule about work is frozen for new worlds with this step (CONFIRMED).** Errands and library visits stay a draft.
 - Shifts across midnight are left out for now. None of the eight places has one.
 
 ## 5. A fair case
@@ -185,6 +203,17 @@ The checker uses only what the player could really learn. It never reads the tru
 | The thief | Lies about one quarter of an hour. Everything else is true |
 | Whoever bought the thing | Tells the truth about who sold it, if asked |
 
+**One answer, one row (CONFIRMED, Jay, 2026-12-31).** Asked about that hour, a person says where they were, plus one remark in their own voice. The notebook then fills in a row for them:
+
+| | 7:00 | 7:15 | 7:30 | 7:45 |
+|---|---|---|---|---|
+| **Nora** (example) | Kitchen, with Sam | Kitchen, with Sam | Front, alone | Front, with Lee |
+
+- Each quarter of an hour has the room and who they **say** was there.
+- **It marks no contradiction.** The player compares the rows.
+- **The thief's row shows the false room like any other.** Nothing in the row, its wording or its order tells it apart, and the page is not told.
+- A row appears only after that person has answered.
+
 **In the first version only the thief lies.** The crime note also wants innocent people who lie to hide something of their own. That makes better cases, but only once the simple ones work.
 
 **The lines.** About 60 patterns with a place for a name, a time and a part of the room, in at least four voices. Astra writes them: witty, not corny. Jay approves every one. The voice comes from traits, never from identity. No text-to-speech and no AI while the game runs.
@@ -208,11 +237,11 @@ The checker uses only what the player could really learn. It never reads the tru
 
 ## 8. How often, and what it may cost
 
-**Three cases a year for 2,000 people,** counting only provable ones. For that, perhaps five to eight thefts a year must happen. Step 1 measures it.
+**About one provable case a year for 2,000 people is accepted for the eight places (CONFIRMED, Jay, 2026-12-31).** The aim of three waits until shops, garages and farms join. Measured: 1.7 thefts and 0.9 provable cases a year.
 
-- With eight places, each has a case about every two to three years. Six a year would mean one every 16 months in every restaurant, which feels like a machine.
-- People answer questions for 60 days. Someone can be named for 6 months. With three a year, a case is open for naming about 78% of the time.
-- When shops and garages join, the number can rise to six.
+- With eight places, each has a case about every eight years. Six a year would mean one every 16 months in every restaurant, which feels like a machine.
+- People answer questions for 60 days. Someone can be named for 6 months. With one a year, a case is open for naming about 40% of the time. With three it would be 78%.
+- When shops, garages and farms join, the aim is three. Whether it may rise to six after that is OPEN.
 - The chance is set once for a world. It never reacts to a quiet year.
 
 | Limit, more than J2a | 2,000 people | 100,000 people |
@@ -269,6 +298,9 @@ The table in section 6 of the older plan stays, with these changes:
 10. Swapping only whether somebody has a job, with the same saved events, changes no odds.
 11. Nothing is taken from the front in the first version.
 12. No line says that nobody else was there.
+13. No owner ever sees their own thing being hidden.
+14. No theft uses a job lost at home after that person started a new job.
+15. Swapping only who told the lie in a copy changes nothing in the notebook but the facts in the rows (J2a.2b).
 
 **Measure, in seeds 31 to 33 and 101 to 120:** thefts and cases a year, share that can be proven (all, items, money), items for each money theft, reasons, places, people on duty, repeat thieves, lost jobs, quiet lives, time, memory and save size.
 
@@ -284,7 +316,7 @@ Robbery, violence and murder. Children as thieves, in any version. Strangers. Fo
 |---|---|---|
 | 1 | Restaurants and bars first? | **Yes.** They have the right number of people |
 | 2 | Only provable thefts become cases? | **Yes** |
-| 3 | Three cases a year to start? | **Yes,** six when more places join |
+| 3 | Three cases a year to start? | **Yes,** six when more places join. Changed by version 1.2: about one, and three when more places join |
 | 4 | Only the thief lies in the first version? | **Yes** |
 | 5 | The truth is shown only if someone admits it? | **Yes,** except in the test step |
 | 6 | Does a thief who admits it lose the job in about half the cases? | **Yes** |
@@ -301,10 +333,12 @@ Robbery, violence and murder. Children as thieves, in any version. Strangers. Fo
 5. "The last hour" is the hour in which the thing was taken.
 6. Four notes, in the notebook and in naming. This replaces "up to three notes" in section 7.
 
-**OPEN after version 1.1.** J2a.2a is built with the suggestions in 1, 2 and 4, so that they can be judged. None is confirmed:
+**Points left after version 1.1.** 1 and 2 are settled (CONFIRMED, 2026-12-31). The others are OPEN; J2a.2a is built with the suggestion in 4:
 
-1. **The tip jar can never be taken yet.** It needs an hour after closing with 4 to 9 people on duty. Read from three worlds, over the last 60 days of year six: no such hour in any of the eight places. At the diners, the tavern and the evening restaurant everybody leaves at closing time. **Suggested:** leave it out of the first version.
-2. **What does a refused promotion point to?** It is neither need nor a grudge against one person. **Suggested:** something that belongs to the workplace.
+1. **The tip jar can never be taken yet.** It needs an hour after closing with 4 to 9 people on duty. Read from three worlds, over the last 60 days of year six: no such hour in any of the eight places. At the diners, the tavern and the evening restaurant everybody leaves at closing time. **It stays out.**
+2. **What does a refused promotion point to?** It is neither need nor a grudge against one person. **Something the workplace owns.**
 3. **What is a long search?** It lasts, and the rule asks for an event. **Suggested:** the day a search passes a set length. Staff on duty have a job, so in the first version it could only be a search that ended before.
 4. **Two items for each money theft, or what fits the reason?** Both cannot be set freely, because the reasons decide a part of the mix. **Suggested:** the reason decides, and the ratio is the aim for the choice that is left.
 5. **A child at the front** in the second version: a witness, or left out? Leaving them out makes "who was there" incomplete.
+6. **Lines for the remark (J2a.2b).** None of the [20 approved lines](2026-12-31-theft-witness-lines.md) is said when somebody tells where they were, and their placeholders name only a phone, a watch and cash. The remark needs its own lines, and the other things need theirs.
+7. **Does the row of somebody who will not talk stay empty?** **Suggested:** yes, with "Did not say", the same for everybody.

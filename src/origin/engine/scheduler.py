@@ -152,7 +152,7 @@ def _between_people(store: Store, config: Config, since: int) -> None:
         if store.social is None or store.social.grown_up_by(store.sim_time):
             store.social = social.Social(store, config, since)
         store.social.step(store.free, since, store.sim_time)
-        theft.step(store, config, store.sim_time)
+        theft.step(store, config, since, store.sim_time)
     finally:
         if looking:
             gc.enable()

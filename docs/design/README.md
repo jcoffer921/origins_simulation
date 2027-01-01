@@ -31,8 +31,8 @@ The names in Jay's designs are final. Jay may still change any decision in this 
 | [environment](environment/README.md) | Scenes of each town | Six loading scenes: three towns, day and night | Yes (2026-12-27), may change | The same scenes without lettering, date or bar |
 | [characters](characters/README.md) | People: faces, builds, clothing | 17 concept sheets, and portrait parts made from them. Four large portraits for the third handwritten case, three of them stand-ins. Seven sheets in a [taller style](characters/taller-style/README.md) | Style, builds and [portraits](characters/README.md#portraits): yes. The taller style: for testing only (2026-12-30). The rest is provisional | Glasses, earrings and builds, later |
 | [animations](animations/README.md) | Movement | Maya's walk and a [taller walk study](animations/README.md#taller-walk), both in four directions | One shared walk: yes. Size and speeds: open | Review the taller walk |
-| [buildings](buildings/README.md) | Outsides of workplaces and homes | Nothing | Nothing to approve yet | Trading, Kitchen, School and one home for each town |
-| [interiors](interiors/README.md) | Insides of workplaces and homes | One room, Millbrook Pottery, with and without people | Not yet | The real pictures to replace the repaired copies |
+| [buildings](buildings/README.md) | Outsides of workplaces and homes | Diner storefront with a blank sign | Pending review | Closed diner, Trading, School and one home for each town |
+| [interiors](interiors/README.md) | Insides of workplaces and homes | Empty diner and Millbrook Pottery with and without people | Pending review | The original pottery pictures to replace the repaired copies |
 | [maps](maps/README.md) | The county and the three towns from above | Nothing | Nothing to approve yet | A rough county map |
 | [icons](icons/README.md) | Small signs for public events | Nothing | Nothing to approve yet | The 12 kinds that happen in play today |
 
@@ -48,12 +48,14 @@ The names in Jay's designs are final. Jay may still change any decision in this 
 
 ## Art the game loads
 
-`src/origin/web/assets` is reserved for it. It holds `title`, `towns` and `portraits` so far. Create each other folder below only with its first real file.
+`src/origin/web/assets` holds the game copies. Create a folder only with its first real file. The diner files are ready for use. No page loads them yet.
 
 | Folder | For |
 |---|---|
 | `title` | Title screen and menu: `background.webp`, with the painted lettering covered |
 | `towns` | Town scenes, cropped to the top 690 rows, above the painted lettering |
+| `buildings` | [Diner storefront](../../src/origin/web/assets/buildings/diner-01.webp) on a transparent background |
+| `interiors` | [Empty diner](../../src/origin/web/assets/interiors/diner/room-empty.webp) with the matching gray service door |
 | `portraits` | People's faces: `parts.txt`, small parts written as letters so that the game can color them. Not WebP |
 | `icons` | Event icons |
 | `fonts` | Lettering, with its license |

@@ -28,7 +28,7 @@ All CONFIRMED by Jay on 2026-12-31.
 | **Whereabouts** | No page ever shows them. In the library you see who is where you are, and nothing else |
 | **Everybody present is shown** | Nobody real is ever turned away to fit the room (section 5) |
 
-**OPEN, a contradiction for Jay:** theft comes before step 2, but version 1 of the rule is not frozen until step 2 is accepted. A theft that relied on a draft would become false when the draft changes. Either theft stays in test worlds until then, or the part about work is frozen earlier, on its own. **Done with J2a.2a, for new worlds: the part about work is frozen,** and a test fails if it changes. Errands and library visits stay a draft. Accepting J2a.2a accepts this, although step 1 as a whole still awaits his review. Its [design](2026-12-31-j2a2-theft-in-real-places.md) says so (section 4).
+**OPEN, a contradiction for Jay:** theft comes before step 2, but version 1 of the rule is not frozen until step 2 is accepted. A theft that relied on a draft would become false when the draft changes. Either theft stays in test worlds until then, or the part about work is frozen earlier, on its own. **Settled (CONFIRMED, Jay, 2026-12-31): the part about work is frozen for new worlds,** and a test fails if it changes. Errands and library visits stay a draft, and step 1 as a whole still awaits his review. Its [design](2026-12-31-j2a2-theft-in-real-places.md) says so (section 4).
 
 ## 1. What a day looks like
 

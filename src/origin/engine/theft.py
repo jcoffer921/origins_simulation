@@ -1,6 +1,7 @@
 """Somebody takes something at work (J2a.2a). Rules: docs/superpowers/specs/2026-12-31-j2a2-theft-in-real-places.md
 
-A theft needs a free moment on a day of work, a reason that is a real saved event, and a chance: an hour with 4 to 9 people
+Whoever works at one of the places thinks of it once in 30 days, on a day of their own. A theft needs that to be a day of
+work, a reason that is a real saved event, and a chance: an hour with 4 to 9 people
 on duty, and a quarter of it in which nobody else is where the thing is kept. It is worked out once that day is over, when
 every small moment of it is known. Then it saves where everybody on duty was in that one hour, and it is never worked
 out again.
@@ -12,6 +13,7 @@ Nothing here reads who somebody is, what the player does, or how long it has bee
 A world whose settings have no `work.theft` has no thefts.
 """
 import collections
+import functools
 import json
 
 from origin.config import Config
@@ -27,7 +29,8 @@ from origin.store.db import Store
 # Numbers are saved, so new ones only go at the end.
 PARTS = ("front", "kitchen", "storeroom", "office", "outside")
 REASONS = ("post ending", "job lost at home", "not promoted", "resentment")
-THINGS = ("a cash envelope", "a cash box", "a case of bottles", "a set of knives", "a phone", "a ring")
+THINGS = ("a cash envelope", "a cash box", "a case of bottles", "a set of knives", "a phone", "a ring",
+          "a watch", "a jacket", "a notebook of recipes")
 KINDS = ("item", "money")  # money is always in something. That can be found and recognized, the cash cannot
 ROLES = ("staff", "customer", "former employee")  # why somebody was there. For now all are staff
 FATES = ("hidden", "taken home", "sold", "put back")
@@ -139,6 +142,20 @@ def _first_of(conn, day: int) -> int:
     return low
 
 
+def _events_from(conn, at: int) -> int:
+    """The number of the first event of the simulation from that time on. Those follow time. The generated past comes before
+    them, in no order, and has none of the events that matter here."""
+    low, high = 1, (conn.execute("SELECT MAX(id) FROM event").fetchone()[0] or 0) + 1
+    while low < high:
+        middle = (low + high) // 2
+        if conn.execute("SELECT 1 FROM event e JOIN event_meta m ON m.event_id = e.id WHERE e.id = ? AND e.sim_time >= ? AND"
+                        " m.origin = 'simulation'", (middle, at)).fetchone():
+            high = middle
+        else:
+            low = middle + 1
+    return low
+
+
 _KEPT: dict = {}
 
 
@@ -151,30 +168,48 @@ def _schedules(conn) -> dict:
     return _KEPT[text]
 
 
-def step(store: Store, config: Config, until: int) -> None:
-    """Everything about thefts up to `until`, after the step between people. Its last day may not be over: then the free
-    moments of that day wait in the save."""
+def _most(integrity: float) -> float:
+    """What `leaning` gives at most, whatever their traits and their reason."""
+    return min(3.0, max(1 / 3, 3 ** (1 - 2 * integrity) * 1.4 * 1.4))
+
+
+@functools.lru_cache(20_000)
+def own_day(seed: int, who: int, every: int) -> int:
+    """The day, counted in every stretch of `every` days, on which this person thinks of it if they have a reason."""
+    return int(draw(seed, who, "theft: own day", 0) * every)
+
+
+def step(store: Store, config: Config, since: int, until: int) -> None:
+    """Everything about thefts from `since` up to `until`, after the step between people. Its last day may not be over: then
+    it waits for the next step."""
     # A world saved in an older format has no table for them, whatever its settings say.
     if (rules := config.work.get("theft")) and store.conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'theft'").fetchone():
-        _Step(store, rules, until).run()
+        _Step(store, rules, since, until).run()
 
 
 class _Step:
-    def __init__(self, store: Store, rules: dict, until: int):
+    def __init__(self, store: Store, rules: dict, since: int, until: int):
         self.store, self.conn, self.seed, self.rules, self.until = store, store.conn, store.seed, rules, until
-        self.over = until // DAY  # every day before this one is
+        self.first, self.over = since // DAY, until // DAY  # the days that ended since: from the first, up to the second
+        self.every = rules.get("every")  # None: a world of 735c484, which goes on exactly as it did
+        self.events = {}  # a time -> the first event from then on
+        self.known = {}  # (when, who) -> their job, they themselves, integrity and the number drawn
 
     def run(self) -> None:
         find, end = self.conn.execute, self.over * DAY
-        thoughts = self._thoughts()
-        self.conn.executemany("INSERT INTO theft_thought VALUES (?, ?, ?)", [row for row in thoughts if row[0] >= end])
-        waiting = [row for row in thoughts if row[0] < end] + find("SELECT at, npc_id, which FROM theft_thought WHERE at < ?", (end,)).fetchall()
+        if self.every:
+            waiting = self._own_days()
+        else:
+            thoughts = self._thoughts()
+            self.conn.executemany("INSERT INTO theft_thought VALUES (?, ?, ?)", [row for row in thoughts if row[0] >= end])
+            waiting = [row for row in thoughts if row[0] < end] + find("SELECT at, npc_id, which FROM theft_thought WHERE at < ?", (end,)).fetchall()
         self.due = collections.defaultdict(list)
         for day, what, theft in find("SELECT day, what, theft_id FROM theft_due WHERE day < ?", (self.over,)):
             self.due[day].append((what, theft))
         if not waiting and not self.due:
             return
-        find("DELETE FROM theft_thought WHERE at < ?", (end,))
+        if not self.every:
+            find("DELETE FROM theft_thought WHERE at < ?", (end,))
         find("DELETE FROM theft_due WHERE day < ?", (self.over,))
         self.kinds = self.store.social.kinds
         by_day = collections.defaultdict(list)
@@ -187,8 +222,31 @@ class _Step:
             for what, theft in sorted(self.due.pop(day, ())):
                 self._comes(day, what, theft)
 
+    def _own_days(self) -> list[tuple]:
+        """(the last second of the day, who, the day) for whoever works at one of the places and thinks of it on one of these days,
+        if it could lead to anything."""
+        social, places = self.store.social, self.rules["places"]
+        if self.over <= self.first or social is None or not social.kinds:
+            return []
+        found, chance = [], self.rules["chance"]
+        # The workplaces first, and then only their own jobs. What rules out most people is read in the same go.
+        for who, started, ended, integrity, *about in self.conn.execute(
+                "SELECT j.npc_id, j.started, j.ended, (SELECT integrity FROM psychology WHERE npc_id = j.npc_id), j.workplace_id, j.grade,"
+                " j.post_id, n.birth_time, n.death_time, n.household_id FROM workplace_kind k"
+                " CROSS JOIN job j ON j.workplace_id = k.workplace_id CROSS JOIN npc n ON n.id = j.npc_id"
+                f" WHERE k.kind IN ({', '.join('?' * len(places))}) AND j.post_id IS NOT NULL AND j.started < ? AND (j.ended IS NULL OR j.ended >= ?)",
+                (*places, self.over * DAY, self.first * DAY)):
+            integrity = 0.5 if integrity is None else integrity
+            least = chance * _most(integrity)
+            for day in range(self.first + (own_day(self.seed, who, self.every) - self.first) % self.every, self.over, self.every):
+                at = (day + 1) * DAY - 1
+                if started < at and (ended is None or ended >= at) and (roll := draw(self.seed, who, "theft", day)) < least:
+                    found.append((at, who, day))
+                    self.known[at, who] = about[:3], about[3:], (integrity, roll)
+        return found
+
     def _thoughts(self) -> list[tuple]:
-        """The free moments of whoever works at one of the places, if they could lead to anything."""
+        """Until 735c484: the free moments of whoever works at one of the places, if they could lead to anything."""
         free, social = self.store.free, self.store.social
         if not free or social is None or not social.kinds:
             return []
@@ -207,27 +265,30 @@ class _Step:
 
     def _consider(self, day: int, at: int, who: int, which: int) -> None:
         find, end = self.conn.execute, (day + 1) * DAY
-        job = find("SELECT workplace_id, grade, post_id FROM job WHERE npc_id = ? AND started < ? AND (ended IS NULL OR ended >= ?)",
-                   (who, at, at)).fetchone()
-        born, died, house = find("SELECT birth_time, death_time, household_id FROM npc WHERE id = ?", (who,)).fetchone()
+        job, person, (integrity, *roll) = self.known.pop((at, who), None) or (
+            find("SELECT workplace_id, grade, post_id FROM job WHERE npc_id = ? AND started < ? AND (ended IS NULL OR ended >= ?)",
+                 (who, at, at)).fetchone(),
+            find("SELECT birth_time, death_time, household_id FROM npc WHERE id = ?", (who,)).fetchone(),
+            find("SELECT integrity FROM psychology WHERE npc_id = ?", (who,)).fetchone() or (0.5,))
+        born, died, house = person
         if job is None or died is not None or calendar.age(born, day * DAY) < GROWN:
             return
         place, grade, post = job
-        if find("SELECT 1 FROM theft WHERE day = ? AND workplace_id = ?", (day, place)).fetchone():
-            return
-        # First what is cheap to read and rules out most: whether any reason at all could be enough for this person.
-        integrity, = find("SELECT integrity FROM psychology WHERE npc_id = ?", (who,)).fetchone() or (0.5,)
-        traits = {NAMES.get(trait) for trait, in find("SELECT trait_id FROM trait WHERE npc_id = ?", (who,))}
-        roll = draw(self.seed, who, "theft", which)
-        if roll >= self.rules["chance"] * max(leaning(integrity, traits, reason) for reason in REASONS):
-            return
+        # The order below only spares reading: first what rules out most people, and their traits only where they could decide.
+        roll, traits = roll[0] if roll else draw(self.seed, who, "theft", which), None
+        if roll >= self.rules["chance"] * leaning(integrity, (), ""):
+            traits = self._traits(who)
+            if roll >= self.rules["chance"] * max(leaning(integrity, traits, reason) for reason in REASONS):
+                return
         met = self._met(who, day)
-        if any(one[1] == at for one in met):
+        if not self.every and any(one[1] == at for one in met):
             return  # they spent it on somebody, so it was not free
-        before = find("SELECT reason, source FROM theft WHERE thief_id = ?", (who,)).fetchall()
-        reasons = [one for one in self._reasons(day, who, place, grade, house, met) if one[1:3] not in before]
-        if not reasons:
+        reasons = self._reasons(day, who, place, grade, house, met)
+        if not reasons or find("SELECT 1 FROM theft WHERE day = ? AND workplace_id = ?", (day, place)).fetchone():
             return
+        before = find("SELECT reason, source FROM theft WHERE thief_id = ?", (who,)).fetchall()
+        reasons = [one for one in reasons if one[1:3] not in before]
+        traits = self._traits(who) if traits is None else traits
         odds = self.rules["chance"] * (self.rules["again"] if before else 1)
         reasons = [one for one in reasons if roll < odds * leaning(integrity, traits, REASONS[one[1]])]
         if not reasons:
@@ -241,6 +302,9 @@ class _Step:
                 hour = hours[int(draw(self.seed, who, "theft hour", which) * len(hours))]
                 self._take(near, day, place, hour, dict(there)[hour], who, which, reason, source, against)
                 return
+
+    def _traits(self, who: int) -> set:
+        return {NAMES.get(trait) for trait, in self.conn.execute("SELECT trait_id FROM trait WHERE npc_id = ?", (who,))}
 
     def _hours(self, near: Near, place: int, day: int, who: int) -> list[tuple[int, list[int]]]:
         """(when it begins, who is on duty) for every whole hour with the right number of people, the thief among them, and
@@ -284,15 +348,28 @@ class _Step:
         """(how strong, which, what is behind it, whom it is against) of all they have at the end of that day."""
         find, end, weights, found = self.conn.execute, (day + 1) * DAY, self.rules["reasons"], []
         since = end - YEAR_BACK * DAY
+        if since not in self.events:
+            self.events[since] = _events_from(self.conn, since)
+        first = self.events[since]  # so that nobody's whole past is read for the events of one year
         events = ("SELECT e.id, e.payload FROM event_participant p JOIN event e ON e.id = p.event_id WHERE p.npc_id = ?"
-                  " AND e.sim_time >= ? AND e.sim_time < ? AND e.kind IN ")
-        for event, payload in find(events + "('post_cut', 'closure')", (who, since, end)):
+                  " AND p.event_id >= ? AND e.sim_time < ? AND e.kind IN ")
+        for event, payload in find(events + "('post_cut', 'closure')", (who, first, end)):
             payload = json.loads(payload)
             if payload.get("ends", payload.get("closes")) >= end:
                 found.append((weights["post ending"], 0, event, None))
-        for other, in find("SELECT id FROM npc WHERE household_id = ? AND id <> ?", (house, who)).fetchall():
-            found += [(weights["job lost at home"], 1, event, None)
-                      for event, _ in find(events + "('job_loss')", (other, since, end))]
+        at_home = collections.defaultdict(list)
+        for other, event in find(
+                "SELECT n.id, e.id FROM npc n CROSS JOIN event_participant p ON p.npc_id = n.id CROSS JOIN event e ON e.id = p.event_id"
+                " WHERE n.household_id = ? AND n.id <> ? AND p.event_id >= ? AND e.sim_time < ? AND e.kind = 'job_loss'",
+                (house, who, first, end)):
+            at_home[other].append(event)
+        for other, lost in sorted(at_home.items()):
+            if lost and self.every:  # over as soon as they start another job
+                again = find("SELECT e.sim_time, e.id FROM event_participant p JOIN event e ON e.id = p.event_id WHERE p.npc_id = ? AND"
+                             " p.event_id >= ? AND e.sim_time < ? AND e.kind = 'hiring' ORDER BY 1 DESC, 2 DESC", (other, first, end)).fetchone()
+                lost = [event for event in lost if again is None or (find(
+                    "SELECT sim_time FROM event WHERE id = ?", (event,)).fetchone()[0], event) > again]
+            found += [(weights["job lost at home"], 1, event, None) for event in lost]
         found += [(weights["not promoted"], 2, vacancy, None) for vacancy, in find(
             "SELECT a.vacancy_id FROM (SELECT vacancy_id, refused_at FROM application WHERE npc_id = ? UNION ALL SELECT vacancy_id,"
             " refused_at FROM refusal WHERE npc_id = ?) a JOIN vacancy v ON v.id = a.vacancy_id JOIN post p ON p.id = v.post_id"
@@ -354,7 +431,7 @@ class _Step:
         conn.executemany("INSERT INTO theft_there VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [
             (theft, npc_id, *paths[npc_id], claimed if npc_id == who else None,
              0 if npc_id == who else self._talks(npc_id, who, which, day, staff), STAFF) for npc_id in staff])
-        self._hides(theft, day, paths, who, which, taken, kept, kind)
+        self._hides(theft, day, paths, who, which, taken, kept, kind, owner)
 
     def _path(self, npc_id: int, place: int, day: int, work: str) -> list[int]:
         """Where their own work takes them in the four quarters."""
@@ -369,14 +446,15 @@ class _Step:
                against: int | None, rolls: list[float]) -> tuple | None:
         """(what, an item or money, whose, the part it is kept in, the quarter in which it is left alone). It fits the reason: a
         grudge points to what is that person's, a refused promotion to what is the workplace's, need to money or to what can be
-        sold, which every item here can."""
+        sold, which is every item that does not say otherwise."""
         here, choice = self.kinds.kinds[place], ([], [])
         for name, thing in self.rules["things"].items():
-            if here not in thing.get("only", (here,)):
+            if here not in thing.get("only", (here,)) or reason in ("post ending", "job lost at home") and not thing.get("sells", True):
                 continue
-            owners = [None]
-            if thing["whose"] != "the place":
-                owners = [npc_id for npc_id in staff if npc_id != who and thing["whose"] in ("anybody", work[npc_id])]
+            owners, whose = [None], thing["whose"]
+            if whose != "the place":  # "anybody", one occupation or several
+                fits = (whose,) if isinstance(whose, str) else whose
+                owners = [npc_id for npc_id in staff if npc_id != who and ("anybody" in fits or work[npc_id] in fits)]
             if reason == "resentment":
                 owners = [npc_id for npc_id in owners if npc_id == against]
             if reason == "not promoted":
@@ -405,7 +483,8 @@ class _Step:
 
     # What becomes of the thing
 
-    def _hides(self, theft: int, day: int, paths: dict, who: int, which: int, taken: int, kept: int, kind: int) -> None:
+    def _hides(self, theft: int, day: int, paths: dict, who: int, which: int, taken: int, kept: int, kind: int,
+               owner: int | None) -> None:
         rolls, rules = draw_many(self.seed, who, "theft: after", which, 8), self.rules
         fates = [(FATES.index(what), weight) for what, weight in rules["fate"].items() if kind != MONEY or what != "sold"]
         fate, part, witness = _pick(fates, rolls[0]), None, None
@@ -414,7 +493,8 @@ class _Step:
             if part in (kept, OUTSIDE):
                 fate, part = HOME, None  # there was no moment for it
             else:
-                there = [npc_id for npc_id, path in paths.items() if npc_id != who and path[taken + 1] == part]
+                there = [npc_id for npc_id, path in paths.items() if npc_id != who and path[taken + 1] == part
+                         and not (self.every and npc_id == owner)]  # the owner would have said so at once
                 if there and rolls[1] < rules["seen_hiding"]:
                     witness = there[int(rolls[2] * len(there))]
         self.conn.execute("INSERT INTO theft_fate VALUES (?, 0, ?, ?, ?, NULL, ?)",

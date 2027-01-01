@@ -1,110 +1,124 @@
 # Stage 1A: theft in real places, the truth (J2a.2a)
 
-2026-12-31. For new worlds only. The [design](../superpowers/specs/2026-12-31-j2a2-theft-in-real-places.md) is Jay's, version 1.1. **Built, not committed, awaits his review.** No player page shows anything of it. Cases, naming, customers and shops are not built.
+2026-12-31. For new worlds only. The [design](../superpowers/specs/2026-12-31-j2a2-theft-in-real-places.md) is Jay's, version 1.2. He accepted the first version (735c484) in principle and asked for changes. **They are built, not committed, and await his review.** No player page shows anything of it. Cases, naming, customers and shops are not built.
 
-- **It works, and every provable case has exactly one answer.** 232 cases in 46 runs of ten years were also solved by trying every possible story.
-- **There are far too few cases.** With my guess for the chance there is **one provable case in three years, not three a year.** Even if everybody who could steal did, there would be 0.7 a year. [Section 3](#3-what-could-give-more) has the options. Jay chooses.
-- **About two thirds of the noticed thefts can be proven,** well above the limit of 3 in 10. Items more often (about 75%) than money (about 57%).
-- **All limits are met.**
+- **About one provable case a year:** 0.94, between 0.4 and 1.6 in 23 worlds. It was 0.33.
+- **Every provable case has exactly one answer.** 987 cases in 46 runs of ten years were also solved by trying every possible story.
+- **61% of the noticed thefts can be proven,** less than before (68%). Calmer rooms explain most of it ([section 2](#2-what-calmer-rooms-do)).
+- **All limits are met,** the one for time at 100,000 people narrowly.
 
 ## 1. What happens in a world
 
 Seeds 31 to 33 and 101 to 120, ten years each, 2,000 people. "Certain" is the same with a chance of 100%. It shows the most that these rules can give.
 
-| | As built (chance 30%) | Certain (100%) |
-|---|---|---|
-| Thefts a year | 0.55 | 1.12 |
-| Noticed | 0.49 | 0.98 |
-| **Provable cases a year** | **0.33** (0 to 0.9) | **0.67** (0.1 to 1.3) |
-| Noticed thefts that can be proven | 68% | 69% |
-| Items for each money theft (aim: 2) | 1.7 | 2.1 |
-| Provable: items | 73% of 74 | 75% of 152 |
-| Provable: money | 59% of 39 | 56% of 73 |
-| Thefts by somebody who had done it before, in 230 years | 2 | 5 |
-| Worlds without one provable case in ten years | 1 of 23 | 0 of 23 |
+| | First version (30%) | **Now (10%, every 30 days)** | Now, certain (100%) |
+|---|---|---|---|
+| Thefts a year | 0.55 | **1.70** | 5.90 |
+| Noticed | 0.49 | **1.56** | 5.38 |
+| **Provable cases a year** | 0.33 (0 to 0.9) | **0.94** (0.4 to 1.6) | 3.35 (2.1 to 4.9) |
+| Noticed thefts that can be proven | 68% | **61%** | 62% |
+| Items for each money theft (aim: 2) | 1.7 | **1.7** | 1.4 |
+| Provable: items | 73% of 74 | **69% of 226** | 67% of 721 |
+| Provable: money | 59% of 39 | **47% of 132** | 55% of 516 |
+| Thefts by somebody who had done it before, in 230 years | 2 | **8 of 390** | 182 of 1,356 |
+| Worlds without one provable case in ten years | 1 of 23 | **0 of 23** | 0 of 23 |
 
-**Where and why,** chance of 100%, 257 thefts:
+**Where and why,** now, 390 thefts:
 
 | | |
 |---|---|
-| Places | Diners 164, tavern 32, bakery 24, café 19, evening restaurant 18 |
-| Reasons | Somebody at home lost a job 131, resentment 67, their own post is ending 46, not promoted 13 |
-| People on duty | Every number from 4 to 9, mostly 7 to 9 |
-| Why it cannot be proven | Nobody contradicts the thief 38, it could be somebody else 32 |
+| Places | Diners 253, tavern 44, bakery 42, café 35, evening restaurant 18 |
+| Reasons | Resentment 130, somebody at home lost a job 128, their own post is ending 104, not promoted 30 |
+| People on duty | 4: 31, 5: 58, 6: 72, 7: 78, 8: 88, 9: 65 |
+| What became of it | Taken home 224, hidden 72, put back 59, sold 37 |
+| Why it cannot be proven | It could be somebody else 82, nobody contradicts the thief 59 |
 
-- **Spite is not the main reason.** I had told Jay it would be. A job lost at home is: half of all thefts.
-- **Money is harder to prove** in part because it is never sold, so nobody sees it with a buyer.
+**How often each thing is taken**
+
+| Thing | Thefts | Share |
+|---|---|---|
+| Cash box | 82 | 21% |
+| Jacket (new) | 73 | 19% |
+| Phone | 63 | 16% |
+| Cash envelope | 62 | 16% |
+| Case of bottles | 48 | 12% |
+| Watch (new) | 31 | 8% |
+| Ring | 27 | 7% |
+| Set of knives | 4 | 1% |
+| Notebook of recipes (new) | 2 | 1% |
+
+- **No single thing is more than a quarter.**
+- **The notebook of recipes is rare.** I let only a grudge point to it, because it is hard to sell, and the grudge must then be against a chef or a baker who is there.
 - **Lost jobs and quiet lives do not change.** Nothing follows from a theft yet, and a test compares every other table with a world without thefts.
 
-## 2. Why so few
+## 2. What calmer rooms do
 
-Measured before version 1.1, with a chance of 100%, in 12 worlds over ten years. For 2,000 people a year:
+`stays` is now 0.8 instead of 0.5. **How many different stretches each person's hour has.** A new room or new company begins another:
 
-| | Left |
+| Stretches | With 0.5 | **With 0.8** |
+|---|---|---|
+| 1, the same all hour | 2% | **13%** |
+| 2 | 11% | **30%** |
+| 3 | 32% | **38%** |
+| 4, something new every quarter | 55% | **18%** |
+| On average | 3.4 | **2.6** |
+
+**What it costs,** the same 23 seeds:
+
+| | Noticed thefts that can be proven, 0.5 | 0.8 |
+|---|---|---|
+| First version, chance 100% | 69% | 66% |
+| Now, chance 100% | 63% | 62% |
+| **Now, chance 10%** | 66% | **61%** |
+
+- **The three points the reviewer found are confirmed** with the rules of the first version. My worlds start a little lower: 69% instead of 72%.
+- **With the usual chance I see five points, with the certain one only one.** There are about 360 noticed thefts in each column of the last row, so two or three points either way are luck.
+- **Provable cases went from 1.06 to 0.94 a year.** That is still about one.
+
+## 3. What changed
+
+| Change | How it works |
 |---|---|
-| Free moments of the 120 to 140 people who work at the eight places | 212 |
-| Not spent on another person | 102 |
-| With a reason that has not served before | 6.7 |
-| By somebody who would, on a day they work | 3.5 |
-| With 4 to 9 people on duty for a whole hour | 2.0 |
-| And the person they resent is there | 1.3 |
-| **Thefts** | **1.2** |
+| **Once every 30 days** | Each person has a day of their own, drawn once. If it is a day off, nothing happens that time |
+| **A reason ends** | After a year, or for a job lost at home on the day that person starts a new job. Only the saved event is read |
+| **New things** | A watch and a notebook in the kitchen, a jacket in the storeroom. Each belongs to somebody on duty. The phone counts for less |
+| **The owner never sees it being hidden** | They are left out when the witness is chosen |
+| **Cash is money on the developer page** | It was called an item |
+| **Calmer rooms** | Section 2 |
 
-The two large losses are that **few people have a reason,** and that **they think of it less than twice a year.**
+**My own change:** money is now taken half the time when both money and an item are possible. It was 40%. The new things are all items, and this keeps the mix near two items for each money theft.
 
-## 3. What could give more
-
-Experiments in six seeds over ten years. **None is in the game.** For shops I guessed how people move about, because nobody has designed their rooms.
-
-| | Chance | Thefts a year | **Provable cases a year** | Thefts by repeat thieves |
-|---|---|---|---|---|
-| **The eight places, as built** | 30% | 0.6 | **0.4** | 0% |
-| | 100% | 1.2 | 0.7 | 0% |
-| **The eight places, and a thought once a month** | 10% | 2.1 | **1.2** | 2% |
-| | 30% | 3.9 | 2.3 | 11% |
-| **With shops, garages and farms** | 30% | 1.4 | 1.0 | 1% |
-| | 100% | 3.2 | 2.0 | 1% |
-| **Both** | 5% | 3.3 | 2.0 | 3% |
-| | **10%** | 5.1 | **3.1** | 5% |
-| | 30% | 9.2 | 5.7 | 13% |
-| Every workplace | 30% | 2.2 | 1.4 | 1% |
-
-"A thought once a month": whoever has a reason thinks of it once in 30 days, instead of only in the free moments they have for everything else.
-
-**Suggested:** the thought once a month, at 10% a month, with the eight places. It gives about one case a year now, and three when shops join in the second version. Raising the chance alone to 30% a month gives 2.3 now, but then one theft in nine is by a repeat thief, and somebody with a reason steals almost as a rule.
-
-**It costs something:** more people have to be looked at, so time and memory must be measured again at 100,000 people.
+**The experiments with shops, garages and farms** were in the first report (735c484). With the thought once a month at 10% they gave 3.1 provable cases a year, with rooms I had guessed. They are no longer in the tool.
 
 ## 4. Ten thefts to read
 
-`py -3.14 tools/theft_report.py read <folder>`, then open `thefts.html`. It has the newest theft of each of the first ten seeds from 101 on. Nobody chose them. In a world of your own: Diagnostics, then Thefts, with `--developer`.
+`py -3.14 tools/theft_report.py read <folder>`, then open `thefts.html`. Ten new ones are in `bench-results/theft/`, which is not committed. It has the newest theft of each of the first ten seeds from 101 on. Nobody chose them. In a world of your own: Diagnostics, then Thefts, with `--developer`.
 
 **Questions while reading:** is the reason strong enough, is what was taken believable, and would you have stolen it then?
 
-## 5. What I chose, and what looks wrong
+## 5. What to know
 
-1. **The tip jar is left out.** No hour after closing has 4 to 9 people on duty at any of the eight places.
-2. **A refused promotion points to something of the workplace,** not of a person.
-3. **The reason decides what can be taken;** the mix only where both money and an item are possible.
-4. **A reason lasts a year,** even if the person at home has found work since. Jay's rule forbids reading whether somebody has a job, so the event alone counts. Some thefts come nine months after it.
-5. **"At a free moment during their shift" became "on a day they work".** The engine has no clock within the day.
-6. **A thing can be put back after it was missed.** One of the ten is like that.
-7. **One theft a day at a place, and each event is a reason only once.**
-8. **The part of the daily rule about work is now frozen for new worlds,** as the design says. Accepting this step accepts that, although step 1 of daily places still awaits review.
+1. **Some reasons are old.** One of the ten thefts comes ten months after the argument behind it, another almost a year after a refused promotion. Both are within the year he set.
+2. **The owner can still be the one who later sees the thing with its buyer.** The change was only about hiding.
+3. **"At a free moment during their shift" is "on a day they work".** The engine has no clock within the day.
+4. **A thing can be put back after it was missed.**
+5. **One theft a day at a place, and each event is a reason only once.**
 
-All numbers are first guesses, under `work.theft` in `config/prototype-values.json`.
+`every`, `chance` and `stays` are Jay's. All other numbers are first guesses, under `work.theft` in `config/prototype-values.json`.
 
 ## 6. Cost
 
 | More than without thefts, a year | Limit | Measured |
 |---|---|---|
-| 2,000 people, with Rust | 0.05 s | 0.01 to 0.02 s |
-| 2,000 people, Python alone | 0.05 s | 0.01 s |
-| 100,000 people, with Rust | 1.5 s | **1.0 s** in the whole year, 0.55 s of it inside the step |
-| Save size, 2,000 / 100,000 | 0.05 / 1 MB | under 0.01 / 0.02 MB |
-| Memory, 100,000 | 20 MB | **15 MB** |
+| 2,000 people, with Rust | 0.05 s | 0.03 to 0.04 s |
+| 2,000 people, Python alone | 0.05 s | 0.01 to 0.03 s |
+| 100,000 people, with Rust | 1.5 s | **1.3 s** in the whole year, 1.1 s of it inside the step |
+| Save size, 2,000 / 100,000 | 0.05 / 1 MB | under 0.01 / 0.05 MB |
+| Memory, 100,000 | 20 MB | about 1 MB, within the noise |
 
-100,000 people: three runs each in turn, year two, the middle one, 12.2 s without and 13.2 s with. **That includes social life, which the M2 limit of 12.0 s does not.** Without it J2a took 8.5 s, so about 9.5 s with thefts; that sum was not measured. The M1 reference was not run beside it. The first version of this step took 20 to 22 MB. Now it reads first what rules most people out; the thefts are the same.
+100,000 people: three runs each in turn, year two, the middle one, 12.3 s without and 13.5 s with. The three pairs differ by 1.0, 1.3 and 1.4 s. **This is close to the limit, and the computer's speed varies by more than what is left.** The step is slower than before because more people think of it more often. My first version of the changes missed both limits (about 1.5 s and 22 MB), so the step now reads less. The thefts stayed the same.
+
+**These times include social life, which the M2 limit of 12.0 s does not.** The M1 reference was not run beside it.
 
 No rule moved to Rust.
 
@@ -116,15 +130,18 @@ No rule moved to Rust.
 | Everything else in a world with thefts, beside the same world without | The same in every table |
 | Everybody in the hour was really on duty for all of it, and nobody else was. Small moments are where they were | True for every theft of three test worlds |
 | Every reason is a real saved event from the year before, and serves once | True |
+| A job lost at home after that person started another | Never used |
+| The owner of a thing as the witness who saw it being hidden | Never |
+| Cash on the developer page | Shown as money |
 | Swapping everybody's sex, or only whether the one at home has a job | The same thefts; the same reasons |
-| Every provable case solved by trying every story, 23 worlds, twice | One answer each time, the thief. In 30 of the 232 it takes the trace of the thing |
+| Every provable case solved by trying every story, 23 worlds, twice | One answer each time, the thief. In 118 of the 987 it takes the trace of the thing |
 | A customer added by hand to a case | The checker takes them, the daily rule gives them no work there |
 | No player page reads thefts; all theft records removed from a world | No answer on a player page changes |
-| Older worlds, three more years, both versions: three of Jay's, two of J1, three of J2a, two of J2a.1 | The same as with the code of their time, apart from the rule number on each event and the save's own checksum |
-| All tests, 1,250 in 72 files, none skipped | All passed, with Rust and with Python alone |
+| Older worlds, three more years, both versions: three of Jay's, two of J1, three of J2a, two of J2a.1, four of 735c484 | The same as with the code of their time, apart from the rule number on each event and the save's own checksum |
+| All tests, 1,257 in 72 files, none skipped | All passed, with Rust and with Python alone |
 
-**Found and fixed on the way:** a crash when a small moment happened at the same place that day; a crash when a child had been born, with Rust only; and my file had the same name as the first handwritten case, so it is now `theft_proof.py`.
+**Found and fixed on the way,** in the first version: a crash when a small moment happened at the same place that day; a crash when a child had been born, with Rust only; and my file had the same name as the first handwritten case, so it is now `theft_proof.py`.
 
 **Not tested yet:** "no line says that nobody else was there". There are no lines before J2a.2b.
 
-New worlds have recipe 20, rules 18 and save format 14. Older worlds keep theirs and have no thefts. Four of Jay's oldest saves (`jay`, `jay2`, `jay-test3`, `jay-test4`) could not be continued before this step either.
+New worlds have recipe 21, rules 19 and save format 14. Older worlds keep their own settings: those of 735c484 go on with its thefts, those before it have none. Four of Jay's oldest saves (`jay`, `jay2`, `jay-test3`, `jay-test4`) could not be continued before this step either.

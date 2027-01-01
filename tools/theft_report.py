@@ -5,8 +5,6 @@ Usage: py -3.14 tools/theft_report.py TASK OUT_DIR
 worlds    Seeds 31 to 33 and 101 to 120 over ten years, with the chance in config/prototype-values.json and with a chance
           of 100%: thefts and provable cases a year, reasons, places, people on duty, repeat thieves. Every case is also
           solved by trying every story. Ends with an error if one has another answer. About a minute.
-options   What gives more cases: more places, more occasions, or both, in six seeds. EXPERIMENTS: none of them is in the
-          game. About a minute.
 read      Ten thefts to read: the newest one of the first ten of seeds 101 and up that have any, with the usual
           settings. Nobody chose them. Writes thefts.html.
 timed     Seconds and megabytes a year at 2,000 people, with and without thefts, one at a time.
@@ -29,9 +27,7 @@ sys.path[:0] = [str(ROOT / "src")]
 from origin.config import default_config  # noqa: E402
 from origin.engine import theft, theft_proof, versions  # noqa: E402
 from origin.engine.clock import DAY, YEAR  # noqa: E402
-from origin.engine.occupations import OCCUPATIONS  # noqa: E402
 from origin.engine.population import check_invariants  # noqa: E402
-from origin.engine.rng import draw  # noqa: E402
 from origin.engine.scheduler import advance  # noqa: E402
 from origin.knowledge import developer  # noqa: E402
 from origin.knowledge.player import PlayerView  # noqa: E402
@@ -40,8 +36,6 @@ from origin.web import pages  # noqa: E402
 from origin.world.region import create_world  # noqa: E402
 
 SEEDS, YEARS, AT_ONCE = (31, 32, 33, *range(101, 121)), 10, 16
-SHOPS = ("pharmacy", "grocery", "hardware store", "clothing store", "convenience store", "general store", "farm supply", "garage",
-         "tractor repair", "crop farm", "livestock farm")
 
 
 def settings(**changes):
@@ -85,55 +79,34 @@ def tried(case, accused: int) -> bool:
                for at in range(4) if case.window[0] < at < case.window[1])
 
 
-def monthly(rules: dict):
-    """EXPERIMENT: everybody who works at one of the places thinks of it once in 30 days, instead of only in the free moments
-    they have. Gives the step the other occasions."""
-    last, places = [0], frozenset(rules["places"])
-
-    def thoughts(step) -> list[tuple]:
-        since, last[0], found = last[0], step.until, []
-        social = step.store.social
-        if social is None:
-            return found
-        for who, in step.conn.execute("SELECT DISTINCT j.npc_id FROM job j JOIN workplace_kind k ON k.workplace_id = j.workplace_id"
-                                      " WHERE j.ended IS NULL").fetchall():
-            for month in range(max(0, since // (30 * DAY) - 1), step.until // (30 * DAY) + 1):
-                at = (month * 30 + who % 30) * DAY + who % DAY
-                if since < at <= step.until and social.kinds.kinds.get(social.memory.job(who, at)) in places \
-                        and draw(step.seed, who, "theft", 10**6 + month) < 3 * rules["chance"]:
-                    found.append((at, who, 10**6 + month))
-        return found
-    return thoughts
+def stretches(paths: dict) -> dict:
+    """In how many different stretches each person spent the hour. A new room or new company begins another."""
+    return {who: 1 + sum(says(paths, who, quarter) != says(paths, who, quarter - 1) for quarter in range(1, 4)) for who in paths}
 
 
 def lived(job: tuple) -> dict:
-    out, name, seed, changes, often, solve = job
+    out, name, seed, changes = job
     path = pathlib.Path(out) / f"{name}-{seed}.save"
     discard(path)
     config = settings(**changes)
     create_world(path, seed=seed, config=config)
-    usual = theft._Step._thoughts
-    if often:
-        theft._Step._thoughts = monthly(config.work["theft"])
-    try:
-        store = open_save(path)
-        advance(store, default_config(), YEARS * YEAR)
-    finally:
-        theft._Step._thoughts = usual
+    store = open_save(path)
+    advance(store, default_config(), YEARS * YEAR)
     conn = store.conn
     found = {"name": name, "seed": seed, "failed": check_invariants(store), "answers": collections.Counter(), "cases": 0, "why not": collections.Counter(),
-             "noticed by kind": collections.Counter(), "cases by kind": collections.Counter()}
+             "noticed by kind": collections.Counter(), "cases by kind": collections.Counter(), "stretches": collections.Counter()}
     rows = conn.execute("SELECT t.id, t.thief_id, t.reason, t.thing, t.noticed, k.kind, t.kind, (SELECT COUNT(*) FROM theft_there h WHERE h.theft_id = t.id)"
                         " FROM theft t JOIN workplace_kind k USING (workplace_id)").fetchall()
     for number, _, _, _, noticed, _, what, _ in rows:
+        case = theft_proof.load(conn, number)
+        found["stretches"].update(stretches(case.paths).values())
         if noticed is None:
             continue
-        case = theft_proof.load(conn, number)
         verdict = theft_proof.judge(case)
         found["cases"] += verdict.proven
         found["noticed by kind"][theft.KINDS[what]] += 1
         found["cases by kind"][theft.KINDS[what]] += verdict.proven
-        if verdict.proven and solve:
+        if verdict.proven:
             those = [who for who in case.paths if tried(case, who)]
             if verdict.traced:  # somebody saw the thing itself with the thief. That decides between those whom the accounts leave
                 found["answers"]["one, by the thing" if case.thief in those else "WRONG"] += 1
@@ -177,28 +150,13 @@ def many(folder: pathlib.Path, jobs: list[tuple]) -> dict[str, list[dict]]:
 
 def worlds(folder: pathlib.Path) -> None:
     usual = default_config().work["theft"]["chance"]
-    found = many(folder, [(name, seed, {"chance": chance}, False, True) for name, chance in (("usual", usual), ("certain", 1.0)) for seed in SEEDS])
+    found = many(folder, [(name, seed, {"chance": chance}) for name, chance in (("usual", usual), ("certain", 1.0)) for seed in SEEDS])
     for name, rows in found.items():
         told(f"{name} (chance {usual if name == 'usual' else 1.0:.0%})", rows)
-        for what in ("reasons", "things", "places", "on duty", "fates", "why not", "answers"):
+        for what in ("reasons", "things", "places", "on duty", "fates", "stretches", "why not", "answers"):
             total = sum((collections.Counter(row[what]) for row in rows), collections.Counter())
-            print(f"  {what}: " + ", ".join(f"{key} {number}" for key, number in (sorted(total.items()) if what == "on duty" else total.most_common())))
+            print(f"  {what}: " + ", ".join(f"{key} {number}" for key, number in (sorted(total.items()) if what in ("on duty", "stretches") else total.most_common())))
         print(f"  worlds without any provable case in ten years: {sum(not row['cases'] for row in rows)} of {len(rows)}; all SOUND")
-
-
-def options(folder: pathlib.Path) -> None:
-    rules = default_config().work["theft"]
-    # A guess for shops, good enough to count with: nobody has thought about their rooms yet.
-    parts = {one.name: {"front": 5, "storeroom": 2, "office": 1, "kitchen": 0.5, "outside": 1} for one in OCCUPATIONS.values()} | rules["parts"]
-    more = {"places": [*rules["places"], *SHOPS], "parts": parts}
-    kinds = default_config().work["places"]["kinds"]
-    every = more | {"places": list(kinds)}
-    cases = [(f"{where}, {'every month' if often else 'free moments'}, chance {chance:.0%}", changes | {"chance": chance}, often)
-             for where, changes in (("the eight places", {}), ("with shops, garages and farms", more), ("every workplace", every))
-             for often, chances in ((False, (.3, 1.0)), (True, (.05, .1, .3))) for chance in chances if not (often and where == "every workplace")]
-    found = many(folder, [(name.replace("%", ""), seed, changes, often, False) for name, changes, often in cases for seed in SEEDS[:6]])
-    for name, _, _ in cases:
-        told(name, found[name.replace("%", "")])
 
 
 def _newest(job: tuple) -> dict | None:
@@ -251,4 +209,4 @@ def timed(folder: pathlib.Path) -> None:
 if __name__ == "__main__":
     out = pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    {"worlds": worlds, "options": options, "read": read, "timed": timed}[sys.argv[1]](out)
+    {"worlds": worlds, "read": read, "timed": timed}[sys.argv[1]](out)
