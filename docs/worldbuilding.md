@@ -9,7 +9,7 @@ Origin is a 2D single-player simulation of society from 2026 through 3026. Focus
 
 **CONFIRMED (Jay, 2027-01-01), for First Century:** telling somebody something can change what happens in the world. It doesn't have to. Watching and asking still change nothing. **PROPOSED:** only something the player really learned can be told. The listener may doubt it or do nothing, and decides by the ordinary rules. What was told is saved with the world, so the same seed gives the same world only with the same things told. Not authorized for code ([plan](superpowers/specs/2027-01-01-friends-partners-and-who-knows-what.md)).
 
-**CONFIRMED (Jay, 2027-01-01), for First Century:** the player is a newcomer with no badge, whom people come to trust.
+**CONFIRMED (Jay, 2027-01-01), for First Century:** the player is a newcomer with no badge, whom people come to trust. In stories about friends, love and secrets they are not trying to be right, but to be a good friend. No page scores, grades or hints at a best ending.
 
 **CONFIRMED (Jay, 2027-01-01):** places will later be built from separate pieces that can move and hold clues. Jay lays them out in Tiled and draws moving parts in Aseprite. Not authorized.
 

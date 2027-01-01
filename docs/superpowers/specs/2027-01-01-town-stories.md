@@ -2,7 +2,7 @@
 
 First Century: Before Origin. Ten dark ones, ten emotional ones and the family business. Ideas by Jay, 2027-01-01, worked out with the reviewer. **A design direction, not permission to build anything.** Points marked PROPOSED are the reviewer's suggestions and wait for Jay.
 
-**Filed on 2027-01-01 as Jay sent it.** What it lists as decided by Jay is CONFIRMED. It replaces [the dark town](2027-01-01-dark-town.md). Its first step is planned in [friends, partners, and who knows what](2027-01-01-friends-partners-and-who-knows-what.md). One clash is noted there and not changed here: "cheating since high school" does not fit the confirmed rules for teen dating.
+**Filed on 2027-01-01 as Jay sent it, with one change he made that day, in dark story 1.** What it lists as decided by Jay is CONFIRMED. It replaces [the dark town](2027-01-01-dark-town.md). Its first step is planned in [friends, partners, and who knows what](2027-01-01-friends-partners-and-who-knows-what.md).
 
 ## The idea
 
@@ -39,7 +39,7 @@ A father leaves the shop to his daughter, not to the son who worked there for 15
 **What gives it away:** he moved his own tools out the day before the fire.
 
 ### 1. Sweethearts turned enemies
-Partner 1 learns that partner 2 has been cheating since high school, with a rival.
+Partner 1 learns that partner 2 is cheating with a rival. **All three have known each other since high school, and the affair began when all were adults (CONFIRMED, Jay, 2027-01-01).**
 - **They find out** from the rival, from a piece of clothing that shows something but not who, or by catching them in a public place.
 - **They respond:** leave without a word, confront, take the money and start over, or kill one or both.
 - **The mystery:** somebody is gone and so is the money. Did they leave, or are they dead?

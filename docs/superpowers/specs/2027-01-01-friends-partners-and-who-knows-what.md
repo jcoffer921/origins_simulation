@@ -1,6 +1,8 @@
 # Friends, partners, and who knows what
 
-2027-01-01. A plan for Jay to review. **No code, lines, art, numbers or steps are authorized.** Everything is PROPOSED unless marked CONFIRMED. It combines parts 2, 3 and 5 of the [M3 design](2026-12-27-m3-how-people-affect-each-other.md) into one milestone of small steps, and serves the [twenty stories](2027-01-01-town-stories.md). Sentences people say here are examples, not lines for the game.
+**Accepted by Jay as a direction, with the suggested answers in section 13 (CONFIRMED, 2027-01-01).** Question 8 waits for the measurement in step 2. Only step 1 was authorized, up to the count. **It was counted twice and did not pass:** the [first version](../../benchmarks/stage1a-seat-count.md), and the one [changed after his play test in chat](../../benchmarks/stage1a-seat-friend-count.md). The work has stopped for Jay. Steps 2 to 8 are not authorized, and their order is looked at again after he has played step 1. If a count passes, he wants it in the painted diner, not on a plain page.
+
+2027-01-01. **No lines, art or further steps are authorized.** Everything is PROPOSED unless marked CONFIRMED. It combines parts 2, 3 and 5 of the [M3 design](2026-12-27-m3-how-people-affect-each-other.md) into one milestone of small steps, and serves the [twenty stories](2027-01-01-town-stories.md). Sentences people say here are examples, not lines for the game.
 
 ## In short
 
@@ -15,6 +17,7 @@
 - Friends and partners come first, then families, then the rest of the jobs (2027-01-01). This replaces "births before partners".
 - The player is a newcomer with no badge, whom people come to trust (2027-01-01).
 - Telling somebody something can change what happens, but doesn't have to (2027-01-01).
+- In stories like this the player is not trying to be right, but to be a good friend. No page scores, grades or hints at a best ending (2027-01-01, [W-001](../../worldbuilding.md)).
 - Attraction, courtship and partners are for adults only. The rules for teen dating stand ([decisions 5 to 7](2026-12-27-first-century-social-life.md#decisions)).
 - Time alone never settles a grudge. Someone may forgive and still not trust.
 - Cases are counted by what the player has to do, not by what happened in them.
@@ -389,32 +392,21 @@ Each needs its own go-ahead and ends with something you can look at.
 
 ## 11. First to play: the seat
 
-**Outside the game, on a plain page, with the portraits we have.** Three small circles of eight adults, each living half a year by the rules.
+**Changed on 2027-01-01, after Jay [played the story in chat](2027-01-01-the-seat-chat-test.md).** Outside the game, without a page, lines or art. Circles of eight adults live by the rules.
 
 1. **Somebody confides in you** that they want more from their best friend, and asks you to keep it.
-2. **You have twelve evenings,** one every two weeks. Each evening you see who sits with whom and talk to two people.
-3. **You find out what you can.** Does the other one feel the same? People say what they believe, avoid it, or joke to hide it. The same signs can come from different truths.
-4. **You keep it or tell,** whom and when you like, and whether you say who told you. Nobody waits for you: somebody else may take the seat.
-5. **At the end:** what became of them, beside the same half year without you, and then what was true.
+2. **You have six evenings,** two weeks apart, with two conversations each. You see who sits with whom.
+3. **You decide what kind of friend to be.** Nothing scores it, grades it or hints at a best ending (CONFIRMED).
+4. **Seven ways to act:** ask, encourage somebody to speak, share something of your own, bring two people together, tell, apologize or admit something, just be there.
+5. **People remember how you treated them.** It changes what they say and how much they listen. They may say so, and no number is shown.
+6. **A hint may say more than you meant,** and the two may talk and agree to keep it to themselves. Then you see only what anybody could see.
+7. **Nobody waits for you.**
 
-**The circles differ because the rules make them differ.** The other one may feel the same, feel nothing, be in love with somebody else, or already know and avoid it. I don't pick or improve them, and I won't tell you what yours are.
+**What each way can change, the rules, the meanings and the seven reasons to stop** are in the [report](../../benchmarks/stage1a-seat-friend-count.md#1-the-rules). They replace the four reasons used for the [first count](../../benchmarks/stage1a-seat-count.md).
 
-**What you do is decide under uncertainty,** not find a liar. That is the difference from theft.
+**Neither count passed.** If it is ever played, then in the painted diner with people in their seats, not on a plain page.
 
-**Counted before you play, over 300 circles. I come back to you without building the page if:**
-
-| | Why |
-|---|---|
-| "Always tell at once" or "always keep it" turns out best in more than 70% | Then there is nothing to decide |
-| What you could find out doesn't make a good decision more likely | Then asking is pointless |
-| Telling changes something you could see in fewer than a third | Then telling is pointless |
-| More than half are solved by the same steps | That was the fault with theft |
-
-"Best" means only this: how close the two are after half a year, and whether either was hurt. The player never sees such a measure.
-
-**After you play, stop if** two of the three feel the same, if you didn't care whether you told, or if it feels like reading again. Then step 3 doesn't start, and nothing is tuned until it passes.
-
-**The [empty party](2027-01-01-empty-party.md) is kept and not continued.** It could be a second test, because it asks for something else: finding out who was told what.
+**The [empty party](2027-01-01-empty-party.md) is kept and not continued.**
 
 ## 12. Where this changes an accepted rule
 
@@ -430,7 +422,7 @@ Each needs its own go-ahead and ends with something you can look at.
 | The same starting number gives the same world | The same starting number **and the same things told** |
 | Step A part 5, step B, the second privacy check and the M2 speed check came between friends and partners | **Open.** I suggest the speed check before step 3, with social life switched off, and the others after this milestone |
 
-**One clash in the stories:** dark story 1 says "cheating since high school". Teen dating ends before 18, and nothing of it carries over. I used an affair that began when all were grown.
+**Dark story 1 was changed to fit (CONFIRMED, Jay, 2027-01-01):** all three have known each other since high school, and the affair began when all were adults.
 
 ## 13. Questions for Jay
 
