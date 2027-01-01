@@ -203,6 +203,9 @@ class OnAndOff(Worlds):
                 " ('world_policy', 'save_identity', 'social_life', 'moment_line', 'sqlite_sequence')")]
             for table in tables:
                 count = off.conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                if table.startswith("theft"):  # somebody steals in a free moment, which is counted with social life only
+                    self.assertEqual(count, 0, table)
+                    continue
                 if table in TABLES:
                     self.assertEqual(count, 0, table)
                     self.assertGreater(on.conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0], 0)

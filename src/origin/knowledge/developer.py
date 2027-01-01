@@ -3,7 +3,7 @@ import datetime
 import json
 import sqlite3
 
-from origin.engine import aspirations, calendar, places
+from origin.engine import aspirations, calendar, places, theft, theft_proof
 from origin.engine import days as whereabouts
 from origin.engine.clock import DAY
 from origin.engine.job_rules import first_working_time
@@ -253,6 +253,70 @@ def towns(view) -> dict | None:
                 "services": services(place), "closes": None if closing is None else _date(closing)})
         found.append({"name": name, "places": those, "waiting": waiting})
     return {"week": None if monday < 0 else _date(monday * DAY), "towns": found}
+
+
+def thefts(view, most: int = 10) -> dict | None:
+    """The truth about the newest thefts, and whether each could be proven. None for a world that can have none."""
+    conn = view.conn
+    if "theft" not in json.loads(conn.execute("SELECT settings FROM world_policy").fetchone()[0])["work"]:
+        return None
+    find = conn.execute
+
+    def person(npc_id: int | None) -> dict | None:
+        return npc_id and {"id": view.numbers.person(npc_id), "name": view._name(npc_id)}
+
+    def reason(which: int, source: int, thief: int) -> dict:
+        name = theft.REASONS[which]
+        if name == "resentment":
+            at, act = find("SELECT at, act FROM encounter WHERE id = ?", (source,)).fetchone()
+            other, = find("SELECT npc_id FROM encounter_side WHERE encounter_id = ? AND npc_id <> ? ORDER BY role", (source, thief)).fetchone()
+            return {"what": name, "date": _date(at), "who": person(other), "about": ACTS[act]}
+        if name == "not promoted":
+            at, = find("SELECT refused_at FROM refusal WHERE npc_id = ?1 AND vacancy_id = ?2 UNION ALL SELECT refused_at FROM"
+                       " application WHERE npc_id = ?1 AND vacancy_id = ?2", (thief, source)).fetchone()
+            occupation, grade = find("SELECT p.occupation, p.grade FROM vacancy v JOIN post p ON p.id = v.post_id WHERE v.id = ?",
+                                     (source,)).fetchone()
+            return {"what": name, "date": _date(at), "who": None, "about": f"{OCCUPATIONS[occupation].name}, {GRADES[grade]}"}
+        at, payload = find("SELECT sim_time, payload FROM event WHERE id = ?", (source,)).fetchone()
+        payload = json.loads(payload)
+        if name == "post ending":
+            return {"what": name, "date": _date(at), "who": None, "about": f"ends on {_date(payload.get('ends', payload.get('closes')))}"}
+        lost, = find("SELECT npc_id FROM event_participant WHERE event_id = ? AND npc_id IN (SELECT id FROM npc WHERE household_id ="
+                     " (SELECT household_id FROM npc WHERE id = ?))", (source, thief)).fetchone()
+        return {"what": name, "date": _date(at), "who": person(lost), "about": "lives with the thief"}
+
+    found = []
+    for row in _rows(conn, "SELECT t.*, w.name AS place, k.kind, r.name AS town FROM theft t JOIN workplace w ON w.id = t.workplace_id"
+                           " JOIN workplace_kind k ON k.workplace_id = w.id JOIN region r ON r.id = w.region_id"
+                           " ORDER BY t.day DESC, t.id DESC LIMIT ?", most):
+        number, thief, start, end = row["id"], row["thief_id"], row["day"] * DAY, (row["day"] + 1) * DAY
+        people = []
+        for one in _rows(conn, "SELECT * FROM theft_there WHERE theft_id = ? ORDER BY npc_id", number):
+            who = one["npc_id"]
+            born, = find("SELECT birth_time FROM npc WHERE id = ?", (who,)).fetchone()
+            occupation = one["role"] == theft.STAFF and find("SELECT occupation FROM job WHERE npc_id = ? AND workplace_id = ? AND started < ? AND (ended IS NULL OR"
+                               " ended > ?) ORDER BY started DESC", (who, row["workplace_id"], end, start)).fetchone()
+            people.append(person(who) | {
+                "age": calendar.age(born, start), "occupation": OCCUPATIONS[occupation[0]].name if occupation else None, "role": theft.ROLES[one["role"]], "thief": who == thief,
+                "path": [theft.PARTS[one[quarter]] for quarter in ("first", "second", "third", "fourth")],
+                "talks": theft.TALKS[one["talks"]]})
+            if who == thief:
+                claimed = theft.PARTS[one["claimed"]]
+        verdict = theft_proof.judge(theft_proof.load(conn, number))
+        found.append({
+            "day": _date(start), "place": row["place"], "kind": row["kind"], "town": row["town"],
+            "from": _clock(row["hour"]), "to": _clock(row["hour"] + 4), "taken": _clock(row["hour"] + row["taken"]), "quarter": row["taken"],
+            "thief": person(thief), "reason": reason(row["reason"], row["source"], thief), "thing": theft.THINGS[row["thing"]], "money": row["kind"] == theft.MONEY,
+            "mark": row["mark"], "owner": person(row["owner_id"]), "kept": theft.PARTS[row["kept"]], "claimed": claimed,
+            "seen": {"at": _clock(row["seen_at"]), "who": person(row["seen_by"])},
+            "missed": {"at": _clock(row["missed_at"]), "who": person(row["missed_by"])},
+            "noticed": None if row["noticed"] is None else _date(row["noticed"] * DAY), "people": people,
+            "fate": [{"date": _date(day * DAY), "what": theft.FATES[what], "part": None if part is None else theft.PARTS[part],
+                      "buyer": person(buyer), "witness": person(witness)} for day, what, part, buyer, witness in find(
+                "SELECT day, what, part, buyer_id, witness_id FROM theft_fate WHERE theft_id = ? ORDER BY number", (number,))],
+            "proven": verdict.proven, "breaks": verdict.breaks, "fits": [person(who) for who in verdict.fits],
+            "traced": verdict.traced, "questions": verdict.questions})
+    return {"number": find("SELECT COUNT(*) FROM theft").fetchone()[0], "thefts": found}
 
 
 def _clock(quarter: int) -> str:

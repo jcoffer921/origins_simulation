@@ -1,10 +1,12 @@
 # Finish jobs before theft
 
-2026-12-31. After Jay's order and his employment design of that day. J1 was authorized and built on 2026-12-31. **J1 is closed: Jay accepted it that day as of 7a164a4 ([report](../../benchmarks/stage1a-j1-crews.md)).** J2 has [a design of its own](2026-12-31-j2-real-places.md): its first part, J2a, is accepted (2026-12-31, 8721a41), and one small fix, J2a.1, awaits his review. J2b and J3 to J5 are not authorized for code. Everything is PROPOSED unless marked CONFIRMED. His full list of jobs is in the [occupation catalog](2026-12-31-occupation-catalog.md).
+**New order (CONFIRMED, Jay, 2026-12-31): J2a.1, then J2a.2 (theft, which has [its own design](2026-12-31-j2a2-theft-in-real-places.md)), then J2b and J3.** It replaces "jobs are finished before theft", so the title is out of date. It is an order, not an authorization. J4 and J5 stay later.
+
+2026-12-31. After Jay's order and his employment design of that day. J1 was authorized and built on 2026-12-31. **J1 is closed: Jay accepted it that day as of 7a164a4 ([report](../../benchmarks/stage1a-j1-crews.md)).** J2 has [a design of its own](2026-12-31-j2-real-places.md): its first part, J2a, is accepted (2026-12-31, 8721a41), and so is its last fix, J2a.1 (ebfe7af), so J2a is closed. J2b and J3 to J5 are not authorized for code. Everything is PROPOSED unless marked CONFIRMED. His full list of jobs is in the [occupation catalog](2026-12-31-occupation-catalog.md).
 
 ## What Jay decided (CONFIRMED, 2026-12-31)
 
-- **Jobs are finished before theft.** Work decides who can be where at a given time. It is also the base for the map and for other occupations. Theft and moving around are then tested in a world that works.
+- **~~Jobs are finished before theft.~~ Replaced the same day by the new order above.** Its reason stays true: work decides who can be where at a given time, and it is the base for the map and for other occupations.
 - **Workers are really there until their shift ends.** The next shift comes in first and relieves whoever is on the post. It arrives 15 minutes early, and nobody is counted twice.
 - **Fairmont and Oakridge change places in new worlds,** in size and in kinds of work: Oakridge has 600 people and is suburban, Fairmont has 300 and is rural. Millbrook keeps 1,100.
 - **The first police crew to test:** in Millbrook a desk and a patrol at all hours, in Oakridge a desk from 7 AM to 11 PM. A test value, not a target. Shortages can still happen.
@@ -86,10 +88,10 @@ Each ends with something to look at, stops for Jay and needs his go-ahead. All f
 |---|---|---|
 | **J1. Schedules and crews** | The nine schedules and the three levels, saved with each post. Smallest crews. Cuts and new posts look at shifts. A notice says its hours. Shortages can happen | A clinic, a station and a shop for one week: who is there, who relieves whom, what is not covered |
 | **J2. Real places and titles** ([design](2026-12-31-j2-real-places.md): J2a places, J2b titles) | The library with librarians. Groceries, diners, a police station and a fire station instead of "Trading 3" and "Station 1". Titles such as grocery cashier, under the 35 occupations | The places and staff of each town |
+| **J2a.2. Theft in the living world** ([design](2026-12-31-j2a2-theft-in-real-places.md)) | Comes after J2a.1 and before J2b and J3 (CONFIRMED, 2026-12-31). Its first step, J2a.2a, is built and awaits review. The others are not authorized | See its design |
 | **J3. A first set of new occupations** | About ten the game needs first: detective, forensic technician, emergency dispatcher, security guard, library assistant, daycare worker, factory worker, water treatment operator, power plant operator, postal worker | Who does them, and how they got there |
 | **J4. Extra shifts** | Offering a missing shift to colleagues, who accept or decline | One shortage from start to end |
 | **J5. The map, on paper** | Where each place is and how long the way takes | Is this the town? |
-| **Then** | Theft in the living world | |
 
 **J1 changes who gets hired and cut.** So unemployment, quiet lives and speed are measured again.
 

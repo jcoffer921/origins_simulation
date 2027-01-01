@@ -492,7 +492,11 @@ Rules are in [mysteries.md](../docs/mysteries.md) and [singularities.md](../docs
 | ID | Scenario | Expected result |
 |---|---|---|
 | MYS-T1 / MYS-001 | Compare the public pages of an event with a saved private cause and one with no recorded cause. | PROPOSED: they look the same. Nothing says that either is a mystery. |
-| MYS-T2 / MYS-002 | Run a world before the Crime milestone (theft in the living world, since 2026-12-28). The handwritten case in `tools/` is an example and does not count. | No violence, theft or justice system has any path to happen. |
+| MYS-T2 / MYS-002 | Run a world before the Crime milestone (theft in the living world, since 2026-12-28). The handwritten case in `tools/` is an example and does not count. | No violence or justice system has any path to happen. Since J2a.2a, thefts happen in new worlds, only as [its design](../docs/superpowers/specs/2026-12-31-j2a2-theft-in-real-places.md) says, and older worlds have none. |
+| MYS-T12 / J2a.2a | Read every theft of 20 worlds: the reason, everybody there, the thing and what became of it. | A real saved event before it, 4 to 9 people really on duty at one of the eight places, nobody in two places. The thing fits the reason, and nothing comes from the front. |
+| MYS-T13 / J2a.2a | Solve every provable case by trying every story. | Exactly one answer, the thief. The checker never adds or changes anything. |
+| MYS-T14 / J2a.2a | Compare a world with thefts and the same world without. Open the player's pages. | All else is the same. No player page says anything about a theft. |
+| MYS-T15 / J2a.2a | Swap only whether somebody has a job, with the same saved events. | The same reasons and odds. |
 | MYS-T3 / MYS-002 | Swap demographic identity between people in matched worlds with crime. | PROPOSED: the chance of each choice is unchanged. No crime is added because a world is quiet. |
 | MYS-T4 / MYS-003 | An incident happens while nobody is watching, then again while the player watches. | PROPOSED: the same people are saved as present. The saved list never reaches Origin. |
 | MYS-T5 / S-008 | A Singularity has noticed nothing. Origin examines their soul. | They do not know what they are. PROPOSED: the examination does not reveal the role. |

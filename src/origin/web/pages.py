@@ -622,7 +622,8 @@ def profile(slot: str, data: dict, timeline: list[dict], small: list[dict], mark
 def developer(slot: str, title: str, data: dict, *, days: bool = False) -> str:
     text = e(json.dumps(data, indent=2, default=str, ensure_ascii=False))
     more = (f' · <a href="/w/{e(slot)}/dev/days">Where people were</a>'
-            f' · <a href="/w/{e(slot)}/dev/towns">Places by town</a>') if days else ""
+            f' · <a href="/w/{e(slot)}/dev/towns">Places by town</a>'
+            f' · <a href="/w/{e(slot)}/dev/thefts">Thefts</a>') if days else ""
     return layout(title, f'<p><a href="/w/{e(slot)}">Overview</a>{more}</p><pre>{text}</pre>',
                   developer=True)
 
@@ -708,6 +709,57 @@ def developer_towns(slot: str, data: dict | None) -> str:
         for one in town["waiting"]:
             body += f"<p>Closed on {e(one['closed'])}, and nobody does its work yet: {e(one['name'])} ({e(one['kind'])}).</p>"
     return layout("Places by town", body, developer=True)
+
+
+def developer_thefts(slot: str, data: dict | None) -> str:
+    """The truth about thefts. Never for a player."""
+    body = f'<p><a href="/w/{e(slot)}/dev">Diagnostics</a></p>'
+    if data is None:
+        return layout("Thefts", body + "<p>There are no thefts in this world: it was made before they existed.</p>", developer=True)
+
+    def who(person: dict | None) -> str:
+        return "" if person is None else f'<a href="/w/{e(slot)}/dev/p/{int(person["id"])}">{e(person["name"])}</a>'
+
+    def inside(part: str) -> str:
+        return "outside" if part == "outside" else f"at the {e(part)}" if part == "front" else f"in the {e(part)}"
+
+    def reason(one: dict) -> str:
+        about = f"{who(one['who'])} ({e(one['about'])})" if one["who"] else e(one["about"])
+        return f"{e(one['what'].capitalize())}: {about}, {e(one['date'])}"
+
+    def fate(one: dict) -> str:
+        text = f"{e(one['date'])}: {e(one['what'])}" + (f" {inside(one['part'])}" if one["part"] else "")
+        text += f" to {who(one['buyer'])}" if one["buyer"] else ""
+        return text + (f", seen by {who(one['witness'])}" if one["witness"] else "")
+
+    body += (f"<p>{int(data['number'])} so far. The newest {len(data['thefts'])} are here. No player page shows any of this, and "
+             "nothing else in the world knows of it yet. Where people were within a place is worked out for that one hour only.</p>")
+    for one in data["thefts"]:
+        hours = [f"{one['from'].split(':')[0]}:{minutes:02}" for minutes in (0, 15, 30, 45)]
+        rows = []
+        for each in one["people"]:
+            parts = [e(part) for part in each["path"]]
+            if each["thief"]:
+                parts[one["quarter"]] = f"<strong>{parts[one['quarter']]}</strong><br>says {e(one['claimed'])}"
+            rows.append([f"{who(each)}, {int(each['age'])}" + (" <strong>(thief)</strong>" if each["thief"] else ""),
+                         e(each["occupation"] or each["role"].capitalize()), *parts, "Lies" if each["thief"] else e(each["talks"].capitalize())])
+        facts = [
+            ("Reason", reason(one["reason"])),
+            ("Thing", f"{e(one['thing'])} ({'money' if one['money'] else 'item'}), mark {int(one['mark'])}, kept {inside(one['kept'])}, " + (
+                f"belongs to {who(one['owner'])}" if one["owner"] else "belongs to the place")),
+            ("Last seen", f"{e(one['seen']['at'])} by {who(one['seen']['who'])}"), ("Taken", f"after {e(one['taken'])}"),
+            ("First missed", f"{e(one['missed']['at'])} by {who(one['missed']['who'])}"),
+            ("What became of it", "<br>".join(fate(each) for each in one["fate"])),
+            ("Noticed", e(one["noticed"] or "never, or not yet")),
+            ("Can be proven", f"Yes, with {int(one['questions'])} questions" if one["proven"] else "No: " + (
+                "nobody contradicts the thief" if not one["breaks"] else "it could also be " + ", ".join(
+                    who(each) for each in one["fits"] if each["id"] != one["thief"]["id"]))),
+        ]
+        body += (f'<section class="theft"><h2>{e(one["day"])}, {e(one["from"])} to {e(one["to"])}: {e(one["place"])}</h2>'
+                 f"<p>{e(one['kind'].capitalize())} in {e(one['town'])}. The thief is {who(one['thief'])}.</p><dl>" + "".join(
+                     f"<dt>{name}</dt><dd>{value}</dd>" for name, value in facts) + "</dl>"
+                 + table("Where they were", ["Who", "Work", *hours, "Asked about it"], rows) + "</section>")
+    return layout("Thefts", body, developer=True)
 
 
 def _line_row(line, number: int) -> list[str]:

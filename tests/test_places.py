@@ -47,14 +47,14 @@ def as_j1():
     return dataclasses.replace(default_config(), work=J1)
 
 
-def at_work_while_closed(test, conn) -> int:
-    """Checks the posts of OPEN_ONLY, and says how many there are."""
-    kinds, rules, seen = places.read(conn), shifts.read_rules(conn), 0
-    for place, occupation, pattern, turn in conn.execute(
-            "SELECT p.workplace_id, p.occupation, s.pattern, s.turn FROM post p JOIN post_shift s ON s.post_id = p.id"):
+def never_at_work_while_closed(test, conn) -> set[int]:
+    """Checks the posts of OPEN_ONLY, and says which they are."""
+    kinds, rules, seen = places.read(conn), shifts.read_rules(conn), set()
+    for post, place, occupation, pattern, turn in conn.execute(
+            "SELECT p.id, p.workplace_id, p.occupation, s.pattern, s.turn FROM post p JOIN post_shift s ON s.post_id = p.id"):
         if (kinds.kinds[place], OCCUPATIONS[occupation].name) not in OPEN_ONLY:
             continue
-        seen += 1
+        seen.add(post)
         for day in range(7):
             if hours := shifts.slot(rules, pattern, turn, day):
                 public = kinds.week(place)[(day + 3) % 7]
@@ -227,7 +227,7 @@ class Placed(unittest.TestCase):
             self.assertEqual([row[1:] for row in now.execute(WHERE)], towns.names(seed))
 
     def test_staff_who_serve_have_no_shift_outside_opening_hours(self):
-        self.assertGreater(at_work_while_closed(self, self.now[31]), 10)
+        self.assertGreater(len(never_at_work_while_closed(self, self.now[31])), 10)
 
     def test_services_follow_the_place(self):
         for now in self.now.values():
@@ -406,6 +406,7 @@ class ManyClosures(Kept):
         with engine(version):
             store = self.world()
             same_numbers(store)
+            self.last = store.conn.execute("SELECT MAX(id) FROM post").fetchone()[0]  # of those at the start
             with store.transaction():
                 change_rules(store, demand=default_config().work["demand"] | {"closing": 0.35})
             for at in range(step or 900, 901, step or 900):
@@ -421,7 +422,7 @@ class ManyClosures(Kept):
         kinds = default_config().work["places"]["kinds"]
         rows = one.conn.execute(WHERE).fetchall()
         self.assertGreater(len(rows), 62)
-        at_work_while_closed(self, one.conn)
+        self.assertTrue(any(post > self.last for post in never_at_work_while_closed(self, one.conn)))  # opened later
         for name in FIRST:  # also where one of them closed
             self.assertEqual(sum(row[3].startswith(name) for row in rows), 1)
         self.assertEqual(len(rows), one.conn.execute("SELECT COUNT(*) FROM workplace").fetchone()[0])

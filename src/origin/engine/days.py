@@ -108,6 +108,14 @@ def is_school_day(day: int) -> bool:
     return date.weekday() < 5 and calendar.first_day(year) <= day <= calendar.last_day(year + 1)
 
 
+def saved_hours(conn: sqlite3.Connection) -> dict[tuple[int, int], tuple[int, int]]:
+    """(who, day) -> (workplace, when it began) for all staff on duty in the hour of a theft."""
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'theft_there'").fetchone():
+        return {}
+    return {(npc_id, day): (place, hour) for npc_id, day, place, hour in conn.execute(
+        "SELECT o.npc_id, t.day, t.workplace_id, t.hour FROM theft_there o JOIN theft t ON t.id = o.theft_id WHERE o.role = 0")}  # staff (theft.ROLES)
+
+
 class Days:
     """Reads one save. Keeps what it has worked out, so use a new one after the world moved on."""
 
@@ -151,6 +159,8 @@ class Days:
                     "SELECT post_id, from_at, pattern, turn, call_week FROM post_shift ORDER BY post_id, from_at"):
                 self.hours_of.setdefault(post, []).append((at, shifts.Shift(*shift)))
         self.social = encounters.has_social_life(conn)[0]
+        # The hour of a theft is saved (engine/theft.py). It is never worked out again, whatever this rule says later.
+        self.thefts = saved_hours(conn)
         self._settled: dict[int, list[Settled]] = {}
         self._theirs: dict[int, dict[int, list[Settled]]] = {}
         self._open: dict[tuple, list] = {}
@@ -482,6 +492,12 @@ class Days:
                                            one._replace(start=max(one.start, moment.end + way)))
                          if part.start < part.end]
             stays = left if inside else sorted([*left, Stay(moment.start, moment.end, MOMENT, moment.place)])
+        if (npc_id, day) in self.thefts:
+            place, hour = self.thefts[npc_id, day]
+            if not any(one.doing == WORK and one.place == place and one.start <= hour and hour + 4 <= one.end for one in stays):
+                stays = [part for one in stays for part in (one._replace(end=min(one.end, hour)), one._replace(
+                    start=max(one.start, hour + 4))) if part.start < part.end]
+                stays = sorted([*stays, Stay(hour, hour + 4, WORK, place)])
         return stays
 
     # 3. Errands

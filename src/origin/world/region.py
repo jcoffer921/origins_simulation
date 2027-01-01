@@ -24,7 +24,7 @@ from origin.store.policy import effective_config
 from origin.world import lines, names, places
 from origin.world.working import Economy
 
-PRESET, PRESET_VERSION = "three-settlements", 19
+PRESET, PRESET_VERSION = "three-settlements", 20
 REGION = "Crestwood County"
 SETTLEMENTS = (("Millbrook", 1100), ("Oakridge", 600), ("Fairmont", 300))
 CAP = 2600

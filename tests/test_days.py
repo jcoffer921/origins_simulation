@@ -281,7 +281,7 @@ class TheSameAnswer(DaysCase):
     def test_no_page_of_the_player_reads_it(self):
         source = pathlib.Path(days.__file__).parents[1]
         for file in (*(source / "knowledge").glob("*.py"), *(source / "engine").glob("*.py"), source / "web" / "library.py"):
-            if file.name not in ("days.py", "developer.py", "roster.py"):
+            if file.name not in ("days.py", "developer.py", "roster.py", "theft.py"):  # tests/test_theft.py looks at theft.py
                 self.assertNotRegex(file.read_text("utf-8"), r"engine import .*\bdays\b|engine\.days|\broster\b", file)
 
 

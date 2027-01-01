@@ -111,7 +111,7 @@ Nobody speaks unprompted. More lines would be needed for that, and Jay approves 
 | **2. Walking and talking** | The library with visitors | Built (2026-12-30) and played |
 | **3. In the game** | The library from the menu, other people after time has passed, and questions that are kept | Built (2026-12-30): `py -3.14 -m origin.web`. Played; his verdict is OPEN |
 
-After it, in this order (CONFIRMED, Jay, 2026-12-31): step 1 of [daily places and times](2026-12-30-daily-places-and-times.md), [finishing jobs](2026-12-31-finish-jobs.md), theft in the living world, then step 2 of that plan. Each needs its own go-ahead.
+After it, in this order (CONFIRMED, Jay, 2026-12-31): step 1 of [daily places and times](2026-12-30-daily-places-and-times.md), J1, J2a and J2a.1 of the [jobs plan](2026-12-31-finish-jobs.md), theft in the living world (J2a.2), then J2b and J3. Step 2 of that plan stays after theft. Each needs its own go-ahead.
 
 ## 7. Questions for Jay
 

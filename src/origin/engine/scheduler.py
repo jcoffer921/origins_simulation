@@ -6,7 +6,7 @@ import json
 from collections.abc import Callable
 
 from origin.config import Config
-from origin.engine import changed, social, versions
+from origin.engine import changed, social, theft, versions
 from origin.engine.page import TIMER, Page, last_id, set_last_id
 from origin.engine.rng import draw, draw_int
 from origin.store import journal
@@ -152,6 +152,7 @@ def _between_people(store: Store, config: Config, since: int) -> None:
         if store.social is None or store.social.grown_up_by(store.sim_time):
             store.social = social.Social(store, config, since)
         store.social.step(store.free, since, store.sim_time)
+        theft.step(store, config, store.sim_time)
     finally:
         if looking:
             gc.enable()

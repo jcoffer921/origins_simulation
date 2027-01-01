@@ -1,6 +1,6 @@
 # Stage 1A: real places (J2a)
 
-2026-12-31. For new worlds only. The [design](../superpowers/specs/2026-12-31-j2-real-places.md) is Jay's, version 1.1. **Jay accepted J2a on 2026-12-31, as of 8721a41. One last fix, [J2a.1](#11-j2a1-the-last-fix), awaits his review.** Everything is compared with J1 as accepted (7a164a4).
+2026-12-31. For new worlds only. The [design](../superpowers/specs/2026-12-31-j2-real-places.md) is Jay's, version 1.1. **Jay accepted J2a on 2026-12-31, as of 8721a41. The last fix, [J2a.1](#11-j2a1-the-last-fix), is accepted too (2026-12-31, ebfe7af), so J2a is closed.** Everything is compared with J1 as accepted (7a164a4).
 
 - **The county now has 59 places, each with a name, a kind, a staff and hours.** The library employs all the county's librarians. An office no longer sells anything.
 - **Nobody's life changed to make this fit.** For the same seed, everybody has the same jobs, dates, training and pay as in J1. Only the workplace differs.
@@ -197,7 +197,7 @@ CONFIRMED, 2026-12-31.
 
 ## 11. J2a.1: the last fix
 
-2026-12-31, after Jay accepted J2a. For new worlds only. **Built and awaits his review. Nothing is committed.** The figures in sections 1 to 8 are for 8721a41 and were not all measured again.
+2026-12-31, after Jay accepted J2a. For new worlds only. **Accepted by Jay on 2026-12-31, the new names included. J2a is closed (ebfe7af).** A stricter test and the new order in the documents came after that commit. The figures in sections 1 to 8 are for 8721a41 and were not all measured again.
 
 **Hours.** These staff now work only while their place is open:
 
@@ -209,9 +209,9 @@ CONFIRMED, 2026-12-31.
 
 In seeds 31 to 33 after ten years, only bakers and pharmacists still work while their place is closed. Pharmacists work nine hours a day, one more than the pharmacy is open. They were not on Jay's list, so they were left alone.
 
-**Names.** Every new world starts with Cornerstone Café, Riverside Kitchen, Copper Glass and Yesterday's Treasures in Millbrook. They are no longer on the lists, so no other place can get them, even after one of them closes. A distinctive word now belongs to one kind of place, and a check fails if two kinds use it. The words that may repeat are listed in `ORDINARY` in `src/origin/world/places.py`: the county's name, words such as Main, Street and Market, colors, numbers, and plain adjectives such as Old and Fresh.
+**Names.** Every new world starts with Cornerstone Café, Riverside Kitchen, Copper Glass and Yesterday's Treasures in Millbrook. They were removed from the lists, so no other place can get them, even after one of them closes. A distinctive word now belongs to one kind of place, and a check fails if two kinds use it. The words that may repeat are listed in `ORDINARY` in `src/origin/world/places.py`: the county's name, words such as Main, Street and Market, colors, numbers, and plain adjectives such as Old and Fresh.
 
-29 names were replaced. **Jay has not seen the new ones.** The three marked * did not fit Pennsylvania:
+29 names were replaced, and only the four above were removed. That leaves 238 on 29 lists. **Jay approved the new ones (2026-12-31).** The three marked * did not fit Pennsylvania:
 
 | Kind of place | Before | Now |
 |---|---|---|
@@ -251,11 +251,15 @@ Crossroads stays with the diners, Old Mill with the general stores and Red Barn 
 
 | Check | Result |
 |---|---|
-| None of these staff has a shift outside opening hours | True at the start, after 900 days with a third of the private places closing each year, and after ten years in seeds 31 to 33 |
-| The four names are in Millbrook, once each | Seeds 31 to 33 and 101 to 120 |
+| None of these staff has a shift outside opening hours | True at the start, and after 900 days with a third of the private places closing each year, also in the posts opened by then. After ten years in seeds 31 to 33, none of them works while the place is closed |
+| The four names are in Millbrook, once each | Seeds 31 to 33 and 101 to 120, each at the right kind of place |
 | Everybody has the same jobs, dates and training as in J1 at the start | The same |
 | Copies of three of Jay's worlds, two J1 worlds and three made by 8721a41, three more years, both versions | The same as with the code of 8721a41, in every table except the save's own checksum. A world made as in 8721a41 is kept as a permanent test |
-| Same seed, with Rust and with Python alone | The same world |
+| Same seed: in one step, in several, closed and reopened, with Rust and with Python alone | The same world |
 | All tests, 1,214 in 71 files, none skipped | All passed, with Rust and with Python alone. The library tests ran after the others, a few at a time |
+
+100,000 people were not measured again, because the yearly work did not change: only settings, names and the making of a new world did.
+
+**Order from here (CONFIRMED, 2026-12-31):** J2a.1, then J2a.2 (theft), then J2b and J3. J2a.2 has begun with its [first step](stage1a-j2a2a-theft-truth.md). J2b and J3 are not authorized.
 
 New worlds have recipe 19. The rules (17) and the save format (13) did not change.

@@ -1,6 +1,6 @@
 # J2: real places and job titles
 
-Version 1.1, by Jay, 2026-12-31. **J2a is accepted as of 8721a41 (2026-12-31, [report](../../benchmarks/stage1a-j2a-places.md)). One small fix, J2a.1, is built and awaits his review; then J2a closes. J2b (section 9) and J3 to J5 are not authorized.** The changes in section 1, the towns in section 3 and the suggested answers in section 13 are CONFIRMED. New worlds only.
+Version 1.1, by Jay, 2026-12-31. **J2a is accepted as of 8721a41 (2026-12-31, [report](../../benchmarks/stage1a-j2a-places.md)). The last fix, J2a.1, is accepted too (2026-12-31, ebfe7af), with its 29 new names. J2a is closed. J2b (section 9) and J3 to J5 are not authorized.** The changes in section 1, the towns in section 3 and the suggested answers in section 13 are CONFIRMED. New worlds only.
 
 **What he added when he authorized it (CONFIRMED, 2026-12-31):**
 
@@ -16,6 +16,7 @@ Version 1.1, by Jay, 2026-12-31. **J2a is accepted as of 8721a41 (2026-12-31, [r
 - Every new world starts with Cornerstone Café, Riverside Kitchen, Copper Glass and Yesterday's Treasures in Millbrook. They can close like any private place, and their names are not used again in that world.
 - The other private names are approved, with the two rules added to section 8.
 - Library visitors who meet in a narrow spot stay as they are for now.
+- **New order:** J2a.1, then J2a.2 (theft, with [its own design](2026-12-31-j2a2-theft-in-real-places.md)), then J2b and J3. An order, not an authorization.
 
 **On the list, not now:**
 

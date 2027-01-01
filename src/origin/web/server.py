@@ -266,6 +266,8 @@ class Handler(BaseHTTPRequestHandler):
                 view, int(query.get("lot", 1)), datetime.date.fromisoformat(week) if week else None)))
         if rest == "/dev/towns":
             return self._send(200, pages.developer_towns(slot, developer.towns(view)))
+        if rest == "/dev/thefts":
+            return self._send(200, pages.developer_thefts(slot, developer.thefts(view)))
         if person := re.fullmatch(r"/dev/p/(\d{1,12})", rest):
             npc_id = view.numbers.whose(int(person[1]))
             data = None if npc_id is None else developer.profile(conn, npc_id, at=view.as_of)

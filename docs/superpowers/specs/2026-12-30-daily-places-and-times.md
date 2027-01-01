@@ -18,7 +18,7 @@ All CONFIRMED by Jay on 2026-12-31.
 
 | | Decision |
 |---|---|
-| **Order** | Step 1, then [finish jobs](2026-12-31-finish-jobs.md), then [theft in the living world](2026-12-28-theft-living-world.md), then step 2. Each needs its own go-ahead |
+| **Order** | Step 1, then J1, J2a and J2a.1 of the [jobs plan](2026-12-31-finish-jobs.md), then J2a.2, [theft in the living world](2026-12-28-theft-living-world.md), then J2b and J3 (changed on 2026-12-31). Step 2 stays later. Each needs its own go-ahead |
 | **Shifts** | Workers are there until their shift ends. The next shift comes in first and relieves them |
 | **Order of small moments** | Saved order counts only between moments that share a person or follow from each other |
 | **Going out** | Takes a day, when step 2 is built |
@@ -28,7 +28,7 @@ All CONFIRMED by Jay on 2026-12-31.
 | **Whereabouts** | No page ever shows them. In the library you see who is where you are, and nothing else |
 | **Everybody present is shown** | Nobody real is ever turned away to fit the room (section 5) |
 
-**OPEN, a contradiction for Jay:** theft comes before step 2, but version 1 of the rule is not frozen until step 2 is accepted. A theft that relied on a draft would become false when the draft changes. Either theft stays in test worlds until then, or the part about work is frozen earlier, on its own. **Suggested: freeze the part about work when jobs are finished.**
+**OPEN, a contradiction for Jay:** theft comes before step 2, but version 1 of the rule is not frozen until step 2 is accepted. A theft that relied on a draft would become false when the draft changes. Either theft stays in test worlds until then, or the part about work is frozen earlier, on its own. **Done with J2a.2a, for new worlds: the part about work is frozen,** and a test fails if it changes. Errands and library visits stay a draft. Accepting J2a.2a accepts this, although step 1 as a whole still awaits his review. Its [design](2026-12-31-j2a2-theft-in-real-places.md) says so (section 4).
 
 ## 1. What a day looks like
 
@@ -189,7 +189,7 @@ Each ends with something to look at and stops for Jay. Each needs his go-ahead.
 | Step | What is built | What Jay can judge |
 |---|---|---|
 | **1. The rule** (built, awaits Jay's review) | The day, the public moments, a report. Python only, no change to any page a player sees | The weeks of ten people, a week in the library and the staff of three workplaces, on a developer page: are they believable? |
-| **Then** | [Finish jobs](2026-12-31-finish-jobs.md), then [theft in the living world](2026-12-28-theft-living-world.md). **Why after step 1:** it must know who was at work that day, and when. It does not need the library | |
+| **Then** | J1, J2a and J2a.1 of the [jobs plan](2026-12-31-finish-jobs.md), then J2a.2, [theft in the living world](2026-12-28-theft-living-world.md). **Why after step 1:** it must know who was at work that day, and when. It does not need the library | |
 | **2. The library** | Going out takes a day, parts of the day, the clock, real visitors. It replaces the lot. Version 1 is frozen when Jay accepts it | Play it: visit three times, advance a month, visit again. Does the town feel alive? |
 
 An apartment to start from ([idea](#8-what-this-touches), not designed) fits beside step 2.
