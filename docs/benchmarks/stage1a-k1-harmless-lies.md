@@ -77,7 +77,7 @@ With a theft whenever somebody has a reason: 87, 46, 12 and 7%.
 - **The fix works.** Leaving it out was right in 61% of the cases before, and in 64% with more thefts. Counted by person instead of by case, it went from 49 to 36%, as the reviewer found.
 - **Giving in is still a strong hint, and I said the opposite before.** I had compared the thief with innocent liars only. But most cases that can be proven have no innocent liar, so whoever gives in is nearly always the thief.
 - **The thief never tells where they were when it came back.** So whoever does tell is innocent. The design wants it that way.
-- **One way to weaken the first hint, only measured and not set:** the thief gives in 25% of the time and an innocent liar 75%. Then naming whoever gives in is right 65% of the time, and standing by it 20%. It costs few cases: 3.15 instead of 3.32 a year with more thefts. This is for Jay to decide.
+- **One way to weaken the first hint, only measured and not set:** the thief gives in 25% of the time and an innocent liar 75%. Then naming whoever gives in is right 65% of the time, and standing by it 20%. It costs few cases: 3.15 instead of 3.32 a year with more thefts. Jay decided against any tuning (CONFIRMED, 2027-01-01).
 
 ## 5. What to know
 

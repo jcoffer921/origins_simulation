@@ -18,7 +18,7 @@ All CONFIRMED by Jay on 2026-12-31.
 
 | | Decision |
 |---|---|
-| **Order** | Step 1, then J1, J2a and J2a.1 of the [jobs plan](2026-12-31-finish-jobs.md), then J2a.2, [theft in the living world](2026-12-28-theft-living-world.md), then J2b and J3 (changed on 2026-12-31). Step 2 stays later. Each needs its own go-ahead |
+| **Order** | Step 1, then J1, J2a and J2a.1 of the [jobs plan](2026-12-31-finish-jobs.md), then J2a.2, [theft in the living world](2026-12-28-theft-living-world.md), then J2b and J3 (changed on 2026-12-31). **Since 2027-01-01 (CONFIRMED):** theft has stopped, and [one Millbrook street](2027-01-01-millbrook-street.md) comes before J2b and J3. Its plan needs part of step 2. **Changed again later that day (CONFIRMED):** friends and partners come first, before the street, then families, then J2b and J3 ([plan](2027-01-01-friends-partners-and-who-knows-what.md)). Step 2 stays later. Each needs its own go-ahead |
 | **Shifts** | Workers are there until their shift ends. The next shift comes in first and relieves them |
 | **Order of small moments** | Saved order counts only between moments that share a person or follow from each other |
 | **Going out** | Takes a day, when step 2 is built |

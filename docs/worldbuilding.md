@@ -7,6 +7,14 @@ Origin is a 2D single-player simulation of society from 2026 through 3026. Focus
 
 **CONFIRMED (Jay, 2026-12-30), for First Century, the prototype, only:** the player is a visitor with no powers and not a simulated resident. Their name and looks change nothing in the world. In the full Origin game the player controls the Guardian, as above and in [G-001](guardian.md#g-001--role-confirmed).
 
+**CONFIRMED (Jay, 2027-01-01), for First Century:** telling somebody something can change what happens in the world. It doesn't have to. Watching and asking still change nothing. **PROPOSED:** only something the player really learned can be told. The listener may doubt it or do nothing, and decides by the ordinary rules. What was told is saved with the world, so the same seed gives the same world only with the same things told. Not authorized for code ([plan](superpowers/specs/2027-01-01-friends-partners-and-who-knows-what.md)).
+
+**CONFIRMED (Jay, 2027-01-01), for First Century:** the player is a newcomer with no badge, whom people come to trust.
+
+**CONFIRMED (Jay, 2027-01-01):** places will later be built from separate pieces that can move and hold clues. Jay lays them out in Tiled and draws moving parts in Aseprite. Not authorized.
+
+**CONFIRMED (Jay, 2027-01-01):** the insides of buildings are separate from the outside. You enter through a door, and the screen changes to the room. Homes stay closed unless somebody lets the player in. Towns are joined by a simple map, not by one continuous world. The first street is [planned](superpowers/specs/2027-01-01-millbrook-street.md), not authorized.
+
 **OPEN:** the living world has no buildings, positions or daily schedules, so people on screen cannot yet follow their simulated lives. The first step of a [plan](superpowers/specs/2026-12-30-daily-places-and-times.md), a rule that works out where somebody was on a past day, was built on 2026-12-31. It is a draft that only a developer page shows.
 
 The game is fictional worldbuilding, not a real-world political action plan. Starting conditions and events are scenario data rather than purported measurements or predictions of real populations.

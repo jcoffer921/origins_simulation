@@ -1,6 +1,6 @@
 # Stage 1A: questions in the diner (K2)
 
-2027-01-01. Three new theft cases in the painted diner, with questions that follow from what people tell you. **Built as a test outside the game, not committed. Jay has played it (told on 2027-01-01):** some improvement, but cases 2 and 3 were essentially the same. The culprit lied about where they were, lied again when questioned, and checking with one other person was enough. He has not yet said whether the gate is met. The [design](../superpowers/specs/2026-12-31-case-kinds-and-questions.md) is his, and so are all 92 [lines](../superpowers/specs/2027-01-01-theft-follow-up-lines.md).
+2027-01-01. Three new theft cases in the painted diner, with questions that follow from what people tell you. **Built as a test outside the game (4d95ae8) and played by Jay (told on 2027-01-01):** some improvement, but cases 2 and 3 were essentially the same. The culprit lied about where they were, lied again when questioned, and checking with one other person was enough. **The gate is not met, and theft stops here (CONFIRMED, Jay, 2027-01-01).** The test stays. [What was learned, with figures](../superpowers/specs/2026-12-31-case-kinds-and-questions.md#10-what-was-learned). The [design](../superpowers/specs/2026-12-31-case-kinds-and-questions.md) is his, and so are all 92 [lines](../superpowers/specs/2027-01-01-theft-follow-up-lines.md).
 
 **This report gives nothing about the three cases away.** Their answers are in [a separate file](stage1a-k2-questions-SPOILER.md). Do not open it before playing.
 

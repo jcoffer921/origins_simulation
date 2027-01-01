@@ -16,7 +16,7 @@ Version 1.1, by Jay, 2026-12-31. **J2a is accepted as of 8721a41 (2026-12-31, [r
 - Every new world starts with Cornerstone Café, Riverside Kitchen, Copper Glass and Yesterday's Treasures in Millbrook. They can close like any private place, and their names are not used again in that world.
 - The other private names are approved, with the two rules added to section 8.
 - Library visitors who meet in a narrow spot stay as they are for now.
-- **New order:** J2a.1, then J2a.2 (theft, with [its own design](2026-12-31-j2a2-theft-in-real-places.md)), then J2b and J3. An order, not an authorization.
+- **New order:** J2a.1, then J2a.2 (theft, with [its own design](2026-12-31-j2a2-theft-in-real-places.md)), then J2b and J3. An order, not an authorization. Since 2027-01-01 (CONFIRMED) theft has stopped, and [one Millbrook street](2027-01-01-millbrook-street.md) comes before J2b and J3. **Changed again later that day (CONFIRMED):** friends and partners come first, before the street, then families, then J2b and J3 ([plan](2027-01-01-friends-partners-and-who-knows-what.md)).
 
 **On the list, not now:**
 

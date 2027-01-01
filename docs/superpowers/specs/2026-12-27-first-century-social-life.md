@@ -29,7 +29,7 @@
 | **LATER** | C-18 A broken confidence | | |
 | **LATER** | C-19 A moment during a game | | |
 
-**Order CONFIRMED by Jay on 2026-12-27. Since 2026-12-28 theft, families and a runaway child come before NEXT** ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8). Part 1 also has help, arguments and apologies between people of every tie in [M3](2026-12-27-m3-how-people-affect-each-other.md) part 1: household, family elsewhere, neighbors, coworkers and schoolmates. Playing and asking to join are for ages 6 to 12, and for siblings when one is 6 to 12. Part 1 has no fairs, clubs, teams, routines, romance or drifting apart. What the player reads is in the [detail tables](2026-12-27-part-1-detail-tables.md), and how it is built is in the [plan](2026-12-27-social-life-part-1-plan.md).
+**Order CONFIRMED by Jay on 2026-12-27. Since 2026-12-28 theft, families and a runaway child come before NEXT** ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8). **Since 2027-01-01 (CONFIRMED, Jay) friends and partners come first again, before families** ([plan](2027-01-01-friends-partners-and-who-knows-what.md)). Part 1 also has help, arguments and apologies between people of every tie in [M3](2026-12-27-m3-how-people-affect-each-other.md) part 1: household, family elsewhere, neighbors, coworkers and schoolmates. Playing and asking to join are for ages 6 to 12, and for siblings when one is 6 to 12. Part 1 has no fairs, clubs, teams, routines, romance or drifting apart. What the player reads is in the [detail tables](2026-12-27-part-1-detail-tables.md), and how it is built is in the [plan](2026-12-27-social-life-part-1-plan.md).
 
 **Childhood v1.2 · Teens v1.1 · Adults v1.0 · Approved by Jay (CONFIRMED, 2026-12-27)**
 

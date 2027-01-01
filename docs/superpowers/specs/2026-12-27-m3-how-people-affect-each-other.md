@@ -11,7 +11,7 @@
 - The speed work is accepted (2026-12-27): year ten takes 7.89 s, or 9.07 s by the stricter figure ([speed plan](2026-12-26-m2b-speed-plan.md)).
 - Nothing was run for this document. Its estimates are arithmetic on stated guesses.
 
-- **The order changed (CONFIRMED, Jay, 2026-12-28).** Theft, families and a runaway child come first, then part 2, and partners after the M2 speed check ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8). Decision 22 and section 7 show the older order. **No new couples form until partners are built, so babies come only from couples who already exist.**
+- **The order changed (CONFIRMED, Jay, 2026-12-28).** Theft, families and a runaway child come first, then part 2, and partners after the M2 speed check ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8). Decision 22 and section 7 show the older order. **No new couples form until partners are built, so babies come only from couples who already exist.** **Since 2027-01-01 (CONFIRMED, Jay) friends and partners come first again, before families** ([plan](2027-01-01-friends-partners-and-who-knows-what.md)).
 
 **What changed from v1.1**
 

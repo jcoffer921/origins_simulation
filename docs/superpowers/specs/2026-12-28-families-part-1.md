@@ -1,6 +1,6 @@
 # Families, first part: births, deaths and leaving home
 
-2026-12-28. Asked for by Jay that day, as a document only. **On hold since later that day (CONFIRMED, Jay): nothing to build. It now comes third, after the handwritten theft case and theft in the living world.** **Nothing here is authorized for code.** Everything is PROPOSED unless marked CONFIRMED, including every number and every line. The order it belongs to is CONFIRMED ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8).
+2026-12-28. Asked for by Jay that day, as a document only. **On hold since later that day (CONFIRMED, Jay): nothing to build. It now comes third, after the handwritten theft case and theft in the living world.** **Since 2027-01-01 (CONFIRMED, Jay) it comes after friends and partners** ([plan](2027-01-01-friends-partners-and-who-knows-what.md)), so its forecast without new couples must be worked out again. **Nothing here is authorized for code.** Everything is PROPOSED unless marked CONFIRMED, including every number and every line. The order it belongs to is CONFIRMED ([Stage 1A design](2026-12-24-stage1a-ordinary-life-design.md), section 8).
 
 ## In short
 

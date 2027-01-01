@@ -1,6 +1,8 @@
 # Kinds of case, and the questions you can ask
 
-2026-12-31. **Step K1, the rules without a screen, is accepted for new worlds (Jay, 2027-01-01)** ([report](../../benchmarks/stage1a-k1-harmless-lies.md)). He accepted that the wrong first story stays at about 8%, and had one value changed: a person leaves out the hour of the return half the time. **Step K2, the questions in the painted diner, is authorized and built as a test outside the game, and awaits his play test** ([report](../../benchmarks/stage1a-k2-questions.md)). Its lines are approved. K3, cases inside the normal game, customers, shops and other rooms are not authorized. **Before the next step that adds work to the engine, thefts must be made faster (CONFIRMED, 2027-01-01).** He accepted the suggestions in [section 9](#9-questions-for-jay). After the first count of K1 he approved three changes (2027-01-01): a private talk may go back to a moment of the last 30 days, more things are sold or put back, and Q2 is dropped. Of this page he has confirmed four points (2026-12-31): innocent people may lie for the three harmless reasons, in about one case in three; a buyer's word is enough to prove a case; and the player always has general questions, plus others that follow from what people told ([section 4](#4-the-questions-of-step-1)). The rest is PROPOSED. It follows his test of the [playable case](../../benchmarks/stage1a-j2a2b-playable-case.md): with one question for each person he can't investigate, and he fears that cases and questions become redundant. It builds on the [theft design](2026-12-31-j2a2-theft-in-real-places.md), which stays in force where this page doesn't say otherwise. All names in examples are made up.
+**Theft stops here (CONFIRMED, Jay, 2027-01-01).** He played the three cases of K2: some improvement, but two of them were the same puzzle, so the gate is not met. Nothing more is built for theft: no K3, no tuning and no plan for new kinds. The code, the tests and both diner tests stay. Existing and new worlds keep the theft rules they have, and no page of the game shows a theft. Jay may try ideas for cases outside the repository. Theft returns only if he says so. [What was learned](#10-what-was-learned). The rest of this page is as it stood before.
+
+2026-12-31. **Step K1, the rules without a screen, is accepted for new worlds (Jay, 2027-01-01)** ([report](../../benchmarks/stage1a-k1-harmless-lies.md)). He accepted that the wrong first story stays at about 8%, and had one value changed: a person leaves out the hour of the return half the time. **Step K2, the questions in the painted diner, is built as a test outside the game and played** ([report](../../benchmarks/stage1a-k2-questions.md)). Its lines are approved. The gate is not met. K3, cases inside the normal game, customers, shops and other rooms are not authorized. **Before the next step that adds work to the engine, thefts must be made faster (CONFIRMED, 2027-01-01).** He accepted the suggestions in [section 9](#9-questions-for-jay). After the first count of K1 he approved three changes (2027-01-01): a private talk may go back to a moment of the last 30 days, more things are sold or put back, and Q2 is dropped. Of this page he has confirmed four points (2026-12-31): innocent people may lie for the three harmless reasons, in about one case in three; a buyer's word is enough to prove a case; and the player always has general questions, plus others that follow from what people told ([section 4](#4-the-questions-of-step-1)). The rest is PROPOSED. It follows his test of the [playable case](../../benchmarks/stage1a-j2a2b-playable-case.md): with one question for each person he can't investigate, and he fears that cases and questions become redundant. It builds on the [theft design](2026-12-31-j2a2-theft-in-real-places.md), which stays in force where this page doesn't say otherwise. All names in examples are made up.
 
 ## 1. In short
 
@@ -199,7 +201,7 @@ Before any new screen is built, make 23 worlds and count:
 
 - **Worlds made before it go on as they are.** The save needs a new format, because today it has room for one lie.
 - **The limits for time and size in the [theft design](2026-12-31-j2a2-theft-in-real-places.md#8-how-often-and-what-it-may-cost) stay.** The step is already close to its limit at 100,000 people, so K1 measures that first.
-- **The gate now counts for the cases of K2 (CONFIRMED, 2027-01-01):** at least two of three about as interesting as the pottery studio, or theft stops there. The first three cases were not enough to investigate yet.
+- **The gate counted for the cases of K2 (CONFIRMED, 2027-01-01):** at least two of three about as interesting as the pottery studio, or theft stops there. **It is not met (CONFIRMED, 2027-01-01).** The first three cases were not enough to investigate yet.
 
 ## 9. Questions for Jay
 
@@ -214,3 +216,23 @@ Before any new screen is built, make 23 worlds and count:
 | 7 | The lines? | **Approved,** all 92 (CONFIRMED, 2027-01-01) |
 | 8 | K1 first, with figures and no screen? | **Yes (accepted).** If the cases aren't varied enough, we know before anything is drawn |
 | 9 | May innocent people be seen putting something away too? | **Yes (accepted).** Otherwise being seen gives the thief away |
+
+## 10. What was learned
+
+**Count cases by what the player has to DO, not by what happened in them (CONFIRMED, Jay, 2027-01-01).**
+
+This page counted four kinds by what happened: kept, sold, put back, lied about. In two of the three cases Jay did the same thing: catch a false story, ask again, get a second false story, and check it with one person. That a thing was put back in one of them hardly changed what he did.
+
+Counted afterwards over 764 provable cases in 23 worlds (a theft whenever somebody has a reason, so there are enough to count):
+
+| What the player meets | Cases | Share |
+|---|---|---|
+| The thief gives in and tells a second false story | 436 | 57% |
+| The same, and nobody else has a broken story | 351 | 46% |
+| One person alone refutes that second story | 180 | 24% |
+| The thief stands by the first story, and nobody else has a broken one | 245 | 32% |
+| At least two of three cases in a row have a thief who gives in | 444 of 718 rows | 62% |
+
+- **So what Jay met was the usual result, not bad luck.** The rows overlap, so they don't add up to 100%.
+- **The aim "no kind is more than half" was met and still missed the point,** because the kinds were the wrong thing to count.
+- **Other chances would not have cured it.** They change how often a step comes up, not what the player does in it.
