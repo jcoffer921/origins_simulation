@@ -32,6 +32,7 @@ from theft_report import stretches, tried  # noqa: E402
 TABLES = ("theft", "theft_there", "theft_fate", "theft_thought", "theft_due")
 VERSIONS = ("python", "rust") if rust_built() else ("python",)
 BEFORE = json.loads((pathlib.Path(__file__).parent / "theft_735c484.json").read_text("utf-8"))  # its settings
+ACCEPTED = json.loads((pathlib.Path(__file__).parent / "theft_aef3137.json").read_text("utf-8"))
 FRONT, KITCHEN, STORE, OFFICE, OUTSIDE = range(5)
 YEARS = 4
 
@@ -344,7 +345,7 @@ class Truth(Kept):
                 found[what] += 1
                 self.assertNotEqual(witness, thief)
                 owner, = self.conn.execute("SELECT owner_id FROM theft WHERE id = ?", (number,)).fetchone()
-                self.assertFalse(what == "hidden" and witness is not None and witness == owner)
+                self.assertFalse(witness is not None and witness == owner)
                 self.assertTrue(witness is None or witness in paths)
                 if what == "hidden":
                     self.assertEqual(paths[thief][taken + 1], part)
@@ -472,6 +473,33 @@ class Occasions(Kept):
             self.assertEqual(seen, expected)
 
 
+class Owners(StoreCase):
+    """The owner of what was taken never sees it later with its buyer, and always talks."""
+
+    def test_in_new_worlds_and_not_before(self):
+        silent = collections.Counter()
+        for name, given in (("new", rules(chance=1.0)), ("before", ACCEPTED | {"chance": 1.0})):
+            for seed in (50, 67, 110):
+                path = self.directory / f"{name}{seed}.save"
+                config = default_config()
+                create_world(path, seed=seed, config=dataclasses.replace(config, work=config.work | {"theft": given}))
+                store = self.track(open_save(path))
+                advance(store, default_config(), 5 * YEAR)
+                silent[name] += store.conn.execute("SELECT COUNT(*) FROM theft t JOIN theft_there h ON h.theft_id = t.id AND h.npc_id = t.owner_id"
+                                                   " WHERE h.talks > 0").fetchone()[0]
+                silent[name, "others"] += store.conn.execute("SELECT COUNT(*) FROM theft_there WHERE talks > 0").fetchone()[0]
+        self.assertEqual(silent["new"], 0)
+        self.assertGreater(silent["before"], 0)
+        self.assertGreater(silent["new", "others"], 0)
+
+    def test_who_sees_it_with_its_buyer(self):
+        """The same sale, asked many times: everybody else who was there may see it."""
+        for given, expected in ((rules(), [3, 4]), (ACCEPTED, [2, 3, 4])):
+            step = theft._Step.__new__(theft._Step)
+            step.rules = given
+            self.assertEqual(step._onlookers([1, 2, 3, 4], 1, 2), expected)
+
+
 class SmallMoments(StoreCase):
     """A theft at a workplace where people of the staff also had something to do with each other that day."""
 
@@ -568,6 +596,19 @@ class Older(StoreCase):
                 advance(store, default_config(), 3 * YEAR)
             rows = [store.conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall() for table in TABLES]
             self.assertEqual(hashlib.sha256(repr(rows).encode()).hexdigest()[:16], "5912e9c1873a2af1")
+
+    def test_a_world_of_aef3137_goes_on_as_it_was(self):
+        """The same for the next revision."""
+        config = default_config()
+        config = dataclasses.replace(config, work=config.work | {"theft": ACCEPTED | {"chance": 1.0}})
+        for version in VERSIONS:
+            path = self.directory / f"{version}.save"
+            create_world(path, seed=50, config=config)
+            with engine(version):
+                store = self.track(open_save(path))
+                advance(store, default_config(), 3 * YEAR)
+            rows = [store.conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall() for table in TABLES]
+            self.assertEqual(hashlib.sha256(repr(rows).encode()).hexdigest()[:16], "cbbc0a9a9b9c6a59")
 
     def test_a_world_without_the_setting_goes_on_without(self):
         path = self.directory / "old.save"

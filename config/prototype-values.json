@@ -225,7 +225,7 @@
       }
     },
     "theft": {
-      "note": "J2a.2a, for new worlds. First guesses except where the design says so, and every, chance and stays, which Jay set (2026-12-31). every: whoever works at one of the places thinks of it once in so many days, on a day of their own. chance: that this leads to a theft, on a day of work, with a reason and 4 to 9 people on duty, for somebody of average integrity. sells: false if only a grudge points to it. stays: how often somebody is still in the same room a quarter of an hour later. parts: how much of their time each occupation spends where. Resentment counts for its strength, from resentful_from on. money: how often it is money when both that and an item could be taken; the aim is two items for each money theft over all. Nothing is kept at the front, where customers are; the tip jar waits until somebody works after closing. tells: the share who tell what they saw.",
+      "note": "J2a.2a, for new worlds. First guesses except where the design says so, and every, chance and stays, which Jay set (2026-12-31). every: whoever works at one of the places thinks of it once in so many days, on a day of their own. chance: that this leads to a theft, on a day of work, with a reason and 4 to 9 people on duty, for somebody of average integrity. sells: false if only a grudge points to it. stays: how often somebody is still in the same room a quarter of an hour later. parts: how much of their time each occupation spends where. Resentment counts for its strength, from resentful_from on. money: how often it is money when both that and an item could be taken; the aim is two items for each money theft over all. Nothing is kept at the front, where customers are; the tip jar waits until somebody works after closing. tells: the share who tell what they saw. owner_tells: whoever owned the thing always does, and is never the one who sees it later with its buyer (Jay, 2026-12-31).",
       "places": ["diner", "tavern", "evening restaurant", "bakery", "cafe"],
       "on_duty": [4, 9],
       "every": 30,
@@ -256,6 +256,7 @@
         "a notebook of recipes": { "kind": "item", "kept": "kitchen", "whose": ["Chef", "Baker"], "weight": 1, "sells": false }
       },
       "tells": 0.8,
+      "owner_tells": true,
       "likes_from": 60,
       "liking_keeps_quiet": 0.5,
       "fate": { "hidden": 0.3, "taken home": 0.3, "sold": 0.25, "put back": 0.15 },

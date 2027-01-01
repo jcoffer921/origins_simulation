@@ -1,0 +1,118 @@
+# What people say in a theft case (J2a.2b). All 64 approved by Jay, 2026-12-31. Only he approves new ones.
+# The same words as in docs/superpowers/specs/2026-12-31-theft-witness-lines.md; a test compares them.
+
+[remark.Chatty]
+ANY = [
+  "Funny how a question can make ordinary work sound interesting.",
+  "I'd make a terrible mime.",
+  "Feel free to interrupt once I get going.",
+  "You'll tell me how this turns out, won't you?",
+]
+STAYED = [
+  "I've got stories that take longer.",
+  "Give me long enough and I get attached to a routine.",
+]
+MOVED = [
+  "I like a change of scenery, even if it's just different flooring.",
+  "A new room is just a new audience.",
+]
+ALONE = [
+  "I can carry both sides of a conversation just fine.",
+  "A good complaint really needs somebody to appreciate it.",
+]
+
+[remark.Quiet]
+ANY = [
+  "Punctuation's up to you.",
+  "That felt like a speech.",
+  "I had a shorter version.",
+  "Never minded a pause.",
+]
+STAYED = [
+  "Easy on the shoes.",
+  "Handy, with my sense of direction.",
+]
+MOVED = [
+  "Short trip.",
+  "So much for getting settled.",
+]
+ALONE = [
+  "Ideal meeting size.",
+  "Best crew I've worked with.",
+]
+
+[remark.Careful]
+ANY = [
+  "\"More or less\" always leaves me wondering which.",
+  "Both halves of a sandwich deserve equal attention.",
+  "Everybody deserves the same question in the same tone.",
+  "Slow and thorough do overlap, to be fair.",
+]
+STAYED = [
+  "Staying put and standing still are two different things.",
+  "In fairness to the other rooms, I like them too.",
+]
+MOVED = [
+  "Does leaving count separately from arriving, or is that one move?",
+  "Every room deserves a fair share of me.",
+]
+ALONE = [
+  "Enjoying your own company is no slight to anybody else.",
+  "Technically, one person can still get in their own way.",
+]
+
+[remark.Blunt]
+ANY = [
+  "Go ahead while I work.",
+  "Skip the buildup with me.",
+  "Questions beat meetings.",
+  "Everybody wants fast until it's time to fix fast.",
+]
+STAYED = [
+  "Plenty to do without going anywhere.",
+  "Leave me to it and I'll get more done.",
+]
+MOVED = [
+  "Walking's the easy part of this job.",
+  "I hate having to find my rhythm twice.",
+]
+ALONE = [
+  "Hard to delegate to yourself.",
+  "An extra pair of hands beats advice.",
+]
+
+[line."PUT AWAY"]
+Chatty = "At {TIME}, I saw {NAME} put something away {AT}. I couldn't tell what it was, and I'm nosy by nature."
+Quiet = "Saw {NAME} put something away {AT} at {TIME}. Couldn't tell what."
+Careful = "At {TIME}, I saw {NAME} put something away {AT}. I couldn't tell what it was, so \"something\" will have to do."
+Blunt = "I saw {NAME} put something away {AT} at {TIME}. No idea what it was, and guessing wastes time."
+
+[line."LAST SEEN"]
+Chatty = "I last saw {THE THING} {AT} at {TIME}. I'd have said goodbye if I'd known."
+Quiet = "Last saw {THE THING} {AT} at {TIME}."
+Careful = "At {TIME}, {THE THING} was {AT}. After that, I can't vouch for it."
+Blunt = "It was {AT} at {TIME}. That's the last I saw of {THE THING}."
+
+[line."FOUND MISSING"]
+Chatty = "You know that moment when you realize something's missing? For {THE THING}, that was {TIME}."
+Quiet = "Noticed {THE THING} was gone at {TIME}."
+Careful = "I can give you the exact time I noticed {THE THING} was missing. It was {TIME}."
+Blunt = "At {TIME}, I realized {THE THING} was gone."
+
+[line."SAW IT LATER"]
+Chatty = "Oh, I saw {NAME} with {THAT THING}, and I can give you the day, too. It was {DAY}."
+Quiet = "Saw {NAME} with {THAT THING} {DAY}."
+Careful = "I saw {NAME} with {THAT THING} {DAY}. How it got there, I couldn't say."
+Blunt = "I saw {NAME} with {THAT THING}. That was {DAY}."
+
+[line."BOUGHT IT"]
+Chatty = "Wait, it was stolen? I bought {THAT THING} from {NAME} {DAY} and had no idea."
+Quiet = "Bought {THAT THING} from {NAME} {DAY}. Didn't know it was stolen."
+Careful = "I bought {THAT THING} from {NAME} {DAY}. I'd have asked more questions if I'd known it was stolen."
+Blunt = "I bought {THAT THING} from {NAME} {DAY}. If it was stolen, nobody told me."
+
+[line."WILL NOT TALK"]
+Chatty = "Mind if we leave that one alone? I'd much rather talk about something else."
+Quiet = "I'll pass, thanks."
+Careful = "I'd rather leave that question unanswered, if you don't mind."
+Blunt = "I'm going to skip that one."

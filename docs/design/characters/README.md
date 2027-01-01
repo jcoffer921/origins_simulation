@@ -87,6 +87,20 @@ The notes list these as the owner's choices. They have not been added to a domai
 - **Left out:** glasses and earrings, because accessories are deferred, and the seven builds.
 - **Differs from the sheets:** thick and arched brows are slightly shorter, because over close-set eyes they met and looked stern.
 
+## Three adult ages
+
+**Accepted for now (Jay, 2026-12-31); he may still change them.** [The picture](ages-v1.0/ages.webp) shows four people without beards at 25, 48 and 75 beside the face that every adult has now. Only the head changes (CONFIRMED, Jay, 2026-12-31), so every movement keeps one body for all ages. The pixels are in [faces.txt](ages-v1.0/faces.txt), on the head cell of the [taller walk](../animations/README.md#hair-and-skin), in front and from the left. The game does not load them.
+
+| Age | What changes |
+|---|---|
+| 25 | Slightly smaller eyes, a longer nose and a firmer jaw than now |
+| 48 | One line on the forehead, soft lines under the eyes and beside the mouth, a fuller face |
+| 75 | Two lines on the forehead, more soft lines, gentler eyes and brows in the color of the hair |
+
+**The second version.** Jay found the first one scary, more so with age (2026-12-31). So lines stay faint, eyes stay open, and nobody frowns.
+
+Open: the ages at which each face begins, children, and one face shape for everybody.
+
 ## Still open
 
 - **Sprite and portrait size.** Open until graphical testing. 32 × 48 is the study's size, not a decision. The character notes list 16 × 24 for world sprites and 64 × 64 for portraits as earlier candidates.

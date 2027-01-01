@@ -1,6 +1,6 @@
 # Stage 1A: theft in real places, the truth (J2a.2a)
 
-2026-12-31. For new worlds only. The [design](../superpowers/specs/2026-12-31-j2a2-theft-in-real-places.md) is Jay's, version 1.2. He accepted the first version (735c484) in principle and asked for changes. **They are built, not committed, and await his review.** No player page shows anything of it. Cases, naming, customers and shops are not built.
+2026-12-31. For new worlds only. The [design](../superpowers/specs/2026-12-31-j2a2-theft-in-real-places.md) is Jay's, version 1.2. He accepted the first version (735c484) in principle and asked for changes. **Those are accepted too (aef3137, 2026-12-31).** What he changed with that, two rules about the owner, is measured in the [next report](stage1a-j2a2b-playable-case.md#the-two-small-changes-to-theft); the figures here are those of aef3137. No player page shows anything of it. Cases, naming, customers and shops are not built.
 
 - **About one provable case a year:** 0.94, between 0.4 and 1.6 in 23 worlds. It was 0.33.
 - **Every provable case has exactly one answer.** 987 cases in 46 runs of ten years were also solved by trying every possible story.
@@ -20,10 +20,10 @@ Seeds 31 to 33 and 101 to 120, ten years each, 2,000 people. "Certain" is the sa
 | Items for each money theft (aim: 2) | 1.7 | **1.7** | 1.4 |
 | Provable: items | 73% of 74 | **69% of 226** | 67% of 721 |
 | Provable: money | 59% of 39 | **47% of 132** | 55% of 516 |
-| Thefts by somebody who had done it before, in 230 years | 2 | **8 of 390** | 182 of 1,356 |
+| Thefts by somebody who had done it before, in 230 years | 2 | **8 of 392** | 182 of 1,358 |
 | Worlds without one provable case in ten years | 1 of 23 | **0 of 23** | 0 of 23 |
 
-**Where and why,** now, 390 thefts:
+**Where and why,** now, 392 thefts:
 
 | | |
 |---|---|
@@ -99,7 +99,7 @@ Seeds 31 to 33 and 101 to 120, ten years each, 2,000 people. "Certain" is the sa
 ## 5. What to know
 
 1. **Some reasons are old.** One of the ten thefts comes ten months after the argument behind it, another almost a year after a refused promotion. Both are within the year he set.
-2. **The owner can still be the one who later sees the thing with its buyer.** The change was only about hiding.
+2. **The owner could still be the one who later sees the thing with its buyer.** Fixed for new worlds after this report.
 3. **"At a free moment during their shift" is "on a day they work".** The engine has no clock within the day.
 4. **A thing can be put back after it was missed.**
 5. **One theft a day at a place, and each event is a reason only once.**
@@ -142,6 +142,6 @@ No rule moved to Rust.
 
 **Found and fixed on the way,** in the first version: a crash when a small moment happened at the same place that day; a crash when a child had been born, with Rust only; and my file had the same name as the first handwritten case, so it is now `theft_proof.py`.
 
-**Not tested yet:** "no line says that nobody else was there". There are no lines before J2a.2b.
+**Not tested yet:** "no line says that nobody else was there". There were no lines before J2a.2b, which tests it.
 
 New worlds have recipe 21, rules 19 and save format 14. Older worlds keep their own settings: those of 735c484 go on with its thefts, those before it have none. Four of Jay's oldest saves (`jay`, `jay2`, `jay-test3`, `jay-test4`) could not be continued before this step either.

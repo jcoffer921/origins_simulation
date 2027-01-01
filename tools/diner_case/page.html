@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>The people who worked that day — First Century</title>
+<link rel="stylesheet" href="/library/style.css"><link rel="stylesheet" href="/library/panel.css"><link rel="stylesheet" href="/case.css"></head>
+<body data-token="{token}">
+<canvas id="room" tabindex="0" role="application" aria-label="A diner, seen from above. Walk with W, A, S and D, or click a spot. Beside somebody, E asks them about that hour. N opens the notebook."></canvas>
+<section id="case" aria-label="The case"></section>
+<nav id="tools"><button id="open-book">Notebook (N)</button><button id="open-name">Name someone</button></nav>
+<p id="keys">EXAMPLE <i>·</i> <b>WASD</b> or click: walk <i>·</i> <b>Wheel</b>: closer, whole room <i>·</i> <b>E</b> or click a person: ask <i>·</i> <b>N</b>: notebook</p>
+<section id="talk" role="dialog" aria-label="Asking" tabindex="-1" hidden></section>
+<section id="book" class="wide" role="dialog" aria-label="Notebook" tabindex="-1" hidden></section>
+<section id="name" class="wide" role="dialog" aria-label="Name someone" tabindex="-1" hidden></section>
+<section id="recap" class="wide" role="dialog" aria-label="What happened" tabindex="-1" hidden></section>
+<p id="sorry" hidden>This needs WebGL, which this browser does not offer. Try Edge or Chrome with hardware acceleration on.</p>
+<script src="/library/phaser.min.js"></script><script type="module" src="/case.js"></script></body></html>

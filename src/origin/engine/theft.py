@@ -430,7 +430,8 @@ class _Step:
                 day, place, hour, taken, who, reason, source, thing, kind, 100 + int(rolls[6] * 900), owner, kept, *seen, *missed)).lastrowid
         conn.executemany("INSERT INTO theft_there VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [
             (theft, npc_id, *paths[npc_id], claimed if npc_id == who else None,
-             0 if npc_id == who else self._talks(npc_id, who, which, day, staff), STAFF) for npc_id in staff])
+             0 if npc_id == who or self.rules.get("owner_tells") and npc_id == owner else self._talks(npc_id, who, which, day, staff),
+             STAFF) for npc_id in staff])
         self._hides(theft, day, paths, who, which, taken, kept, kind, owner)
 
     def _path(self, npc_id: int, place: int, day: int, work: str) -> list[int]:
@@ -509,6 +510,10 @@ class _Step:
         elif rolls[4] < noticed["next day"] + noticed["within a week"]:
             self._plan(day + 2 + int(rolls[5] * 6), _NOTICE, theft)
 
+    def _onlookers(self, there: list[int], thief: int, owner: int | None) -> list[int]:
+        """Whoever may see it later with its buyer. Its owner would not just have looked on."""
+        return [npc_id for npc_id in there if npc_id != thief and not (self.rules.get("owner_tells") and npc_id == owner)]
+
     def _plan(self, day: int, what: int, theft: int) -> None:
         if day < self.over:
             self.due[day].append((what, theft))
@@ -517,7 +522,7 @@ class _Step:
 
     def _comes(self, day: int, what: int, theft: int) -> None:
         find, end = self.conn.execute, (day + 1) * DAY
-        place, thief, then = find("SELECT workplace_id, thief_id, day FROM theft WHERE id = ?", (theft,)).fetchone()
+        place, thief, then, owner = find("SELECT workplace_id, thief_id, day, owner_id FROM theft WHERE id = ?", (theft,)).fetchone()
         gone, = find("SELECT death_time FROM npc WHERE id = ?", (thief,)).fetchone()
         if what == _NOTICE:
             closing, = find("SELECT closing_at FROM workplace WHERE id = ?", (place,)).fetchone()
@@ -543,7 +548,7 @@ class _Step:
                 buyers.append(other)
         if buyers:  # or else they keep it
             who, saw, which = draw_many(self.seed, thief, "theft: sold", theft, 3)
-            others = [npc_id for npc_id in there if npc_id != thief]
+            others = self._onlookers(there, thief, owner)
             find("INSERT INTO theft_fate VALUES (?, 1, ?, ?, NULL, ?, ?)", (
                 theft, day, SOLD, buyers[int(who * len(buyers))],
                 others[int(which * len(others))] if saw < self.rules["seen_with_buyer"] else None))

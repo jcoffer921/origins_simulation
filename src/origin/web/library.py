@@ -17,7 +17,7 @@ from origin.web import pages, portrait
 
 HERE = pathlib.Path(__file__).with_name("assets") / "library"
 # Everything a browser may load from /library/, with its kind. The rest of the folder is read here.
-FILES = ({name: (HERE / name, "text/javascript") for name in ("game.js", "floor.js", "picture.js", "figures.js", "visits.js", "phaser.min.js")}
+FILES = ({name: (HERE / name, "text/javascript") for name in ("game.js", "floor.js", "picture.js", "figures.js", "person.js", "visits.js", "phaser.min.js")}
          | {name: (HERE / name, "text/css") for name in ("style.css", "panel.css")}
          | {f"art/{name}.webp": (HERE / "art" / f"{name}.webp", "image/webp") for name in ("body", "head", "skin", "hair", "beard", "own")}
          | {"art/library.png": (HERE / "art" / "library.png", "image/png")})
