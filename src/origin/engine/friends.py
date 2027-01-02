@@ -5,6 +5,15 @@ It is part of the step between people (social.py), which calls it. Nobody gets e
 moments that somebody turns to others with go to friends instead. Starting or ending something takes such a
 moment. What is agreed then goes on by itself, and nobody works it out day by day.
 
+**When friends meet, one of them may help the other, or they argue** (Jay, 2027-01-02). Whether, and why, is decided by the
+same rule as in any free moment (social_choice.py). It takes no free moment: an invitation and a gathering took one already
+and give one such chance, and a regular meeting gives one a year on average. A world whose settings have no `at meetings`
+goes on without.
+
+**Friends may make up first** (Jay, 2027-01-02). After a quarrel, two who meet regularly see each other at their next
+meeting. Either may apologize there, by the rule for any two who meet again. Only then does each decide whether to stop
+coming. If they quarrel again instead, they decide at once. Without `make up first` they decide on the day of the quarrel.
+
 **Friendship is each person's own view.** Somebody counts another as a friend from `counts` on, affection of
 their own and how well the two know each other. It is saved nowhere, and no page ever says it. A group is no list
 either: it is whoever keeps coming to the same regular meeting.
@@ -25,7 +34,7 @@ import typing
 
 from origin.engine import calendar, social_rules
 from origin.engine.clock import DAY, YEAR
-from origin.engine.social_memory import ALWAYS
+from origin.engine.social_memory import ALWAYS, MARK, OPEN
 from origin.engine.rng import UNIT, draw, draw_raw, stream
 from origin.engine.social_rules import ACCEPTING, AGREEING, INVITING, KEEPING_ON, decide
 from origin.store import encounters
@@ -37,7 +46,7 @@ GROWN = 18
 FROM_AGE = 13  # CONFIRMED: younger children keep their games, and have no full set of actions
 MOST = 8  # CONFIRMED as a direction: a group is three to eight
 # What may be due, in the order of one second.
-GONE, MEET, ASK_AGAIN, MOVE, GATHER = range(5)
+GONE, MEET, ASK_AGAIN, MOVE, GATHER, AT_REGULAR, MAKE_UP = range(7)
 NO_ANSWER, COMING, NOT_COMING = range(3)  # of a guest. Without an answer they may still come
 _NEAR = ("coworkers", "schoolmates")  # who see each other anyway
 _ALONE_FROM = {"tavern", "evening restaurant"}  # kinds of place where nobody under 18 meets
@@ -134,6 +143,20 @@ def aim(seed: int, one: int, two: int, rules: dict) -> float:
     return _aim(seed, one, two, *rules["slowly"]["fond, at most"])
 
 
+def nth_chance(seed: int, regular: int, since: int, weekday: int, every: int, nth: int, a_year: float) -> int:
+    """When somebody at a regular meeting may turn to a friend there for the nth time: at the next time they meet after a
+    moment drawn from the nth part of its life. They always meet at the same time of day."""
+    moment = since + int((nth + draw(seed, regular, "friends at regular", nth)) * YEAR / a_year)
+    return next_time(moment, since, weekday, every)
+
+
+def next_time(after: int, since: int, weekday: int, every: int) -> int:
+    """When a regular meeting is held next, on a later day than this."""
+    first = since // DAY + (weekday - since // DAY - 3) % 7  # day 0 was a Thursday
+    weeks = 7 * every
+    return (first + ((after // DAY - first) // weeks + 1) * weeks) * DAY + since % DAY
+
+
 @dataclasses.dataclass
 class Regular:
     """A regular meeting that is still going."""
@@ -171,6 +194,7 @@ class Friends:
             "SELECT DISTINCT n.death_time, n.id FROM npc n JOIN regular_member m ON m.npc_id = n.id WHERE n.death_time IS NOT NULL"
             " AND m.left_at IS NULL")]
         self.jobs, self.pupils = {}, {}  # see _jobs and _pupil
+        self.meeting_again = False  # see _make_up
         self._clear()
 
     def _clear(self) -> None:
@@ -512,6 +536,10 @@ class Friends:
                 self.invite(at, one, two, self._tie(one, two, at), "", "again", number, number)
         elif what == MOVE:
             self._move(at, one, number)
+        elif what == AT_REGULAR:
+            self._at_regular(at, two, number)
+        elif what == MAKE_UP:
+            self._make_up(at, one, two, number)
         else:
             self._gather(at, one, number)
 
@@ -550,6 +578,30 @@ class Friends:
                 (roll >> 11) * UNIT < self._keen(who, whom, at)
                 for who, whom, roll in ((one, two, drawn[1]), (two, one, drawn[2]))):
             self.begin_regular(at, (one, two), place, number)
+        self._at_meeting(at, (one, two), place, one, "at an invitation", invitation)
+
+    def _at_meeting(self, at: int, there: tuple, place: int | None, key: int, label: str, which: int) -> None:
+        """One of those `there` turns to one of the others whom they count as a friend, if there is any. What they do then, and
+        why, is decided as in any free moment. Others see it if the meeting is at a public place, and it is always there."""
+        if not self.rules.get("at meetings"):
+            return
+        who, whom, what, *_ = ((number >> 11) * UNIT for number in self.raw(self.seed, key, f"friends {label}", which, 6))
+        me = there[int(who * len(there))]
+        friends = []
+        for other in there:
+            pair = (me, other) if me < other else (other, me)
+            if other != me and pair in self.bonds:
+                stand, *_ = self._stand(pair, at)
+                if self.counts(stand.fond[pair[0] != me], stand.known):
+                    friends.append(other)
+        if not friends:
+            return
+        other, social = friends[int(whom * len(friends))], self.social
+        self.settle(me, other, at)
+        act, why = social.choice.act(at, me, other, "friends", social._with_fault(me, other, social.felt(me, other)), what, False)
+        if act != "nothing":
+            seen = place is not None and social._open(place, at)
+            social._act(at, me, other, "friends", act, why, label, which, me, where=(place, True) if seen else None)
 
     def _keen(self, who: int, whom: int, at: int) -> float:
         """How likely somebody is to want to go on, after a good time."""
@@ -573,6 +625,24 @@ class Friends:
         self.regulars[regular] = Regular(regular, place, {})
         for who in people:
             self._join(at, who, self.regulars[regular])
+        self._next_chance(people[0], regular, 0)
+
+    def _next_chance(self, who: int, regular: int, nth: int) -> None:
+        """Nobody is chosen for it yet: `who` only says whose feelings are likely needed."""
+        if self.rules.get("at meetings"):
+            since, weekday, every = self.conn.execute("SELECT since, weekday, every FROM regular WHERE id = ?", (regular,)).fetchone()
+            self._plan(nth_chance(self.seed, regular, since, weekday, every, nth, self.rules["at meetings"]["regular, a year"]),
+                       who, nth, regular, AT_REGULAR)
+
+    def _at_regular(self, at: int, nth: int, number: int) -> None:
+        regular = self.regulars.get(number)
+        if regular is None:
+            return  # it is over
+        there = tuple(who for who in sorted(regular.members) if self.memory.here(who, at))
+        if len(there) > 1:
+            self._at_meeting(at, there, regular.place, there[0], f"at regular meeting {number}", nth)
+        if number in self.regulars:  # a quarrel may have ended it
+            self._next_chance(min(regular.members), number, nth + 1)
 
     def _join(self, at: int, who: int, regular: Regular) -> None:
         for other in regular.members:
@@ -636,7 +706,47 @@ class Friends:
                 self.begin_regular(at, (me, other), self._spot(at, (me, other), "resumed", number), number)
 
     def quarreled(self, at: int, one: int, two: int, number: int) -> None:
-        """Right after an argument between two who meet regularly: each may stop coming. That is how friends fall out."""
+        """Right after an argument. If the two meet regularly, they may make up at their next meeting first."""
+        if not (self.rules.get("at meetings") or {}).get("make up first") or self.meeting_again:
+            self._stay_or_stop(at, one, two, number)
+            return
+        times = [next_time(at, *self.conn.execute("SELECT since, weekday, every FROM regular WHERE id = ?", (regular,)).fetchone())
+                 for regular in self.mine.get(one, ()) if regular in self.mine.get(two, ())]
+        if times:
+            self._plan(min(times), one, two, number, MAKE_UP)
+
+    def _make_up(self, at: int, one: int, two: int, quarrel: int) -> None:
+        """Two who quarreled see each other at their regular meeting again. One of them may apologize, or argue again, as
+        social.py has it for any two who meet again (_again). Then each decides whether to go on coming."""
+        together = [self.regulars[number] for number in self.mine.get(one, ()) if number in self.mine.get(two, ())]
+        if not together or not self._both_here(one, two, at):
+            return
+        social = self.social
+        first, *rolls = ((number >> 11) * UNIT for number in self.raw(self.seed, one, "friends make up", quarrel, 6))
+        days = [next_time(at - DAY, *self.conn.execute("SELECT since, weekday, every FROM regular WHERE id = ?", (
+            regular.id,)).fetchone()) for regular in together]
+        place = next((regular.place for regular, day in zip(together, days) if day == at), None)
+        seen = place is not None and social._open(place, at)
+        for me, other, roll in ((one, two, rolls[0]), (two, one, rolls[1]))[::1 if first < 0.5 else -1]:
+            felt = social.felt(me, other)
+            opened = (felt ^ MARK) >> OPEN
+            if opened > quarrel:
+                return  # they have quarreled since, and decide after that one
+            if opened != quarrel:
+                continue  # it is settled for them
+            self.settle(me, other, at)
+            act, why = social.choice.act(at, me, other, "friends", social._with_fault(me, other, social.felt(me, other)), roll, True)
+            if act != "nothing":
+                self.meeting_again = True
+                social._act(at, me, other, "friends", act, why, "friends make up", quarrel, me, where=(place, True) if seen else None)
+                self.meeting_again = False
+                if act == "argue":
+                    return  # and each has decided
+                break
+        self._stay_or_stop(at, one, two, quarrel)
+
+    def _stay_or_stop(self, at: int, one: int, two: int, number: int) -> None:
+        """Each of two who meet regularly may stop coming because of this quarrel. That is how friends fall out."""
         for regular in [self.regulars[n] for n in self.mine.get(one, ()) if n in self.mine.get(two, ())]:
             for who, other, roll in zip((one, two), (two, one), self.raw(
                     self.seed, one, f"friends quarrel:{regular.id}", number, 2)):
@@ -719,6 +829,9 @@ class Friends:
             other = others[int(self.draw(self.seed, who, "friends talks", number) * len(others))]
             if not self.memory.family(who, other):
                 self._met(who, other, at, rules["known after"][1])
+        if came:
+            place, = self.conn.execute("SELECT place FROM gathering WHERE id = ?", (number,)).fetchone()
+            self._at_meeting(at, (host, *came), place, host, "at a gathering", number)
 
 
 # The start of a world
@@ -871,9 +984,19 @@ def begin(store: Store, rules: dict, groups: list[list[int]], kinds) -> None:
         if min(ages[one], ages[two]) >= FROM_AGE and max(taken[one], taken[two]) < 2 and draw(
                 seed, one, f"friends habit:{two}", 0) < start["regular"] and first_day(one, two, kind) <= too_new:
             meeting([one, two], first_day(one, two, kind), "friends regular since")
+    chances, first_member = [], {}
+    for number, who, *_ in members:
+        first_member.setdefault(number, who)
+    for number, _, weekday, every, since, *_ in regulars if rules.get("at meetings") else ():
+        a_year = rules["at meetings"]["regular, a year"]
+        nth = max(0, int(-since * a_year / YEAR) - 1)
+        while (at := nth_chance(seed, number, since, weekday, every, nth, a_year)) <= 0:
+            nth += 1
+        chances.append((at, first_member[number], nth, number, AT_REGULAR))
     with store.transaction():
         many = store.conn.executemany
         many("INSERT INTO bond VALUES (?, ?, ?, ?, ?, ?, ?)", sorted(bonds.values()))
         many("INSERT INTO feeling VALUES (?, ?, ?, ?, ?, ?, ?)", sorted(feelings))
         many("INSERT INTO regular VALUES (?, ?, ?, ?, ?, ?, ?)", regulars)
         many("INSERT INTO regular_member VALUES (?, ?, ?, ?, ?, ?, ?)", members)
+        many("INSERT INTO friend_due VALUES (?, ?, ?, ?, ?)", chances)

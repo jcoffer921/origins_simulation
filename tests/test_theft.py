@@ -45,11 +45,17 @@ def rules(**other) -> dict:
 
 def with_thefts(**other):
     """The usual settings, with many more thefts than any world will have, so that a test sees some."""
-    return settings_of.with_thefts(**{"chance": 1.0, "resentful_from": 5} | other)
+    return _only_meeting(settings_of.with_thefts(**{"chance": 1.0, "resentful_from": 5} | other))
 
 
 def without():
-    return default_config()
+    return _only_meeting(default_config())
+
+
+def _only_meeting(config):
+    """As at b2edcce: thefts were switched off before friends could help each other or argue when they meet."""
+    friends = {name: value for name, value in config.social["friends"].items() if name != "at meetings"}
+    return dataclasses.replace(config, social=config.social | {"friends": friends})
 
 
 def tables(conn, leave=()):

@@ -33,6 +33,10 @@ MONTH = 30 * DAY
 TABLES = ("bond", "regular", "regular_member", "meeting", "gathering", "gathering_day", "gathering_guest", "friend_due")
 # Worlds of 5cb7a91 (rules 21) keep their own settings. Seed 11, two and a half years, from that code.
 BEFORE_FRIENDS = "06d35729b0f54426c846d55833044472188eac66f810413b95f4b506fc9976ad"
+# Worlds of b2edcce, whose friends only met. The same, from that code, with all about friends.
+BEFORE_MEETINGS = "371ee3578dd9a21eefe5325903ee8831ab4086e9fd36782f306fb284885b24a4"
+# Worlds of the first trial of help and arguments when friends meet (2027-01-02), before they could make up first.
+BEFORE_MAKING_UP = "f72255edcd68eac98edd118d36f70a3b7312bc29dae87343ac55f5c29171a6f8"
 KILLED = """
 import os, pathlib, sys
 from origin.config import default_config
@@ -247,8 +251,29 @@ class Lived(Worlds):
         self.assertGreater(len(groups), 20)
         for whys in groups.values():
             self.assertEqual(sorted(why is None for why in whys), [False, True])
+        later = 0
         for quarrel, left in self.conn.execute("SELECT quarrel, left_at FROM regular_member WHERE quarrel IS NOT NULL"):
-            self.assertEqual(self.acts[quarrel][:2], (left, "argue"))
+            at, act, *_ = self.acts[quarrel]
+            self.assertEqual(act, "argue")
+            self.assertTrue(0 <= left - at <= 29 * DAY)  # at once only if it was their second quarrel in a row
+            later += left > at
+        self.assertGreater(later, 20)
+
+    def test_friends_may_make_up_at_their_next_meeting_before_anybody_stops(self):
+        """Jay chose this on 2027-01-02. Whoever apologizes does so for that very quarrel, where the two meet."""
+        made_up = {number: row for number, row in self.of("apologize").items() if self.conn.execute(
+            "SELECT tie FROM encounter WHERE id = ?", (number,)).fetchone()[0] == encounters.TIES.index("friends")}
+        next_time = 0
+        for number, (at, _, _, follows) in made_up.items():
+            quarreled, act, *_ = self.acts[follows]
+            self.assertEqual(act, "argue")
+            self.assertEqual(set(self.sides[follows]), set(self.sides[number]))
+            next_time += DAY / 2 < at - quarreled <= 29 * DAY
+        self.assertGreater(next_time, 50)
+        # Somebody who was apologized to in time, and accepted it, seldom stops coming.
+        stopped = {quarrel for quarrel, in self.conn.execute("SELECT quarrel FROM regular_member WHERE quarrel IS NOT NULL")}
+        sorry = {row[3] for row in made_up.values()}
+        self.assertLess(len(sorry & stopped) / len(sorry), 0.5)
 
     def test_enough_company_never_counts_against_a_friend_they_have(self):
         """Somebody with enough friends is slower to take up with new people, not with those friends."""
@@ -325,6 +350,115 @@ class Lived(Worlds):
                                     " (SELECT 1 FROM regular_member n JOIN regular q ON q.id = n.regular_id WHERE n.npc_id = m.npc_id AND q.place"
                                     " IS NOT NULL) LIMIT 5").fetchall()
         self.assertEqual([player.PlayerView(conn).together(who) for who, in private], [[]] * 5)
+
+
+class AtMeetings(Worlds):
+    """Friends who meet may help each other there, or argue, by the same rule as anywhere (2027-01-02)."""
+
+    def setUp(self):
+        super().setUp()
+        self.store = self.world("whole")
+        find = self.find = self.store.conn.execute
+        self.sides = collections.defaultdict(list)
+        for number, who, why in find("SELECT encounter_id, npc_id, why FROM encounter_side ORDER BY encounter_id, role"):
+            self.sides[number].append((who, encounters.why(why)[0]))
+        plain = [lines.ACTS.index(act) for act in ("help", "argue", "apologize")]
+        self.rows = find("SELECT id, at, act, place, inside, line, IFNULL(subject, 0) FROM encounter WHERE tie = ? AND act IN (?, ?, ?)",
+                         (encounters.TIES.index("friends"), *plain)).fetchall()
+        self.meets = {at: (number, place) for number, at, place in find(
+            "SELECT e.id, e.at, m.place FROM meeting m JOIN encounter e ON e.id = m.encounter_id")}
+        self.parties = {held: (number, host, place) for number, host, place, held in find("SELECT id, host_id, place, held_at FROM gathering")}
+
+    def regular(self, at, people):
+        """The regular meeting that both came to on that day."""
+        for number, place, weekday, every, since in self.find(
+                "SELECT DISTINCT r.id, r.place, weekday, every, since FROM regular r JOIN regular_member a ON a.regular_id = r.id JOIN regular_member b"
+                " ON b.regular_id = r.id WHERE a.npc_id = ?1 AND b.npc_id = ?2 AND a.joined < ?3 AND b.joined < ?3 AND IFNULL(a.left_at, ?3) >= ?3"
+                " AND IFNULL(b.left_at, ?3) >= ?3", (*people, at)):
+            first = next(day for day in range(since // DAY, since // DAY + 7) if (day + 3) % 7 == weekday)  # day 0 was a Thursday
+            if (at // DAY - first) % (7 * every) == 0 and at % DAY == since % DAY:
+                return number, place
+        return None
+
+    def test_it_happens_at_each_kind_of_meeting_and_where_they_met(self):
+        kinds, open_at = collections.Counter(), dict(self.find("SELECT id, IFNULL(closing_at, 1 << 60) FROM workplace"))
+        for number, at, act, place, inside, line, subject in self.rows:
+            people = [who for who, _ in self.sides[number]]
+            if at in self.meets and {who for who, _ in self.sides[self.meets[at][0]]} == set(people):
+                kind, where = "invitation", self.meets[at][1]
+            elif at in self.parties:
+                kind, (party, host, where) = "gathering", self.parties[at]
+                there = {host, *(who for who, in self.find("SELECT npc_id FROM gathering_guest WHERE gathering_id = ? AND came = 1", (party,)))}
+                self.assertLessEqual(set(people), there)
+            else:
+                kind, found = "regular", self.regular(at, people)
+                self.assertIsNotNone(found)
+                where = found[1]
+            kinds[kind, lines.ACTS[act]] += 1
+            # Others see it only if it was at a public place, and then exactly there.
+            if where is None or open_at[where] < at or lines.SUBJECTS[subject] in lines.PRIVATE:
+                self.assertEqual((place, line), (None, None))
+            else:
+                self.assertEqual((place, inside), (where, 1))
+                self.assertIsNotNone(line)
+        for kind in ("regular", "invitation", "gathering"):
+            for act in ("help", "argue"):
+                self.assertGreater(kinds[kind, act], 5, (kind, act))
+
+    def test_each_has_a_real_reason(self):
+        self.assertGreater(len(self.rows), 100)
+        for number, _, act, *_, subject in self.rows:
+            if lines.ACTS[act] == "argue":
+                self.assertTrue(subject)
+            else:
+                self.assertTrue(self.sides[number][0][1])
+
+    def test_only_somebody_who_counts_the_other_as_a_friend_turns_to_them(self):
+        store = self.world()
+        step = social.Social(store, default_config(), 0)
+        step._read_facts(0, 1)
+        step._load(None)
+        step.coming, step.until, own = [], 1, step.friends
+        pair, likes = next((pair, views) for pair in sorted(own.bonds) for stand in [own._stand(pair, 0)[0]]
+                           for views in [tuple(own.counts(fond, stand.known) for fond in stand.fond)] if sum(views) == 1)
+        friend = pair[likes.index(True)]
+        for which in range(40):
+            before = len(step.saved)
+            own._at_meeting(1, pair, None, pair[0], "a test", which)
+            for row in step.saved[before:]:
+                found = [side for side in step.memory.rows()[0] if side[0] == row[0]]
+                self.assertEqual(next(side[2] for side in found if side[1] == 0), friend)
+            if step.saved:
+                break
+        self.assertTrue(step.saved)
+
+    def test_a_regular_meeting_gives_about_one_moment_a_year(self):
+        years = sum((min(until or YEARS * YEAR, YEARS * YEAR) - max(0, since)) / YEAR for since, until in self.find("SELECT since, until FROM regular"))
+        made = [row for row in self.rows if row[1] not in self.meets and row[1] not in self.parties]
+        self.assertTrue(0.3 < len(made) / years < 1, len(made) / years)  # often nothing comes of it
+
+    def test_a_world_of_b2edcce_goes_on_exactly_as_it_was(self):
+        self.goes_on({name: value for name, value in RULES.items() if name != "at meetings"}, BEFORE_MEETINGS)
+
+    def test_a_world_of_the_first_trial_goes_on_exactly_as_it_was(self):
+        """There whoever was hurt decided on the day of the quarrel whether to stop coming."""
+        self.goes_on(RULES | {"at meetings": {"regular, a year": 1}}, BEFORE_MAKING_UP)
+
+    def goes_on(self, rates, expected):
+        import hashlib
+        config = default_config()
+        create_world(self.directory / "before.save", seed=11, config=dataclasses.replace(config, social=config.social | {"friends": rates}))
+        for version in VERSIONS:
+            path = self.directory / f"before-{version}.save"
+            shutil.copyfile(self.directory / "before.save", path)
+            store, mark = self.track(open_save(path)), hashlib.sha256()
+            with engine(version):
+                advance(store, config, round(1.25 * YEAR))
+                advance(store, config, round(2.5 * YEAR))
+            for table in ("encounter", "encounter_side", "feeling", "meeting_due", *TABLES):
+                for row in store.conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2"):
+                    mark.update(repr(row).encode())
+            self.assertEqual(mark.hexdigest(), expected, version)
 
 
 class OneWorld(Worlds):

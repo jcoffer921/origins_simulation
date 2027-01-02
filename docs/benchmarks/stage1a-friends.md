@@ -1,12 +1,12 @@
 # Stage 1A: friends in the living world
 
-**Step 3 of the [friends plan](../superpowers/specs/2027-01-01-friends-partners-and-who-knows-what.md): built, awaits Jay's review.** 2027-01-02. For new worlds only. Partners, secrets and telling are not built.
+**Step 3 of the [friends plan](../superpowers/specs/2027-01-01-friends-partners-and-who-knows-what.md): built.** 2027-01-02. **Jay's decisions since then:** the missed limit is accepted for friends for now, friends keep 40%, and no new lines yet ([all of them](../superpowers/specs/2027-01-01-friends-partners-and-who-knows-what.md#10-steps)). Help and arguments when friends meet are a [trial of their own](stage1a-friends-meetings.md); this report describes the rules without it. For new worlds only. Partners, secrets and telling are not built.
 
 - **The rules work, and every check passes.** People invite each other, meet regularly, give gatherings, drift apart and fall out.
-- **The limit is missed.** Friends alone add 0.27 s a year without Rust, against 0.25 s, and 0.23 s with it, against 0.15 s. Partners and secrets must still fit in the same limit. **Nothing was cut and no rule moved to Rust. This needs your decision** ([section 5](#5-what-it-costs)).
+- **The limit is missed.** Friends alone add 0.27 s a year without Rust, against 0.25 s, and 0.23 s with it, against 0.15 s. Partners and secrets must still fit in the same limit. Nothing was cut and no rule moved to Rust ([section 5](#5-what-it-costs)).
 - **Friendships shrink.** After ten years there are about 2,150 pairs of friends instead of 3,100, because fewer new ones begin than the plan guessed. Adults without a friend go from 9% to 11%.
 - **Thefts are off in new worlds,** and nothing else changes through it.
-- **All numbers in the rules are my first guesses.** I changed them while building ([section 4](#4-what-i-changed-while-counting)). None is set by you.
+- **All numbers in the rules are my first guesses.** I changed them while building ([section 4](#4-what-i-changed-while-counting)). You have set only the 40% since then.
 
 ## 1. Before friends
 
@@ -70,7 +70,7 @@ Pairs here are people who **both** count the other as a friend.
 | Times somebody helps | 1,003 | 646 | 467 |
 | Arguments | 776 | 484 | 345 |
 
-That is your choice. These 30-year figures come from a version shortly before the last one, so they show the direction, not exact values.
+**Decided: 40% stays.** These 30-year figures come from a version shortly before the last one, so they show the direction, not exact values.
 
 ## 4. What I changed while counting
 
@@ -107,7 +107,7 @@ A save grows by 0.06 MB a year through it.
 
 With Rust, friends alone add more than the 9 s a year that were once set for all of Parts 1 and 2. No limit is set for friends at this size. The save grows by 2.6 MB a year through them. **Memory and year ten were not measured.**
 
-### Your decision
+### The choice then (decided since, see the top)
 
 | | Choice | What follows |
 |---|---|---|

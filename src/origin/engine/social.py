@@ -48,6 +48,7 @@ FORMER_YEARS = 5  # CONFIRMED: how long the people of someone's last workplace c
 INDOORS = ("Business", "Hospitality")  # CONFIRMED: inside these is a public place
 _SCHOOL_YEARS = 20  # nobody at school began longer ago
 _BATCH = 500
+_TO_BE_FOUND = object()  # a place that is not known yet
 # So that a large world needs little memory: moments worked through before saving, and feelings that
 # then stay in memory, in about 32 bytes each with the Rust part and 90 without. Neither changes
 # anything that happens.
@@ -370,7 +371,7 @@ class Social:
     def step(self, free: list[tuple[int, int, int]], since: int, until: int) -> None:
         """Everything between people from `since` up to and including `until`. `free` are the moments
         of initiative that work did not use: (when, who, which of theirs)."""
-        if not free and not self._coming(until):
+        if not free and not self._coming(until) and not (self.friends and self.friends.gone):
             return
         self._read_facts(since, until)
         if len(free) * 4 > self.number_of_people and self.conn.execute(
@@ -478,10 +479,11 @@ class Social:
     def _act(self, at: int, one: int, two: int, tie: str, act: str, why: str, label: str,
              which: int, whose: int, *, mishap: bool = False,
              earlier: int | None = None, mine: int | None = None,
-             asks: int | None = None) -> None:
+             asks: int | None = None, where=_TO_BE_FOUND) -> None:
         """`one` acts and `two` answers, each for their own reasons. The draws are keyed to `whose`
         moment it is, and to which. `mine` is what `one` feels, if that was asked already. `asks` is
-        the quarrel that a brother or sister asks about, always in private."""
+        the quarrel that a brother or sister asks about, always in private. `where` is given if the two are
+        somewhere already: as `_place` gives it."""
         rules = self.rules
         drawn = self.raw(self.seed, whose, f"social act:{label}", which, 8)
         if self.friends and self.friends.settle(one, two, at):
@@ -497,7 +499,8 @@ class Social:
         elif act == "join" and self.draw(
                 self.seed, whose, f"social unseen:{label}", which) < rules["unseen"]:
             answer = "none"  # the two of them know it, but nobody else could tell
-        place = None if asks else self._place(at, one, two, tie, label, whose, which, earlier)
+        place = None if asks else where if where is not _TO_BE_FOUND else self._place(
+            at, one, two, tie, label, whose, which, earlier)
         follows = asks if mishap or act not in ("argue", "apologize") else (mine ^ MARK) >> OPEN or None
         subject = 0
         if act == "argue" and self.subjects:

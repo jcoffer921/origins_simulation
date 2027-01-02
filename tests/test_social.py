@@ -229,7 +229,9 @@ class OnAndOff(Worlds):
 
     def test_a_world_keeps_the_rates_it_was_made_with(self):
         config = default_config()
-        other = dataclasses.replace(config, social=config.social | {"turns": 0.0})
+        # Nobody turns to anybody in a free moment, and nothing comes of meetings that go on by themselves.
+        only_meet = {name: value for name, value in config.social["friends"].items() if name != "at meetings"}
+        other = dataclasses.replace(config, social=config.social | {"turns": 0.0, "friends": only_meet})
         store = self.world()
         advance(store, other, END)
         self.assertEqual(world_digest(store), self.whole)
@@ -290,7 +292,7 @@ class WhatHappens(Lived):
     def test_every_act_and_answer_and_every_tie(self):
         self.assertEqual({row["tie"] for row in self.rows}, set(TIES))
         for act in ("help", "argue", "apologize"):
-            self.assertEqual({row["tie"] for row in self.rows if row["act"] == act}, set(TIES) - {"friends"}, act)
+            self.assertEqual({row["tie"] for row in self.rows if row["act"] == act}, set(TIES), act)
         self.assertEqual({(row["act"], row["answer"]) for row in self.rows}, {
             ("help", "accepted"), ("help", "refused"), ("argue", "answered"), ("argue", "none"),
             ("apologize", "none"), ("play", "accepted"), ("play", "refused"), ("join", "none"),
@@ -357,7 +359,9 @@ class WhatHappens(Lived):
             homes = {self.people[i][1] for i in row["people"]}
             if work != {row["place"]}:
                 self.assertIn(sector, ("Business", "Hospitality", "Education"))
-                if sector != "Education":  # Fairmont's older pupils go to Millbrook: tests/test_places.py
+                # Fairmont's older pupils go to Millbrook (tests/test_places.py), and friends may come along to where a third meets
+                # them. That they were really there: tests/test_friends.py.
+                if sector != "Education" and row["tie"] != "friends":
                     self.assertIn(region, homes)
             if row["inside"]:
                 self.assertIn(sector, ("Business", "Hospitality"))

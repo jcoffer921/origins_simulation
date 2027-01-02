@@ -1,6 +1,6 @@
 # Friends, partners, and who knows what
 
-**Accepted by Jay as a direction, with the suggested answers in section 13 (CONFIRMED, 2027-01-01).** Question 8 is decided (2027-01-02): these rules have a limit of their own ([section 10](#10-steps)). **Step 3, friends, is built and awaits his review. It misses that limit** ([report](../../benchmarks/stage1a-friends.md)). Step 1 was authorized up to the count. **It was counted twice and did not pass:** the [first version](../../benchmarks/stage1a-seat-count.md), and the one [changed after his play test in chat](../../benchmarks/stage1a-seat-friend-count.md). A [third version](../../benchmarks/stage1a-seat-answers-count.md), in which every move gets an answer, meets one of six reasons to stop. He played it on 2027-01-01: it felt like pressing a button. It is not tuned further; [one conversation in two versions](../../benchmarks/stage1a-one-conversation.md) is tested next, outside the game. Steps 4 to 8 are not authorized. If a count passes, he wants it in the painted diner, not on a plain page.
+**Accepted by Jay as a direction, with the suggested answers in section 13 (CONFIRMED, 2027-01-01).** Question 8 is decided (2027-01-02): these rules have a limit of their own ([section 10](#10-steps)). **Step 3, friends, is built. It misses that limit, which Jay accepts for friends for now** ([report](../../benchmarks/stage1a-friends.md), [decisions](#10-steps)). Step 1 was authorized up to the count. **It was counted twice and did not pass:** the [first version](../../benchmarks/stage1a-seat-count.md), and the one [changed after his play test in chat](../../benchmarks/stage1a-seat-friend-count.md). A [third version](../../benchmarks/stage1a-seat-answers-count.md), in which every move gets an answer, meets one of six reasons to stop. He played it on 2027-01-01: it felt like pressing a button. It is not tuned further; [one conversation in two versions](../../benchmarks/stage1a-one-conversation.md) is tested next, outside the game. Steps 4 to 8 are not authorized. If a count passes, he wants it in the painted diner, not on a plain page.
 
 2027-01-01. **No lines, art or further steps are authorized.** Everything is PROPOSED unless marked CONFIRMED. It combines parts 2, 3 and 5 of the [M3 design](2026-12-27-m3-how-people-affect-each-other.md) into one milestone of small steps, and serves the [twenty stories](2027-01-01-town-stories.md). Sentences people say here are examples, not lines for the game.
 
@@ -391,6 +391,15 @@ Each needs its own go-ahead and ends with something you can look at.
 - **Friends, partners and secrets have a limit of their own** at 2,000 people: 0.25 s a year without Rust and 0.15 s with it. The 0.2 s for what already exists stays. No rule moves to Rust without his approval. If the real rules miss the limit, he is shown, and no content is cut.
 - **Thefts are not made faster.** They are switched off in new worlds until he brings them back. Worlds that have them go on as before. This replaces the decision of 2027-01-01.
 - **Schoolmates from Fairmont** are put right in new worlds.
+
+**Decided after step 3 (CONFIRMED, Jay, 2027-01-02, later that day):**
+
+- **The miss is accepted for friends for now.** Nothing moves to Rust yet. Before partners are built, all of social life is measured together, and he makes one decision.
+- **New limit to play by, at 2,000 people:** ten years in under 10 s without Rust, everything included.
+- **100,000 people is a known problem, not solved:** the first year takes 22.5 s with Rust and 37.1 s without (one run each). Friends are 10.5 s and 11.5 s of it. Memory and later years are not measured.
+- **Friends keep 40%** of the time spent on others. Not 60%.
+- **No new lines yet.** He goes through the [table](2027-01-02-friends-lines.md) with his reviewer.
+- **To try, in new worlds only:** help and arguments may also arise when friends meet, by the rules that exist. It is built, and friendships shrink too far with it. He then chose to let friends make up at their next meeting first, which made it worse ([report](../../benchmarks/stage1a-friends-meetings.md)).
 
 **New lines are needed for steps 1, 3, 6 and 7,** and come to you as tables first. A privacy check ends steps 4 to 7.
 

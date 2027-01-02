@@ -432,6 +432,21 @@ class SmallMoments(StoreCase):
                 "SELECT COUNT(*) FROM encounter e JOIN encounter_side s ON s.encounter_id = e.id"
                 " JOIN npc n ON n.id = s.npc_id WHERE e.at > n.death_time").fetchone(), (0,))
 
+    def test_whoever_dies_leaves_their_regular_meetings_even_if_nothing_else_happens(self):
+        for version in VERSIONS:
+            path = self.directory / f"{version}.save"
+            create_world(path, seed=11)
+            store = self.track(open_save(path))
+            with engine(version):
+                advance(store, default_config(), YEAR // 2)
+                one, = store.conn.execute("SELECT npc_id FROM regular_member WHERE left_at IS NULL ORDER BY npc_id LIMIT 1").fetchone()
+                lifecycle.record_death(store, command_key="d", npc_id=one, reversible=False, config=default_config())
+                died = store.sim_time
+                advance(store, default_config(), died + 1)
+            self.assertEqual(store.conn.execute("SELECT COUNT(*) FROM encounter WHERE at > ?", (died,)).fetchone(), (0,))
+            self.assertEqual(store.conn.execute("SELECT DISTINCT left_at FROM regular_member WHERE npc_id = ? AND (left_at IS NULL OR"
+                                                " left_at >= ?)", (one, died)).fetchall(), [(died,)])
+
     def test_a_child_born_during_one_long_advance_joins_in_at_six(self):
         digests = set()
         for number, (version, step) in enumerate((version, step) for version in VERSIONS

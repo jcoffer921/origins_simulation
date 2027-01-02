@@ -1,26 +1,39 @@
 """Friends, as the engine makes them (step 3 of the friends plan).
 
-Usage: py -3.14 tools/friends_report.py counts | timed | large | lives <folder> [SEED]
+Usage: py -3.14 tools/friends_report.py counts | meetings | timed | cost | large | lives | changed <folder> [SEED]
 
 counts    Six worlds of 2,000 people for ten years: how much happens beside what the plan expected, and how many
           adults have no friend.
+meetings  Help and arguments at meetings (2027-01-02): before, the first trial, and now that friends may make up first. Six
+          worlds for ten years and world 21 for 30.
+          Arguments between friends, and how many of those friendships go on.
 timed     What friends cost a year at 2,000 people, in both versions: worlds 21 and 22, three runs each, with and
           without in turn, between two M1 references.
+cost      The same for help and arguments at meetings: with friends either way, before and after.
 large     A first measurement at 100,000 people: one year with and without, in both versions, one run each.
 lives     Three friendships of world 2612 with every saved reason.
+changed   One more, in which a quarrel at a meeting changed something later, and one in which they made up.
 
 Two people are FRIENDS here if each of them counts the other as one: affection of 60 and knowing each other 50. It is looked
 at once a year. A friendship ENDED BY FALLING OUT if the two argued in the year in which it ended, and DRIFTED APART if not.
+
+An argument is BETWEEN FRIENDS if both counted each other as one just before it. The friendship SURVIVED it if they still do at
+the first look at least a year later, and then at least five. They are looked at four times a year for that.
 
 The rule for the three lives, written before the first world was looked at. World 2612, ten years. Of two people who were
 both grown and friends when the world began, and who met regularly then, the first two by their numbers of whom this is true:
 LASTED: they are friends at every look, and still meet regularly in the end.
 FADED: they are friends no more in the end, and no argument between them is saved.
+CHANGED (written on 2027-01-02 before any was looked at): at a meeting the two argued, one of them stopped coming because of
+it, and later the other asked why.
+MADE UP (written on 2027-01-02 before any was looked at): one of them apologized at a meeting for a quarrel between the two, the
+other accepted it, and they are friends and meet regularly in the end.
 BROKE: one of them stopped coming because of a quarrel between the two, and they are friends no more in the end.
 """
 import collections
 import concurrent.futures
 import dataclasses
+import functools
 import json
 import os
 import pathlib
@@ -50,6 +63,18 @@ def settings(with_friends: bool = True):
     config = default_config()
     return config if with_friends else dataclasses.replace(
         config, social={name: value for name, value in config.social.items() if name != "friends"})
+
+
+def only_meeting(trial: bool = False):
+    """As at b2edcce: friends meet, and nothing else comes of it there. Or as in the first trial, before they could make up first."""
+    config = default_config()
+    rates = {name: value for name, value in config.social["friends"].items() if name != "at meetings"}
+    if trial:
+        rates["at meetings"] = {"regular, a year": 1}
+    return dataclasses.replace(config, social=config.social | {"friends": rates})
+
+
+ARMS = {"before": only_meeting, "first trial": functools.partial(only_meeting, True), "now": default_config}
 
 
 def look(store) -> tuple[dict, dict]:
@@ -122,6 +147,93 @@ def world(job: tuple) -> dict:
     return {"counts": dict(found), "start": first, "end": last}
 
 
+def quarrels(job: tuple) -> dict:
+    """One world, looked at four times a year."""
+    folder, seed, years, arm = job
+    path = pathlib.Path(folder) / f"meetings-{seed}-{years}-{arm}.save"
+    discard(path)
+    create_world(path, seed=seed, config=ARMS[arm]())
+    store, fights, real, regular = open_save(path), [], social.Social._act, collections.defaultdict(list)
+    argued_before = set()
+
+    def watched(self, at, one, two, tie, act, *rest, **more):
+        pair = (one, two) if one < two else (two, one)
+        if act == "argue":
+            stand = self.friends._stand(pair, at)[0] if pair in self.friends.bonds else None
+            fights.append((at, pair, stand is not None and all(self.friends.counts(fond, stand.known) for fond in stand.fond)))
+            together = self.friends._together(*pair)
+        done = real(self, at, one, two, tie, act, *rest, **more)
+        if act == "argue":
+            if together:
+                regular["again" if pair in argued_before else "first"].append(self.number)
+            argued_before.add(pair)
+        return done
+
+    born, looks, rows = dict(store.conn.execute("SELECT id, birth_time FROM npc")), [], []
+    social.Social._act = watched
+    try:
+        for quarter in range(years * 4 + 1):
+            if quarter:
+                advance(store, default_config(), quarter * YEAR // 4)
+            pairs, counted = look(store)
+            looks.append({pair for pair, row in pairs.items() if all(row[0])})
+            if quarter % 4 == 0:
+                grown = [who for who, at in born.items() if calendar.age(at, store.sim_time) >= 18]
+                rows.append({"friends": len(looks[-1]), "nobody": 100 * sum(not counted[who] for who in grown) / len(grown)})
+    finally:
+        social.Social._act = real
+    count = lambda act, since=0, until=years: store.conn.execute(  # noqa: E731
+        "SELECT COUNT(*) FROM encounter WHERE act = ? AND at > ? AND at <= ?", (ACT[act], since * YEAR, until * YEAR)).fetchone()[0]
+    found = {act: count(act) / years for act in ("help", "argue", "apologize")}
+    found |= {f"{act} at meetings": store.conn.execute("SELECT COUNT(*) FROM encounter WHERE act = ? AND tie = ?", (
+        ACT[act], encounters.TIES.index("friends"))).fetchone()[0] / years for act in ("help", "argue", "apologize")}
+    for year in range(1, years + 1):
+        now, before = looks[year * 4], looks[year * 4 - 4]
+        argued_now = {pair for at, pair, _ in fights if (year - 1) * YEAR < at <= year * YEAR}
+        for name, number in (("new", len(now - before)), ("fell out", len((before - now) & argued_now)), ("drifted", len((before - now) - argued_now))):
+            found[name] = found.get(name, 0) + number / years
+    found["stopped after a quarrel"] = store.conn.execute("SELECT COUNT(*) FROM regular_member WHERE quarrel IS NOT NULL").fetchone()[0] / years
+    between = [(at, pair) for at, pair, friends_then in fights if friends_then]
+    found["% of arguments between friends"] = 100 * len(between) / len(fights)
+    for length in (1, 5):
+        later = [(pair, -(-(at + length * YEAR) * 4 // YEAR)) for at, pair in between]
+        later = [(pair, quarter) for pair, quarter in later if quarter < len(looks)]
+        found[f"% of friendships that survive one, after {length}"] = 100 * sum(pair in looks[quarter] for pair, quarter in later) / len(later)
+        # For comparison: friends who did not argue in the same time.
+        step = 4 * length
+        calm = [pair in looks[quarter + step] for quarter in range(0, len(looks) - step, 4) for pair in looks[quarter] - {
+            pair for at, pair, _ in fights if quarter * YEAR // 4 < at <= (quarter + step) * YEAR // 4}]
+        found[f"% that go on as long without one, {length}"] = 100 * sum(calm) / len(calm)
+    stopped = {number for number, in store.conn.execute("SELECT quarrel FROM regular_member WHERE quarrel IS NOT NULL")}
+    for name in ("first", "again"):
+        found[f"{name} arguments a year of two who meet regularly"] = len(regular[name]) / years
+        found[f"% of them because of which one stops coming, {name}"] = 100 * len(stopped & set(regular[name])) / len(regular[name])
+    for name in ("friends", "nobody"):
+        found[f"{name} at the start"], found[f"{name} in the end"] = rows[0][name], rows[-1][name]
+    found["every five years"] = [(year, rows[year]["friends"], round(rows[year]["nobody"], 1), *(round(
+        count(act, year - 5, year) / 5) for act in ("help", "argue"))) for year in range(5, years + 1, 5)]
+    store.close()
+    discard(path)
+    return found
+
+
+def meetings(out: pathlib.Path) -> None:
+    jobs = [(str(out), SEEDS[0], 30, arm) for arm in ARMS] + [(str(out), seed, YEARS, arm) for seed in SEEDS for arm in ARMS]
+    with concurrent.futures.ProcessPoolExecutor(min(len(jobs), max(1, (os.cpu_count() or 2) - 2))) as pool:
+        found = dict(zip((job[1:] for job in jobs), pool.map(quarrels, jobs)))
+    print("Six worlds, ten years, a year each where it is a count: middle (least to most), " + " -> ".join(ARMS))
+    names = [name for name in found[SEEDS[0], YEARS, "now"] if name != "every five years"]
+    for name in names:
+        some = [[found[seed, YEARS, arm][name] for seed in SEEDS] for arm in ARMS]
+        print(f"  {name}: " + " -> ".join(f"{statistics.median(one):.1f} ({min(one):.1f} to {max(one):.1f})" for one in some))
+    print("World 21, 30 years, " + " -> ".join(ARMS))
+    for name in names:
+        print(f"  {name}: " + " -> ".join(f"{found[SEEDS[0], 30, arm][name]:.1f}" for arm in ARMS))
+    for arm in ARMS:
+        print(f"  every five years, {arm} (year, friends, % adults without, help a year, arguments a year):",
+              found[SEEDS[0], 30, arm]["every five years"])
+
+
 PLAN = {"friends at the start": 3000, "new": 2500, "drifted": 2200, "fell out": 250, "gatherings": 1500,
         "gatherings nobody or one came to": "15 to 30"}
 
@@ -153,7 +265,7 @@ def lived(path: str, years: int, engine: str) -> float:
     return float(done.stdout.split()[-1]) / years
 
 
-def compared(out: pathlib.Path, bases: dict, years: int, runs: int) -> None:
+def compared(out: pathlib.Path, bases: dict, years: int, runs: int, what: str = "friends") -> None:
     for engine in ("python", "rust"):
         found = collections.defaultdict(list)
         for number in range(runs):
@@ -167,21 +279,25 @@ def compared(out: pathlib.Path, bases: dict, years: int, runs: int) -> None:
         for seed in sorted({seed for seed, _ in bases}):
             without, having = (statistics.median(found[seed, has]) for has in (False, True))
             grows = (found["size", seed, True][0] - found["size", seed, False][0]) / years / 1e6
-            print(f"{engine}, world {seed}: {without:.3f} s a year without friends, {having:.3f} with, so {having - without:.3f} s more"
+            print(f"{engine}, world {seed}: {without:.3f} s a year without {what}, {having:.3f} with, so {having - without:.3f} s more"
                   f" and {grows:.2f} MB. Runs: {[round(one, 3) for one in found[seed, False]]}, {[round(one, 3) for one in found[seed, True]]}",
                   flush=True)
 
 
-def timed(out: pathlib.Path) -> None:
+def cost(out: pathlib.Path) -> None:
+    timed(out, "help and arguments at meetings", lambda has: default_config() if has else only_meeting())
+
+
+def timed(out: pathlib.Path, what: str = "friends", config=settings) -> None:
     import m2b_first_step
     print("M1 reference", m2b_first_step._reference(out), flush=True)
     bases = {}
     for seed in SEEDS[:2]:
         for has in (False, True):
-            bases[seed, has] = path = out / f"base-{seed}-{has}.save"
+            bases[seed, has] = path = out / f"base-{seed}-{has}-{what.split()[0]}.save"
             discard(path)
-            create_world(path, seed=seed, config=settings(has))
-    compared(out, bases, YEARS, 3)
+            create_world(path, seed=seed, config=config(has))
+    compared(out, bases, YEARS, 3, what)
     print("M1 reference", m2b_first_step._reference(out), flush=True)
 
 
@@ -206,7 +322,11 @@ def large(out: pathlib.Path) -> None:
     compared(out, bases, 1, 1)
 
 
-def lives(out: pathlib.Path, seed: int = CHOSEN) -> None:
+def changed(out: pathlib.Path, seed: int = CHOSEN) -> None:
+    lives(out, seed, ("CHANGED", "MADE UP"))
+
+
+def lives(out: pathlib.Path, seed: int = CHOSEN, chosen: tuple = ("LASTED", "FADED", "BROKE")) -> None:
     path = out / f"lives-{seed}.save"
     discard(path)
     create_world(path, seed=seed)
@@ -234,9 +354,20 @@ def lives(out: pathlib.Path, seed: int = CHOSEN) -> None:
     fights = {pair for pair, rows in acts.items() if any(act == ACT["argue"] for *_, act in rows)}
     wanted = {"LASTED": lambda pair: all(all(one[pair][0]) for one in looks) and looks[-1][pair][3],
               "FADED": lambda pair: not any(looks[-1][pair][0]) and pair not in fights,
-              "BROKE": lambda pair: pair in broke and not any(looks[-1][pair][0])}
-    for name, fits in wanted.items():
-        some = [pair for pair in could if fits(pair)]
+              "BROKE": lambda pair: pair in broke and not any(looks[-1][pair][0]),
+              "CHANGED": lambda pair: pair in asked,
+              "MADE UP": lambda pair: pair in sorry and all(looks[-1][pair][0]) and looks[-1][pair][3]}
+    at_meeting = encounters.TIES.index("friends")
+    asked = {tuple(sorted((who, other))) for quarrel, who in find(  # somebody stopped after it, and was asked why
+        "SELECT m.quarrel, m.npc_id FROM regular_member m JOIN encounter e ON e.id = m.quarrel WHERE m.asked IS NOT NULL AND e.tie = ?",
+        (at_meeting,)).fetchall() for other, in find("SELECT npc_id FROM encounter_side WHERE encounter_id = ? AND npc_id <> ? AND role < 2", (quarrel, who)).fetchall()
+        if any(act == ACT["ask why"] for *_, act in acts[min(who, other), max(who, other)])}
+    sorry = {tuple(sorted(two)) for *two, why in find(
+        "SELECT a.npc_id, b.npc_id, b.why FROM encounter e JOIN encounter_side a ON a.encounter_id = e.id AND a.role = 0 JOIN encounter_side b"
+        " ON b.encounter_id = e.id AND b.role = 1 WHERE e.act = ? AND e.tie = ? AND NOT e.mishap", (ACT["apologize"], at_meeting))
+        if encounters.why(why)[1] == encounters.ACCEPTED}
+    for name in chosen:
+        some = [pair for pair in could if wanted[name](pair)]
         print(f"\n===== {name}: {len(some)} of {len(could)} fit")
         if not some:
             continue
@@ -270,8 +401,8 @@ def lives(out: pathlib.Path, seed: int = CHOSEN) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3 or sys.argv[1] not in ("counts", "timed", "large", "lives"):
+    if len(sys.argv) < 3 or sys.argv[1] not in ("counts", "meetings", "timed", "cost", "large", "lives", "changed"):
         raise SystemExit(__doc__)
     folder = pathlib.Path(sys.argv[2])
     folder.mkdir(parents=True, exist_ok=True)
-    {"counts": counts, "timed": timed, "large": large, "lives": lives}[sys.argv[1]](folder, *map(int, sys.argv[3:]))
+    {"counts": counts, "meetings": meetings, "timed": timed, "cost": cost, "changed": changed, "large": large, "lives": lives}[sys.argv[1]](folder, *map(int, sys.argv[3:]))

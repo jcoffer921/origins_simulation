@@ -517,6 +517,7 @@ Rules are in [mysteries.md](../docs/mysteries.md) and [singularities.md](../docs
 | SOC-T32 / N-012 | Read every page of somebody whose invitation was declined, who met somebody at home, or who stopped coming to a meeting. | No page tells it, and no page says "friends". |
 | SOC-T33 / N-012 | Look at two people after ten years apart, and after ten years with meetings. | Affection never falls below half of its highest by time alone. |
 | SOC-T34 / N-012 | Look at Fairmont's pupils from grade 6 in a new world. | They know pupils from Millbrook, where they go to school, at the start too. |
+| SOC-T35 / N-012 | Read every help and argument at a meeting of friends. | Both were there, whoever began it counts the other as a friend, and a reason or subject is saved. Others see it only at a public place. |
 | MYS-T3 / MYS-002 | Swap demographic identity between people in matched worlds with crime. | PROPOSED: the chance of each choice is unchanged. No crime is added because a world is quiet. |
 | MYS-T4 / MYS-003 | An incident happens while nobody is watching, then again while the player watches. | PROPOSED: the same people are saved as present. The saved list never reaches Origin. |
 | MYS-T5 / S-008 | A Singularity has noticed nothing. Origin examines their soul. | They do not know what they are. PROPOSED: the examination does not reveal the role. |
