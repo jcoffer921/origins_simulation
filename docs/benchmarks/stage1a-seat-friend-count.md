@@ -2,7 +2,7 @@
 
 **Result: it does not pass. Four of the seven reasons to stop are met.** The answers are now well mixed and things happen without you, but what you do rarely changes anything you could see. Nothing was tuned after the count, and the work stops for Jay.
 
-2027-01-01. Step 1 of [friends, partners, and who knows what](../superpowers/specs/2027-01-01-friends-partners-and-who-knows-what.md), section 11, changed after Jay [played the story in chat](../superpowers/specs/2027-01-01-the-seat-chat-test.md). A test outside the game, marked EXAMPLE, without a page, lines or art. **Sections 1 and 2 were written before the count was run.** The [first count](stage1a-seat-count.md) did not pass.
+2027-01-01. Step 1 of [friends, partners, and who knows what](../superpowers/specs/2027-01-01-friends-partners-and-who-knows-what.md), section 11, changed after Jay [played the story in chat](../superpowers/specs/2027-01-01-chat-play-tests.md). A test outside the game, marked EXAMPLE, without a page, lines or art. **Sections 1 and 2 were written before the count was run.** The [first count](stage1a-seat-count.md) did not pass.
 
 ## 1. The rules
 

@@ -1,0 +1,77 @@
+{
+"note": "Numbers and plain facts of the seat, third version (tools/seat_answers.py). Marked EXAMPLE. First guesses, fixed before the count. None is a value or a line of the game.",
+"evenings": 6, "talks": 2,
+"truths": {"the same": 30, "nothing": 25, "somebody else": 20, "already knows": 25},
+"trust": {"one": 65, "others": [40, 65], "warm": 8, "cool": -4},
+"costs": {"told": -28, "hinted": -12, "left out": -15, "pushed": -12, "set up": -14, "made up": 0.6, "admitted first": 0.4},
+"tone": {"encourage": 0.05, "wait": 0.1, "share": 0.1, "be there": 0.3, "help": 0.3, "speak up": 0.1, "bring together": 0.0, "tell": -0.1, "dodge": -0.2, "turn around": -0.05, "refuse": -0.15, "apologize": 0.15},
+"away": 0.12,
+"closeness": [60, 80],
+"scenes": {
+"usual":             {"the same": {"together": 5, "brings": 4, "group": 2}, "nothing": {"together": 5, "brings": 4, "group": 3}, "somebody else": {"together": 4, "brings": 5, "group": 3}, "already knows": {"together": 3, "brings": 6, "group": 3}},
+"invited":           {"the same": {"together": 4, "brings": 3, "early": 1.5, "friend away": 1, "group": 1.5}, "nothing": {"together": 4, "brings": 3, "early": 1, "friend away": 1, "group": 2}, "somebody else": {"together": 2.5, "brings": 4, "early": 1.5, "friend away": 1.5, "group": 1.5}, "already knows": {"together": 1.5, "brings": 4, "early": 2, "friend away": 2, "group": 1.5}},
+"hinted":            {"the same": {"comes over": 3, "brings": 2.5, "apart": 2, "friend away": 1.5, "early": 1}, "nothing": {"comes over": 2, "brings": 2.5, "apart": 3, "friend away": 1, "early": 1}, "somebody else": {"comes over": 1.5, "brings": 2.5, "apart": 3, "friend away": 1.5, "early": 1}, "already knows": {"comes over": 1.5, "brings": 3, "apart": 2, "friend away": 2, "early": 1.5}},
+"stepped back":      {"the same": {"comes over": 4, "apart": 2, "group": 2, "brings": 2}, "nothing": {"comes over": 2.5, "apart": 2.5, "group": 2.5, "brings": 2.5}, "somebody else": {"comes over": 1.5, "apart": 3.5, "group": 2.5, "brings": 2.5}, "already knows": {"comes over": 3, "apart": 2.5, "group": 2.5, "brings": 2}},
+"spoken up for":     {"the same": {"comes over": 4, "together": 2.5, "group": 2}, "nothing": {"comes over": 3, "together": 3, "group": 3}, "somebody else": {"comes over": 2.5, "together": 2.5, "group": 3.5}, "already knows": {"comes over": 3, "together": 2, "group": 3}},
+"brought together":  {"the same": {"together": 4, "early": 2, "group": 1.5}, "nothing": {"together": 4, "early": 1.5, "group": 2.5}, "somebody else": {"together": 3, "early": 2, "group": 2.5}, "already knows": {"together": 2, "early": 3.5, "group": 2.5}},
+"after yes":         {"together": 3, "group": 3, "comes over": 1.5, "brings": 2, "apart": 1, "one away": 1},
+"after no":          {"together": 2, "group": 3, "one away": 2, "apart": 2, "comes over": 1.5, "brings": 1},
+"after unclear":     {"apart": 3, "friend away": 2.5, "early": 2.5, "one away": 1.5, "brings": 1},
+"after time":        {"early": 2, "brings": 2.5, "friend away": 1, "group": 2, "together": 2, "apart": 1}
+},
+"outcomes": {
+"the same": {"yes": 6, "time": 2, "unclear": 2},
+"nothing": {"no": 5, "unclear": 3, "time": 1},
+"somebody else": {"no": 4.5, "unclear": 3.5, "time": 1},
+"already knows": {"no": 5, "unclear": 3, "time": 1}
+},
+"prepared": 2,
+"effects": {"together": 2, "comes over": 3, "group": 1, "brings": 0, "early": -2, "apart": -3, "friend away": -2, "one away": -2, "yes": 12, "no": 1, "unclear": -10, "time": 0},
+"hurt": {"no": 30, "unclear": 42, "time": 10, "heals": 1, "good evening": 2, "be there": 12, "shown": 20},
+"own": {"one acts": [3, 6], "friend acts": [4, 7]},
+"worry_ends_well_alone": 0.35,
+"friend_says": {
+"the same": {"just a friend": 20, "joke": 22, "avoid": 18, "has wondered": 20, "there is somebody": 8, "fears to lose them": 20},
+"nothing": {"just a friend": 38, "joke": 20, "avoid": 12, "has wondered": 9, "there is somebody": 5, "fears to lose them": 10},
+"somebody else": {"just a friend": 28, "joke": 16, "avoid": 18, "has wondered": 7, "there is somebody": 20, "fears to lose them": 10},
+"already knows": {"just a friend": 22, "joke": 18, "avoid": 24, "has wondered": 9, "there is somebody": 6, "fears to lose them": 22}
+},
+"others_think": {
+"the same": {"more than friends": 40, "only friends": 25, "somebody else": 12, "asks you back": 15},
+"nothing": {"more than friends": 20, "only friends": 42, "somebody else": 14, "asks you back": 15},
+"somebody else": {"more than friends": 15, "only friends": 32, "somebody else": 32, "asks you back": 15},
+"already knows": {"more than friends": 25, "only friends": 36, "somebody else": 14, "asks you back": 15}
+},
+"worries": {
+"rent": {"eased": ["help"], "signs": ["{p} orders only a glass of water.", "{p} counts coins under the table."], "fact": "{p} is two months behind on the rent.", "help": "go to the landlord with {p} and work out a plan", "better": "{p} orders a full plate again. The landlord agreed to a plan.", "worse": "{p} comes in with a bag. The apartment is gone."},
+"parent": {"eased": ["help"], "signs": ["{p} keeps looking at the phone.", "{p} falls asleep over the plate."], "fact": "{p} looks after a sick father every night.", "help": "sit with the father for two evenings a week", "better": "{p} stays until closing for the first time in months.", "worse": "{p} looks in for ten minutes and has to go. The father is in the hospital."},
+"car": {"eased": ["help"], "signs": ["{p} comes in with wet shoes, from walking.", "{p} arrives an hour late."], "fact": "{p}'s car has broken down, and work is twelve miles away.", "help": "drive {p} to work until the car runs", "better": "{p} is the first one here. The car runs again.", "worse": "{p} has lost the job for coming late."},
+"exam": {"eased": ["help"], "signs": ["{p} has a book open beside the plate.", "{p} closes the book when somebody looks."], "fact": "{p} has an exam soon and failed it once before.", "help": "go through the questions with {p}", "better": "{p} lays a letter on the table. The exam is passed.", "worse": "{p} leaves without the book. The exam is failed again."},
+"new": {"eased": ["bring together", "be there"], "signs": ["{p} sits alone at the counter.", "{p} sits alone and leaves before the others order."], "fact": "{p} moved here this winter and knows nobody.", "better": "{p} sits with {x} and stays until closing.", "worse": "{p} has a bus timetable on the counter."},
+"quarrel": {"eased": ["speak up", "bring together"], "signs": ["{p} takes the chair farthest from {x}.", "{p} gets up when {x} sits down nearby."], "fact": "{p} and {x} have not spoken since {x} missed the funeral of {p}'s mother.", "better": "{p} and {x} sit at one table and talk.", "worse": "{p} asks who is here before coming in, because of {x}."},
+"leaving": {"eased": ["encourage", "share"], "signs": ["{p} reads a letter and puts it away.", "{p} takes a long time to say good night."], "fact": "{p} has been offered work in another town and has told nobody.", "better": "{p} has told the others about the offer. They order a round.", "worse": "{p} has accepted work in another town. The others heard it from somebody else."},
+"mourning": {"eased": ["be there", "share"], "signs": ["{p} orders two coffees and drinks one.", "{p} looks at the empty chair."], "fact": "{p}'s brother died a year ago this month.", "better": "{p} tells a story about the brother, and the table laughs.", "worse": "{p} has not been to work since Monday."},
+"between": {"eased": ["be there", "help", "encourage"], "signs": ["{p} looks from {one} to {two} and back.", "{p} talks a lot whenever {one} and {two} are quiet."], "fact": "{p} shares an apartment with {two}, has known {one} since school, and is afraid of having to choose.", "help": "take {p} along to something that has nothing to do with the two", "better": "{p} laughs with both of them.", "worse": "{p} has begun to look for another apartment."}
+},
+"scene_facts": {
+"usual": "", "together": "{one} and {two} sit in the window booth, only the two of them.",
+"brings": "{two} has brought {x} along. The three share the window booth.",
+"early": "{one} and {two} sit in the window booth. {two} leaves before the food comes.",
+"apart": "{one} keeps the place beside them free. {two} sits down with {x}.",
+"friend away": "{two} does not come. {one} looks at the door a few times.",
+"one away": "{one} does not come. {two} asks whether anybody has heard from them.",
+"comes over": "{two} walks past the others, sits down beside {one} and stays until closing.",
+"group": "{one} and {two} come in together and sit down at the big table with {x}."
+},
+"marks": {
+"warm seat": {"sits with you": "{p} sits down beside you."},
+"warm": {"brings coffee": "{p} brings you a coffee without being asked.", "waves": "{p} waves when you come in.", "stays on": "{p} stays on with you when the others have gone.", "asks after you": "{p} asks how your week was.", "keeps pie": "{p} has kept you the last piece of pie.", "told others": "{p} has told {x} something good about you."},
+"cool seat": {"sits far": "{p} moves to the far end, away from you."},
+"cool": {"no greeting": "{p} does not greet you.", "one word": "{p} answers you with one word and turns back.", "goes first": "{p} pays and goes before you can talk.", "warns": "{p} looks at you and says something to {x}.", "gives back": "{p} puts money on the counter for the coffee you once paid."},
+"away": {"sends word": "{p} is not here. {x} says that {p} asked about you.", "word of warning": "{p} is not here. {x} says it may have to do with you."}
+},
+"touched": {
+"rift": ["{p} sits down with {one} and does not look at {two}.", "{p} sits down with {two} and leaves {one} alone.", "{p} sits alone, with the back to both."],
+"close": ["{p} finds the usual place taken and sits down with {x}.", "{p} sits alone and watches the two.", "{p} pulls up a chair and joins the two."]
+}
+}

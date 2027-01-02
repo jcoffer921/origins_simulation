@@ -1,6 +1,6 @@
 # Friends, partners, and who knows what
 
-**Accepted by Jay as a direction, with the suggested answers in section 13 (CONFIRMED, 2027-01-01).** Question 8 waits for the measurement in step 2. Only step 1 was authorized, up to the count. **It was counted twice and did not pass:** the [first version](../../benchmarks/stage1a-seat-count.md), and the one [changed after his play test in chat](../../benchmarks/stage1a-seat-friend-count.md). The work has stopped for Jay. Steps 2 to 8 are not authorized, and their order is looked at again after he has played step 1. If a count passes, he wants it in the painted diner, not on a plain page.
+**Accepted by Jay as a direction, with the suggested answers in section 13 (CONFIRMED, 2027-01-01).** Question 8 waits for the measurement in step 2. Only step 1 was authorized, up to the count. **It was counted twice and did not pass:** the [first version](../../benchmarks/stage1a-seat-count.md), and the one [changed after his play test in chat](../../benchmarks/stage1a-seat-friend-count.md). A [third version](../../benchmarks/stage1a-seat-answers-count.md), in which every move gets an answer, meets one of six reasons to stop. He played it on 2027-01-01: it felt like pressing a button. It is not tuned further; [one conversation in two versions](../../benchmarks/stage1a-one-conversation.md) is tested next, outside the game. Steps 2 to 8 are not authorized, and their order is looked at again after he has played step 1. If a count passes, he wants it in the painted diner, not on a plain page.
 
 2027-01-01. **No lines, art or further steps are authorized.** Everything is PROPOSED unless marked CONFIRMED. It combines parts 2, 3 and 5 of the [M3 design](2026-12-27-m3-how-people-affect-each-other.md) into one milestone of small steps, and serves the [twenty stories](2027-01-01-town-stories.md). Sentences people say here are examples, not lines for the game.
 
@@ -392,19 +392,19 @@ Each needs its own go-ahead and ends with something you can look at.
 
 ## 11. First to play: the seat
 
-**Changed on 2027-01-01, after Jay [played the story in chat](2027-01-01-the-seat-chat-test.md).** Outside the game, without a page, lines or art. Circles of eight adults live by the rules.
+**Changed twice on 2027-01-01,** after Jay [played two stories in chat](2027-01-01-chat-play-tests.md) and after the second count. Outside the game, as plain text without finished lines or art.
 
 1. **Somebody confides in you** that they want more from their best friend, and asks you to keep it.
-2. **You have six evenings,** two weeks apart, with two conversations each. You see who sits with whom.
+2. **Six people, six evenings,** two weeks apart, with two conversations each. You see who sits where.
 3. **You decide what kind of friend to be.** Nothing scores it, grades it or hints at a best ending (CONFIRMED).
-4. **Seven ways to act:** ask, encourage somebody to speak, share something of your own, bring two people together, tell, apologize or admit something, just be there.
-5. **People remember how you treated them.** It changes what they say and how much they listen. They may say so, and no number is shown.
-6. **A hint may say more than you meant,** and the two may talk and agree to keep it to themselves. Then you see only what anybody could see.
-7. **Nobody waits for you.**
+4. **Every move gets a certain answer,** at once and on the next evening. Chance only decides which one. Each answer fits at least two truths.
+5. **Eleven ways to act,** and only those that fit the moment are offered: ask, dodge, refuse, encourage to speak or to wait, share something of your own, speak up for somebody, help with something real, bring together, tell, apologize, just be there.
+6. **People come to you with questions** too, and remember how you treated them. No number is shown.
+7. **The others have a worry of their own** that you can learn and help with, and one of them is touched by what happens between the two. Nobody waits for you.
 
-**What each way can change, the rules, the meanings and the seven reasons to stop** are in the [report](../../benchmarks/stage1a-seat-friend-count.md#1-the-rules). They replace the four reasons used for the [first count](../../benchmarks/stage1a-seat-count.md).
+**The rules, the meanings and the reasons to stop** are in the [report](../../benchmarks/stage1a-seat-answers-count.md#1-the-rules). One of six is met: the times are too alike. Jay judges this version by playing it. [How many lines it would need](2027-01-01-seat-lines-and-typing.md) is counted, and none is written.
 
-**Neither count passed.** If it is ever played, then in the painted diner with people in their seats, not on a plain page.
+**Earlier versions:** the [first](../../benchmarks/stage1a-seat-count.md) and the [second](../../benchmarks/stage1a-seat-friend-count.md) did not pass. If it ever comes into the game, then in the painted diner with people in their seats.
 
 **The [empty party](2027-01-01-empty-party.md) is kept and not continued.**
 

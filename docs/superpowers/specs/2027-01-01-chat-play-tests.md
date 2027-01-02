@@ -1,6 +1,8 @@
-# The seat, played in chat
+# Two stories played in chat
 
-First Century: Before Origin. Jay played one version of E4 with his reviewer on 2027-01-01. The reviewer wrote it by hand and answered whatever Jay typed. The truth was drawn at random before play. **Evidence for the design, not a specification, and not permission to build.**
+First Century: Before Origin. Jay played two stories with his reviewer on 2027-01-01: the seat (E4) and the dented car (dark story 5). The reviewer wrote them by hand and answered whatever Jay typed. Each truth was drawn at random before play. **Evidence for the design, not a specification, and not permission to build.**
+
+# 1. The seat
 
 ## Jay's verdict
 
@@ -39,10 +41,43 @@ Eli (29) loves Dana (28), his best friend since second grade, and asks the playe
 8. **Others had lives too.** A lonely newcomer, a sister with pie, a cook who hates pie.
 9. **Doing nothing was a real choice,** and a good one at the end.
 
+# 2. The dented car
+
+## Jay's verdict
+
+- As good a story as the seat.
+- He suspected the wrong person for most of it, and finding out **felt fair.**
+- He often went home and let things happen. That **felt right,** not empty.
+- The player should be able to have relationships of their own in the town.
+
+## The story
+
+Somebody dented the car of Gus (71), a widower, and drove off. He blames Dennis, who was in prison years ago. **The truth:** it was Dennis. He slid on ice, sober, and was sure nobody would believe him. Five days, two conversations each.
+
+| Day | What Jay did | What followed |
+|---|---|---|
+| 1 | Would not back up what he had not seen. Shoveled snow, said good morning to everybody | Gus called the police, who went only to Dennis |
+| 2 | Told Dennis he did not think it was him. He suspected a neighbor's son, and did not say so | An envelope of cash turned up. Gus took it as an insult |
+| 3 | Told Gus's daughter that her father misses his wife. Stayed home | Dennis was sent home from work. The daughter wondered if Gus had done it himself |
+| 4 | Gave the boy a ride. He was innocent, and said why he had kept quiet | Gus began to believe he was losing his mind |
+| 5 | Offered to take the blame. Went along, for support only | Dennis confessed to Gus. Gus took back what he had said |
+
+**Jay never solved it, and did not need to.** Dennis confessed because somebody had believed him, wrongly, and because his silence was hurting Gus.
+
+## What it adds
+
+1. **A crime story does not have to be a puzzle.** It ended because of how people were treated, not because of proof. The theft cases had it the other way round.
+2. **A wrong guess can be fair and useful.** The boy had a real reason to look guilty, and an innocent one.
+3. **The obvious person did it, and was still misjudged.** Right about who, wrong about what kind of person.
+4. **Silence should cost somebody else.** That is what moved Dennis.
+5. **Small everyday acts count:** good morning, shoveling a walk, a ride to school.
+6. **Waiting is a real choice,** as long as the street goes on without the player.
+7. **Everybody had a worry of their own,** and only one of them was about the car.
+
 ## What the game cannot copy
 
 - **Free typing.** It works offline, without an AI model. The player needs a short list of things to do.
 - **Answers written for that exact moment.** Lines must come from approved tables.
 - **A reviewer who shapes the scene while it is played.** The rules have to do that, or it does not work.
 
-**So the open question is how much is left** when choices come from a list and lines from a table.
+**So the open question, for both stories, is how much is left** when choices come from a list and lines from a table.
