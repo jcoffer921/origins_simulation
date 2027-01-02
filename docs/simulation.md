@@ -216,7 +216,7 @@ Provide read-only internal-state inspection, deterministic seeded scenarios, con
 ## SIM-011 — Tuning rates (CONFIRMED, 2026-12-27)
 - **Starting point.** Real-world figures come first. The owner may change any rate to make a better game, and gameplay wins when the two clash.
 - **Odds, never outcomes.** Change the odds for a whole world, never the outcome for a person, a moment or someone being watched. No rate reacts to boredom, bookmarks or what the player is doing.
-- **Real causes.** Every event still comes from the ordinary rules, with its real cause saved.
+- **Real causes.** Every event still comes from the ordinary rules, with its real cause saved. One exception (CONFIRMED, 2027-01-02): a [written story](superpowers/specs/2027-01-02-a-few-written-people.md) may bring a past from before 2026. What happened in it is fixed before it begins; how it ends follows from how the player treated people. Not built in the game.
 - **Identity** never decides ability, hiring or morality.
 - **Record** the realistic value, the game value and the reason for each tuned rate ([list of rates](superpowers/specs/2026-12-27-liveliness-rates.md)).
 - **Saved with the world.** A change applies to new worlds only.

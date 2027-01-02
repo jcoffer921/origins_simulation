@@ -1,0 +1,18 @@
+SPOILER. Every path of the story, by ending.
+
+never: 3,236,760 paths, 27.4%
+shut: 1,726,920 paths, 14.6%
+theirs: 1,618,380 paths, 13.7%
+found: 1,119,744 paths, 9.5%
+told: 1,057,536 paths, 9.0%
+cold: 1,057,536 paths, 9.0%
+letter: 933,120 paths, 7.9%
+kept: 933,120 paths, 7.9%
+unsaid: 124,416 paths, 1.1%
+
+10 choices in a play: 972 paths
+11 choices in a play: 73,872 paths
+12 choices in a play: 206,064 paths
+13 choices in a play: 8,680,608 paths
+14 choices in a play: 2,799,360 paths
+15 choices in a play: 46,656 paths

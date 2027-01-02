@@ -1,13 +1,13 @@
 # A few written people
 
-**A plan only.** Jay asked for it on 2027-01-02, after the written conversation [won clearly](../../benchmarks/stage1a-one-conversation.md). No new lines and no code are authorized. Everything is PROPOSED unless marked CONFIRMED. It retells parts of that one story, which he has played.
+**Accepted by Jay on 2027-01-02, with a different first step** (his answers are in section 10). That step, E5 as plain text, is [built and played twice](../../benchmarks/stage1a-second-written-story.md): nothing broke it, and he would talk to them again. He then had E7 written the same way. It is [built and played once](../../benchmarks/stage1a-third-written-story.md): he would talk to them again, but wasn't sure that they took in what he said. Everything else is PROPOSED unless marked CONFIRMED. This plan retells parts of the first story, which he has played.
 
 ## In short
 
 - **Most of the town stays as the simulation makes it.** A few people in each world carry a written story, with conversations like the one Jay liked.
 - **A story isn't tied to one fixed person. It finds somebody who fits:** another name, another job and another face in every world.
-- **Start with three stories, about 570 lines.** Later about twelve, with four to six of them in each world, so that two worlds differ.
-- **First step: the story that already exists, told by three different residents.** It needs few new lines, and shows whether a story survives changing its person.
+- **Start with three stories, about 700 to 800 lines.** Later about twelve, with four to six of them in each world, so that two worlds differ.
+- **First step (changed by Jay): a second story, E5,** as plain text. Moving a story from person to person is tested later, with players who don't know it.
 
 ## 1. Decided (CONFIRMED, Jay, 2027-01-02)
 
@@ -36,9 +36,9 @@ Still in force: the player is a newcomer who tries to be a good friend. No page 
 | **B. Stories that find their person (suggested)** | The story says who it needs. When a world is made, the seed picks somebody who fits | Every world differs. It's a real resident with a job, a family and a home | Lines need gaps for names and jobs, and must fit them all |
 | **C. Visitors** | Written people who don't belong to the simulation | No conflict with any rule | They stand beside the living town, not in it |
 
-**With B, a story asks for little:** an age range, and two others it needs, such as a parent of a young child and somebody the same age. It may ask for a trait, because the voice has to fit. **It never asks for sex, ancestry, attraction or means.** If nobody fits, that world doesn't have the story.
+**B is CONFIRMED, and a story may be picky:** about the kind of work, the age and the people around them, such as a parent of a young child. It may ask for a trait, because the voice has to fit. **It never asks for sex, ancestry, attraction or means.** If nobody fits, that world doesn't have the story.
 
-**What changes with the person:** names, family, work, place. **What stays:** the worry, the secret, and the order in which it comes out. A line that only fits a snowplow driver gets two or three versions, or is written without the job.
+**What changes with the person:** names, family, work, place. **What stays:** the worry, the secret, and the order in which it comes out. **A line is never made general so that it fits more people** (CONFIRMED). One that only fits a snowplow driver stays, and the story looks for somebody with that kind of work.
 
 ## 4. How it fits a world that runs by itself
 
@@ -58,23 +58,23 @@ Still in force: the player is a newcomer who tries to be a good friend. No page 
 
 | | The story asks you to | Direction |
 |---|---|---|
-| **1** | Listen to somebody who is thanked for something they didn't do | Exists: "the plaque" |
+| **1** | Listen to somebody who is thanked for something they didn't do | Exists: "the plaque". Not to be changed |
 | **2** | Keep a promise that gets heavier, because somebody else asks you about it | [E5, her last Thanksgiving](2027-01-01-town-stories.md): she tells you, and the family asks you |
 | **3** | Stand between two people who each tell it differently | [E7, it was my fault](2027-01-01-town-stories.md): two friends at opposite ends of the diner |
 
-2 and 3 are Jay's own ideas and need nothing that isn't planned: E5 can end before anybody dies, and the accident in E7 lies in the past. Both would be adults. Nothing is written yet.
+2 and 3 are Jay's own ideas and need nothing that isn't planned: E5 can end before anybody dies, and the accident in E7 lies in the past. Both would be adults. Both are written since 2027-01-02, as plain text.
 
 ## 6. How many, and what it costs
 
-One story is 191 lines, for two meetings with one person.
+The first story is 191 lines, for two meetings with one person. The second is 307, for three meetings with two people, and the third is 342, for five talks with two people.
 
 | | Stories | Lines | In each world |
 |---|---|---|---|
-| First test | 1, with three residents | 191, plus perhaps 30 to 50 versions | none, outside the game |
-| **First set** | **3** | **about 570, plus versions** | 2 or 3 |
-| Later | 12 | about 2,300, plus versions | 4 to 6 |
+| First test | 1, the second story | 307, counted | none, outside the game |
+| **First set** | **3** | **about 700 to 800** | 2 or 3 |
+| Later | 12 | about 2,300 to 3,700 | 4 to 6 |
 
-- The versions are my estimate. The first test measures them.
+- The totals multiply these two stories. A picky story needs few versions or none, but it finds its person in fewer worlds.
 - **Everybody else** keeps the lines that exist: small moments and asking. They don't get deeper through this plan.
 - **Who writes:** I draft, Jay's reviewer reads for contradictions, and Jay plays first and reads afterward, as with the plaque. That way he judges it as a player. He still approves the lines before they go into the game.
 
@@ -84,29 +84,55 @@ Each needs its own go-ahead.
 
 | Step | What | What Jay does | Stop if |
 |---|---|---|---|
-| **1. One story, three people** | The plaque, told by three residents of a real saved world, as plain text outside the game. Only the versions are new | Plays two of them, a day or more apart | It feels like the same man with another name, or a line doesn't fit its person |
-| **2. A second story** | One that asks something else of him, as plain text | Plays it | He wouldn't play a third |
+| **1. A second story** | E5, as plain text. **Built and played (2027-01-02)** | He would play again. Not stopped | He wouldn't play a third |
+| **1b. A third story** | E7, as plain text. **Built, played once and reworked (2027-01-02)** | Nothing now. He doesn't want to replay it yet | It feels like one he has played before |
+| **2. Casting** | A story told by several residents of a real saved world, as plain text | Finds players who haven't met the story | It feels like the same person with another name, or a line doesn't fit its person |
 | **3. In the diner** | Both in the painted room, with a person in the seat | Plays them there | |
 | **4. In the game** | Casting, memory and saving, for new worlds only | Meets one by chance in an ordinary world | |
 
 **How it relates to the accepted order** (friends and partners, families, jobs): steps 1 and 2 don't touch the engine and can come first. Step 4 needs "who knows what" from the [friends plan](2027-01-01-friends-partners-and-who-knows-what.md), so it comes after that plan's step 4.
 
-## 8. What the local model could still do
+## 8. Typing freely (an answer, not built)
 
-Not now, but these are the uses I'd look at first, because **none lets it write a word:**
+Jay asked on 2027-01-02 what it would take to let the player type and match that to the closest written choice. The model stays paused. **It would never write a word a player reads.**
 
-- **Understand what the player types** and pick the written choice that is closest. Three or four choices are easier to tell apart than 17 kinds of move. Unmeasured: it would need a check with short, ordinary messages such as "what's new?", since my last check didn't have those.
-- **Help while writing:** read a draft and point out lines that contradict the sheet, before the reviewer does.
+**How it would work**
+
+1. The game gives the model what was last said, the three to five choices open at that moment, and the player's message.
+2. The model answers with one number, or "none".
+3. **A clear match:** the game shows the written choice as what the player said, then its reply.
+4. **None, or two that are close:** the game shows the choices, as now. Nothing is lost and nobody reacts.
+5. **A choice that can't be taken back,** such as telling a secret, lying or leaving, is always confirmed first. A wrong guess there would spoil the story.
+
+**What it needs:** the model he already has, a small piece of code between the two, and perhaps a few small-talk lines per person. "What's new?" fits none of the choices in most places, and always showing the list would feel like being corrected. Those lines are new writing. "Not really" only means something next to the last line, so the model must see it.
+
+**How sure is this?** Not measured. In the earlier test the model picked the exact kind of move out of 17 in 61% of cases. Choosing among three to five should be easier, but short messages are harder.
+
+**How to test it**
+
+| | |
+|---|---|
+| **Messages** | About 200, typed by people who see only the scene, not the choices. Jay's own ten from the last test belong in. At least half with five words or fewer: "what's new?", "not really", "like what", "ok", typing errors, and things that have nothing to do with the scene |
+| **Right answers** | Written down before the model runs, by Jay's reviewer and not by me. "None" is a right answer, and so are two choices if both fit |
+| **Two halves** | One to adjust with, one used once at the end |
+| **Compared with** | Simple word matching without a model. If that is nearly as good, the model isn't needed |
+| **What counts** | How often it is right, how often it shows the list, and above all how often it is **wrong without noticing** |
+| **Stop if** (fixed beforehand; my suggestion) | More than 1 in 20 is wrong without noticing, any choice that can't be taken back happens unconfirmed, or the list appears for more than 1 in 3 |
+
+Then Jay plays one scene both ways. The last check passed on messages that were too well-informed, and he was still confused.
+
+**Another use:** reading a draft for lines that contradict the fact sheet, before the reviewer does.
 
 ## 9. Where this touches an accepted rule
 
-1. **"Every event comes from the ordinary rules, never an outcome for one person"** ([SIM-011](../../simulation.md)). A story's past is written, and so is what follows from a talk. It needs a clear exception: written stories may add a past before 2026, and change only the three things in section 4.
+1. **"Every event comes from the ordinary rules, never an outcome for one person"** ([SIM-011](../../simulation.md)). A story's past is written, and so is what follows from a talk. **One exception is CONFIRMED (2027-01-02):** a written story may bring a past from before 2026. That a story changes only the three things in section 4 is still a proposal.
 2. **"No old quarrels are invented"** when a world starts ([friends plan](2027-01-01-friends-partners-and-who-knows-what.md), section 2). A story's past is something like that, for two or three people.
 3. **"Asking changes nothing."** Stays true for asking about public moments. A conversation in a story is different, and the player should be able to tell which is which.
 
-## 10. Questions for Jay
+## 10. Jay's answers (CONFIRMED, 2027-01-02)
 
-1. **Should a story find its person (B), or belong to one fixed person (A)?** I suggest B.
-2. **May stories have a written past, as the one exception to rules 1 and 2 above?** I suggest yes, limited as described.
-3. **Are E5 and E7 the right second and third stories?** I suggest E5 first.
-4. **Is step 1 the right start?** The alternative is to begin with the second story. That tells us sooner whether more stories are fun, but not whether they can move from person to person.
+1. **A story finds its person, and may be picky.** It may ask for certain kinds of work, an age, and certain people around them. Never make a line general so that it fits more people. If nobody fits, that world doesn't have the story.
+2. **A story may bring a past from before 2026,** as the one exception described in section 9.
+3. **E5 comes next.**
+4. **Don't start with the plaque told by three people,** because Jay knows its secret. Casting is tested later, with players who haven't met the story. A second person plays the plaque as it is, so it isn't changed.
+5. **What happened in a story is fixed before it begins. How it ends is not:** it follows from how the player treated people.

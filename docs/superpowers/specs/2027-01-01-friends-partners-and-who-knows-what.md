@@ -1,6 +1,6 @@
 # Friends, partners, and who knows what
 
-**Accepted by Jay as a direction, with the suggested answers in section 13 (CONFIRMED, 2027-01-01).** Question 8 waits for the measurement in step 2. Only step 1 was authorized, up to the count. **It was counted twice and did not pass:** the [first version](../../benchmarks/stage1a-seat-count.md), and the one [changed after his play test in chat](../../benchmarks/stage1a-seat-friend-count.md). A [third version](../../benchmarks/stage1a-seat-answers-count.md), in which every move gets an answer, meets one of six reasons to stop. He played it on 2027-01-01: it felt like pressing a button. It is not tuned further; [one conversation in two versions](../../benchmarks/stage1a-one-conversation.md) is tested next, outside the game. Steps 2 to 8 are not authorized, and their order is looked at again after he has played step 1. If a count passes, he wants it in the painted diner, not on a plain page.
+**Accepted by Jay as a direction, with the suggested answers in section 13 (CONFIRMED, 2027-01-01).** Question 8 waits for Jay: [step 2 is measured](../../benchmarks/stage1a-friends-partners-cost.md) (2027-01-02), and it doesn't fit 0.2 s. Only step 1 was authorized, up to the count. **It was counted twice and did not pass:** the [first version](../../benchmarks/stage1a-seat-count.md), and the one [changed after his play test in chat](../../benchmarks/stage1a-seat-friend-count.md). A [third version](../../benchmarks/stage1a-seat-answers-count.md), in which every move gets an answer, meets one of six reasons to stop. He played it on 2027-01-01: it felt like pressing a button. It is not tuned further; [one conversation in two versions](../../benchmarks/stage1a-one-conversation.md) is tested next, outside the game. Steps 2 to 8 are not authorized, and their order is looked at again after he has played step 1. If a count passes, he wants it in the painted diner, not on a plain page.
 
 2027-01-01. **No lines, art or further steps are authorized.** Everything is PROPOSED unless marked CONFIRMED. It combines parts 2, 3 and 5 of the [M3 design](2026-12-27-m3-how-people-affect-each-other.md) into one milestone of small steps, and serves the [twenty stories](2027-01-01-town-stories.md). Sentences people say here are examples, not lines for the game.
 
@@ -40,7 +40,7 @@
 
 **Children from 6** keep the approved play and friendships. **No parties nobody comes to, and no lasting exclusion, for anyone under 18,** until bullying has had its own review (CONFIRMED that it gets one).
 
-**Worlds must start with friendships.** Otherwise a 50-year-old has none in 2026. I suggest drawing them from ties that exist: coworkers, neighbors and former schoolmates. In the US 8% of adults say they have no close friend, 53% one to four and 38% five or more [1]. No old quarrels are invented, as decided.
+**Worlds must start with friendships.** Otherwise a 50-year-old has none in 2026. I suggest drawing them from ties that exist: coworkers, neighbors and former schoolmates. In the US 8% of adults say they have no close friend, 53% one to four and 38% five or more [1]. No old quarrels are invented, as decided. The one exception since 2027-01-02 is the past of a [written story](2027-01-02-a-few-written-people.md).
 
 ## 3. Partners
 
@@ -378,7 +378,7 @@ Each needs its own go-ahead and ends with something you can look at.
 | Step | What is built | What you check |
 |---|---|---|
 | **1. The seat (E4)** | The small test below, outside the game | You play it |
-| **2. The cost** | A rough version in Python, thrown away afterwards | The figure against the limit |
+| **2. The cost** | **Measured (2027-01-02),** [report](../../benchmarks/stage1a-friends-partners-cost.md). A rough version in Python, thrown away afterwards | The figure against the limit |
 | **3. Friends** | Invitations, regular meetings, groups, gatherings, drifting, starting friendships | Follow three people for ten years |
 | **4. Who knows what** | Beliefs, telling, keeping, signs, lies with a reason, guilt | Lives to read on the developer page. Pages with the same public acts look the same |
 | **5. Partners** | Dated households and partnerships with an end, then courting, moving in, separating, love that fades | New couples and separations beside the forecast |

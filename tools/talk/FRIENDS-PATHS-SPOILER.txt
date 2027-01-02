@@ -1,0 +1,25 @@
+SPOILER. Every path of the story, by ending.
+
+salt: 2,667,168 paths, 10.7%
+thermos: 2,667,168 paths, 10.7%
+shut: 2,612,736 paths, 10.5%
+said: 2,567,376 paths, 10.3%
+oakridge: 1,959,552 paths, 7.9%
+glove: 1,814,400 paths, 7.3%
+apart: 1,778,112 paths, 7.1%
+back: 1,333,584 paths, 5.3%
+lot: 1,070,496 paths, 4.3%
+kept: 889,056 paths, 3.6%
+aloud: 870,912 paths, 3.5%
+tookback: 870,912 paths, 3.5%
+saturdays: 816,480 paths, 3.3%
+slowly: 816,480 paths, 3.3%
+even: 816,480 paths, 3.3%
+porch: 580,608 paths, 2.3%
+truth: 580,608 paths, 2.3%
+cornered: 235,872 paths, 0.9%
+
+12 choices in a play: 1,092,528 paths
+13 choices in a play: 6,802,704 paths
+14 choices in a play: 11,381,472 paths
+15 choices in a play: 5,671,296 paths
