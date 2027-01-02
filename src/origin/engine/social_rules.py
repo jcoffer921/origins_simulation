@@ -93,7 +93,7 @@ def says_yes(yes: float, factor: float, no: float, roll: float) -> bool:
 
 # What personality is asked about: (strong, mild, against, mildly against, a quality).
 (HELPING_FAMILY, HELPING, ARGUING, APOLOGIZING, ACCEPTING, AGREEING, INVITING,
- STANDING_UP) = range(8)
+ STANDING_UP, KEEPING_ON) = range(9)
 ASKED = ((("Generous", "Compassionate", "Loyal"), (), ("Selfish",), (), "empathy"),
          (("Generous", "Compassionate"), (), ("Selfish",), (), "empathy"),
          (("Impulsive",), ("Stubborn",), ("Patient", "Diplomatic"), (), "aggression"),
@@ -101,7 +101,8 @@ ASKED = ((("Generous", "Compassionate", "Loyal"), (), ("Selfish",), (), "empathy
          ((), ("Forgiving",), (), ("Vindictive", "Stubborn"), "empathy"),  # an apology
          ((), ("Outgoing",), ("Reserved",), (), None),  # to be helped, or to play
          ((), ("Outgoing",), ("Reserved",), (), "sociability"),  # to play, or to join in
-         (("Loyal",), ("Impulsive",), (), ("Patient",), "aggression"))  # for a brother or sister
+         (("Loyal",), ("Impulsive",), (), ("Patient",), "aggression"),  # for a brother or sister
+         (("Loyal",), ("Patient",), (), ("Impulsive",), None))  # to keep coming to a regular meeting
 
 
 @functools.cache

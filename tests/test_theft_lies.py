@@ -13,7 +13,7 @@ import sys
 import tempfile
 import unittest
 
-from origin.config import default_config
+from origin.config import before_friends, default_config, with_thefts
 from origin.engine import days, theft, theft_proof
 from origin.engine.clock import DAY, YEAR
 from origin.engine.population import check_invariants
@@ -39,13 +39,12 @@ NOBODY = frozenset()
 
 
 def settings(**changes):
-    config = default_config()
-    return dataclasses.replace(config, work=config.work | {"theft": config.work["theft"] | changes})
+    return with_thefts(**changes)
 
 
 def often():
     """Many more thefts and harmless lies than any world will have, so that a test sees some."""
-    return settings(chance=1.0, resentful_from=5, lies=default_config().work["theft"]["lies"] | {"harmless": 0.9, "talk within": 60}, stores=0.5)
+    return settings(chance=1.0, resentful_from=5, lies=with_thefts().work["theft"]["lies"] | {"harmless": 0.9, "talk within": 60}, stores=0.5)
 
 
 def a_case(paths: dict, stories: dict, *, taken=2, kept=STORE, window=(-1, 4), silent=(), told=None, back=None):
@@ -341,7 +340,7 @@ class SameWorld(StoreCase):
 class Older(StoreCase):
     def test_a_world_of_rules_20_goes_on_as_it_was(self):
         """The number is from the code of acc5f66."""
-        config = default_config()
+        config = before_friends()
         config = dataclasses.replace(config, work=config.work | {"theft": RULES_20 | {"chance": 1.0}})
         for version in VERSIONS:
             path = self.directory / f"{version}.save"
@@ -356,7 +355,7 @@ class Older(StoreCase):
 
     def test_the_values_that_jay_approved_after_the_first_count(self):
         """2027-01-01. Worlds of rules 20 keep what they had."""
-        now = default_config().work["theft"]
+        now = with_thefts().work["theft"]
         self.assertEqual(now["lies"]["talk within"], 30)
         self.assertEqual(now["fate"], {"hidden": 0.1, "taken home": 0.15, "sold": 0.45, "put back": 0.3})
         self.assertEqual(now["seen_with_buyer"], 0.8)

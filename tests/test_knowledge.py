@@ -143,7 +143,7 @@ class Knowledge(StoreCase):
     def test_profiles_hold_only_public_fields(self):
         profile = self.view().profile(self.a)
         self.assertEqual(set(profile), {"id", "name", "age", "alive", "settlement", "household",
-                                        "relatives", "school", "job", "look", "gender"})
+                                        "relatives", "school", "job", "look", "gender", "together"})
         self.assertEqual(profile["job"], "Not yet modelled")
 
     def test_someone_not_yet_born_is_the_same_as_nobody(self):

@@ -51,6 +51,8 @@ Each tuned rate gets one row here: realistic value, game value, reason, date.
 | Leaving out the hour a thing came back (K1) | None | **Set by Jay:** 50% of those on duty. It was 30% | Whoever leaves it out was the thief too often. Naming one of them is right 44% of the time instead of 61% | 2027-01-01 |
 | Harmless lies (K1) | None | Jay wants one in about one case in three. Whoever has something harmless to hide always lies, at most one person in each theft. First guess, not set by Jay | In 39% of thefts, and in 23% of the provable cases ([report](../../benchmarks/stage1a-k1-harmless-lies.md)) | 2026-12-31 |
 
+**First guesses in play, waiting for Jay:** the [values for friends](../../benchmarks/stage1a-friends.md#4-what-i-changed-while-counting) (2027-01-02), above all that 40% of the moments spent on others go to friends. After ten years 11% of adults have no friend, against 8% in the US.
+
 **First guesses in play:** the other rates of [social life, steps 3 and 4](2026-12-27-social-life-part-1-plan.md), sections 14 and 15. None compares with a real figure I have.
 
 **Kept as a first guess (Jay, 2026-12-27):** 10% of promotions are declined. **Waiting for Jay:** the chances of an offer (now those of the generated past).

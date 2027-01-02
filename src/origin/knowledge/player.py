@@ -106,6 +106,9 @@ def _rule(kind: str) -> str | None:
     return RULES[kind] if kind in RULES else SMALL_MOMENTS[kind]
 
 
+_NEVER = 1 << 60  # later than any time
+
+
 def _day(time: int) -> str:
     """All that a page ever tells of when something happened."""
     return calendar.to_date(time).isoformat()
@@ -131,6 +134,8 @@ class PlayerView:
         self._named: dict[int, list[tuple[int, str]]] = {}
         self._looks = Looks(conn, self.seed)
         self.social_life, self.example = encounters.has_social_life(conn)
+        # Whether anybody here spends time with others of their own accord (schema 16).
+        self.has_meetings = conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'meeting'").fetchone() is not None
         # Whether arguments in this world have a subject: a rule saved when it was made.
         self.has_subjects = conn.execute("SELECT json_type(settings, '$.social.subjects')"
                                          " FROM world_policy").fetchone()[0] == "object"
@@ -552,10 +557,74 @@ class PlayerView:
                 item["ask"] = {"person": talk.person, "key": talk.address, "open": talk.open,
                                "answered": talk.key in answered}
             found.append(item)
+        found += [{"date": _day(at), "age": calendar.age(born, at), "where": [], "pieces": self._ate(npc_id, other, place)}
+                  for at, other, place in self._meals(npc_id) if after is None or at > after]
         # By what is shown alone, so that nothing tells which of two on one day came first. Only
         # identical ones are numbered as they happened (CONFIRMED, 2026-12-28).
         return sorted(found[::-1], key=lambda item: (item["date"], json.dumps(item["pieces"]),
                                                      json.dumps(item["where"])))
+
+    def _meals(self, npc_id: int) -> list[tuple[int, int, str]]:
+        """(when, with whom, where) of every first meeting at a place where others could see it. Who had asked whom, and
+        that somebody declined, is never told."""
+        if not (self.social_life and self.has_meetings):
+            return []
+        found = []
+        for encounter_id, _ in encounters.of_person(self.conn, npc_id):
+            row = self.conn.execute(
+                "SELECT e.at, s.npc_id, w.name FROM meeting m JOIN encounter e ON e.id = m.encounter_id JOIN workplace w ON w.id = m.place"
+                " JOIN encounter_side s ON s.encounter_id = e.id AND s.npc_id <> ? WHERE m.encounter_id = ?", (npc_id, encounter_id)).fetchone()
+            if row and row[0] <= self.as_of:
+                found.append(row)
+        return found
+
+    def _ate(self, own: int, other: int, place: str) -> list:
+        """The approved plain fact (M3 design, section 1), with the two by name, so that nothing tells who asked."""
+        one, two = sorted((self.person(own), self.person(other)), key=lambda person: (
+            plain(person.family), plain(person.given), self.numbers.person(person.id)))
+        own = own if one.given != two.given else None
+        return [{"id": self.numbers.person(one.id), "name": one.called(own)}, " and ",
+                {"id": self.numbers.person(two.id), "name": two.called(own)}, f" ate together at {place}."]
+
+    def together(self, npc_id: int) -> list[dict]:
+        """Whom this person is or was often seen with: regular meetings where others can see them, once they have lasted three
+        months. By name. Never why one stopped, and nothing about meetings at home."""
+        if not (self.social_life and self.has_meetings):
+            return []
+        routines: dict[int, list[tuple]] = {}
+        for other, since, until in self.conn.execute(
+                "SELECT b.npc_id, MAX(a.joined, b.joined), MIN(IFNULL(a.left_at, ?2), IFNULL(b.left_at, ?2)) FROM regular_member a JOIN"
+                " regular_member b ON b.regular_id = a.regular_id AND b.npc_id <> a.npc_id JOIN regular r ON r.id = a.regular_id"
+                " WHERE a.npc_id = ?1 AND r.place IS NOT NULL", (npc_id, _NEVER)):
+            if since < until and calendar.add_months(since, 3) <= min(until, self.as_of):
+                routines.setdefault(other, []).append((since, until))
+        seen: dict[int, int] = {}  # the newest time they were recorded together
+        if any(all(until <= self.as_of for _, until in those) for those in routines.values()):
+            for at, other, _ in self._meals(npc_id):
+                seen[other] = max(at, seen.get(other, at))
+            for one in self.seen(npc_id):
+                for other, in self.conn.execute("SELECT npc_id FROM encounter_side WHERE encounter_id = ? AND role < 2", (one.encounter_id,)):
+                    seen[other] = max(one.at, seen.get(other, one.at))
+        found = []
+        for other, those in routines.items():
+            over = all(until <= self.as_of for _, until in those)
+            last = ""
+            if over and not self._near(npc_id, other):
+                year = _day(max(seen.get(other, -_NEVER), *(until for _, until in those)))[:4]
+                last = f"Last recorded together in {year}"
+            for since, until in sorted(those):
+                begun, ended = _day(since)[:4], _day(until)[:4] if until <= self.as_of else None
+                found.append({"person": {"id": self.numbers.person(other), "name": self._name(other)}, "last": last, "words": (
+                    f"Often seen together since {begun}" if ended is None else f"Often seen together in {begun}" if begun == ended else
+                    f"Often seen together, {begun} to {ended}")})
+        return sorted(found, key=lambda row: (plain(row["person"]["name"]), row["person"]["id"], row["words"]))
+
+    def _near(self, one: int, two: int) -> bool:
+        """Whether two share a household or a workplace on the date being viewed."""
+        return self.conn.execute(
+            "SELECT 1 FROM npc a JOIN npc b ON b.household_id = a.household_id WHERE a.id = ?1 AND b.id = ?2 UNION ALL"
+            " SELECT 1 FROM job a JOIN job b ON b.workplace_id = a.workplace_id WHERE a.npc_id = ?1 AND b.npc_id = ?2 AND a.started <= ?3"
+            " AND b.started <= ?3 AND IFNULL(a.ended, ?4) > ?3 AND IFNULL(b.ended, ?4) > ?3", (one, two, self.as_of, _NEVER)).fetchone() is not None
 
     def seen(self, npc_id: int, after: int | None = None) -> list[asking.Seen]:
         """Every small moment on their page, newest first, from the whole day of `after` on."""
@@ -688,6 +757,7 @@ class PlayerView:
                 "look": self._look(npc_id),
                 "household": members if current else NOT_RECORDED,
                 "relatives": self._relatives(npc_id),
+                "together": self.together(npc_id),
                 **self._school_and_job(npc_id)}
 
     def people(self, query: str = "", settlement: str | None = None, after: int = 0,

@@ -21,7 +21,7 @@ import diner_cases as first
 import diner_follow as follow
 import library_room
 from diner_told import playable
-from origin.config import default_config
+from origin.config import before_friends
 from origin.engine import theft_proof
 from origin.engine.clock import YEAR
 from origin.engine.rng import draw
@@ -53,7 +53,7 @@ def newest(conn) -> dict[str, int]:
 def lived(job: tuple[str, int]) -> tuple[str, dict[str, int]]:
     """A world of ten years in a file of its own, and its cases."""
     folder, seed = job
-    path, config = pathlib.Path(folder) / f"{seed}.save", default_config()
+    path, config = pathlib.Path(folder) / f"{seed}.save", before_friends()
     create_world(path, seed=seed, config=config)
     with contextlib.closing(open_save(path)) as store:
         advance(store, config, YEARS * YEAR)

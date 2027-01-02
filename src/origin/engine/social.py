@@ -25,7 +25,7 @@ from array import array
 
 from origin.config import Config
 from origin.engine import (
-    calendar, places, social_changes, social_choice, social_memory, social_rules,
+    calendar, friends, places, social_changes, social_choice, social_memory, social_rules,
     versions)
 from origin.engine.changed import Changed
 from origin.engine.clock import DAY, HOUR, YEAR
@@ -46,6 +46,7 @@ GROWN = 18
 NEIGHBORS = 10  # CONFIRMED: households in a group, which is fixed and never shown
 FORMER_YEARS = 5  # CONFIRMED: how long the people of someone's last workplace count (A-05)
 INDOORS = ("Business", "Hospitality")  # CONFIRMED: inside these is a public place
+_SCHOOL_YEARS = 20  # nobody at school began longer ago
 _BATCH = 500
 # So that a large world needs little memory: moments worked through before saving, and feelings that
 # then stay in memory, in about 32 bytes each with the Rust part and 90 without. Neither changes
@@ -64,7 +65,7 @@ _WHY = {(reason, state): encounters.why_code(reason, state)
 
 
 @functools.lru_cache(maxsize=50_000)  # the same people are read again in every advance
-def _birthdays(born: int) -> tuple[int, int, int]:
+def birthdays(born: int) -> tuple[int, int, int]:
     """The first second at which they are 6, 13 and 18."""
     return tuple(first_working_time(born, age) for age in (FROM_AGE, TEEN, GROWN))
 
@@ -80,6 +81,11 @@ def _neighbors(draw, seed: int, households: tuple[tuple[int, int], ...]) -> list
         groups += ([house for _, house in houses[first:first + NEIGHBORS]]
                    for first in range(0, len(houses), NEIGHBORS))
     return groups
+
+
+def neighbors_of(store: Store) -> list[list[int]]:
+    """The households of each group of neighbors."""
+    return _neighbors(draw, store.seed, tuple(store.conn.execute("SELECT id, region_id FROM household")))
 
 
 def active(store: Store) -> bool:
@@ -117,7 +123,13 @@ class Social:
         self.number, = self.conn.execute("SELECT COALESCE(MAX(id), 0) FROM encounter").fetchone()
         self.whole = False  # whether everyone's feelings are in memory
         self.read: int | None = None  # work and school are known up to this time
+        # Where the older pupils of a town without their school go: known for those who began before this year. Worlds
+        # from before 2027-01-02 go on as if they stayed at home.
+        self.classes_known: int | None = None
         self._clear()
+        # Not in a world from before step 3 of the friends plan.
+        self.friends = friends.Friends(self) if self.rules.get("friends") and self.conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE name = 'bond'").fetchone() else None
 
     def _clear(self) -> None:
         self.saved, self.due, self.games = [], [], []
@@ -128,8 +140,10 @@ class Social:
         """A command in the middle of a page. Work and school are read by date anyway."""
         for npc_id, _, _ in what.died:
             self.memory.died(npc_id, self.store.sim_time)
+            if self.friends:
+                self.friends.died(npc_id, self.store.sim_time)
         for _, born, _ in what.born:
-            self.next_new = min(self.next_new, _birthdays(born)[0])
+            self.next_new = min(self.next_new, birthdays(born)[0])
 
     def grown_up_by(self, until: int) -> bool:
         """Whether somebody born since this was read is old enough by now to take part, so that it
@@ -162,7 +176,7 @@ class Social:
         self.number_of_people = self.memory.people(
             find("SELECT id, birth_time, death_time, region_id, household_id FROM npc"
                  " WHERE death_time IS NULL OR death_time >= ? ORDER BY id", now),
-            now[0] - (GROWN + 1) * 366 * DAY, _birthdays)
+            now[0] - (GROWN + 1) * 366 * DAY, birthdays)
         self.choice = (rust or social_choice).Choice(
             self.memory, self.seed, self.rules, social_choice.ways(self.rules["reach"]),
             social_choice.table(social_choice.OPTIONS, self.rules["acts"]), minds, qualities, leaning,
@@ -184,12 +198,19 @@ class Social:
             school = "ended IS NULL OR ended >= ?", (since,)
         else:
             work = school = "started >= ? OR ended >= ?", (self.read, self.read)
-        self.memory.work(find(
-            f"SELECT npc_id, workplace_id, started, ended FROM job WHERE {work[0]}"
-            " ORDER BY npc_id, started", work[1]), since)
-        self.memory.pupils(find(
-            "SELECT npc_id, started, ended FROM education WHERE occupation = 0"
-            f" AND ({school[0]}) ORDER BY npc_id", school[1]))
+        jobs = find(f"SELECT npc_id, workplace_id, started, ended FROM job WHERE {work[0]}"
+                    " ORDER BY npc_id, started", work[1])
+        pupils = find("SELECT npc_id, started, ended FROM education WHERE occupation = 0"
+                      f" AND ({school[0]}) ORDER BY npc_id", school[1])
+        if self.friends and self.read is not None:
+            jobs, pupils = jobs.fetchall(), pupils.fetchall()
+            self.friends.changed_lives(jobs, pupils)
+        self.memory.work(jobs, since)
+        if self.kinds and self.rules.get("school_towns"):
+            first, last = calendar.to_date(since).year - _SCHOOL_YEARS, calendar.to_date(until).year + 1
+            self.memory.moves(self.kinds.moves(range(max(first, self.classes_known or first), last)))
+            self.classes_known = last
+        self.memory.pupils(pupils)
         self.read = until
         self.places = {row[0]: row[1:] for row in find(
             "SELECT id, region_id, sector, closing_at FROM workplace ORDER BY id")}
@@ -265,6 +286,14 @@ class Social:
         return (MARK | int(least + 2 * spread * ((affection >> 11) * UNIT)) << 7
                 | int(least + 2 * spread * ((trust >> 11) * UNIT)))
 
+    def teen_from(self, npc_id: int) -> int:
+        """The first second at which they are 13."""
+        return birthdays(self.memory.person(npc_id)[0])[1]
+
+    def felt(self, one: int, two: int) -> int:
+        """What somebody feels about a person who is no relative."""
+        return self._feeling(one, two, "others")
+
     def _with_fault(self, npc_id: int, other: int, feeling: int) -> int:
         """The same feeling, with whose fault this person thinks the open quarrel was, if there is
         one. That stands on their own side and nobody else's."""
@@ -305,7 +334,7 @@ class Social:
         together = work is not None and work == memory.job(two, at)
         home = not seen and memory.share(one, two, at) == "household"
         # Birthdays are looked up for the young only: there are few of them, and it takes time.
-        able = together or all(old or _birthdays(memory.person(npc_id)[0])[1] <= at
+        able = together or all(old or birthdays(memory.person(npc_id)[0])[1] <= at
                                for old, npc_id in ((first, one), (second, two)))
         case = first + second, together, able, home, home and first and second and (
             self._lost_work(one, at) or self._lost_work(two, at))
@@ -353,10 +382,11 @@ class Social:
             self._stretch(some, until if first + _AT_ONCE >= len(free) else some[-1][0])
 
     def _coming(self, until: int) -> list[tuple]:
-        return self.conn.execute("SELECT * FROM meeting_due WHERE at <= ?", (until,)).fetchall()
+        quarrels = self.conn.execute("SELECT * FROM meeting_due WHERE at <= ?", (until,)).fetchall()
+        return quarrels + self.friends.coming(until) if self.friends else quarrels
 
     def _stretch(self, free: list[tuple[int, int, int]], until: int) -> None:
-        coming = self.coming = self._coming(until)
+        coming = self.coming = self._coming(until) + (self.friends.leaving(until) if self.friends else [])
         self.until = until
         heapq.heapify(coming)
         if not self.whole:
@@ -364,10 +394,16 @@ class Social:
         # Within one second, meetings come first and then moments by person, as in the queue.
         for at, npc_id, which in (*free, (until, None, None)):
             while coming and coming[0][0] <= at:
-                self._again(*heapq.heappop(coming))
+                due = heapq.heappop(coming)
+                if len(due) == 4:
+                    self._again(*due)
+                else:
+                    self.friends.due(*due)
             if npc_id is not None:
                 self._turn(at, npc_id, which)
         encounters.write(self.conn, self.saved, *self.memory.rows(), until, self.due)
+        if self.friends:
+            self.friends.save(until)
         self._clear()
         # All of it is saved, so it can be read again.
         if len(self.quarrels) > _QUARRELS:
@@ -378,15 +414,21 @@ class Social:
 
     def _plan(self, *meeting: int) -> None:
         """(when, who, whom, the encounter it is about)."""
-        if meeting[0] <= self.until:
-            heapq.heappush(self.coming, meeting)
+        self.plan(meeting, self.due)
+
+    def plan(self, what: tuple, later: list) -> None:
+        """In this stretch, or else to be saved for a later one."""
+        if what[0] <= self.until:
+            heapq.heappush(self.coming, what)
         else:
-            self.due.append(meeting)
+            later.append(what)
 
     def _turn(self, at: int, me: int, which: int) -> None:
         """One free moment."""
         turns, way, one, two, three, mishap, whose, what = self.raw(self.seed, me, "social", which, 8)
         if (turns >> 11) * UNIT >= self.rules["turns"] or not self.memory.here(me, at):
+            return
+        if self.friends and self.friends.turn(at, me, which):
             return
         found = self.choice.whom(at, me, which, (way >> 11) * UNIT, (
             (one >> 11) * UNIT, (two >> 11) * UNIT, (three >> 11) * UNIT))
@@ -442,6 +484,8 @@ class Social:
         the quarrel that a brother or sister asks about, always in private."""
         rules = self.rules
         drawn = self.raw(self.seed, whose, f"social act:{label}", which, 8)
+        if self.friends and self.friends.settle(one, two, at):
+            mine = None  # what time did to it since it last changed counts first
         if mine is None:
             mine = self._feeling(one, two, tie)
         theirs = self._feeling(two, one, tie)
@@ -482,6 +526,8 @@ class Social:
             *((place[0], int(place[1])) if place else (None, None)),
             self.numbers.get(line), follows, int(mishap))
         self.saved.append((*row, subject or None) if self.subjects else row)
+        if self.friends and act == "argue":
+            self.friends.quarreled(at, one, two, number)
         if (unsettled and self.stands_up and (act == "argue" or answer == "refused")
                 and place is not None and not place[1]
                 and self.places[place[0]][1] == "Education" and self.memory.classmates(one, two, at)):
@@ -626,7 +672,8 @@ class Social:
         """Those that all these pupils of a town go to. Before J2a: every open one there."""
         if not self.kinds:
             return self._opens(town, "Education", at)
-        first, *others = (self.kinds.schools(town, self.memory.year(npc_id, at), at // DAY) for npc_id in pupils)
+        first, *others = (self.kinds.schools(self.memory.person(npc_id)[1], self.memory.year(npc_id, at), at // DAY)
+                          for npc_id in pupils)
         return [place for place in first if all(place in those for those in others)]
 
     def _belongs(self, npc_id: int, place: int, at: int) -> bool:

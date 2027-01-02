@@ -111,7 +111,7 @@ class WholeWorlds(DaysCase):
                 if follows in settled:
                     self.assertGreaterEqual(start, settled[follows].end)
                 seen += 1
-        self.assertGreater(seen, 1000)
+        self.assertGreater(seen, 700)  # fewer than before friends, who use some of the free moments
         self.assertGreater(linked, 0)
 
     def test_the_order_of_moments_in_the_save_is_the_order_of_time(self):

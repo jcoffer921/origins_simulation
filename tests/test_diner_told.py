@@ -12,7 +12,7 @@ import sys
 import tempfile
 import unittest
 
-from origin.config import default_config
+from origin.config import before_friends, with_thefts
 from origin.engine import theft, theft_proof
 from origin.engine.clock import DAY, YEAR
 from origin.engine.scheduler import advance
@@ -32,7 +32,7 @@ AT = ("out front", "in the kitchen", "in the storeroom", "in the office", "out b
 
 def lived(job) -> None:
     path, seed = job
-    config = default_config()
+    config = before_friends()
     create_world(path, seed=seed, config=dataclasses.replace(config, work=config.work | {"theft": told.settings() | {"chance": 1.0}}))
     with contextlib.closing(open_save(path)) as store:
         advance(store, config, 3 * YEAR)
@@ -339,7 +339,7 @@ class TheLines(unittest.TestCase):
             self.assertEqual({kind: len(texts) for kind, texts in voice.items()}, {"ANY": 4, "STAYED": 2, "MOVED": 2, "ALONE": 2})
 
     def test_every_blank_for_every_thing(self):
-        things = default_config().work["theft"]["things"]
+        things = with_thefts().work["theft"]["things"]
         for name, thing in things.items():
             for voice in told.VOICES.values():
                 for what in told.read()["line"]:

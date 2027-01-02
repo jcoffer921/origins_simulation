@@ -98,9 +98,9 @@ class Subjects(test_social.Lived):
 
 class OutOfWork(Subjects):
     """The same where it is the subject whenever it can be, for it seldom can: in about 7 arguments
-    a year among 2,000 people."""
+    a year among 2,000 people. There is more arguing than usual, since friends take some of the free moments."""
 
-    config = changed(subjects=default_config().social["subjects"] | {
+    config = changed(acts=default_config().social["acts"] | {"argue": 30}, subjects=default_config().social["subjects"] | {
         "being out of work": [0, 0, 100_000, 100_000]})
 
     def test_it_comes_up_whenever_it_can_and_only_then(self):
@@ -187,7 +187,7 @@ class TheSameWorld(test_social.Worlds):
 class ADeclinedRace(StoreCase):
     def test_it_is_saved_as_a_race_and_has_plain_wording_for_a_declined_game(self):
         """CONFIRMED: a line that names tag or marbles would be untrue for it."""
-        config = changed(acts=default_config().social["acts"] | {"compete": 300, "play": 300},
+        config = changed(acts=default_config().social["acts"] | {"compete": 600, "play": 300},
                          public={tie: 0.9 for tie in default_config().social["public"]})
         path = self.directory / "races.save"
         create_world(path, seed=5, config=config)

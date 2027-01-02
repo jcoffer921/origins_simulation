@@ -51,7 +51,13 @@ GENERATION_FIELDS = ("p_same_sex_partnership",)
 
 
 def load_config(path: pathlib.Path | None = None) -> Config:
-    raw = json.loads((path or CONFIG_PATH).read_text(encoding="utf-8"))
+    return _config(json.loads((path or CONFIG_PATH).read_text(encoding="utf-8")))
+
+
+def _config(raw: dict, thefts: bool = False) -> Config:
+    # Off for new worlds until Jay brings them back (CONFIRMED, 2027-01-02). A world goes by its own saved settings.
+    if "theft" in raw["work"] and not raw["work"]["theft"].pop("on", True) and not thefts:
+        del raw["work"]["theft"]
     if "places" in raw["work"]:
         raw["work"]["places"].setdefault("names", tomllib.loads(NAMES_PATH.read_text(encoding="utf-8")))
     return Config(**{field.name: raw[field.name] for field in dataclasses.fields(Config)})
@@ -60,3 +66,19 @@ def load_config(path: pathlib.Path | None = None) -> Config:
 @functools.cache
 def default_config() -> Config:
     return load_config()
+
+
+def with_thefts(**changes) -> Config:
+    """The usual settings with thefts, and these of their values changed. For tests and tools: the game makes none."""
+    config = _config(json.loads(CONFIG_PATH.read_text(encoding="utf-8")), thefts=True)
+    config.work["theft"] |= changes
+    return config
+
+
+def before_friends() -> Config:
+    """The usual settings as they were at 5cb7a91: with thefts, without friends, and with Fairmont's older pupils at home. For
+    the two stopped tests in the diner, whose cases would be others in another world, and for tests of older worlds."""
+    config = with_thefts()
+    for name in ("friends", "school_towns"):
+        del config.social[name]
+    return config

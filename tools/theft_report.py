@@ -28,7 +28,7 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src")]
 
-from origin.config import default_config  # noqa: E402
+from origin.config import default_config, with_thefts  # noqa: E402
 from origin.engine import theft, theft_proof, versions  # noqa: E402
 from origin.engine.clock import DAY, YEAR  # noqa: E402
 from origin.engine.population import check_invariants  # noqa: E402
@@ -45,13 +45,7 @@ SEEDS, YEARS, AT_ONCE = (31, 32, 33, *range(101, 121)), 10, 16
 
 def settings(**changes):
     """The usual settings with other values for thefts, or without any if `changes` says off."""
-    config = default_config()
-    work = dict(config.work)
-    if changes.pop("off", False):
-        del work["theft"]
-    else:
-        work["theft"] = work["theft"] | changes
-    return dataclasses.replace(config, work=work)
+    return default_config() if changes.pop("off", False) else with_thefts(**changes)
 
 
 def says(paths: dict, who: int, quarter: int) -> tuple:
@@ -216,7 +210,7 @@ def many(folder: pathlib.Path, jobs: list[tuple]) -> dict[str, list[dict]]:
 
 
 def worlds(folder: pathlib.Path) -> None:
-    usual = default_config().work["theft"]["chance"]
+    usual = with_thefts().work["theft"]["chance"]
     found = many(folder, [(name, seed, {"chance": chance}) for name, chance in (("usual", usual), ("certain", 1.0)) for seed in SEEDS])
     for name, rows in found.items():
         told(f"{name} (chance {usual if name == 'usual' else 1.0:.0%})", rows)
@@ -271,7 +265,7 @@ def varied(job: tuple) -> dict:
     out, name, seed, changes = job
     path = pathlib.Path(out) / f"{name}-{seed}.save"
     discard(path)
-    config = default_config()
+    config = with_thefts()
     rules = json.loads((ROOT / "tools/diner_case/theft.json").read_text("utf-8")) if changes.pop("before", False) else config.work["theft"]
     create_world(path, seed=seed, config=dataclasses.replace(config, work=config.work | {"theft": rules | changes}))
     found = collections.Counter()
@@ -370,7 +364,7 @@ def _newest(job: tuple) -> dict | None:
     out, seed = job
     path = pathlib.Path(out) / f"read-{seed}.save"
     discard(path)
-    create_world(path, seed=seed)
+    create_world(path, seed=seed, config=with_thefts())
     store = open_save(path)
     advance(store, default_config(), YEARS * YEAR)
     data = developer.thefts(PlayerView(store.conn), 1)

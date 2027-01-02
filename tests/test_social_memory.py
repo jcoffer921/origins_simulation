@@ -7,7 +7,7 @@ import unittest
 from unittest import mock
 
 from origin.config import default_config
-from origin.engine import calendar, rng, social, social_memory, versions
+from origin.engine import calendar, friends, rng, social, social_memory, versions
 from origin.engine.clock import DAY, YEAR
 from origin.engine.scheduler import advance
 from origin.engine.social_memory import ALWAYS, MARK, OPEN, WAYS
@@ -70,6 +70,28 @@ class OnePerson(unittest.TestCase):
                 self.assertEqual(memory.playmates(two, one, at), expected, (two, one))
             self.assertEqual(memory.playmates(2, 5, at + YEAR), 0)  # one of them is 13 now
 
+    def test_a_class_that_goes_on_in_another_town_belongs_there_from_that_day(self):
+        """1 and 2 live in town 3, which has only the first years. 4 and 5 live in town 7, where they go on."""
+        for kind in KINDS:
+            memory = small(kind)
+            memory.people([(1, 0, None, 3, 1), (2, 0, None, 3, 2), (4, 0, None, 7, 4), (5, 0, None, 7, 5)], 10, None)
+            memory.neighbors([[1, 2], [4, 5]])
+            memory.missing(None)
+            memory.moves([(3, 2026, 1000, 7), (3, 2027, 5000, 7)])
+            year = 365 * DAY
+            memory.work([], 0)
+            memory.pupils([(1, 5, None), (2, year + 5, year + 6000), (4, 5, 4000), (5, year + 5, None)])
+            self.assertTrue(memory.classmates(1, 4, 1000), kind)
+            self.assertFalse(memory.classmates(1, 4, 999))
+            self.assertEqual([memory.around(1, at)[6] for at in (999, 1000, 4000, 4001)], [0, 1, 1, 0], kind)
+            self.assertEqual(memory.around(4, 999)[6], 0)
+            self.assertEqual(memory.there(5, (0, 0, 0))[0] if memory.around(4, 1000)[6] else None, [1, 1, 1])
+            self.assertEqual(memory.share(1, 4, 1000), "schoolmates")
+            at = year + 5000  # the other class followed long ago: it moved at 5000
+            self.assertEqual((memory.around(1, at)[6], memory.around(2, at)[6]), (2, 2), kind)
+            memory.died(2, at)
+            self.assertEqual(memory.around(1, at + 1)[6], 1, kind)
+
     def test_a_feeling_is_found_changed_and_counted(self):
         for kind in KINDS:
             memory = small(kind)
@@ -118,10 +140,12 @@ class BothVersions(unittest.TestCase):
             family = [(rolls.choice([*ids, 1000]), rolls.choice([*ids, 1001])) for _ in range(150)]
             family = [(a, b) for a, b in family if a != b]
             groups = [[n for n in range(40) if n % 5 == part] for part in range(5)]
+            moved = [(0, 2026 + year, (year + 1) * YEAR + 77, 1) for year in range(4, 10)] if town % 2 else []
             for memory in both:
                 memory.people(rows, -13 * YEAR, lambda born: (born + 6 * YEAR, born + 13 * YEAR, born + 18 * YEAR))
                 memory.neighbors(groups)
                 memory.families(family)
+                memory.moves(moved)
                 self.assertEqual(memory.missing(None), ids)
             state = {i: 5 * YEAR for i in ids}
             schooled = {}
@@ -203,7 +227,7 @@ class BesideTheSave(Worlds):
                     year = calendar.to_date(started).year if started < at <= ended else None
                     case.assertEqual(memory.year(npc_id, at), year)
                     if year:
-                        pupils[home, year].append(npc_id)
+                        pupils[school_town(self, home, year, at), year].append(npc_id)
                 for npc_id, (home, born) in list(people.items())[::7]:
                     if calendar.age(born, at) < 7:
                         continue
@@ -214,7 +238,8 @@ class BesideTheSave(Worlds):
                     former = staff[last[npc_id]] if grown and not place and last[npc_id] else []
                     case.assertEqual(around["former coworkers"], len(former))
                     fellows = [i for began in (year - 1, year, year + 1)
-                               for i in pupils.get((home, began), ())] if year else []
+                               for i in pupils.get((school_town(self, home, year, at), began), ())] if year else []
+                    seen["away"] += bool(year) and school_town(self, home, year, at) != home
                     case.assertEqual(around["schoolmates"], len(fellows) - 1 if fellows else 0)
                     for way, group in (("coworkers", staff[place]), ("schoolmates", fellows)):
                         if around[way]:
@@ -226,20 +251,24 @@ class BesideTheSave(Worlds):
                             seen[way] += 1
                     seen["former"] += bool(former)
 
+        def school_town(self, home, year, at):
+            """Where the save says that somebody of this town goes to school on this date."""
+            return self.kinds.towns[self.kinds.schools(home, year, at // DAY)[0]]
+
         for version, span in zip(VERSIONS, (90 * DAY, 25 * DAY)):
             store = self.world()
             with mock.patch.object(social.Social, "_read_facts", checked), engine(version):
                 advance(store, dataclasses.replace(default_config(), page_span_seconds=span), END)
             self.assertEqual(world_digest(store), self.whole)
-        for what in ("coworkers", "schoolmates", "former"):
+        for what in ("coworkers", "schoolmates", "former", "away"):
             self.assertGreater(seen[what], 100, what)
 
     def test_feelings_are_those_of_the_save_after_every_stretch(self):
-        real, seen = encounters.write, set()
+        real, seen = friends.Friends.save, set()
 
-        def checked(conn, *rows):
-            real(conn, *rows)
-            memory, faults = store.social.memory, 3 << social_memory.FAULT
+        def checked(self_, until):  # friends save last, and some feelings change through them alone
+            real(self_, until)
+            conn, memory, faults = store.conn, store.social.memory, 3 << social_memory.FAULT
             for one, two, feeling, _ in conn.execute(f"{social._FEELING} ORDER BY from_id LIMIT 3000"):
                 if not store.social.whole:
                     continue
@@ -255,7 +284,7 @@ class BesideTheSave(Worlds):
         for version in VERSIONS:
             for change in ({}, {"page_size": 150}):
                 store = self.world()
-                with mock.patch.object(encounters, "write", checked), engine(version):
+                with mock.patch.object(friends.Friends, "save", checked), engine(version):
                     advance(store, dataclasses.replace(default_config(), **change), END)
                 self.assertEqual(world_digest(store), self.whole)
         self.assertEqual(seen, {True, False})  # all at once, and a few at a time

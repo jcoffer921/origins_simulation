@@ -1,6 +1,6 @@
 # Friends, partners, and who knows what
 
-**Accepted by Jay as a direction, with the suggested answers in section 13 (CONFIRMED, 2027-01-01).** Question 8 waits for Jay: [step 2 is measured](../../benchmarks/stage1a-friends-partners-cost.md) (2027-01-02), and it doesn't fit 0.2 s. Only step 1 was authorized, up to the count. **It was counted twice and did not pass:** the [first version](../../benchmarks/stage1a-seat-count.md), and the one [changed after his play test in chat](../../benchmarks/stage1a-seat-friend-count.md). A [third version](../../benchmarks/stage1a-seat-answers-count.md), in which every move gets an answer, meets one of six reasons to stop. He played it on 2027-01-01: it felt like pressing a button. It is not tuned further; [one conversation in two versions](../../benchmarks/stage1a-one-conversation.md) is tested next, outside the game. Steps 2 to 8 are not authorized, and their order is looked at again after he has played step 1. If a count passes, he wants it in the painted diner, not on a plain page.
+**Accepted by Jay as a direction, with the suggested answers in section 13 (CONFIRMED, 2027-01-01).** Question 8 is decided (2027-01-02): these rules have a limit of their own ([section 10](#10-steps)). **Step 3, friends, is built and awaits his review. It misses that limit** ([report](../../benchmarks/stage1a-friends.md)). Step 1 was authorized up to the count. **It was counted twice and did not pass:** the [first version](../../benchmarks/stage1a-seat-count.md), and the one [changed after his play test in chat](../../benchmarks/stage1a-seat-friend-count.md). A [third version](../../benchmarks/stage1a-seat-answers-count.md), in which every move gets an answer, meets one of six reasons to stop. He played it on 2027-01-01: it felt like pressing a button. It is not tuned further; [one conversation in two versions](../../benchmarks/stage1a-one-conversation.md) is tested next, outside the game. Steps 4 to 8 are not authorized. If a count passes, he wants it in the painted diner, not on a plain page.
 
 2027-01-01. **No lines, art or further steps are authorized.** Everything is PROPOSED unless marked CONFIRMED. It combines parts 2, 3 and 5 of the [M3 design](2026-12-27-m3-how-people-affect-each-other.md) into one milestone of small steps, and serves the [twenty stories](2027-01-01-town-stories.md). Sentences people say here are examples, not lines for the game.
 
@@ -379,14 +379,18 @@ Each needs its own go-ahead and ends with something you can look at.
 |---|---|---|
 | **1. The seat (E4)** | The small test below, outside the game | You play it |
 | **2. The cost** | **Measured (2027-01-02),** [report](../../benchmarks/stage1a-friends-partners-cost.md). A rough version in Python, thrown away afterwards | The figure against the limit |
-| **3. Friends** | Invitations, regular meetings, groups, gatherings, drifting, starting friendships | Follow three people for ten years |
+| **3. Friends** | **Built (2027-01-02),** [report](../../benchmarks/stage1a-friends.md). Invitations, regular meetings, groups, gatherings, drifting, starting friendships | Follow three people for ten years |
 | **4. Who knows what** | Beliefs, telling, keeping, signs, lies with a reason, guilt | Lives to read on the developer page. Pages with the same public acts look the same |
 | **5. Partners** | Dated households and partnerships with an end, then courting, moving in, separating, love that fades | New couples and separations beside the forecast |
 | **6. Telling in the game** | People confide in you. You keep or tell | You play it in a real world |
 | **7. Affairs and hard answers** | Affairs, one hurt with several answers, the stop before violence | Example 1 from a world, not by hand |
 | **8. Teen dating** | The confirmed rules, on their own | A short review of its own first |
 
-**Before step 3, two older decisions come due:** thefts must be made faster before the engine gets more work (CONFIRMED, 2027-01-01), and schoolmates from Fairmont are to be put right with the next work on friendships. Steps 1 and 2 don't touch the engine.
+**Decided before step 3 (CONFIRMED, Jay, 2027-01-02):**
+
+- **Friends, partners and secrets have a limit of their own** at 2,000 people: 0.25 s a year without Rust and 0.15 s with it. The 0.2 s for what already exists stays. No rule moves to Rust without his approval. If the real rules miss the limit, he is shown, and no content is cut.
+- **Thefts are not made faster.** They are switched off in new worlds until he brings them back. Worlds that have them go on as before. This replaces the decision of 2027-01-01.
+- **Schoolmates from Fairmont** are put right in new worlds.
 
 **New lines are needed for steps 1, 3, 6 and 7,** and come to you as tables first. A privacy check ends steps 4 to 7.
 
@@ -407,6 +411,12 @@ Each needs its own go-ahead and ends with something you can look at.
 **Earlier versions:** the [first](../../benchmarks/stage1a-seat-count.md) and the [second](../../benchmarks/stage1a-seat-friend-count.md) did not pass. If it ever comes into the game, then in the painted diner with people in their seats.
 
 **The [empty party](2027-01-01-empty-party.md) is kept and not continued.**
+
+### For later: nothing of this is built (Jay, 2027-01-02)
+
+- **Written stories are the heart of the game.** Dynamic ones fill the rest of the town, and learn their shapes from the written ones.
+- **Jay won't meet a story every time he plays.** Ordinary talk has to be worth it.
+- **Portraits stay neutral at first.** Whether the camera moves in for a talk is decided later, by playing both.
 
 ## 12. Where this changes an accepted rule
 

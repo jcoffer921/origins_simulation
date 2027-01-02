@@ -25,7 +25,7 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent), str(pathlib.Path(_
 
 import diner_told as told  # noqa: E402
 import library_room  # noqa: E402
-from origin.config import default_config  # noqa: E402
+from origin.config import before_friends  # noqa: E402
 from origin.engine.clock import YEAR  # noqa: E402
 from origin.engine.scheduler import advance  # noqa: E402
 from origin.knowledge.player import open_read  # noqa: E402
@@ -51,7 +51,7 @@ def newest(conn) -> int | None:
 def lived(job: tuple[str, int]) -> str | None:
     """A world of ten years in a file of its own, if it has a case."""
     folder, seed = job
-    path, config = pathlib.Path(folder) / f"{seed}.save", default_config()
+    path, config = pathlib.Path(folder) / f"{seed}.save", before_friends()
     config = dataclasses.replace(config, work=config.work | {"theft": told.settings()})
     create_world(path, seed=seed, config=config)
     with contextlib.closing(open_save(path)) as store:

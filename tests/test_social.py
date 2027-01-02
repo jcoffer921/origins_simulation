@@ -34,7 +34,8 @@ from tests.helpers import StoreCase, engine, rust_built
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 VERSIONS = ("python", "rust") if rust_built() else ("python",)
-TABLES = ("encounter", "encounter_side", "last_encounter", "feeling", "meeting_due")
+TABLES = ("encounter", "encounter_side", "last_encounter", "feeling", "meeting_due", "bond", "regular", "regular_member",
+          "meeting", "gathering", "gathering_day", "gathering_guest", "friend_due")
 SEED, END = 11, round(2.5 * YEAR)
 # The people of an older world (seed 11, two and a half years), as bc5d485 lets them live.
 BEFORE_STEP_4 = "e85ce9e611c7157450b20dc201643ce77201a367a9ea45a5f61ebb1a410791c4"
@@ -289,12 +290,14 @@ class WhatHappens(Lived):
     def test_every_act_and_answer_and_every_tie(self):
         self.assertEqual({row["tie"] for row in self.rows}, set(TIES))
         for act in ("help", "argue", "apologize"):
-            self.assertEqual({row["tie"] for row in self.rows if row["act"] == act}, set(TIES), act)
+            self.assertEqual({row["tie"] for row in self.rows if row["act"] == act}, set(TIES) - {"friends"}, act)
         self.assertEqual({(row["act"], row["answer"]) for row in self.rows}, {
             ("help", "accepted"), ("help", "refused"), ("argue", "answered"), ("argue", "none"),
             ("apologize", "none"), ("play", "accepted"), ("play", "refused"), ("join", "none"),
             ("join", "accepted"), ("join", "refused"), ("compete", "accepted"),
-            ("compete", "refused"), ("protect", "none")})
+            ("compete", "refused"), ("protect", "none"), ("invite", "accepted"), ("invite", "refused"),
+            ("invite", "put off"), ("meet", "accepted"), ("meet", "none"), ("ask why", "accepted"),
+            ("ask why", "refused")})
 
     def test_nobody_under_six_and_children_are_not_empty(self):
         ages = collections.Counter()
@@ -307,6 +310,7 @@ class WhatHappens(Lived):
         self.assertGreater(ages[2], 200)
 
     def test_every_tie_was_true_on_that_day(self):
+        mixed = 0
         for row in self.rows:
             (one, two), at, tie = row["people"][:2], row["at"], row["tie"]
             a, b = self.people[one], self.people[two]
@@ -320,7 +324,11 @@ class WhatHappens(Lived):
                 self.assertEqual(self.job(one, at), self.job(two, at))
             if tie == "schoolmates":
                 self.assertTrue(self.pupil(one, at) and self.pupil(two, at))
-                self.assertEqual(a[1], b[1])
+                if a[1] != b[1]:  # Fairmont's older pupils go to Millbrook: tests/test_social_memory.py
+                    towns = dict(self.find("SELECT id, name FROM region"))
+                    self.assertEqual({towns[a[1]], towns[b[1]]}, {"Fairmont", "Millbrook"})
+                    self.assertGreaterEqual(min(self.age(one, at), self.age(two, at)), 10)  # a class above or below grade 6
+                    mixed += 1
             if tie == "neighbors":
                 self.assertEqual((a[1], grown[0]), (b[1], grown[1]))
             if tie == "former coworkers":
@@ -330,6 +338,7 @@ class WhatHappens(Lived):
                     "SELECT 1 FROM job x JOIN job y USING (workplace_id) WHERE x.npc_id = ? AND"
                     " y.npc_id = ? AND x.ended BETWEEN ? AND ?",
                     (out, one + two - out, at - 5 * YEAR, at)).fetchone())
+        self.assertGreater(mixed, 25)  # they really get to know each other, with friends from before 2026 too
 
     def test_every_place_was_public_and_open_and_theirs_to_be_at(self):
         opened = {row[0]: row[1] for row in self.find(
@@ -420,7 +429,8 @@ class WhatHappens(Lived):
         self.assertGreater(details, 300)
 
     def test_what_is_felt_now_is_the_start_and_every_change_since(self):
-        """And a side never records more than its own change."""
+        """And a side never records more than its own change. Two who spend time together of their own accord come
+        to like each other without an encounter too, and only that is not recorded: tests/test_friends.py."""
         changes, times = collections.defaultdict(lambda: [0, 0, 0]), collections.Counter()
         for row in self.rows:
             sides = self.sides[row["id"]]
@@ -431,7 +441,10 @@ class WhatHappens(Lived):
                 times[pair] += 1
                 changes[pair] = [a + b for a, b in zip(changes[pair], mine[3:6])]
         rows = self.find("SELECT * FROM feeling").fetchall()
-        self.assertEqual({row[:2] for row in rows}, set(times))
+        bonds = {pair for one, two in self.find("SELECT one_id, two_id FROM bond") for pair in ((one, two), (two, one))}
+        felt = {row[:2] for row in rows}
+        self.assertLessEqual(set(times), felt)
+        self.assertLessEqual(felt - set(times), bonds)
         for one, two, trust, affection, resentment, count, _ in rows:
             self.assertEqual(count, times[one, two])
             self.assertEqual(resentment, changes[one, two][2])
@@ -459,7 +472,7 @@ class WhatHappens(Lived):
     def test_the_same_person_is_not_told_the_others_reason(self):
         """Changing one person's inner life changes only what that person does, until something
         that the others can see is different."""
-        changed = self.rows[40]["people"][1]
+        changed, _ = collections.Counter(i for row in self.rows for i in row["people"]).most_common(1)[0]
         store = self.world()
         with store.transaction():
             store.conn.execute("UPDATE psychology SET empathy = 1 - empathy, integrity = 1 - integrity,"

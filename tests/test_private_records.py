@@ -24,7 +24,8 @@ PRIVATE = ("search", "application", "refusal", "refusal_mark", "exposure", "trai
            "restoration_hold", "applied_command", "recent_change", "world_revision", "term",
            "known", "feeling", "meeting_due", "service", "workplace_size", "staffing_choice",
            "workplace_kind", "property", "theft", "theft_there", "theft_fate", "theft_thought", "theft_due",
-           "theft_story", "theft_stored", "theft_return", "theft_return_there")
+           "theft_story", "theft_stored", "theft_return", "theft_return_there",
+           "bond", "gathering", "gathering_day", "gathering_guest", "friend_due")
 # What remains in a public row but is nobody's business: how a job was left, how a round ended,
 # that a post was cut, and why anyone chose what they did.
 HIDDEN = (
@@ -39,6 +40,12 @@ HIDDEN = (
     "UPDATE event SET cause_event_id = NULL WHERE cause_event_id NOT IN (SELECT id FROM event)",
     # Of a small moment only the date, the place, the line and the two people are public.
     "UPDATE encounter SET follows = NULL, mishap = 0, tie = 0, act = 0, answer = 0",
+    # Of who meets regularly only who, where others can see it, and from when to when. Not at home, not why one stopped.
+    "DELETE FROM regular_member WHERE regular_id IN (SELECT id FROM regular WHERE place IS NULL)",
+    "DELETE FROM regular WHERE place IS NULL",
+    "UPDATE regular SET weekday = 0, every = 1, encounter_id = NULL",
+    "UPDATE regular_member SET why = NULL, quarrel = NULL, asked = NULL",
+    "DELETE FROM meeting WHERE place IS NULL",
     "UPDATE encounter_side SET why = 0, trust = 0, affection = 0, resentment = 0",
     "UPDATE moment_line SET code = number, line = json_object('text', json_extract(line, '$.text'),"
     # What the words themselves show: whether it is an argument or an apology, and its subject.
@@ -120,7 +127,7 @@ class PrivateRecords(StoreCase):
                   "event", "event_participant", "event_link", "event_meta", "disclosure",
                   "disclosure_order", "command_record", "education", "job", "retirement",
                   "workplace", "post", "post_shift", "vacancy", "social_life", "moment_line", "encounter",
-                  "encounter_side", "last_encounter",
+                  "encounter_side", "last_encounter", "regular", "regular_member", "meeting",
                   # Never shown: only the key of the public numbers.
                   "save_identity"}
         create_world(self.directory / "w.save", seed=11)

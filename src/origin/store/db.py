@@ -12,12 +12,13 @@ from origin.store import log_check
 from origin.store.ownership import SUFFIX, Ownership
 
 APPLICATION_ID = 0x4F52474E  # "ORGN"
-SCHEMA_VERSION = 15
+SCHEMA_VERSION = 16
 # Opened as they are. A world of schema 9 has no place for small moments, one of schema 10 none for
 # what an argument is about, one of schema 11 none for hours of work, one of schema 12 none for what
-# a workplace is, one of schema 13 none for thefts, and one of schema 14 none for harmless lies. Each goes on without.
-_ALSO_OPENED = (9, 10, 11, 12, 13, 14)
-RULES_VERSION = 21
+# a workplace is, one of schema 13 none for thefts, one of schema 14 none for harmless lies, and one of schema 15 none for friends. Each goes
+# on without.
+_ALSO_OPENED = (9, 10, 11, 12, 13, 14, 15)
+RULES_VERSION = 22
 CALENDAR = "gregorian-utc-1"
 # What this build can continue without changing how a saved world works.
 # Rules 9 added social life, which a world of rules 8 does not have and goes on without.
@@ -46,7 +47,9 @@ CALENDAR = "gregorian-utc-1"
 # (`owner_tells`).
 # Rules 21 let one innocent person lie about something harmless, save the hour in which a stolen thing comes back, and let
 # innocent people be seen putting something away. The settings say so (`lies`, `returns`, `stores`).
-SUPPORTED_RULES = (8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, RULES_VERSION)
+# Rules 22 let people spend time together of their own accord (engine/friends.py), and count the older pupils of a town
+# without their school among those of the town where they go (`school_towns`). Both are in the world's own settings.
+SUPPORTED_RULES = (8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, RULES_VERSION)
 QUARTERLY_RULES = tuple(range(1, RULES_VERSION + 1))  # M2 changed nothing for quarterly worlds
 SUPPORTED_CALENDARS = (CALENDAR,)
 _LOOKS = 10
@@ -54,7 +57,7 @@ _SCHEMA = pathlib.Path(__file__).with_name("schema.sql")
 # MIGRATIONS[i] upgrades version i + 1 to i + 2. Append only.
 MIGRATIONS: list[str] = [
     pathlib.Path(__file__).with_name(f"schema_v{number}.sql").read_text(encoding="utf-8")
-    for number in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)]
+    for number in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)]
 
 
 class SaveError(Exception):

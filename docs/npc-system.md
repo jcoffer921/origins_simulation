@@ -292,6 +292,12 @@ NPCs vary in resilience and stress thresholds. Prolonged hardship and unmet need
 - How these influences are calculated, pending graphical testing.
 
 
+### Friendships in the prototype (direction CONFIRMED, 2027-01-01; numbers PROPOSED)
+
+- **Friendship is each person's own view:** they like somebody and know them well. It is never saved as a fact, and no page says "friends".
+- What people do together is a fact: invitations, regular meetings and gatherings. Feelings grow and fade slowly, and affection never falls below half of its highest by time alone.
+- The rules are in the [friends plan](superpowers/specs/2027-01-01-friends-partners-and-who-knows-what.md), sections 2 and 4. What is built is in the [report](benchmarks/stage1a-friends.md).
+
 ## N-013 — Worldviews and ideology (CONFIRMED)
 
 

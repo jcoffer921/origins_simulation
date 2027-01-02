@@ -25,7 +25,9 @@ FILE = pathlib.Path(__file__).with_name("lines.toml")
 OUTCOMES = {"play": ("accepted", "refused"), "join": ("none", "accepted", "refused"),
             "help": ("accepted", "refused"), "argue": ("answered", "none"), "apologize": ("none",),
             "compete": ("accepted",), "protect": ("none",)}
-ACTS, ANSWERS = tuple(OUTCOMES), ("none", "accepted", "refused", "answered")
+# What others never see by itself, so it has no line (engine/friends.py). Numbers are saved: new ones go at the end.
+UNSEEN = ("invite", "meet", "ask why")
+ACTS, ANSWERS = (*OUTCOMES, *UNSEEN), ("none", "accepted", "refused", "answered", "put off")
 # What an argument is about: decided by the facts of that moment, before any line is looked for
 # (engine/social.py). Saved by number, so new ones only go at the end.
 SUBJECTS = ("", "a game", "whose turn", "how to do a job", "noise or space", "chores",

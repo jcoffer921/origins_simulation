@@ -13,7 +13,7 @@ from origin.world.lines import (
 
 SOCIAL_RULES = 1
 # How the two came to meet. Private: that two people are neighbors is never shown or hinted at.
-TIES = ("household", "family", "neighbors", "coworkers", "schoolmates", "former coworkers")
+TIES = ("household", "family", "neighbors", "coworkers", "schoolmates", "former coworkers", "friends")
 # In "protect", the first stood up for the other against the third.
 ROLES = ("first", "other", "third")
 # A side's `why` is the strongest reason of that person's own, and what they made of it.
@@ -21,7 +21,8 @@ OWN_FAULT, THEIR_FAULT = "thinks it was their own fault", "thinks it was the oth
 ACCEPTED, NOT_ACCEPTED = "accepted it", "did not accept it"
 REASONS = ("", "Outgoing", "Reserved", "Compassionate", "Loyal", "Generous", "Forgiving", "Patient",
            "Impulsive", "Stubborn", "Diplomatic", "Selfish", "Vindictive", "empathy", "integrity",
-           "aggression", "fond of them", "resentment", "the quarrel", "a mishap", "sociability")
+           "aggression", "fond of them", "resentment", "the quarrel", "a mishap", "sociability",
+           "misses them", "has enough company", "little in common")
 # When somebody stood up for a brother or sister: for the first, for the other, and for the third.
 WELCOME, MISREAD = "was welcome", "thinks they misread it"
 GLAD, ALONE = "was glad of it", "would rather have handled it alone"

@@ -87,6 +87,8 @@ pub struct Memory {
     nears: Vec<Vec<u32>>,
     staff: HashMap<i64, Vec<u32>>,
     classes: HashMap<(i64, i64), Vec<u32>>,
+    moved: HashMap<(i64, i64), (i64, i64)>, // (settlement, year) -> (from when, where it goes)
+    comes: HashMap<(i64, i64), Vec<i64>>,
     groups: HashMap<Key, Group>,
     // What `around` was last asked, for `there`.
     me: u32,
@@ -165,9 +167,14 @@ impl Memory {
             }
         } else if kind == SCHOOLMATES {
             for year in part - 1..=part + 1 {
-                for &number in self.classes.get(&(of, year)).into_iter().flatten() {
-                    let (_, started, ended) = people[number as usize].school.expect("a pupil");
-                    add(number, started + 1, ended + 1);
+                let until = self.moved.get(&(of, year)).map_or(ALWAYS, |found| found.0);
+                let others = self.comes.get(&(of, year)).into_iter().flatten();
+                let others = others.map(|home| (*home, self.moved[&(*home, year)].0, ALWAYS));
+                for (home, first, last) in std::iter::once((of, -ALWAYS, until)).chain(others) {
+                    for &number in self.classes.get(&(home, year)).into_iter().flatten() {
+                        let (_, started, ended) = people[number as usize].school.expect("a pupil");
+                        add(number, first.max(started + 1), last.min(ended + 1));
+                    }
                 }
             }
         } else {
@@ -186,8 +193,28 @@ impl Memory {
         size
     }
 
-    fn are_classmates(a: &Person, b: &Person, at: i64) -> bool {
-        a.year(at).is_some() && b.year(at).is_some() && a.home == b.home
+    fn school_town(&self, home: i64, year: i64, at: i64) -> i64 {
+        match self.moved.get(&(home, year)) {
+            Some(&(from, town)) if from <= at => town,
+            _ => home,
+        }
+    }
+
+    fn class_changed(&mut self, home: i64, year: i64) {
+        for town in [home, self.school_town(home, year, ALWAYS)] {
+            for middle in year - 1..=year + 1 {
+                self.groups.remove(&(SCHOOLMATES, town, middle));
+            }
+        }
+    }
+
+    fn are_classmates(&self, a: &Person, b: &Person, at: i64) -> bool {
+        match (a.year(at), b.year(at)) {
+            (Some(one), Some(two)) => {
+                self.school_town(a.home, one, at) == self.school_town(b.home, two, at)
+            }
+            _ => false,
+        }
     }
 }
 
@@ -207,6 +234,8 @@ impl Memory {
             nears: Vec::new(),
             staff: HashMap::new(),
             classes: HashMap::new(),
+            moved: HashMap::new(),
+            comes: HashMap::new(),
             groups: HashMap::new(),
             me: 0,
             household: Vec::new(),
@@ -331,6 +360,13 @@ impl Memory {
         Ok(())
     }
 
+    fn moves(&mut self, rows: Vec<(i64, i64, i64, i64)>) {
+        for (home, year, at, town) in rows {
+            self.moved.insert((home, year), (at, town));
+            self.comes.entry((town, year)).or_default().push(home);
+        }
+    }
+
     fn pupils(&mut self, py: Python, rows: &Bound<PyAny>) -> PyResult<()> {
         for row in rows.try_iter()? {
             let (id, started, ended): (i64, i64, Option<i64>) = row?.extract()?;
@@ -349,9 +385,7 @@ impl Memory {
                 insert(self.classes.entry((home, year)).or_default(), number);
             }
             person.school = Some((year, started, ended.unwrap_or(ALWAYS)));
-            for middle in year - 1..=year + 1 {
-                self.groups.remove(&(SCHOOLMATES, home, middle));
-            }
+            self.class_changed(home, year);
         }
         Ok(())
     }
@@ -367,10 +401,9 @@ impl Memory {
         for job in &person.jobs {
             self.groups.remove(&(COWORKERS, job.place, 0));
         }
-        if let Some((year, _, _)) = person.school {
-            for middle in year - 1..=year + 1 {
-                self.groups.remove(&(SCHOOLMATES, person.home, middle));
-            }
+        let (home, school) = (person.home, person.school);
+        if let Some((year, _, _)) = school {
+            self.class_changed(home, year);
         }
     }
 
@@ -402,7 +435,7 @@ impl Memory {
     }
 
     pub fn classmates(&self, one: i64, two: i64, at: i64) -> PyResult<bool> {
-        Ok(Self::are_classmates(self.of(one)?, self.of(two)?, at))
+        Ok(self.are_classmates(self.of(one)?, self.of(two)?, at))
     }
 
     fn family(&self, one: i64, two: i64) -> PyResult<bool> {
@@ -434,7 +467,7 @@ impl Memory {
             Some("household")
         } else if work.is_some() && work == b.job(at) {
             Some("coworkers")
-        } else if Self::are_classmates(a, b, at) {
+        } else if self.are_classmates(a, b, at) {
             Some("schoolmates")
         } else if a.near == b.near && (at >= a.grown) == (at >= b.grown) {
             Some("neighbors")
@@ -479,8 +512,9 @@ impl Memory {
             sizes[FORMER] = self.those((COWORKERS, place, 0), at);
         }
         if let Some(year) = year {
-            self.asked[SCHOOLMATES] = Some((SCHOOLMATES, home, year));
-            sizes[SCHOOLMATES] = self.those((SCHOOLMATES, home, year), at).saturating_sub(1);
+            let town = self.school_town(home, year, at);
+            self.asked[SCHOOLMATES] = Some((SCHOOLMATES, town, year));
+            sizes[SCHOOLMATES] = self.those((SCHOOLMATES, town, year), at).saturating_sub(1);
         }
         Ok((grown, self.household.len(), self.family.len(), sizes[NEIGHBORS], sizes[COWORKERS],
             sizes[FORMER], sizes[SCHOOLMATES]))

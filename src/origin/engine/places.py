@@ -11,6 +11,7 @@ A world made before J2a has no such settings and goes on by sector: `read` gives
 docs/superpowers/specs/2026-12-31-j2-real-places.md
 """
 import bisect
+import datetime
 import json
 
 from origin.engine import calendar
@@ -66,6 +67,20 @@ class Places:
             self._schools[town, year] = [place for place in fit if self.towns[place] == town] or [
                 place for place in fit if self.towns[place] == self.towns[fit[0]]]
         return self._schools[town, year]
+
+
+    def moves(self, years: range) -> list[tuple[int, int, int, int]]:
+        """(town, year, from when, other town) for the pupils who began in each of these years in a town that does not
+        have all the years of school: from when they go to school in the other one."""
+        last = max((self.of(place)["grades"][1] for place in self.kinds if "grades" in self.of(place)), default=0)
+        found = []
+        for town in sorted(set(self.towns.values())):
+            for year in range(1, last + 1):
+                there = self.schools(town, 2000, calendar.to_time(datetime.date(2000 + year, 1, 1)) // DAY)
+                if there and self.towns[there[0]] != town:
+                    found += [(town, began, calendar.to_time(datetime.date(began + year - 1, 9, 1)), self.towns[there[0]]) for began in years]
+                    break
+        return found
 
 
 def read_kinds(conn) -> dict[int, str]:

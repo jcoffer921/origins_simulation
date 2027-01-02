@@ -43,6 +43,8 @@ class Memory:
         self.jobs: dict[int, tuple] = {}  # person -> (place, began, ended), in order
         self.school: dict[int, tuple] = {}  # person -> (the year they began, began, ended)
         self.staff, self.classes = (collections.defaultdict(list) for _ in range(2))
+        self.moved: dict[tuple, tuple] = {}  # (settlement, year) -> (from when, where its class goes to school)
+        self.comes = collections.defaultdict(list)  # (where it goes, year) -> the settlements it comes from
         self.groups: dict[tuple, tuple] = {}  # see _those
         self.since = 0
         self.forget()
@@ -127,6 +129,22 @@ class Memory:
                 if staff[at:at + 1] != [npc_id]:
                     staff.insert(at, npc_id)
 
+    def moves(self, rows) -> None:
+        """(settlement, year, from when, other settlement): whoever of this settlement began school in that year goes
+        on to school in the other one. Given before its pupils are."""
+        for home, year, at, town in rows:
+            self.moved[home, year] = at, town
+            self.comes[town, year].append(home)
+
+    def _school_town(self, home: int, year: int, at: int) -> int:
+        found = self.moved.get((home, year))
+        return found[1] if found and found[0] <= at else home
+
+    def _class_changed(self, home: int, year: int) -> None:
+        for town in {home, self._school_town(home, year, ALWAYS)}:
+            for middle in (year - 1, year, year + 1):
+                self.groups.pop((_SCHOOLMATES, town, middle), None)
+
     def pupils(self, rows) -> None:
         """(id, began, ended) of schooling that is new or changed. Somebody goes to school once."""
         for npc_id, started, ended in rows:
@@ -136,8 +154,7 @@ class Memory:
             if npc_id not in self.school:
                 bisect.insort(self.classes[home, year], npc_id)
             self.school[npc_id] = year, started, ALWAYS if ended is None else ended
-            for middle in (year - 1, year, year + 1):
-                self.groups.pop((_SCHOOLMATES, home, middle), None)
+            self._class_changed(home, year)
 
     def died(self, npc_id: int, at: int) -> None:
         """Somebody died at this second. Every group they were in is worked out again."""
@@ -150,9 +167,7 @@ class Memory:
         for place, _, _ in self.jobs.get(npc_id, ()):
             self.groups.pop((_COWORKERS, place, 0), None)
         if npc_id in self.school:
-            year = self.school[npc_id][0]
-            for middle in (year - 1, year, year + 1):
-                self.groups.pop((_SCHOOLMATES, person.home, middle), None)
+            self._class_changed(person.home, self.school[npc_id][0])
 
     # Facts of one date. Each is as it stood just before that second.
 
@@ -186,9 +201,10 @@ class Memory:
         return found[0] if found and found[1] < at <= found[2] else None
 
     def classmates(self, one: int, two: int, at: int) -> bool:
-        """Pupils of one settlement's school."""
-        return (self.year(one, at) is not None and self.year(two, at) is not None
-                and self.of[one].home == self.of[two].home)
+        """Pupils of one settlement's schools, wherever they live."""
+        first, second = self.year(one, at), self.year(two, at)
+        return first is not None and second is not None and (
+            self._school_town(self.of[one].home, first, at) == self._school_town(self.of[two].home, second, at))
 
     def family(self, one: int, two: int) -> bool:
         """Of one household, or parents, children, brothers or sisters."""
@@ -251,7 +267,7 @@ class Memory:
                 former = len(last[2])
         found = self.school.get(me)
         if found and found[1] < at <= found[2]:
-            pupils = self._those(_SCHOOLMATES, person.home, found[0], at)
+            pupils = self._those(_SCHOOLMATES, self._school_town(person.home, found[0], at), found[0], at)
             classmates = max(0, len(pupils[2]) - 1)
         self.asked = me, (household, family, near, work, last, pupils)
         return (grown, len(household), len(family), len(near[2]) - alike, fellows, former,
@@ -321,11 +337,14 @@ class Memory:
                     if place == of and ended >= since:
                         one = people[npc_id]
                         spans.append((one.id, max(started + 1, one.six), min(ended, one.died) + 1))
-        else:  # schoolmates, of one settlement, who began within a year of `part`
+        else:  # schoolmates, in one settlement, who began within a year of `part`
             for year in (part - 1, part, part + 1):
-                for npc_id in self.classes.get((of, year), ()):
-                    one, (_, started, ended) = people[npc_id], self.school[npc_id]
-                    spans.append((one.id, max(started + 1, one.six), min(ended, one.died) + 1))
+                until, _ = self.moved.get((of, year), (ALWAYS, of))
+                for home, first, last in ((of, -ALWAYS, until), *(
+                        (home, self.moved[home, year][0], ALWAYS) for home in self.comes.get((of, year), ()))):
+                    for npc_id in self.classes.get((home, year), ()):
+                        one, (_, started, ended) = people[npc_id], self.school[npc_id]
+                        spans.append((one.id, max(started + 1, one.six, first), min(min(ended, one.died) + 1, last)))
         return spans
 
     # Feelings, and everyone's newest encounter

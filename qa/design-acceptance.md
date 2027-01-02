@@ -511,6 +511,12 @@ Rules are in [mysteries.md](../docs/mysteries.md) and [singularities.md](../docs
 | MYS-T27 / K2 | Swap only the thief in a copy, and ask the same in both. Read everything the browser is sent, errors too. | The same questions are offered until an answer differs. No answer, name or follow-up arrives before something that was told leads to it. |
 | MYS-T28 / K2 | Compare every answer and notebook row with the save. | All true, except the one quarter of the thief, what the thief says after giving in, and the one quarter of an innocent liar. |
 | MYS-T29 / K2 | Solve each case from the notebook alone. | One answer, with at most 12 questions. |
+| MYS-T30 / Theft switch | Make the same world with and without thefts. | Jobs, school, moments and feelings are the same. A world that has thefts goes on with them. |
+| SOC-T30 / N-012 | Live several years with friends: skipped, stepped, reopened, killed while saving, in both versions. | One world. |
+| SOC-T31 / N-012 | Make the same world with and without friends. | Jobs and school are the same. |
+| SOC-T32 / N-012 | Read every page of somebody whose invitation was declined, who met somebody at home, or who stopped coming to a meeting. | No page tells it, and no page says "friends". |
+| SOC-T33 / N-012 | Look at two people after ten years apart, and after ten years with meetings. | Affection never falls below half of its highest by time alone. |
+| SOC-T34 / N-012 | Look at Fairmont's pupils from grade 6 in a new world. | They know pupils from Millbrook, where they go to school, at the start too. |
 | MYS-T3 / MYS-002 | Swap demographic identity between people in matched worlds with crime. | PROPOSED: the chance of each choice is unchanged. No crime is added because a world is quiet. |
 | MYS-T4 / MYS-003 | An incident happens while nobody is watching, then again while the player watches. | PROPOSED: the same people are saved as present. The saved list never reaches Origin. |
 | MYS-T5 / S-008 | A Singularity has noticed nothing. Origin examines their soul. | They do not know what they are. PROPOSED: the examination does not reveal the role. |

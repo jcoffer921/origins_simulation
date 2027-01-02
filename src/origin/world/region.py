@@ -14,7 +14,7 @@ import json
 import pathlib
 
 from origin.config import Config, default_config
-from origin.engine import calendar, population, processes
+from origin.engine import calendar, friends, places as kinds_of, population, processes, social as between
 from origin.engine.occupations import SECTORS
 from origin.engine.rng import draw, draw_int
 from origin.store import encounters, people
@@ -24,7 +24,7 @@ from origin.store.policy import effective_config
 from origin.world import lines, names, places
 from origin.world.working import Economy
 
-PRESET, PRESET_VERSION = "three-settlements", 23
+PRESET, PRESET_VERSION = "three-settlements", 24
 REGION = "Crestwood County"
 SETTLEMENTS = (("Millbrook", 1100), ("Oakridge", 600), ("Fairmont", 300))
 CAP = 2600
@@ -354,7 +354,8 @@ def create_world(path: pathlib.Path, *, seed: int, config: Config | None = None,
     if preset == BEFORE_HOURS:
         demand = {name: value for name, value in config.work["demand"].items() if name != "never_close"}
         config = dataclasses.replace(config, work={
-            name: value for name, value in config.work.items() if name not in ("schedules", "places")} | {"demand": demand})
+            name: value for name, value in config.work.items() if name not in ("schedules", "places")} | {"demand": demand},
+            social={name: value for name, value in config.social.items() if name not in ("friends", "school_towns")})
     if path.exists():
         raise SaveError(f"{path.name} already exists")
     partial = path.with_name(path.name + ".partial")
@@ -366,6 +367,8 @@ def create_world(path: pathlib.Path, *, seed: int, config: Config | None = None,
             generate_region(store, effective_config(store, config), preset)
             if social:
                 encounters.begin(store, lines.read())
+                if rules := config.social.get("friends"):
+                    friends.begin(store, rules, between.neighbors_of(store), kinds_of.read(store.conn))
         finally:
             store.close()  # the last close folds the log in, leaving one file
         set_aside(path)  # a log left by a deleted world must not reach this one

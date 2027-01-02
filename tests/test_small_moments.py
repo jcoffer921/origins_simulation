@@ -109,7 +109,7 @@ class Saving(Prepared):
         sides = [Side(a, 1), Side(b, 1)]
         good = dict(at=0, act="help", answer="accepted", tie="family", sides=sides)
         public = {"place": 1, "line": "CH01"}
-        for wrong in ({"act": "duel"}, {"answer": "answered"}, {"tie": "friends"},
+        for wrong in ({"act": "duel"}, {"answer": "answered"}, {"tie": "strangers"},
                       {"sides": sides[:1]}, {"sides": [Side(a, 1)] * 2},
                       {"sides": [*sides, Side(c, 1)]},  # a third side is for protecting only
                       {"place": 1}, {"line": "CH01"},  # public has a line, and private has none

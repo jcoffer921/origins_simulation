@@ -580,6 +580,13 @@ def _life(slot: str, timeline: list[dict], small: list[dict], person: int, as_of
     return "<h2>Life so far</h2>" + ("".join(parts) or f"<p>{_NOTHING_PUBLIC}</p>")
 
 
+def _together(slot: str, data: dict, as_of: str) -> str:
+    """Whom they are or were often seen with. Only the approved words, and no heading of its own."""
+    rows = [f"<li>{person_link(slot, row['person'], as_of)} · {e(row['words'])}." + (
+        f' <span class="why">{e(row["last"])}.</span>' if row["last"] else "") + "</li>" for row in data.get("together", ())]
+    return f'<ul class="events together">{"".join(rows)}</ul>' if rows else ""
+
+
 def profile(slot: str, data: dict, timeline: list[dict], small: list[dict], marked: bool,
             token: str, as_of: str, developer: bool, example: bool = False,
             preset: int | None = None) -> str:
@@ -614,7 +621,7 @@ def profile(slot: str, data: dict, timeline: list[dict], small: list[dict], mark
     if developer:
         links += f' · <a href="/w/{e(slot)}/dev/p/{int(data["id"])}">Developer record</a>'
     return layout(data["name"], links + "</p>" + past_notice(f"/w/{slot}/p/{data['id']}", as_of)
-                  + summary + f'<div class="controls">{bookmark}{view}</div>' + relatives
+                  + summary + f'<div class="controls">{bookmark}{view}</div>' + relatives + _together(slot, data, as_of)
                   + _life(slot, timeline, small, data["id"], as_of),
                   top=_example(example) + _town(data["settlement"], preset))
 
@@ -715,7 +722,7 @@ def developer_thefts(slot: str, data: dict | None) -> str:
     """The truth about thefts. Never for a player."""
     body = f'<p><a href="/w/{e(slot)}/dev">Diagnostics</a></p>'
     if data is None:
-        return layout("Thefts", body + "<p>There are no thefts in this world: it was made before they existed.</p>", developer=True)
+        return layout("Thefts", body + "<p>There are no thefts in this world.</p>", developer=True)
 
     def who(person: dict | None) -> str:
         return "" if person is None else f'<a href="/w/{e(slot)}/dev/p/{int(person["id"])}">{e(person["name"])}</a>'

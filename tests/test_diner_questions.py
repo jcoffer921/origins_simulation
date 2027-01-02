@@ -15,7 +15,7 @@ import tempfile
 import tomllib
 import unittest
 
-from origin.config import default_config
+from origin.config import before_friends
 from origin.engine import theft, theft_proof
 from origin.engine.clock import YEAR
 from origin.engine.scheduler import advance
@@ -38,7 +38,7 @@ OUT = ROOMS.index("Out back")
 def lived(job) -> None:
     """Many more thefts and harmless lies than any world of the game has."""
     path, seed = job
-    config = default_config()
+    config = before_friends()
     rules = config.work["theft"]
     often = rules | {"chance": 1.0, "lies": rules["lies"] | {"harmless": 0.9}}
     create_world(path, seed=seed, config=dataclasses.replace(config, work=config.work | {"theft": often}))

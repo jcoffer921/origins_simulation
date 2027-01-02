@@ -632,7 +632,7 @@ class InTheBrowser(WebCase):
     def setUpClass(cls):
         super().setUpClass()
         saves = Saves(cls.template.name)
-        saves.advance("home", "go", 0, months=6)
+        saves.advance("home", "go", 0, months=11)
 
     def setUp(self):
         super().setUp()

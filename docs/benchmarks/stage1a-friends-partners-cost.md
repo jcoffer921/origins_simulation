@@ -1,6 +1,6 @@
 # What friends, partners and secrets would cost
 
-**Step 2 of the [friends plan](../superpowers/specs/2027-01-01-friends-partners-and-who-knows-what.md): measured, awaits Jay's decision.** 2027-01-02. Nothing in the engine was changed. The rough version was written outside the repository and has been thrown away, as planned.
+**Step 2 of the [friends plan](../superpowers/specs/2027-01-01-friends-partners-and-who-knows-what.md): measured. Jay chose A (CONFIRMED, 2027-01-02).** Friends, the first real part, are [built and measured](stage1a-friends.md). 2027-01-02. Nothing in the engine was changed. The rough version was written outside the repository and has been thrown away, as planned.
 
 **Result: it doesn't fit the limit of 0.2 s a year in Python alone.** With Rust it fits only at the low guess. The plan's estimate was right.
 
@@ -45,7 +45,9 @@ Worlds 21 and 22, three runs of each case in turn, the middle one counted. Mains
 
 Ten simulated years at 2,000 people take about 4.7 s today without Rust, and about 6.7 s with the new rules. With Rust it is 2.4 s today, and about 4 s then.
 
-## 4. The decision
+## 4. The decision: A (CONFIRMED, Jay, 2027-01-02)
+
+The 0.2 s for what already exists stays. No rule moves to Rust without his approval. If the real rules miss the limit, he is shown, and no content is cut.
 
 | | Choice | What follows |
 |---|---|---|
@@ -53,4 +55,4 @@ Ten simulated years at 2,000 people take about 4.7 s today without Rust, and abo
 | **B** | The limit of 0.2 s stays for everything | It only works with Rust and with several rules moved. Without Rust it fails |
 | **C** | Less happens | Against his decision that content isn't cut to fit |
 
-**Due before step 3 in any case,** as decided: thefts are made faster (CONFIRMED, 2027-01-01), and schoolmates from Fairmont are put right with the work on friendships.
+**Before step 3:** thefts are not made faster. They are switched off in new worlds until Jay brings them back (CONFIRMED, 2027-01-02, in place of the decision of the day before). Schoolmates from Fairmont are put right in new worlds.

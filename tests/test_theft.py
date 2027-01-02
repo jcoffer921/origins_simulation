@@ -13,6 +13,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+from origin import config as settings_of
 from origin.config import default_config
 from origin.engine import days, social, theft, theft_proof
 from origin.engine.clock import DAY, YEAR
@@ -39,18 +40,16 @@ YEARS = 4
 
 
 def rules(**other) -> dict:
-    return default_config().work["theft"] | other
+    return settings_of.with_thefts().work["theft"] | other
 
 
 def with_thefts(**other):
     """The usual settings, with many more thefts than any world will have, so that a test sees some."""
-    config = default_config()
-    return dataclasses.replace(config, work=config.work | {"theft": rules(**{"chance": 1.0, "resentful_from": 5} | other)})
+    return settings_of.with_thefts(**{"chance": 1.0, "resentful_from": 5} | other)
 
 
 def without():
-    config = default_config()
-    return dataclasses.replace(config, work={name: value for name, value in config.work.items() if name != "theft"})
+    return default_config()
 
 
 def tables(conn, leave=()):
@@ -396,7 +395,7 @@ class Truth(Kept):
         told = [(place, day, who, *stay) for day in range(500, 1400, 45) for place in sorted(self.rule.places)
                 for who, stays in sorted(self.rule.at_work(place, day).items()) for stay in stays]
         self.assertEqual(self.rule.version, 1)
-        self.assertEqual(hashlib.sha256(repr(told).encode()).hexdigest()[:16], "68fddbbea69121d2")
+        self.assertEqual(hashlib.sha256(repr(told).encode()).hexdigest()[:16], "25e36f1ccebd38ff")  # until friends 68fddbbea69121d2, which this rule still gives for the same world without them
 
     def test_no_page_of_the_player_reads_thefts(self):
         source = pathlib.Path(theft.__file__).parents[1]
@@ -587,7 +586,7 @@ class Identity(Kept):
 class Older(StoreCase):
     def test_a_world_of_735c484_goes_on_as_it_was(self):
         """With its own settings, every theft is what that revision made of it, in both versions. The number is from its own code."""
-        config = default_config()
+        config = settings_of.before_friends()
         config = dataclasses.replace(config, work=config.work | {"theft": BEFORE | {"chance": 1.0}})
         for version in VERSIONS:
             path = self.directory / f"{version}.save"
@@ -600,7 +599,7 @@ class Older(StoreCase):
 
     def test_a_world_of_aef3137_goes_on_as_it_was(self):
         """The same for the next revision."""
-        config = default_config()
+        config = settings_of.before_friends()
         config = dataclasses.replace(config, work=config.work | {"theft": ACCEPTED | {"chance": 1.0}})
         for version in VERSIONS:
             path = self.directory / f"{version}.save"
@@ -626,7 +625,7 @@ class Pages(WebCase):
     def world(self):
         with contextlib.closing(sqlite3.connect(self.directory / "home.save")) as conn, conn:
             settings = json.loads(conn.execute("SELECT settings FROM world_policy").fetchone()[0])
-            settings["work"]["theft"] |= {"chance": 1.0, "resentful_from": 5}
+            settings["work"]["theft"] = rules(chance=1.0, resentful_from=5)
             conn.execute("UPDATE world_policy SET settings = ?", (json.dumps(settings, sort_keys=True),))
         saves = Saves(self.directory)
         for _ in range(4):
